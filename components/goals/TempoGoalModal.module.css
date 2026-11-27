@@ -1,0 +1,234 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.row {
+  display: flex;
+  gap: 16px;
+}
+
+.meta {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.hint {
+  margin-top: -12px;
+  font-size: 0.75rem;
+  color: var(--faint);
+}
+
+.search {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  background: var(--surface2);
+  color: var(--text);
+  font: 500 0.875rem var(--font-body), sans-serif;
+}
+
+.search:focus {
+  outline: none;
+  border-color: var(--line-strong);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  font: 500 0.85rem var(--font-body), sans-serif;
+}
+
+.option:last-child {
+  border-bottom: none;
+}
+
+.option:hover {
+  background: var(--surface-hover);
+}
+
+.optionTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty {
+  padding: 16px 12px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.selected {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  background: var(--surface2);
+}
+
+.selectedTitle {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.linkBtn {
+  width: auto; /* globals.css gives every button width: 100% */
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: 600 0.8rem var(--font-body), sans-serif;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.linkBtn:hover {
+  color: var(--text);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stepBtn {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: var(--radius-control);
+  background: var(--surface2);
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font: 500 1.1rem/1 var(--font-body), sans-serif;
+  cursor: pointer;
+}
+
+.stepBtn:hover {
+  background: var(--surface3);
+}
+
+.stepInput {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: 700 1rem var(--font-body), sans-serif;
+}
+
+.stepInput:focus {
+  outline: none;
+  border-color: var(--line-strong);
+}
+
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-control);
+  background: var(--surface2);
+}
+
+.seg {
+  flex: 1;
+  padding: 8px 6px;
+  border: none;
+  border-radius: var(--radius-inner);
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.8rem/1 var(--font-body), sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.seg:hover {
+  color: var(--text);
+}
+
+.segOn {
+  background: var(--surface3);
+  color: var(--text);
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+}
+
+.path {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  font: 600 0.85rem var(--font-body), sans-serif;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.pathItem {
+  white-space: nowrap;
+}
+
+.arrow {
+  margin: 0 6px;
+  color: var(--faint);
+  font-weight: 400;
+}
+
+.error {
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: rgba(var(--danger-rgb), 0.12);
+  color: var(--danger);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 560px) {
+  .row {
+    flex-direction: column;
+  }
+}

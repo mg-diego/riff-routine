@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useMetronome, clampBpm, isValidBpm } from './useMetronome';
+import { useTempoGoal } from './useTempoGoal';
 import { useExerciseActions } from './useExerciseActions';
 import { Exercise } from '@/lib/types';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
@@ -84,6 +85,13 @@ export function usePlayerHeader({
     const metronome = useMetronome(activeMetronomeBpm);
     const { setIsMetronomePlaying, updateSettings: updateMetronomeSettings } = metronome;
     const bpmEditable = showBpmInputs && !disableBpmInputs && !isPreviewMode;
+
+    // Tempo goal of this exercise: while one is active, the player sits on its milestone tempo.
+    const goalEnabled = bpmEditable && !!exercise?.id && !isFree;
+    const tempoGoal = useTempoGoal(exercise?.id, goalEnabled);
+    const goalId = tempoGoal.goal?.id;
+    const goalBpm = tempoGoal.goal?.current_bpm ?? null;
+    const goalBpmRef = useRef<number | null>(null);
 
     const currentExerciseKey = exercise?.id || 'free-mode';
     const displaySeconds = exerciseTimes[currentExerciseKey] !== undefined
@@ -166,12 +174,23 @@ export function usePlayerHeader({
                 .from('practice_logs').select('bpm_used')
                 .eq('exercise_id', exercise.id).eq('user_id', user.id)
                 .order('created_at', { ascending: false }).limit(1).maybeSingle();
-            if (!mounted) return;
+            // An active tempo goal already set the tempo: the last logged BPM must not override it.
+            if (!mounted || goalBpmRef.current != null) return;
             if (data?.bpm_used) { setBpmCurrent(data.bpm_used.toString()); onBpmChange(data.bpm_used); }
             else setBpmCurrent('');
         })();
         return () => { mounted = false; };
     }, [exercise?.id, disableBpmInputs, showBpmInputs, isPreviewMode, initialSessionBpm]);
+
+    // Follow the goal: on load and every time a milestone is cleared.
+    useEffect(() => {
+        goalBpmRef.current = goalBpm;
+        if (goalBpm == null) return;
+        setBpmCurrent(String(goalBpm));
+        onBpmChange(goalBpm);
+        // onBpmChange is a state setter from the parent; re-running on it would be redundant.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [goalId, goalBpm]);
 
     useEffect(() => {
         if (originalBpm && !bpmCurrent && !disableBpmInputs && showBpmInputs && !isPreviewMode) {
@@ -285,6 +304,14 @@ export function usePlayerHeader({
         }
     };
 
+    /** Back on the goal's milestone tempo at full speed, so runs count. */
+    const goToGoalTempo = (bpm: number) => {
+        updateMetronomeSettings({ speedPct: 100 });
+        if (!bpmEditable) return;
+        setBpmCurrent(String(bpm));
+        onBpmChange(bpm);
+    };
+
     const handleSaveToLibrary = async () => {
         if (!exercise) return;
         // Reuses the library fork flow: tier limits, pro modal and de-duplication of existing copies
@@ -302,6 +329,7 @@ export function usePlayerHeader({
         isPreviewMode, isRoutine, isFree,
         showBpmInputs, showMetronome, bpmSuggested,
         metronome, nudgeMetronomeBpm, resetMetronomeTempo,
+        tempoGoal, goalEnabled, goToGoalTempo,
         handleNext, handlePrev,
         handleCloseClick, handleSave, handleSaveToLibrary,
     };

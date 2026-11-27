@@ -48,6 +48,7 @@
 }
 
 .summary {
+  width: auto; /* globals.css gives every button width: 100% */
   display: inline-flex;
   align-items: center;
   gap: 5px;

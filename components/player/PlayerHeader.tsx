@@ -8,6 +8,7 @@ import { formatClock } from '@/lib/utils';
 import { DropZone } from './DropZone';
 import { EndSessionModal } from './EndSessionModal';
 import { MetronomeControls } from './MetronomeControls';
+import { TempoGoalBar } from '@/components/goals/TempoGoalBar';
 import { useTranslations } from 'next-intl';
 import { usePlayerHeader } from '@/hooks/usePlayerHeader';
 import { RoutineListItem } from '@/hooks/usePlayerContext';
@@ -184,6 +185,7 @@ export function PlayerHeader({
         isPreviewMode, isRoutine, isFree,
         showBpmInputs, showMetronome, bpmSuggested,
         metronome, nudgeMetronomeBpm, resetMetronomeTempo,
+        tempoGoal, goalEnabled, goToGoalTempo,
         handleNext, handlePrev, handleCloseClick, handleSave, handleSaveToLibrary,
     } = usePlayerHeader({
         mode, exercise, routineTargetBpm, routineTargetDuration,
@@ -339,6 +341,18 @@ export function PlayerHeader({
                             </div>
                         )}
                     </div>
+                )}
+
+                {!isFree && goalEnabled && exercise && (
+                    <TempoGoalBar
+                        tempoGoal={tempoGoal}
+                        exercise={exercise}
+                        currentBpm={parseInt(bpmCurrent) || null}
+                        speedPct={metronome.settings.speedPct}
+                        onGoToTempo={goToGoalTempo}
+                        canCreate={!isRoutine}
+                        shortcutsEnabled={!showEndModal}
+                    />
                 )}
             </div>
 

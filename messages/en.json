@@ -390,6 +390,10 @@
     "tooltips": {
       "newExercise": "Create a new exercise and optionally attach a Guitar Pro file",
       "importList": "Bulk import exercises from a list"
+    },
+    "tabs": {
+      "exercises": "Exercises",
+      "goals": "Tempo goals"
     }
   },
   "NewExercisePage": {
@@ -2123,5 +2127,71 @@
     "generatorTitle": "16-Note Lick Generator",
     "generateBtn": "New Pattern",
     "generatorDesc": "Apply the speed you just calculated using these 16-note licks. Loop them continuously focusing on the synchronization of both hands."
+  },
+  "TempoGoals": {
+    "modal": {
+      "title": "New tempo goal",
+      "subtitle": "Climb milestone by milestone: each one takes {runs} clean runs.",
+      "exercise": "Exercise",
+      "bestBpm": "Your best: {bpm} BPM",
+      "change": "Change",
+      "search": "Search exercises…",
+      "loading": "Loading exercises…",
+      "noExercises": "No exercises with a tempo available.",
+      "startBpm": "Start tempo",
+      "targetBpm": "Goal tempo",
+      "step": "Step between milestones (BPM)",
+      "milestones": "{count, plural, one {# milestone} other {# milestones}} · {runs} clean runs each",
+      "runs": "Clean runs per milestone",
+      "mode": "How they count",
+      "mode_streak": "In a row",
+      "mode_total": "In total",
+      "modeHint_streak": "A missed run starts the milestone count over.",
+      "modeHint_total": "Misses don't subtract: keep adding clean runs.",
+      "create": "Create goal"
+    },
+    "errors": {
+      "pickExercise": "Pick an exercise.",
+      "targetAboveStart": "The goal has to be above the start tempo.",
+      "duplicate": "You already have an active goal for this exercise.",
+      "save": "Couldn't save the goal.",
+      "load": "Couldn't load your goals.",
+      "delete": "Couldn't delete the goal.",
+      "missingTable": "Tempo goals aren't enabled in the database yet (the migration hasn't been applied)."
+    },
+    "list": {
+      "intro": "Pick an exercise, where to start and the tempo you want to reach. The climb is split into milestones, each cleared with clean runs.",
+      "new": "New goal",
+      "emptyTitle": "No tempo goals yet",
+      "emptyText": "Create one to climb your BPM step by step, with the metronome set to each milestone.",
+      "active": "In progress ({count})",
+      "completed": "Reached ({count})",
+      "milestone": "Milestone {current} of {total}",
+      "mode_streak": "{runs} clean in a row",
+      "mode_total": "{runs} clean in total",
+      "practice": "Practice",
+      "completedOn": "Reached on {date}",
+      "deletedExercise": "Deleted exercise"
+    },
+    "deleteModal": {
+      "title": "Delete goal",
+      "warning": "This goal's progress and run history will be lost."
+    },
+    "bar": {
+      "create": "Create a tempo goal for this exercise",
+      "title": "Tempo goal",
+      "completed": "Goal reached! {start} → {target} BPM",
+      "saveError": "Couldn't save the run",
+      "fbClean": "Clean run · {done}/{total}",
+      "fbReset": "Missed: the count starts over",
+      "fbKept": "Miss noted: the count stays",
+      "fbMiss": "Miss noted",
+      "fbMilestone": "Milestone cleared! Now {bpm} BPM",
+      "newGoal": "New goal",
+      "miss": "Missed",
+      "clean": "Clean",
+      "offTempo": "To count, play at {bpm} BPM at 100%",
+      "goToTempo": "Go to {bpm} BPM"
+    }
   }
 }

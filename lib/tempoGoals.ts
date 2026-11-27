@@ -1,0 +1,151 @@
+import { supabase } from '@/lib/supabase';
+
+export type TempoGoalMode = 'streak' | 'total';
+
+export interface TempoGoal {
+    id: string;
+    user_id: string;
+    exercise_id: string;
+    start_bpm: number;
+    target_bpm: number;
+    step_bpm: number;
+    runs_required: number;
+    mode: TempoGoalMode;
+    current_bpm: number;
+    clean_runs: number;
+    created_at: string;
+    updated_at: string;
+    completed_at: string | null;
+}
+
+export interface TempoGoalWithExercise extends TempoGoal {
+    exercises: { id: string; title: string; technique: string | null } | null;
+}
+
+export type NewTempoGoal = Pick<TempoGoal, 'exercise_id' | 'start_bpm' | 'target_bpm' | 'step_bpm' | 'runs_required' | 'mode'>;
+
+export const GOAL_STEP_OPTIONS = [5, 10, 15, 20];
+export const GOAL_RUNS_OPTIONS = [2, 3, 5];
+export const GOAL_DEFAULTS = { step_bpm: 10, runs_required: 3, mode: 'streak' as TempoGoalMode };
+
+/** Postgres unique_violation: there is already an active goal for that exercise. */
+export const DUPLICATE_ACTIVE_GOAL = '23505';
+
+/** The tempo goal tables don't exist yet (migration not applied). */
+export const isMissingTableError = (err: unknown) =>
+    ['42P01', 'PGRST205'].includes((err as { code?: string })?.code ?? '');
+
+/** Milestone tempos from start to target, always ending exactly on the target. */
+export function buildMilestones(start: number, target: number, step: number): number[] {
+    if (!(target > start) || step <= 0) return [start];
+    const out: number[] = [];
+    for (let bpm = start; bpm < target; bpm += step) out.push(bpm);
+    out.push(target);
+    return out;
+}
+
+/** Index of the milestone being worked on (tolerates a current_bpm off the grid). */
+export function currentMilestoneIndex(goal: Pick<TempoGoal, 'start_bpm' | 'target_bpm' | 'step_bpm' | 'current_bpm'>): number {
+    const milestones = buildMilestones(goal.start_bpm, goal.target_bpm, goal.step_bpm);
+    const idx = milestones.findIndex(bpm => bpm >= goal.current_bpm);
+    return idx === -1 ? milestones.length - 1 : idx;
+}
+
+export type RunOutcome = 'progress' | 'reset' | 'kept' | 'milestone' | 'completed';
+
+export interface RunResult {
+    patch: Pick<TempoGoal, 'current_bpm' | 'clean_runs' | 'completed_at'>;
+    outcome: RunOutcome;
+}
+
+/**
+ * Pure state transition for one marked run.
+ * - clean: +1; reaching runs_required moves to the next milestone (or completes the goal).
+ * - not clean: in 'streak' mode the count starts over; in 'total' mode it is kept.
+ */
+export function applyRun(goal: TempoGoal, clean: boolean, now = new Date()): RunResult {
+    const base = { current_bpm: goal.current_bpm, clean_runs: goal.clean_runs, completed_at: goal.completed_at };
+    if (goal.completed_at) return { patch: base, outcome: 'kept' };
+
+    if (!clean) {
+        if (goal.mode === 'streak' && goal.clean_runs > 0) {
+            return { patch: { ...base, clean_runs: 0 }, outcome: 'reset' };
+        }
+        return { patch: base, outcome: 'kept' };
+    }
+
+    const cleanRuns = goal.clean_runs + 1;
+    if (cleanRuns < goal.runs_required) {
+        return { patch: { ...base, clean_runs: cleanRuns }, outcome: 'progress' };
+    }
+
+    const milestones = buildMilestones(goal.start_bpm, goal.target_bpm, goal.step_bpm);
+    const idx = currentMilestoneIndex(goal);
+    if (idx >= milestones.length - 1) {
+        return { patch: { current_bpm: goal.target_bpm, clean_runs: cleanRuns, completed_at: now.toISOString() }, outcome: 'completed' };
+    }
+    return { patch: { current_bpm: milestones[idx + 1], clean_runs: 0, completed_at: null }, outcome: 'milestone' };
+}
+
+/** Share of the climb already done, 0–1, counting finished milestones and runs in progress. */
+export function goalProgress(goal: TempoGoal): number {
+    if (goal.completed_at) return 1;
+    const total = buildMilestones(goal.start_bpm, goal.target_bpm, goal.step_bpm).length;
+    const done = currentMilestoneIndex(goal) + Math.min(goal.clean_runs, goal.runs_required) / goal.runs_required;
+    return Math.min(1, done / total);
+}
+
+// ── Data access ──────────────────────────────────────────────────────────────
+
+export async function fetchActiveGoal(exerciseId: string): Promise<TempoGoal | null> {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return null;
+    const { data, error } = await supabase.from('tempo_goals').select('*')
+        .eq('user_id', user.id).eq('exercise_id', exerciseId).is('completed_at', null)
+        .maybeSingle();
+    if (error) throw error;
+    return data as TempoGoal | null;
+}
+
+export async function fetchGoals(): Promise<TempoGoalWithExercise[]> {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return [];
+    const { data, error } = await supabase.from('tempo_goals')
+        .select('*, exercises(id, title, technique)')
+        .eq('user_id', user.id)
+        .order('completed_at', { ascending: false, nullsFirst: true })
+        .order('updated_at', { ascending: false });
+    if (error) throw error;
+    return (data ?? []) as TempoGoalWithExercise[];
+}
+
+export async function createGoal(input: NewTempoGoal): Promise<TempoGoal> {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error('auth');
+    const { data, error } = await supabase.from('tempo_goals')
+        .insert({ ...input, user_id: user.id, current_bpm: input.start_bpm })
+        .select('*').single();
+    if (error) throw error;
+    return data as TempoGoal;
+}
+
+/** Logs the run and persists the resulting goal state. */
+export async function recordRun(goal: TempoGoal, clean: boolean): Promise<{ goal: TempoGoal; outcome: RunOutcome }> {
+    const { patch, outcome } = applyRun(goal, clean);
+    const next: TempoGoal = { ...goal, ...patch, updated_at: new Date().toISOString() };
+
+    const [{ error: runError }, { error: goalError }] = await Promise.all([
+        supabase.from('tempo_goal_runs').insert({ goal_id: goal.id, user_id: goal.user_id, bpm: goal.current_bpm, clean }),
+        outcome === 'kept'
+            ? Promise.resolve({ error: null })
+            : supabase.from('tempo_goals').update({ ...patch, updated_at: next.updated_at }).eq('id', goal.id),
+    ]);
+    if (goalError) throw goalError;
+    if (runError) console.warn('tempo_goal_runs insert failed:', runError.message);
+    return { goal: next, outcome };
+}
+
+export async function deleteGoal(goalId: string): Promise<void> {
+    const { error } = await supabase.from('tempo_goals').delete().eq('id', goalId);
+    if (error) throw error;
+}

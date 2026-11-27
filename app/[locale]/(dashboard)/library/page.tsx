@@ -13,6 +13,7 @@ import { DeleteConfirmModal } from '@/components/ui/DeleteConfirmModal';
 import { useTranslations } from 'next-intl';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { BecomeProModal } from '@/components/ui/BecomeProModal';
+import { TempoGoalsTab } from '@/components/goals/TempoGoalsTab';
 import styles from './page.module.css';
 import ui from '@/components/ui/ui.module.css';
 import { cx } from '@/lib/cx';
@@ -59,6 +60,7 @@ export default function LibraryPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'rows' | 'cards'>('rows');
+  const [tab, setTab] = useState<'exercises' | 'goals'>('exercises');
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTechniques, setSelectedTechniques] = useState<string[]>([]);
@@ -259,7 +261,7 @@ export default function LibraryPage() {
           </p>
         </div>
 
-        <div className={styles.newExerciseRow}>
+        {tab === 'exercises' && <div className={styles.newExerciseRow}>
           <Tooltip text={t('tooltips.newExercise')}>
             <button
               data-onboarding="library-01"
@@ -288,8 +290,20 @@ export default function LibraryPage() {
               {t('importList')}
             </button>
           </Tooltip>
-        </div>
+        </div>}
       </div>
+
+      {/* ── Tabs ── */}
+      <div className={styles.tabs} role="tablist">
+        {(['exercises', 'goals'] as const).map(key => (
+          <button key={key} type="button" role="tab" aria-selected={tab === key}
+            className={cx(styles.tab, tab === key && styles.tabActive)} onClick={() => setTab(key)}>
+            {t(`tabs.${key}`)}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'goals' ? <TempoGoalsTab /> : (<>
 
       {/* ── Search + filter bar ── */}
       <div className={styles.searchPlaceholderRow}>
@@ -477,6 +491,7 @@ export default function LibraryPage() {
           )}
         </>
       )}
+      </>)}
 
       {exerciseToDelete && (
         <DeleteConfirmModal

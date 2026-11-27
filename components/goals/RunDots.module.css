@@ -1,0 +1,32 @@
+.dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--surface3);
+  border: 1px solid var(--line-strong);
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.on {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.lg {
+  gap: 6px;
+}
+
+.lg .dot {
+  width: 11px;
+  height: 11px;
+}
+
+.lg .on {
+  transform: scale(1.1);
+}

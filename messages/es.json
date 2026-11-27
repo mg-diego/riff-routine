@@ -390,6 +390,10 @@
     "tooltips": {
       "newExercise": "Crea un nuevo ejercicio y adjunta opcionalmente un archivo Guitar Pro",
       "importList": "Importa ejercicios en bloque desde una lista"
+    },
+    "tabs": {
+      "exercises": "Ejercicios",
+      "goals": "Objetivos de tempo"
     }
   },
   "NewExercisePage": {
@@ -2123,5 +2127,71 @@
     "generatorTitle": "16-Note Lick Generator",
     "generateBtn": "New Pattern",
     "generatorDesc": "Apply the speed you just calculated using these 16-note licks. Loop them continuously focusing on the synchronization of both hands."
+  },
+  "TempoGoals": {
+    "modal": {
+      "title": "Nuevo objetivo de tempo",
+      "subtitle": "Sube hito a hito: cada uno pide {runs} pasadas limpias.",
+      "exercise": "Ejercicio",
+      "bestBpm": "Tu mejor marca: {bpm} BPM",
+      "change": "Cambiar",
+      "search": "Buscar ejercicio…",
+      "loading": "Cargando ejercicios…",
+      "noExercises": "No hay ejercicios con BPM disponibles.",
+      "startBpm": "Tempo inicial",
+      "targetBpm": "Tempo objetivo",
+      "step": "Salto entre hitos (BPM)",
+      "milestones": "{count, plural, one {# hito} other {# hitos}} · {runs} pasadas limpias cada uno",
+      "runs": "Pasadas limpias por hito",
+      "mode": "Cómo se cuentan",
+      "mode_streak": "Seguidas",
+      "mode_total": "En total",
+      "modeHint_streak": "Un fallo reinicia la cuenta del hito.",
+      "modeHint_total": "Los fallos no restan: suma limpias hasta llegar.",
+      "create": "Crear objetivo"
+    },
+    "errors": {
+      "pickExercise": "Elige un ejercicio.",
+      "targetAboveStart": "El objetivo tiene que ser mayor que el tempo inicial.",
+      "duplicate": "Ya tienes un objetivo activo para este ejercicio.",
+      "save": "No se pudo guardar el objetivo.",
+      "load": "No se pudieron cargar los objetivos.",
+      "delete": "No se pudo borrar el objetivo.",
+      "missingTable": "Los objetivos de tempo aún no están activados en la base de datos (falta aplicar la migración)."
+    },
+    "list": {
+      "intro": "Elige un ejercicio, el tempo de partida y el que quieres alcanzar. El camino se divide en hitos y cada hito se supera con pasadas limpias.",
+      "new": "Nuevo objetivo",
+      "emptyTitle": "Aún no tienes objetivos de tempo",
+      "emptyText": "Crea uno para subir de BPM paso a paso, con el metrónomo marcando cada hito.",
+      "active": "En curso ({count})",
+      "completed": "Conseguidos ({count})",
+      "milestone": "Hito {current} de {total}",
+      "mode_streak": "{runs} limpias seguidas",
+      "mode_total": "{runs} limpias en total",
+      "practice": "Practicar",
+      "completedOn": "Conseguido el {date}",
+      "deletedExercise": "Ejercicio eliminado"
+    },
+    "deleteModal": {
+      "title": "Borrar objetivo",
+      "warning": "Se perderá el progreso de este objetivo y su historial de pasadas."
+    },
+    "bar": {
+      "create": "Crear objetivo de tempo para este ejercicio",
+      "title": "Objetivo de tempo",
+      "completed": "¡Objetivo conseguido! {start} → {target} BPM",
+      "saveError": "No se pudo guardar la pasada",
+      "fbClean": "Pasada limpia · {done}/{total}",
+      "fbReset": "Fallo: la cuenta vuelve a cero",
+      "fbKept": "Fallo anotado: la cuenta se mantiene",
+      "fbMiss": "Fallo anotado",
+      "fbMilestone": "¡Hito superado! Ahora a {bpm} BPM",
+      "newGoal": "Nuevo objetivo",
+      "miss": "Fallo",
+      "clean": "Limpia",
+      "offTempo": "Para que cuente, toca a {bpm} BPM al 100 %",
+      "goToTempo": "Ir a {bpm} BPM"
+    }
   }
 }
