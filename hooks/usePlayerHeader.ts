@@ -83,7 +83,7 @@ export function usePlayerHeader({
         ? (parseInt(bpmCurrent) || exercise?.bpm_goal || exercise?.bpm_suggested || 100)
         : metronomeBpm;
     const metronome = useMetronome(activeMetronomeBpm);
-    const { setIsMetronomePlaying, updateSettings: updateMetronomeSettings } = metronome;
+    const { setIsMetronomePlaying, updateSettings: updateMetronomeSettings, updateTrainer } = metronome;
     const bpmEditable = showBpmInputs && !disableBpmInputs && !isPreviewMode;
 
     // Tempo goal of this exercise: while one is active, the player sits on its milestone tempo.
@@ -133,7 +133,9 @@ export function usePlayerHeader({
         setTimerDone(false);
         setIsMetronomePlaying(false);
         updateMetronomeSettings({ speedPct: 100 });
-    }, [exercise?.id, setIsMetronomePlaying, updateMetronomeSettings]);
+        // rampTarget 0 = "not chosen yet": the controls default it to this exercise's goal.
+        updateTrainer({ mode: 'off', rampTarget: 0 });
+    }, [exercise?.id, setIsMetronomePlaying, updateMetronomeSettings, updateTrainer]);
 
     useEffect(() => {
         if (routineTargetDuration && displaySeconds > 0 && displaySeconds >= routineTargetDuration && !alertedRef.current) {
@@ -294,9 +296,10 @@ export function usePlayerHeader({
         return false;
     };
 
-    /** Back to full speed and, when the exercise has one, its suggested tempo. */
+    /** Back to full speed (trainer off) and, when the exercise has one, its suggested tempo. */
     const resetMetronomeTempo = () => {
         updateMetronomeSettings({ speedPct: 100 });
+        updateTrainer({ mode: 'off' });
         const recommended = bpmSuggested || originalBpm || exercise?.bpm_goal;
         if (bpmEditable && recommended && isValidBpm(recommended)) {
             setBpmCurrent(String(recommended));
@@ -307,6 +310,7 @@ export function usePlayerHeader({
     /** Back on the goal's milestone tempo at full speed, so runs count. */
     const goToGoalTempo = (bpm: number) => {
         updateMetronomeSettings({ speedPct: 100 });
+        updateTrainer({ mode: 'off' });
         if (!bpmEditable) return;
         setBpmCurrent(String(bpm));
         onBpmChange(bpm);

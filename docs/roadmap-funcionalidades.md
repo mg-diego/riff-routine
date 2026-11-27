@@ -13,12 +13,12 @@ Cada bloque tiene: qué hace la app de referencia, cómo adaptarlo aquí, qué d
 | 0 | Motor de metrónomo preciso + indicador de pulso | — | ✅ Hecho |
 | 2 | Controles de metrónomo (compás, subdivisión, % velocidad, entrada, atajos) | Alta | ✅ Hecho |
 | 1 | Objetivos de tempo por hitos | Alta | ✅ Hecho (requiere migración SQL) |
-| 3 | Rotación ("mantenlo en tus manos") | **Alta (siguiente)** | Pendiente |
-| 4 | Plan automático por tiempo disponible | Media | Pendiente |
-| 5 | Entrenador de tempo en el metrónomo (rampa / lento-rápido) | Media | Pendiente |
+| 3 | Rotación ("mantenlo en tus manos") | Alta | ✅ Hecho (requiere migración SQL) |
+| 4 | Plan automático por tiempo disponible | Media | Pendiente (necesita categorías) |
+| 5 | Entrenador de tempo en el metrónomo (rampa / lento-rápido) | Media | ✅ Hecho |
 | 6 | Registro manual de práctica (sin temporizador) | Media | Pendiente |
 | 7 | Reparto por categorías en Estadísticas | Media | Pendiente |
-| 8 | Exportar CSV (sesiones, canciones, resumen) | Baja | Pendiente |
+| 8 | Exportar CSV (sesiones, canciones, resumen) | Baja | Descartado por ahora |
 | 9 | Retos diarios | Baja | Pendiente |
 | 10 | Afinador por micrófono | Baja | Pendiente |
 | 11 | Apuestas grandes (puntuación por micro, modo espera, social) | Exploratorio | — |
@@ -74,7 +74,14 @@ UI en [components/player/MetronomeControls.tsx](../components/player/MetronomeCo
 
 **Hecho cuando:** se puede crear un objetivo, el reproductor lo detecta y muestra hito actual + progreso (●●○), marcar pasadas sube el BPM al completar el hito, y el progreso persiste entre sesiones.
 
-## 3. Rotación
+## 3. Rotación ✅
+
+**Implementado (2026-11-27):**
+- **BD:** [supabase/migrations/20261127_rotation.sql](../supabase/migrations/20261127_rotation.sql) → `rotation_items (user_id, exercise_id, added_at)`, único por usuario+ejercicio, `on delete cascade` con el ejercicio, RLS por `user_id`. Sin migración la pestaña muestra el aviso (`isMissingTableError`, ahora en [lib/dbErrors.ts](../lib/dbErrors.ts)).
+- **Lógica** en [lib/rotation.ts](../lib/rotation.ts): `fetchRotation` cruza con `practice_logs` (última fecha y último BPM), `sortByNeglect` (nunca practicado primero, luego el más antiguo), `daysSince`, `addToRotation` (upsert sin duplicados), `removeFromRotation`.
+- **Biblioteca → pestaña Rotación** ([RotationTab](../components/rotation/RotationTab.tsx)): tarjeta "Toca repasar" con el más olvidado y botón primario, lista con "Hoy / Ayer / Hace N días / Nunca practicado" (en negrita a partir de 14 días) y último BPM, repaso de 3/5/10 min (se recuerda en `localStorage`), quitar de la rotación. Selector múltiple para añadir ([RotationPickerModal](../components/rotation/RotationPickerModal.tsx)).
+- **Sesión corta:** `/practice?id=<id>&duration=<seg>`; `GuitarPlayer` usa `duration` (60–3600 s) como duración objetivo del temporizador en modo ejercicio (barra de progreso + aviso sonoro al terminar, igual que en rutinas).
+- **Ideas pendientes:** botón "añadir a rotación" en cada fila de la Biblioteca y en el reproductor; encadenar varios repasos seguidos como una rutina temporal.
 
 **Referencia:** lista de canciones/ejercicios/técnicas que no quieres perder. Sale primero lo que llevas más tiempo sin tocar; un toque lanza una sesión corta con eso.
 
@@ -90,7 +97,14 @@ UI en [components/player/MetronomeControls.tsx](../components/player/MetronomeCo
 
 **Hecho cuando:** se genera una rutina que suma el tiempo pedido respetando filtros, editable antes de empezar, y se practica con el flujo normal de rutinas.
 
-## 5. Entrenador de tempo en el metrónomo
+## 5. Entrenador de tempo en el metrónomo ✅
+
+**Implementado (2026-11-27):**
+- **Lógica pura** en [lib/tempoTrainer.ts](../lib/tempoTrainer.ts): `trainerBpmForBar(base, settings, bar)` → *rampa* (`base + floor(bar / rampEvery) * rampStep`, tope en `rampTarget`) y *lento/rápido* (tramos de `intervalBars` compases al `slowPct` % y al 100 %, empezando por el lento); `rampBarsToTarget`; `normalizeTrainer` para valores de `localStorage`.
+- **Motor** ([useMetronome.ts](../hooks/useMetronome.ts)): `settings.trainer`; con el entrenador activo el tempo se fija por compás (se recalcula en cada primer tiempo) y la velocidad % se ignora; cambiar los ajustes del entrenador reinicia su cuenta de compases; el compás de entrada va al tempo del primer compás. Expone `liveBpm` (tempo que suena, sincronizado con el audio), `trainerOn`, `baseBpm` y `updateTrainer`. Se recuerdan saltos/compases/% lento; el modo y el destino de la rampa se reinician por ejercicio.
+- **UI** ([MetronomeControls.tsx](../components/player/MetronomeControls.tsx)): grupo "Entrenador de tempo" (Apagado / Rampa / Lento-rápido) con hasta (±5 BPM, por defecto el objetivo de tempo activo o el BPM objetivo del ejercicio), sube +1/2/5/10, cada 1/2/4/8 compases, lento al 50–90 %, compases por tramo, y una frase que resume el plan. El chip muestra `↗ 104 → 120` o `⇄ 70 / 100` con el tempo en vivo. Enter, "Ir a N BPM" y cambiar de ejercicio lo apagan.
+- **Con objetivos de tempo:** mientras el entrenador está activo las pasadas no cuentan ("Apaga el entrenador para contar pasadas").
+- **Aviso de cambio:** el scheduler mira un compás por delante; si el siguiente compás cambia de forma notable (`isNoticeableChange`: ≥ 4 BPM y ≥ 5 %, así que los +1/+2 de una rampa suave no avisan), durante el compás previo el chip se resalta y muestra `70 ▸ 100` (con anuncio `aria-live`). Opcional y apagado por defecto: **aviso sonoro**, un tono senoidal suave que se suma al clic normal en los tiempos 2..n de ese compás y sube en arpegio mayor (Do6 Mi6 Sol6 Do7…) como una cuenta atrás; el "1" conserva su acento normal para no perder el pulso.
 
 **Referencia (metrónomo independiente):**
 - *Rampa:* empieza en un tempo y sube un % o N BPM cada X compases hasta el objetivo; se mantiene al llegar. Recomiendan +2–3 % cada 2–4 compases.

@@ -16,6 +16,8 @@ interface TempoGoalBarProps {
     currentBpm: number | null;
     /** Metronome slow-down; a run only counts at 100 %. */
     speedPct: number;
+    /** Ramp / slow-fast trainer running: runs don't count until it is off. */
+    trainerOn: boolean;
     /** Puts the player back on the milestone tempo at full speed. */
     onGoToTempo: (bpm: number) => void;
     /** Offer "create a goal" when the exercise has none. */
@@ -23,12 +25,12 @@ interface TempoGoalBarProps {
     shortcutsEnabled: boolean;
 }
 
-export function TempoGoalBar({ tempoGoal, exercise, currentBpm, speedPct, onGoToTempo, canCreate, shortcutsEnabled }: TempoGoalBarProps) {
+export function TempoGoalBar({ tempoGoal, exercise, currentBpm, speedPct, trainerOn, onGoToTempo, canCreate, shortcutsEnabled }: TempoGoalBarProps) {
     const t = useTranslations('TempoGoals');
     const { goal, loaded, busy, error, feedback, mark, setGoal } = tempoGoal;
     const [showCreate, setShowCreate] = useState(false);
 
-    const onTempo = !!goal && currentBpm === goal.current_bpm && speedPct === 100;
+    const onTempo = !!goal && currentBpm === goal.current_bpm && speedPct === 100 && !trainerOn;
     const canMark = !!goal && !goal.completed_at && onTempo && !busy;
 
     // C = clean run, F = failed run (free keys: the score player uses Space, Esc, M, L, +/−).
@@ -128,7 +130,7 @@ export function TempoGoalBar({ tempoGoal, exercise, currentBpm, speedPct, onGoTo
                 </div>
             ) : (
                 <div className={styles.actions}>
-                    <span className={styles.offTempo}>{t('bar.offTempo', { bpm: goal.current_bpm })}</span>
+                    <span className={styles.offTempo}>{trainerOn ? t('bar.trainerOn') : t('bar.offTempo', { bpm: goal.current_bpm })}</span>
                     <button type="button" className={styles.secondary} onClick={() => onGoToTempo(goal.current_bpm)}>
                         {t('bar.goToTempo', { bpm: goal.current_bpm })}
                     </button>

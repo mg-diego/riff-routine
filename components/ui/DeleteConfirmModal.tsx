@@ -33,7 +33,8 @@ export function DeleteConfirmModal({
         
         <p className={styles.text}>
           {t.rich('question', {
-            item: (chunks) => <strong className={styles.strong}>"{itemName}"</strong>
+            name: itemName,
+            item: (chunks) => <strong className={styles.strong}>&ldquo;{chunks}&rdquo;</strong>
           })}
         </p>
         

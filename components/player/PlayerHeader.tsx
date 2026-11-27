@@ -267,6 +267,7 @@ export function PlayerHeader({
                                         onResetTempo={resetMetronomeTempo}
                                         playbackKeysEnabled={!isScoreLoaded}
                                         shortcutsEnabled={!showEndModal}
+                                        rampTargetDefault={tempoGoal.goal?.target_bpm ?? (parseInt(bpmGoal) || null)}
                                     />
                                 </div>
                             </div>
@@ -349,6 +350,7 @@ export function PlayerHeader({
                         exercise={exercise}
                         currentBpm={parseInt(bpmCurrent) || null}
                         speedPct={metronome.settings.speedPct}
+                        trainerOn={metronome.trainerOn}
                         onGoToTempo={goToGoalTempo}
                         canCreate={!isRoutine}
                         shortcutsEnabled={!showEndModal}

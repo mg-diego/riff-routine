@@ -36,6 +36,9 @@ export default function GuitarPlayer() {
     const searchParams = useSearchParams();
     const router = useRouter();
     const trackIdFromUrl = searchParams.get('trackId');
+    // Short sessions (e.g. from the rotation): ?duration=<seconds> gives a library exercise a target time.
+    const durationParam = parseInt(searchParams.get('duration') || '', 10);
+    const durationFromUrl = durationParam >= 60 && durationParam <= 3600 ? durationParam : null;
 
     const wrapperRef = useRef<HTMLDivElement>(null);
     const mainScrollRef = useRef<HTMLDivElement>(null);
@@ -203,7 +206,9 @@ export default function GuitarPlayer() {
                         onEndSession={(overrideTotal?: number) => handleEndSession('/routines', overrideTotal)}
                         exercise={translatedExercise}
                         routineTargetBpm={routineList[currentIndex]?.target_bpm ?? null}
-                        routineTargetDuration={routineList[currentIndex]?.target_duration_seconds ?? null}
+                        routineTargetDuration={mode === 'routine'
+                            ? routineList[currentIndex]?.target_duration_seconds ?? null
+                            : mode === 'library' ? durationFromUrl : null}
                         elapsedSeconds={elapsedSeconds}
                         isTimerRunning={isTimerRunning}
                         onToggleTimer={toggleTimer}

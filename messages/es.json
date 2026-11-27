@@ -393,7 +393,8 @@
     },
     "tabs": {
       "exercises": "Ejercicios",
-      "goals": "Objetivos de tempo"
+      "goals": "Objetivos de tempo",
+      "rotation": "Rotación"
     }
   },
   "NewExercisePage": {
@@ -906,7 +907,24 @@
       "keyToggle": "Iniciar / parar",
       "keyBpm1": "±1 BPM",
       "keyBpm5": "±5 BPM",
-      "keyReset": "Velocidad 100% y BPM sugerido"
+      "keyReset": "Velocidad 100% y BPM sugerido",
+      "trainer": {
+        "label": "Entrenador de tempo",
+        "off": "Apagado",
+        "ramp": "Rampa",
+        "interval": "Lento / rápido",
+        "upTo": "Hasta",
+        "step": "Sube",
+        "every": "Cada (compases)",
+        "rampHint": "De {from} a {to} BPM en {bars, plural, one {# compás} other {# compases}}; luego se mantiene.",
+        "slowAt": "Lento al",
+        "barsEach": "Compases por tramo",
+        "intervalHint": "{bars, plural, one {# compás} other {# compases}} a {slow} BPM y {bars} a {fast} BPM, en bucle.",
+        "cueSound": "Aviso sonoro antes del cambio",
+        "cueSoundHint": "Un tono suave que sube en cada tiempo del último compás antes de un cambio de tempo notable.",
+        "cueAnnounce": "Próximo compás a {bpm} BPM"
+      },
+      "speedTrainerHint": "El entrenador controla el tempo mientras está activo."
     }
   },
   "ScalesPanel": {
@@ -1152,7 +1170,7 @@
     "tooltip": "Eliminar"
   },
   "DeleteConfirmModal": {
-    "question": "¿Estás seguro de que quieres eliminar {item}?",
+    "question": "¿Estás seguro de que quieres eliminar <item>{name}</item>?",
     "cancel": "Cancelar",
     "confirm": "Sí, eliminar",
     "deleting": "Eliminando..."
@@ -2191,7 +2209,42 @@
       "miss": "Fallo",
       "clean": "Limpia",
       "offTempo": "Para que cuente, toca a {bpm} BPM al 100 %",
-      "goToTempo": "Ir a {bpm} BPM"
+      "goToTempo": "Ir a {bpm} BPM",
+      "trainerOn": "Apaga el entrenador para contar pasadas"
+    }
+  },
+  "Rotation": {
+    "list": {
+      "intro": "Las canciones y ejercicios que no quieres perder. Arriba sale lo que llevas más tiempo sin tocar; un clic y lo repasas unos minutos.",
+      "sessionLength": "Duración del repaso",
+      "minutes": "{count} min",
+      "add": "Añadir",
+      "addFirst": "Añadir ejercicios",
+      "emptyTitle": "Tu rotación está vacía",
+      "emptyText": "Añade lo que ya sabes tocar para repasarlo de vez en cuando y que no se oxide.",
+      "nextUp": "Toca repasar",
+      "practiceFor": "Repasar {count} min",
+      "never": "Nunca practicado",
+      "daysAgo": "{count, plural, =0 {Hoy} =1 {Ayer} other {Hace # días}}",
+      "lastBpm": "Último: {bpm} BPM",
+      "remove": "Quitar de la rotación",
+      "deletedExercise": "Ejercicio eliminado"
+    },
+    "picker": {
+      "title": "Añadir a la rotación",
+      "subtitle": "Elige lo que quieres mantener en forma.",
+      "search": "Buscar ejercicio…",
+      "loading": "Cargando ejercicios…",
+      "noExercises": "No quedan ejercicios por añadir.",
+      "add": "Añadir",
+      "addCount": "Añadir ({count})"
+    },
+    "errors": {
+      "pickOne": "Elige al menos un ejercicio.",
+      "save": "No se pudo añadir a la rotación.",
+      "load": "No se pudo cargar la rotación.",
+      "remove": "No se pudo quitar de la rotación.",
+      "missingTable": "La rotación aún no está activada en la base de datos (falta aplicar la migración)."
     }
   }
 }

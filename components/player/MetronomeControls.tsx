@@ -3,12 +3,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
-    BEATS_OPTIONS, SPEED_STEPS, SUBDIVISIONS,
+    BEATS_OPTIONS, MAX_BPM, SPEED_STEPS, SUBDIVISIONS,
     type MetronomeState, type Subdivision,
 } from '@/hooks/useMetronome';
-import styles from './MetronomeControls.module.css';
-
+import {
+    INTERVAL_BARS_OPTIONS, RAMP_EVERY_OPTIONS, RAMP_STEP_OPTIONS, SLOW_PCT_OPTIONS, rampBarsToTarget,
+    type TrainerMode,
+} from '@/lib/tempoTrainer';
 import { cx } from '@/lib/cx';
+import styles from './MetronomeControls.module.css';
 
 const SUB_GLYPH: Record<Subdivision, string> = { 1: '♩', 2: '♫', 3: '♪³', 4: '♬' };
 const SUB_KEY: Record<Subdivision, 'quarter' | 'eighth' | 'triplet' | 'sixteenth'> = {
@@ -24,11 +27,19 @@ interface MetronomeControlsProps {
     playbackKeysEnabled: boolean;
     /** Off while a modal is open. */
     shortcutsEnabled: boolean;
+    /** Where a new ramp aims by default (the exercise's goal BPM, if any). */
+    rampTargetDefault?: number | null;
 }
 
-export function MetronomeControls({ metronome, onNudgeBpm, onResetTempo, playbackKeysEnabled, shortcutsEnabled }: MetronomeControlsProps) {
+const TRAINER_MODES: TrainerMode[] = ['off', 'ramp', 'interval'];
+
+export function MetronomeControls({ metronome, onNudgeBpm, onResetTempo, playbackKeysEnabled, shortcutsEnabled, rampTargetDefault }: MetronomeControlsProps) {
     const t = useTranslations('PlayerHeader.metronome');
-    const { settings, updateSettings, currentBeat, isCountingIn, isMetronomePlaying, effectiveBpm } = metronome;
+    const {
+        settings, updateSettings, updateTrainer, currentBeat, isCountingIn, isMetronomePlaying,
+        effectiveBpm, baseBpm, trainerOn, upcomingBpm,
+    } = metronome;
+    const trainer = settings.trainer;
     const [open, setOpen] = useState(false);
     const rootRef = useRef<HTMLDivElement>(null);
 
@@ -87,7 +98,20 @@ export function MetronomeControls({ metronome, onNudgeBpm, onResetTempo, playbac
         };
     }, [open]);
 
-    const slowed = settings.speedPct < 100;
+    const slowed = !trainerOn && settings.speedPct < 100;
+
+    const pickTrainerMode = (mode: TrainerMode) => {
+        if (mode === 'ramp' && trainer.rampTarget <= baseBpm) {
+            const target = rampTargetDefault && rampTargetDefault > baseBpm ? rampTargetDefault : baseBpm + 20;
+            updateTrainer({ mode, rampTarget: Math.min(MAX_BPM, target) });
+        } else {
+            updateTrainer({ mode });
+        }
+    };
+    const nudgeRampTarget = (delta: number) =>
+        updateTrainer({ rampTarget: Math.min(MAX_BPM, Math.max(baseBpm + 1, trainer.rampTarget + delta)) });
+
+    const slowBpm = Math.round((baseBpm * trainer.slowPct) / 100);
 
     return (
         <div ref={rootRef} className={styles.root}>
@@ -99,7 +123,7 @@ export function MetronomeControls({ metronome, onNudgeBpm, onResetTempo, playbac
                 {isCountingIn && <span className={styles.countLabel}>{t('countInActive')}</span>}
             </div>
 
-            <button type="button" className={styles.summary} onClick={() => setOpen(o => !o)}
+            <button type="button" className={cx(styles.summary, upcomingBpm != null && styles.summaryCue)} onClick={() => setOpen(o => !o)}
                 aria-expanded={open} aria-haspopup="dialog" title={t('settings')}>
                 <span>{settings.beatsPerMeasure}/4</span>
                 <span className={styles.sep}>·</span>
@@ -108,6 +132,23 @@ export function MetronomeControls({ metronome, onNudgeBpm, onResetTempo, playbac
                     <span className={styles.sep}>·</span>
                     <span className={styles.slowed}>{settings.speedPct}% <small>{effectiveBpm}</small></span>
                 </>)}
+                {trainerOn && (<>
+                    <span className={styles.sep}>·</span>
+                    <span className={styles.slowed} title={t(`trainer.${trainer.mode}`)}>
+                        <span aria-hidden="true">{trainer.mode === 'ramp' ? '↗' : '⇄'}</span> {effectiveBpm}
+                        {upcomingBpm != null ? (
+                            // Last bar before a noticeable change: show where the tempo is going next.
+                            <span className={styles.cueNext}>
+                                <span aria-hidden="true"> ▸ </span>{upcomingBpm}
+                            </span>
+                        ) : (
+                            <small>{trainer.mode === 'ramp' ? ` → ${Math.max(trainer.rampTarget, baseBpm)}` : ` / ${baseBpm}`}</small>
+                        )}
+                    </span>
+                </>)}
+                <span className={styles.srOnly} aria-live="polite">
+                    {upcomingBpm != null ? t('trainer.cueAnnounce', { bpm: upcomingBpm }) : ''}
+                </span>
             </button>
 
             {open && (
@@ -136,15 +177,100 @@ export function MetronomeControls({ metronome, onNudgeBpm, onResetTempo, playbac
                         </div>
                     </div>
 
-                    <div className={styles.group}>
+                    <div className={cx(styles.group, trainerOn && styles.groupDisabled)}>
                         <span className={styles.groupLabel}>{t('speed')}</span>
                         <div className={styles.segmented}>
                             {SPEED_STEPS.map(p => (
-                                <button key={p} type="button" className={cx(styles.seg, settings.speedPct === p && styles.segOn)}
+                                <button key={p} type="button" disabled={trainerOn}
+                                    className={cx(styles.seg, !trainerOn && settings.speedPct === p && styles.segOn)}
                                     onClick={() => updateSettings({ speedPct: p })}>{p}%</button>
                             ))}
                         </div>
-                        <span className={styles.hint}>{t('speedHint')}</span>
+                        <span className={styles.hint}>{trainerOn ? t('speedTrainerHint') : t('speedHint')}</span>
+                    </div>
+
+                    <div className={styles.group}>
+                        <span className={styles.groupLabel}>{t('trainer.label')}</span>
+                        <div className={styles.segmented}>
+                            {TRAINER_MODES.map(m => (
+                                <button key={m} type="button" className={cx(styles.seg, trainer.mode === m && styles.segOn)}
+                                    onClick={() => pickTrainerMode(m)}>{t(`trainer.${m}`)}</button>
+                            ))}
+                        </div>
+
+                        {trainer.mode === 'ramp' && (
+                            <div className={styles.trainerBox}>
+                                <div className={styles.trainerRow}>
+                                    <span className={styles.trainerLabel}>{t('trainer.upTo')}</span>
+                                    <div className={styles.miniStepper}>
+                                        <button type="button" onClick={() => nudgeRampTarget(-5)} aria-label="-5">−</button>
+                                        <span>{Math.max(trainer.rampTarget, baseBpm)} <small>BPM</small></span>
+                                        <button type="button" onClick={() => nudgeRampTarget(5)} aria-label="+5">+</button>
+                                    </div>
+                                </div>
+                                <div className={styles.trainerRow}>
+                                    <span className={styles.trainerLabel}>{t('trainer.step')}</span>
+                                    <div className={cx(styles.segmented, styles.segmentedSm)}>
+                                        {RAMP_STEP_OPTIONS.map(v => (
+                                            <button key={v} type="button" className={cx(styles.seg, trainer.rampStep === v && styles.segOn)}
+                                                onClick={() => updateTrainer({ rampStep: v })}>+{v}</button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div className={styles.trainerRow}>
+                                    <span className={styles.trainerLabel}>{t('trainer.every')}</span>
+                                    <div className={cx(styles.segmented, styles.segmentedSm)}>
+                                        {RAMP_EVERY_OPTIONS.map(v => (
+                                            <button key={v} type="button" className={cx(styles.seg, trainer.rampEvery === v && styles.segOn)}
+                                                onClick={() => updateTrainer({ rampEvery: v })}>{v}</button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <span className={styles.hint}>
+                                    {t('trainer.rampHint', {
+                                        from: baseBpm, to: Math.max(trainer.rampTarget, baseBpm),
+                                        bars: rampBarsToTarget(baseBpm, trainer),
+                                    })}
+                                </span>
+                            </div>
+                        )}
+
+                        {trainer.mode === 'interval' && (
+                            <div className={styles.trainerBox}>
+                                <div className={styles.trainerRow}>
+                                    <span className={styles.trainerLabel}>{t('trainer.slowAt')}</span>
+                                    <div className={cx(styles.segmented, styles.segmentedSm)}>
+                                        {SLOW_PCT_OPTIONS.map(v => (
+                                            <button key={v} type="button" className={cx(styles.seg, trainer.slowPct === v && styles.segOn)}
+                                                onClick={() => updateTrainer({ slowPct: v })}>{v}%</button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div className={styles.trainerRow}>
+                                    <span className={styles.trainerLabel}>{t('trainer.barsEach')}</span>
+                                    <div className={cx(styles.segmented, styles.segmentedSm)}>
+                                        {INTERVAL_BARS_OPTIONS.map(v => (
+                                            <button key={v} type="button" className={cx(styles.seg, trainer.intervalBars === v && styles.segOn)}
+                                                onClick={() => updateTrainer({ intervalBars: v })}>{v}</button>
+                                        ))}
+                                    </div>
+                                </div>
+                                <span className={styles.hint}>
+                                    {t('trainer.intervalHint', { bars: trainer.intervalBars, slow: slowBpm, fast: baseBpm })}
+                                </span>
+                            </div>
+                        )}
+
+                        {trainerOn && (
+                            <label className={cx(styles.toggleRow, styles.trainerToggle)}>
+                                <span>
+                                    <span className={styles.toggleTitle}>{t('trainer.cueSound')}</span>
+                                    <span className={styles.hint}>{t('trainer.cueSoundHint')}</span>
+                                </span>
+                                <input type="checkbox" className={styles.switch} checked={trainer.cueSound}
+                                    onChange={e => updateTrainer({ cueSound: e.target.checked })} />
+                            </label>
+                        )}
                     </div>
 
                     <label className={styles.toggleRow}>

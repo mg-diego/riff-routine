@@ -114,6 +114,8 @@
   border: 1px solid var(--line-strong);
   background: var(--surface);
   box-shadow: var(--shadow-float);
+  max-height: min(78vh, 720px);
+  overflow-y: auto;
 }
 
 .group {
@@ -273,4 +275,114 @@
   background: var(--surface2);
   color: var(--text);
   font: 600 0.65rem/1.4 var(--font-body), sans-serif;
+}
+
+.groupDisabled .segmented {
+  opacity: 0.45;
+}
+
+.groupDisabled .seg {
+  cursor: not-allowed;
+}
+
+/* Tempo trainer options */
+.trainerBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  padding: 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+}
+
+.trainerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.trainerLabel {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.segmentedSm {
+  flex: 1;
+  max-width: 190px;
+}
+
+.segmentedSm .seg {
+  padding: 5px 2px;
+  font-size: 0.7rem;
+}
+
+.miniStepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 0.85rem var(--font-body), sans-serif;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.miniStepper small {
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.miniStepper button {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface2);
+  color: var(--text);
+  font: 500 1rem/1 var(--font-body), sans-serif;
+  cursor: pointer;
+}
+
+.miniStepper button:hover {
+  background: var(--surface3);
+}
+
+/* Trainer heads-up: last bar before a noticeable tempo change */
+.summaryCue {
+  border-color: var(--muted);
+  color: var(--text);
+  animation: cuePulse 0.9s ease-in-out infinite alternate;
+}
+
+.cueNext {
+  color: var(--text);
+  font-weight: 700;
+}
+
+@keyframes cuePulse {
+  from { box-shadow: 0 0 0 0 rgba(var(--gold-rgb), 0); }
+  to { box-shadow: 0 0 0 3px rgba(var(--gold-rgb), 0.18); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .summaryCue { animation: none; }
+}
+
+.trainerToggle {
+  margin-top: 6px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

@@ -393,7 +393,8 @@
     },
     "tabs": {
       "exercises": "Exercises",
-      "goals": "Tempo goals"
+      "goals": "Tempo goals",
+      "rotation": "Rotation"
     }
   },
   "NewExercisePage": {
@@ -906,7 +907,24 @@
       "keyToggle": "Start / stop",
       "keyBpm1": "±1 BPM",
       "keyBpm5": "±5 BPM",
-      "keyReset": "100% speed and suggested BPM"
+      "keyReset": "100% speed and suggested BPM",
+      "trainer": {
+        "label": "Tempo trainer",
+        "off": "Off",
+        "ramp": "Ramp",
+        "interval": "Slow / fast",
+        "upTo": "Up to",
+        "step": "Step",
+        "every": "Every (bars)",
+        "rampHint": "From {from} to {to} BPM in {bars, plural, one {# bar} other {# bars}}, then it holds.",
+        "slowAt": "Slow at",
+        "barsEach": "Bars per phase",
+        "intervalHint": "{bars, plural, one {# bar} other {# bars}} at {slow} BPM and {bars} at {fast} BPM, on a loop.",
+        "cueSound": "Sound cue before a change",
+        "cueSoundHint": "A soft tone that climbs on each beat of the last bar before a noticeable tempo change.",
+        "cueAnnounce": "Next bar at {bpm} BPM"
+      },
+      "speedTrainerHint": "The trainer sets the tempo while it's on."
     }
   },
   "ScalesPanel": {
@@ -1152,7 +1170,7 @@
     "tooltip": "Delete"
   },
   "DeleteConfirmModal": {
-    "question": "Are you sure you want to delete {item}?",
+    "question": "Are you sure you want to delete <item>{name}</item>?",
     "cancel": "Cancel",
     "confirm": "Yes, delete",
     "deleting": "Deleting..."
@@ -2191,7 +2209,42 @@
       "miss": "Missed",
       "clean": "Clean",
       "offTempo": "To count, play at {bpm} BPM at 100%",
-      "goToTempo": "Go to {bpm} BPM"
+      "goToTempo": "Go to {bpm} BPM",
+      "trainerOn": "Turn the trainer off to count runs"
+    }
+  },
+  "Rotation": {
+    "list": {
+      "intro": "Songs and exercises you don't want to lose. Whatever you haven't played for the longest comes up first; one click and you run through it for a few minutes.",
+      "sessionLength": "Review length",
+      "minutes": "{count} min",
+      "add": "Add",
+      "addFirst": "Add exercises",
+      "emptyTitle": "Your rotation is empty",
+      "emptyText": "Add what you can already play to review it now and then so it doesn't get rusty.",
+      "nextUp": "Due for review",
+      "practiceFor": "Review {count} min",
+      "never": "Never practised",
+      "daysAgo": "{count, plural, =0 {Today} =1 {Yesterday} other {# days ago}}",
+      "lastBpm": "Last: {bpm} BPM",
+      "remove": "Remove from rotation",
+      "deletedExercise": "Deleted exercise"
+    },
+    "picker": {
+      "title": "Add to rotation",
+      "subtitle": "Pick what you want to keep in shape.",
+      "search": "Search exercises…",
+      "loading": "Loading exercises…",
+      "noExercises": "No exercises left to add.",
+      "add": "Add",
+      "addCount": "Add ({count})"
+    },
+    "errors": {
+      "pickOne": "Pick at least one exercise.",
+      "save": "Couldn't add to the rotation.",
+      "load": "Couldn't load the rotation.",
+      "remove": "Couldn't remove from the rotation.",
+      "missingTable": "The rotation isn't enabled in the database yet (the migration hasn't been applied)."
     }
   }
 }

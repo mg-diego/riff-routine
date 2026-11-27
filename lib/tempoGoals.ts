@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { isMissingTableError, UNIQUE_VIOLATION } from '@/lib/dbErrors';
 
 export type TempoGoalMode = 'streak' | 'total';
 
@@ -28,12 +29,10 @@ export const GOAL_STEP_OPTIONS = [5, 10, 15, 20];
 export const GOAL_RUNS_OPTIONS = [2, 3, 5];
 export const GOAL_DEFAULTS = { step_bpm: 10, runs_required: 3, mode: 'streak' as TempoGoalMode };
 
-/** Postgres unique_violation: there is already an active goal for that exercise. */
-export const DUPLICATE_ACTIVE_GOAL = '23505';
+/** There is already an active goal for that exercise. */
+export const DUPLICATE_ACTIVE_GOAL = UNIQUE_VIOLATION;
 
-/** The tempo goal tables don't exist yet (migration not applied). */
-export const isMissingTableError = (err: unknown) =>
-    ['42P01', 'PGRST205'].includes((err as { code?: string })?.code ?? '');
+export { isMissingTableError };
 
 /** Milestone tempos from start to target, always ending exactly on the target. */
 export function buildMilestones(start: number, target: number, step: number): number[] {
