@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { useMetronome } from './useMetronome';
+import { useMetronome, clampBpm, isValidBpm } from './useMetronome';
 import { useExerciseActions } from './useExerciseActions';
 import { Exercise } from '@/lib/types';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
@@ -81,7 +81,9 @@ export function usePlayerHeader({
     const activeMetronomeBpm = showBpmInputs
         ? (parseInt(bpmCurrent) || exercise?.bpm_goal || exercise?.bpm_suggested || 100)
         : metronomeBpm;
-    const { isMetronomePlaying, setIsMetronomePlaying, handleToggleMetronome, currentBeat, beatsPerMeasure } = useMetronome(activeMetronomeBpm);
+    const metronome = useMetronome(activeMetronomeBpm);
+    const { setIsMetronomePlaying, updateSettings: updateMetronomeSettings } = metronome;
+    const bpmEditable = showBpmInputs && !disableBpmInputs && !isPreviewMode;
 
     const currentExerciseKey = exercise?.id || 'free-mode';
     const displaySeconds = exerciseTimes[currentExerciseKey] !== undefined
@@ -122,7 +124,8 @@ export function usePlayerHeader({
         alertedRef.current = false;
         setTimerDone(false);
         setIsMetronomePlaying(false);
-    }, [exercise?.id, setIsMetronomePlaying]);
+        updateMetronomeSettings({ speedPct: 100 });
+    }, [exercise?.id, setIsMetronomePlaying, updateMetronomeSettings]);
 
     useEffect(() => {
         if (routineTargetDuration && displaySeconds > 0 && displaySeconds >= routineTargetDuration && !alertedRef.current) {
@@ -257,6 +260,31 @@ export function usePlayerHeader({
         } finally { setIsSaving(false); }
     };
 
+    /** Keyboard tempo nudge: edits the logged BPM when it is editable, else the standalone metronome BPM. */
+    const nudgeMetronomeBpm = (delta: number): boolean => {
+        if (bpmEditable) {
+            const next = clampBpm((parseInt(bpmCurrent) || activeMetronomeBpm) + delta);
+            setBpmCurrent(String(next));
+            onBpmChange(next);
+            return true;
+        }
+        if (!showBpmInputs) {
+            setMetronomeBpm(prev => clampBpm((prev || 100) + delta));
+            return true;
+        }
+        return false;
+    };
+
+    /** Back to full speed and, when the exercise has one, its suggested tempo. */
+    const resetMetronomeTempo = () => {
+        updateMetronomeSettings({ speedPct: 100 });
+        const recommended = bpmSuggested || originalBpm || exercise?.bpm_goal;
+        if (bpmEditable && recommended && isValidBpm(recommended)) {
+            setBpmCurrent(String(recommended));
+            onBpmChange(recommended);
+        }
+    };
+
     const handleSaveToLibrary = async () => {
         if (!exercise) return;
         // Reuses the library fork flow: tier limits, pro modal and de-duplication of existing copies
@@ -273,7 +301,7 @@ export function usePlayerHeader({
         metronomeBpm, setMetronomeBpm,
         isPreviewMode, isRoutine, isFree,
         showBpmInputs, showMetronome, bpmSuggested,
-        isMetronomePlaying, handleToggleMetronome, currentBeat, beatsPerMeasure,
+        metronome, nudgeMetronomeBpm, resetMetronomeTempo,
         handleNext, handlePrev,
         handleCloseClick, handleSave, handleSaveToLibrary,
     };

@@ -1,15 +1,53 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
-const MIN_BPM = 30;
-const MAX_BPM = 300;
+export const MIN_BPM = 30;
+export const MAX_BPM = 300;
+/** Lowest tempo the click may reach once the slow-down percentage is applied. */
+const MIN_EFFECTIVE_BPM = 10;
 /** How far ahead (seconds) clicks are queued on the audio clock. */
 const SCHEDULE_AHEAD_S = 0.12;
 /** How often (ms) the scheduler wakes up to queue more clicks. */
 const TICK_MS = 25;
 /** Small gap before the first click so it is never scheduled in the past. */
 const START_DELAY_S = 0.06;
+const STORAGE_KEY = 'riff-routine:metronome';
 
-const isValidBpm = (bpm: number) => Number.isFinite(bpm) && bpm >= MIN_BPM && bpm <= MAX_BPM;
+export type Subdivision = 1 | 2 | 3 | 4;
+export const SUBDIVISIONS: Subdivision[] = [1, 2, 3, 4];
+export const BEATS_OPTIONS = [2, 3, 4, 5, 6, 7];
+export const SPEED_STEPS = [100, 75, 50, 25];
+
+export interface MetronomeSettings {
+    beatsPerMeasure: number;
+    subdivision: Subdivision;
+    /** Plays the click below the set tempo without changing it (100 = as set). */
+    speedPct: number;
+    /** One bar with a distinct click before the pulse starts. */
+    countIn: boolean;
+}
+
+const DEFAULT_SETTINGS: MetronomeSettings = { beatsPerMeasure: 4, subdivision: 1, speedPct: 100, countIn: false };
+
+export const isValidBpm = (bpm: number) => Number.isFinite(bpm) && bpm >= MIN_BPM && bpm <= MAX_BPM;
+export const clampBpm = (bpm: number) => Math.min(MAX_BPM, Math.max(MIN_BPM, Math.round(bpm)));
+export const applySpeed = (bpm: number, speedPct: number) =>
+    Math.max(MIN_EFFECTIVE_BPM, Math.round((bpm * speedPct) / 100));
+
+/** Bar shape and count-in are remembered per browser; the slow-down is per exercise. */
+function loadSettings(): MetronomeSettings {
+    if (typeof window === 'undefined') return DEFAULT_SETTINGS;
+    try {
+        const raw = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '{}');
+        return {
+            ...DEFAULT_SETTINGS,
+            beatsPerMeasure: BEATS_OPTIONS.includes(raw.beatsPerMeasure) ? raw.beatsPerMeasure : DEFAULT_SETTINGS.beatsPerMeasure,
+            subdivision: SUBDIVISIONS.includes(raw.subdivision) ? raw.subdivision : DEFAULT_SETTINGS.subdivision,
+            countIn: typeof raw.countIn === 'boolean' ? raw.countIn : DEFAULT_SETTINGS.countIn,
+        };
+    } catch {
+        return DEFAULT_SETTINGS;
+    }
+}
 
 /**
  * Runs `onTick` every TICK_MS. Prefers a Web Worker because its timers keep
@@ -36,19 +74,27 @@ function startTicker(onTick: () => void): () => void {
     return () => clearInterval(id);
 }
 
-function scheduleClick(ctx: AudioContext, out: AudioNode, accent: boolean, time: number) {
+type ClickKind = 'accent' | 'beat' | 'sub' | 'count';
+
+const CLICKS: Record<ClickKind, { freq: number; type: OscillatorType; peak: number; decay: number }> = {
+    // Downbeat and beats an octave apart so the "one" is unmistakable.
+    accent: { freq: 1760, type: 'triangle', peak: 1, decay: 0.06 },
+    beat: { freq: 880, type: 'triangle', peak: 0.5, decay: 0.045 },
+    // Subdivisions: short and quiet, felt more than heard.
+    sub: { freq: 1320, type: 'sine', peak: 0.16, decay: 0.025 },
+    // Count-in: a rounder, longer tone so it never sounds like the real bar.
+    count: { freq: 1175, type: 'sine', peak: 0.85, decay: 0.09 },
+};
+
+function scheduleClick(ctx: AudioContext, out: AudioNode, kind: ClickKind, time: number) {
+    const { freq, type, peak, decay } = CLICKS[kind];
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = 'triangle';
-    // An octave apart so the downbeat is unmistakable.
-    osc.frequency.setValueAtTime(accent ? 1760 : 880, time);
-
-    const peak = accent ? 1 : 0.5;
-    const decay = accent ? 0.06 : 0.045;
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, time);
     gain.gain.setValueAtTime(0.0001, time);
     gain.gain.exponentialRampToValueAtTime(peak, time + 0.002);
     gain.gain.exponentialRampToValueAtTime(0.0001, time + decay);
-
     osc.connect(gain);
     gain.connect(out);
     osc.start(time);
@@ -58,26 +104,38 @@ function scheduleClick(ctx: AudioContext, out: AudioNode, accent: boolean, time:
 /**
  * Sample-accurate metronome: clicks are scheduled ahead of time on the
  * AudioContext clock (the "two clocks" pattern), so main-thread jank never
- * shifts them. Tempo changes apply from the next beat without restarting the
- * pulse, and out-of-range values (e.g. while typing "120" → "1", "12") are
- * ignored instead of producing a 60-second gap.
+ * shifts them. Tempo, bar and subdivision changes apply on the fly without
+ * restarting the pulse, and out-of-range tempos (e.g. while typing "120" →
+ * "1", "12") are ignored instead of producing a 60-second gap.
  */
-export function useMetronome(bpm: number, beatsPerMeasure: number = 4) {
+export function useMetronome(bpm: number) {
     const [isMetronomePlaying, setIsMetronomePlaying] = useState(false);
     /** Beat currently sounding (0 = downbeat), -1 when stopped. */
     const [currentBeat, setCurrentBeat] = useState(-1);
+    const [isCountingIn, setIsCountingIn] = useState(false);
+    const [settings, setSettings] = useState<MetronomeSettings>(loadSettings);
 
     const audioCtxRef = useRef<AudioContext | null>(null);
     const bpmRef = useRef(isValidBpm(bpm) ? bpm : 100);
-    const beatsRef = useRef(Math.max(1, beatsPerMeasure));
+    const settingsRef = useRef(settings);
 
     useEffect(() => {
         if (isValidBpm(bpm)) bpmRef.current = bpm;
     }, [bpm]);
 
     useEffect(() => {
-        beatsRef.current = Math.max(1, beatsPerMeasure);
-    }, [beatsPerMeasure]);
+        settingsRef.current = settings;
+        try {
+            const { beatsPerMeasure, subdivision, countIn } = settings;
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ beatsPerMeasure, subdivision, countIn }));
+        } catch {
+            /* storage unavailable (private mode): settings just won't persist */
+        }
+    }, [settings]);
+
+    const updateSettings = useCallback((patch: Partial<MetronomeSettings>) => {
+        setSettings(prev => ({ ...prev, ...patch }));
+    }, []);
 
     const getAudioContext = useCallback(() => {
         if (!audioCtxRef.current) {
@@ -100,18 +158,39 @@ export function useMetronome(bpm: number, beatsPerMeasure: number = 4) {
 
         let nextTime = ctx.currentTime + START_DELAY_S;
         let beat = 0;
-        const visualQueue: { beat: number; time: number }[] = [];
+        let sub = 0;
+        let countInLeft = settingsRef.current.countIn ? settingsRef.current.beatsPerMeasure : 0;
+        const countInLength = countInLeft;
+        const visualQueue: { beat: number; time: number; countIn: boolean }[] = [];
 
         const schedule = () => {
             // Context stalled (device change, tab frozen): resync rather than burst.
             if (nextTime < ctx.currentTime - 0.05) nextTime = ctx.currentTime + START_DELAY_S;
 
             while (nextTime < ctx.currentTime + SCHEDULE_AHEAD_S) {
-                if (beat >= beatsRef.current) beat = 0;
-                scheduleClick(ctx, out, beat === 0, nextTime);
-                visualQueue.push({ beat, time: nextTime });
-                nextTime += 60 / bpmRef.current;
-                beat += 1;
+                const s = settingsRef.current;
+                const beatDur = 60 / applySpeed(bpmRef.current, s.speedPct);
+
+                if (countInLeft > 0) {
+                    scheduleClick(ctx, out, 'count', nextTime);
+                    visualQueue.push({ beat: countInLength - countInLeft, time: nextTime, countIn: true });
+                    countInLeft -= 1;
+                    nextTime += beatDur;
+                    continue;
+                }
+
+                if (beat >= s.beatsPerMeasure) beat = 0;
+                if (sub >= s.subdivision) sub = 0;
+
+                scheduleClick(ctx, out, sub > 0 ? 'sub' : beat === 0 ? 'accent' : 'beat', nextTime);
+                if (sub === 0) visualQueue.push({ beat, time: nextTime, countIn: false });
+
+                nextTime += beatDur / s.subdivision;
+                sub += 1;
+                if (sub >= s.subdivision) {
+                    sub = 0;
+                    beat += 1;
+                }
             }
         };
 
@@ -120,17 +199,22 @@ export function useMetronome(bpm: number, beatsPerMeasure: number = 4) {
 
         // Light the beat indicator when the click actually reaches the speakers.
         let raf = 0;
-        let shown = -1;
+        let shownBeat = -1;
+        let shownCountIn = false;
         const draw = () => {
             const latency = ctx.outputLatency || ctx.baseLatency || 0;
             const heardTime = ctx.currentTime - latency;
-            let next = shown;
-            while (visualQueue.length && visualQueue[0].time <= heardTime) {
-                next = visualQueue.shift()!.beat;
-            }
-            if (next !== shown) {
-                shown = next;
-                setCurrentBeat(next);
+            let next: (typeof visualQueue)[number] | null = null;
+            while (visualQueue.length && visualQueue[0].time <= heardTime) next = visualQueue.shift()!;
+            if (next) {
+                if (next.beat !== shownBeat) {
+                    shownBeat = next.beat;
+                    setCurrentBeat(next.beat);
+                }
+                if (next.countIn !== shownCountIn) {
+                    shownCountIn = next.countIn;
+                    setIsCountingIn(next.countIn);
+                }
             }
             raf = requestAnimationFrame(draw);
         };
@@ -141,6 +225,7 @@ export function useMetronome(bpm: number, beatsPerMeasure: number = 4) {
             cancelAnimationFrame(raf);
             out.disconnect();
             setCurrentBeat(-1);
+            setIsCountingIn(false);
         };
     }, [isMetronomePlaying, getAudioContext]);
 
@@ -150,10 +235,17 @@ export function useMetronome(bpm: number, beatsPerMeasure: number = 4) {
     }, []);
 
     const handleToggleMetronome = useCallback(() => {
-        // Create/resume inside the click handler so autoplay policies allow it.
+        // Create/resume inside the user gesture so autoplay policies allow it.
         getAudioContext();
         setIsMetronomePlaying(prev => !prev);
     }, [getAudioContext]);
 
-    return { isMetronomePlaying, setIsMetronomePlaying, handleToggleMetronome, currentBeat, beatsPerMeasure };
+    const effectiveBpm = applySpeed(isValidBpm(bpm) ? bpm : clampBpm(bpm || 100), settings.speedPct);
+
+    return {
+        isMetronomePlaying, setIsMetronomePlaying, handleToggleMetronome,
+        currentBeat, isCountingIn, settings, updateSettings, effectiveBpm,
+    };
 }
+
+export type MetronomeState = ReturnType<typeof useMetronome>;

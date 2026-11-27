@@ -7,6 +7,7 @@ import { PracticeMode } from '@/lib/practiceModes';
 import { formatClock } from '@/lib/utils';
 import { DropZone } from './DropZone';
 import { EndSessionModal } from './EndSessionModal';
+import { MetronomeControls } from './MetronomeControls';
 import { useTranslations } from 'next-intl';
 import { usePlayerHeader } from '@/hooks/usePlayerHeader';
 import { RoutineListItem } from '@/hooks/usePlayerContext';
@@ -36,6 +37,8 @@ interface PlayerHeaderProps {
     sessionId?: string | null;
     disableBpmInputs?: boolean;
     localSessionLogs: Record<string, { bpm: number | null, seconds: number }>;
+    /** alphaTab has a score loaded: its own shortcuts own Space/Enter then. */
+    isScoreLoaded?: boolean;
 }
 
 function ModeBadge({ cfg }: { cfg: { label: string } }) {
@@ -146,7 +149,8 @@ export function PlayerHeader({
     exercise, routineTargetBpm = null, routineTargetDuration = null,
     elapsedSeconds, isTimerRunning, onToggleTimer,
     onSaveExerciseLog, onBpmChange, originalBpm, routineName,
-    fileName, onFileLoaded, sessionId, disableBpmInputs = false, localSessionLogs
+    fileName, onFileLoaded, sessionId, disableBpmInputs = false, localSessionLogs,
+    isScoreLoaded = false,
 }: PlayerHeaderProps) {
     const t = useTranslations('PlayerHeader');
 
@@ -179,7 +183,7 @@ export function PlayerHeader({
         metronomeBpm, setMetronomeBpm,
         isPreviewMode, isRoutine, isFree,
         showBpmInputs, showMetronome, bpmSuggested,
-        isMetronomePlaying, handleToggleMetronome, currentBeat, beatsPerMeasure,
+        metronome, nudgeMetronomeBpm, resetMetronomeTempo,
         handleNext, handlePrev, handleCloseClick, handleSave, handleSaveToLibrary,
     } = usePlayerHeader({
         mode, exercise, routineTargetBpm, routineTargetDuration,
@@ -188,6 +192,7 @@ export function PlayerHeader({
     });
 
     const shouldShowMetronome = showMetronome || isPdf || !hasFile;
+    const { isMetronomePlaying, handleToggleMetronome } = metronome;
 
     return (
         <>
@@ -254,12 +259,13 @@ export function PlayerHeader({
                                             )}
                                         </button>
                                     </div>
-                                    <div className={cx(styles.beatDots, isMetronomePlaying && styles.beatDotsActive)} aria-hidden="true">
-                                        {Array.from({ length: beatsPerMeasure }).map((_, i) => (
-                                            <span key={i}
-                                                className={cx(styles.beatDot, i === 0 && styles.beatDotDownbeat, i === currentBeat && styles.beatDotOn)} />
-                                        ))}
-                                    </div>
+                                    <MetronomeControls
+                                        metronome={metronome}
+                                        onNudgeBpm={nudgeMetronomeBpm}
+                                        onResetTempo={resetMetronomeTempo}
+                                        playbackKeysEnabled={!isScoreLoaded}
+                                        shortcutsEnabled={!showEndModal}
+                                    />
                                 </div>
                             </div>
                         )}

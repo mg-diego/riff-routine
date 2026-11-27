@@ -261,36 +261,3 @@
 .pauseMetronomeButton:hover {
   opacity: 0.85;
 }
-
-/* Metronome beat indicator: one dot per beat, lit in sync with the click */
-.beatDots {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  opacity: 0.35;
-  transition: opacity 0.2s;
-}
-
-.beatDotsActive {
-  opacity: 1;
-}
-
-.beatDot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--surface3);
-  border: 1px solid var(--line);
-  transition: background 0.06s, transform 0.06s;
-}
-
-.beatDotDownbeat {
-  width: 12px;
-  height: 12px;
-}
-
-.beatDotOn {
-  background: var(--gold);
-  border-color: var(--gold);
-  transform: scale(1.25);
-}

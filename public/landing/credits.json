@@ -1,5 +1,27 @@
 [
   {
+    "file": "public/landing/gibson-les-paul-classic-red.jpg",
+    "media": "image",
+    "ref": "commons:155101953",
+    "title": "Gibson Les Paul Classic -- 2024 -- 0429",
+    "creator": "Anil Öztas",
+    "creatorUrl": "https://commons.wikimedia.org/wiki/User:A._%C3%96ztas",
+    "date": "2024-11-11",
+    "license": "CC BY 4.0",
+    "licenseCode": "by",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "creditRequired": true,
+    "page": "https://commons.wikimedia.org/wiki/File:Gibson_Les_Paul_Classic_--_2024_--_0429.jpg",
+    "via": "Wikimedia Commons",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Gibson_Les_Paul_Classic_--_2024_--_0429.jpg/1920px-Gibson_Les_Paul_Classic_--_2024_--_0429.jpg",
+    "width": 1920,
+    "height": 2879,
+    "bytes": 716983,
+    "credit": "\"Gibson Les Paul Classic -- 2024 -- 0429\" by Anil Öztas, CC BY 4.0, via Wikimedia Commons",
+    "notes": [],
+    "saved": "2026-11-27T15:36:00.000Z"
+  },
+  {
     "file": "public/landing/close-up-of-an-acoustic-guitar-being.jpg",
     "media": "image",
     "ref": "commons:93045510",
@@ -66,29 +88,5 @@
     "credit": "\"Charvel San Dimas KOA - Floyd Rose closeup (2019-11-17 14.17.51 by Nenad Stojkovic)\" by Nenad Stojkovic, CC BY 2.0, via Wikimedia Commons",
     "notes": [],
     "saved": "2026-10-23T20:17:06.509Z"
-  },
-  {
-    "file": "public/landing/metronome-nikko.jpg",
-    "media": "image",
-    "ref": "commons:5116992",
-    "title": "Metronome Nikko",
-    "creator": "Vincent Quach ( Invincible )",
-    "creatorUrl": null,
-    "date": "2008-11-01",
-    "license": "CC BY-SA 3.0",
-    "licenseCode": "by-sa",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-    "creditRequired": true,
-    "page": "https://commons.wikimedia.org/wiki/File:Metronome_Nikko.jpg",
-    "via": "Wikimedia Commons",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/5/5f/Metronome_Nikko.jpg",
-    "width": 1735,
-    "height": 2592,
-    "bytes": 1720129,
-    "credit": "\"Metronome Nikko\" by Vincent Quach ( Invincible ), CC BY-SA 3.0, via Wikimedia Commons",
-    "notes": [
-      "Share-alike: an altered version (recoloured, combined with other pictures) must be shared under the same licence."
-    ],
-    "saved": "2026-10-23T20:17:06.919Z"
   }
 ]

@@ -215,6 +215,7 @@ export default function GuitarPlayer() {
                         sessionId={sessionId}
                         disableBpmInputs={isBpmDisabled}
                         localSessionLogs={localSessionLogs}
+                        isScoreLoaded={isLoaded}
                         onSaveExerciseLog={async (bpmCurrent, bpmGoal, secs = 0) => {
                             if (mode === 'routine' && activeExercise) {
                                 setLocalSessionLogs(prev => {

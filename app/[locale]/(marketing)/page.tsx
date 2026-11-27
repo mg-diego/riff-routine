@@ -90,7 +90,7 @@ export default function LandingPage() {
               </div>
             </div>
             <div className={styles.heroPhoto}>
-              <Image src="/landing/metronome-nikko.jpg" alt={t('hero.photoAlt')} fill priority sizes="(max-width: 760px) 100vw, 30vw" className={styles.drift} />
+              <Image src="/landing/gibson-les-paul-classic-red.jpg" alt={t('hero.photoAlt')} fill priority sizes="(max-width: 760px) 100vw, 30vw" className={styles.drift} />
             </div>
           </div>
         </section>

@@ -14,7 +14,7 @@
       "sub": "RiffRoutine es una sala de ensayo para guitarristas en tu navegador: tus tablaturas, un metrónomo, rutinas cronometradas y los BPM que alcanzas, sesión tras sesión. Empezar es gratis.",
       "cta": "Empieza gratis",
       "secondary": "Ver la app",
-      "photoAlt": "Un metrónomo de cuerda con su escala de tempos"
+      "photoAlt": "Cuerpo de una guitarra eléctrica Gibson Les Paul roja con dos pastillas humbucker"
     },
     "showcase": {
       "heading": "Cuatro pantallas que usarás cada día",
@@ -882,6 +882,27 @@
     "previewMode": {
       "message": "Estás en modo previsualización.",
       "button": "Añadir a mi biblioteca"
+    },
+    "metronome": {
+      "settings": "Ajustes del metrónomo",
+      "timeSignature": "Compás",
+      "subdivision": "Subdivisión",
+      "sub": {
+        "quarter": "Negras",
+        "eighth": "Corcheas",
+        "triplet": "Tresillos",
+        "sixteenth": "Semicorch."
+      },
+      "speed": "Velocidad",
+      "speedHint": "Toca el clic más lento sin cambiar tu BPM.",
+      "countIn": "Compás de entrada",
+      "countInHint": "Un compás con otro sonido antes de empezar.",
+      "countInActive": "Entrada",
+      "shortcuts": "Atajos",
+      "keyToggle": "Iniciar / parar",
+      "keyBpm1": "±1 BPM",
+      "keyBpm5": "±5 BPM",
+      "keyReset": "Velocidad 100% y BPM sugerido"
     }
   },
   "ScalesPanel": {
