@@ -14,11 +14,13 @@
 }
 
 .performanceInTitle {
-  font-family: var(--font-display), sans-serif;
-  font-size: 3rem;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.5rem;
   color: var(--text);
   margin: 0 0 0.5rem 0;
-  line-height: 1;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .label {
@@ -37,14 +39,14 @@
 }
 
 .addLogButton {
-  background: var(--gold);
+  background: var(--primary);
   border: none;
-  color: #111;
+  color: var(--on-primary);
   padding: 0.6rem 1rem;
-  border-radius: 8px;
+  border-radius: 999px;
   cursor: pointer;
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 600;
   font-family: var(--font-body), sans-serif;
   transition: all 0.2s;
   display: flex;
@@ -53,7 +55,7 @@
 }
 
 .addLogButton:hover {
-  background: var(--gold-dark);
+  background: var(--primary-hover);
 }
 
 .importHistoryButton {
@@ -152,11 +154,11 @@
 .savingButton {
   flex: 1;
   padding: 0.8rem;
-  background: var(--gold);
+  background: var(--primary);
   border: none;
-  color: #111;
-  border-radius: 8px;
-  font-weight: 700;
+  color: var(--on-primary);
+  border-radius: 999px;
+  font-weight: 600;
 }
 
 .statsRow {
@@ -172,7 +174,7 @@
   padding: 0.6rem 1.2rem;
   border-radius: 8px;
   font-family: var(--font-body), sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
   display: flex;
@@ -242,15 +244,13 @@
 .goalProgressLabel {
   font-size: 0.75rem;
   color: var(--muted);
-  text-transform: uppercase;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  font-weight: 600;
 }
 
 .bpmFormatLabel {
   color: var(--gold);
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .row {
@@ -262,10 +262,13 @@
 
 .text {
   color: var(--text);
-  font-size: 2.5rem;
+  font-size: 1.75rem;
   margin: 0;
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-body), sans-serif;
   line-height: 1;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 .box {
@@ -278,7 +281,7 @@
 
 .goalProgressBoxInner {
   height: 100%;
-  background: linear-gradient(90deg, var(--gold-dark), var(--gold));
+  background: var(--gold);
   border-radius: 10px;
   transition: width 1s ease-out;
 }
@@ -292,10 +295,13 @@
 
 .totalSessionsText {
   color: var(--text);
-  font-size: 2.5rem;
+  font-size: 1.75rem;
   margin: 0.2rem 0 0;
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-body), sans-serif;
   line-height: 1;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 .targetBpmBox {
@@ -328,13 +334,11 @@
   border-bottom: 1px solid rgba(255,255,255,0.1);
   color: var(--muted);
   font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .actionsTh {
   padding: 1.2rem 1.5rem;
-  font-weight: 700;
+  font-weight: 600;
   text-align: right;
 }
 
@@ -440,7 +444,7 @@
 .bpmUsedTd {
   padding: 1rem 1.5rem;
   color: var(--gold);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1.1rem;
 }
 
@@ -487,16 +491,17 @@
   padding: 2.5rem;
   width: 100%;
   max-width: 400px;
-  box-shadow: 0 20px 40px rgba(0,0,0,0.8);
   font-family: var(--font-body), sans-serif;
 }
 
 .titleHeading {
-  font-family: var(--font-display), sans-serif;
-  font-size: 2.5rem;
-  color: var(--gold);
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.5rem;
+  color: var(--text);
   margin: 0 0 0.5rem 0;
-  line-height: 1;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .subtitleText {
@@ -515,10 +520,8 @@
   display: block;
   font-size: 0.75rem;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   margin-bottom: 0.5rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .dateTimeStackInput {
@@ -546,7 +549,7 @@
   border-radius: 8px;
   outline: none;
   font-family: var(--font-body), sans-serif;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .cancelRow2 {
@@ -573,19 +576,28 @@
 
 .savingButton2 {
   flex: 1;
-  background: var(--gold);
+  background: var(--primary);
   border: none;
-  color: #111;
+  color: var(--on-primary);
   padding: 0.8rem;
-  border-radius: 8px;
-  font-weight: 700;
+  border-radius: 999px;
+  font-weight: 600;
   transition: all 0.2s;
 }
 
 .savingButton2:hover {
-  background: var(--gold-dark);
+  background: var(--primary-hover);
 }
 
 .minTr:hover {
   background: rgba(255,255,255,0.02);
+}
+
+/* One colour in the title: the name is not styled apart */
+.performanceInTitle > span {
+  color: inherit;
+}
+
+.backBlock {
+  color: var(--faint);
 }

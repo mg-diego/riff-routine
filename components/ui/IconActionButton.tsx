@@ -11,7 +11,7 @@ interface IconActionButtonProps {
   children: ReactNode; // svg paths
 }
 
-// Square 42px icon button used in exercise/routine rows; the variant sets the hover accent color
+// Quiet 32px icon button used in exercise/routine rows; the variant sets the hover color
 export function IconActionButton({ variant, title, onClick, children }: IconActionButtonProps) {
   return (
     <button onClick={onClick} className={cx(styles.button, styles[variant])} title={title}>

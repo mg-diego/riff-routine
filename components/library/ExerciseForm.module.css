@@ -48,7 +48,7 @@
 
 .difficultyLevelLabel {
   margin-left: 0.6rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .row {
@@ -62,7 +62,7 @@
   padding: 0.6rem 0;
   border-radius: 6px;
   border: none;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1rem;
   font-family: var(--font-body), sans-serif;
   transition: all 0.15s;

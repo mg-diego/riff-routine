@@ -1,381 +1,515 @@
 "use client";
 
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
-import styles from './page.module.css';
 import { cx } from '@/lib/cx';
+import credits from '@/public/landing/credits.json';
+import {
+  SAMPLE_EXERCISES, SAMPLE_ROUTINE, ROUTINE_MINUTES, SAMPLE_TAB,
+  HEATMAP, HEATMAP_ACTIVE_DAYS, HEATMAP_MINUTES, HEATMAP_STREAK,
+  SUBDIVISIONS, Subdivision, metronomeFor,
+} from './landingData';
+import styles from './page.module.css';
+
+// Every chapter is one flat field; the fixed header takes the tone of the chapter under it
+type Tone = 'dark' | 'light' | 'gold';
+
+const CONTACT_EMAIL = 'hello@riffroutine.com';
+const SHOWCASE = ['library', 'routine', 'player', 'year'] as const;
+type ShowcaseKey = (typeof SHOWCASE)[number];
 
 export default function LandingPage() {
   const t = useTranslations('LandingPage');
+  const pageRef = useRef<HTMLDivElement>(null);
+  const [headerTone, setHeaderTone] = useState<Tone>('dark');
 
   useEffect(() => {
-    const dot = document.getElementById('cursorDot');
-    const ring = document.getElementById('cursorRing');
-    let mx = 0, my = 0, rx = 0, ry = 0;
-    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
-    function animCursor() {
-      rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
-      if (dot) { dot.style.left = mx + 'px'; dot.style.top = my + 'px'; }
-      if (ring) { ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; }
-      requestAnimationFrame(animCursor);
-    }
-    animCursor();
+    const page = pageRef.current;
+    if (!page) return;
 
-    const nav = document.getElementById('nav');
-    window.addEventListener('scroll', () => {
-      nav?.classList.toggle(styles.scrolled, window.scrollY > 60);
-    });
+    // Entrances: content is visible without script; with it, parts rise in as their section arrives
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce) page.dataset.motion = 'on';
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add(styles.in); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.15 });
+    page.querySelectorAll(`.${styles.reveal}`).forEach(el => io.observe(el));
 
-    const reveals = document.querySelectorAll(`.${styles.reveal}`);
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add(styles.visible); io.unobserve(e.target); } });
-    }, { threshold: 0.12 });
-    reveals.forEach((el: Element) => io.observe(el));
-
-    function animCounter(el: HTMLElement) {
-      const target = parseInt(el.dataset.target || '0');
-      const duration = 1800;
-      const start = performance.now();
-      function update(now: number) {
-        const pct = Math.min((now - start) / duration, 1);
-        const eased = 1 - Math.pow(1 - pct, 3);
-        el.textContent = Math.round(eased * target).toLocaleString('es-ES');
-        if (pct < 1) requestAnimationFrame(update);
-      }
-      requestAnimationFrame(update);
-    }
-    const counterObs = new IntersectionObserver((entries) => {
-      entries.forEach(e => { if (e.isIntersecting) { animCounter(e.target as HTMLElement); counterObs.unobserve(e.target); } });
-    }, { threshold: 0.5 });
-    document.querySelectorAll('[data-target]').forEach(el => counterObs.observe(el));
-
-    const hm = document.getElementById('heatmapMock');
-    if (hm) {
-      for (let i = 0; i < 84; i++) {
-        const cell = document.createElement('div');
-        const rand = Math.random();
-        const opacity = rand < 0.35 ? 0.04 : rand < 0.6 ? 0.2 : rand < 0.8 ? 0.5 : rand < 0.93 ? 0.8 : 1;
-        cell.style.cssText = `height:10px;border-radius:2px;background:rgba(220,185,138,${opacity});`;
-        hm.appendChild(cell);
-      }
-    }
+    // Header tone: the chapter whose field sits under the header's bottom edge
+    const chapters = Array.from(page.querySelectorAll<HTMLElement>('main [data-tone], footer[data-tone]'));
+    const onScroll = () => {
+      const y = 64; // the header's bottom edge
+      const under = chapters.find(c => { const r = c.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+      if (under) setHeaderTone(under.dataset.tone as Tone);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { io.disconnect(); window.removeEventListener('scroll', onScroll); };
   }, []);
 
   return (
-    <>
-      <div className={styles.page}>
-        <div className={styles.cursor} id="cursor">
-          <div className={styles['cursor-ring']} id="cursorRing"></div>
-          <div className={styles['cursor-dot']} id="cursorDot"></div>
-        </div>
+    <div className={styles.page} ref={pageRef} id="top">
 
-        <nav id="nav">
-          <Link href="/" className={cx(styles.logo, styles.row)}>
-            <img src="/favicon.ico" alt="RiffRoutine" className={styles.image} />
-            Riff<span>Routine</span>
-          </Link>
-          <ul>
-            <li><a href="#features">{t('nav.features')}</a></li>
-            <li><a href="#how">{t('nav.how')}</a></li>
-            <li><a href="#testimonios">{t('nav.community')}</a></li>
-            <li><Link href="/login">{t('nav.login')}</Link></li>
-            <li><Link href="/login" className={styles['nav-cta']}>{t('nav.startFree')}</Link></li>
-            <li><LanguageSwitcher /></li>
-          </ul>
+      {/* ── Header: wordmark, a few links, one action ── */}
+      <header className={styles.header} data-tone={headerTone}>
+        <Link href="/" className={styles.wordmark} aria-label="RiffRoutine">
+          <img src="/favicon.ico" alt="" className={styles.logo} />
+          <span className={styles.wordmarkText}>Riff<span>Routine</span></span>
+        </Link>
+        <nav className={styles.nav} aria-label="Main">
+          <a href="#app">{t('nav.app')}</a>
+          <a href="#tempo">{t('nav.tempo')}</a>
+          <a href="#pricing">{t('nav.pricing')}</a>
+          <a href="#faq">{t('nav.faq')}</a>
         </nav>
-
-        <section className={styles.hero}>
-          <div className={styles['hero-bg-lines']}></div>
-          <p className={styles['hero-eyebrow']}>{t('hero.eyebrow')}</p>
-          <h1>{t('hero.title1')}<br /><em>{t('hero.title_em')}</em><br />{t('hero.title2')}</h1>
-          <p className={styles['hero-sub']}>{t('hero.sub')}</p>
-          <div className={styles['hero-actions']}>
-            <Link href="/login" className={styles['btn-primary']}>{t('hero.startBtn')}</Link>
-            <a href="#features" className={styles['btn-ghost']}>{t('hero.howBtn')}</a>
-          </div>
-          <div className={styles['hero-scroll-hint']}>
-            <div className={styles['scroll-line']}></div>
-            <span>{t('hero.scroll')}</span>
-          </div>
-        </section>
-
-        <div className={styles['ticker-wrap']}>
-          <div className={styles.ticker}>
-            <span className={styles['ticker-item']}>{t('ticker.tabPlayer')}<span className={styles['ticker-dot']}></span></span>
-            <span className={styles['ticker-item']}>{t('ticker.bpmControl')}<span className={styles['ticker-dot']}></span></span>
-            <span className={styles['ticker-item']}>{t('ticker.routines')}<span className={styles['ticker-dot']}></span></span>
-            <span className={styles['ticker-item']}>{t('ticker.stats')}<span className={styles['ticker-dot']}></span></span>
-            <span className={styles['ticker-item']}>{t('ticker.streak')}<span className={styles['ticker-dot']}></span></span>
-            <span className={styles['ticker-item']}>{t('ticker.heatmap')}<span className={styles['ticker-dot']}></span></span>
-            <span className={styles['ticker-item']}>{t('ticker.metronome')}<span className={styles['ticker-dot']}></span></span>
-            <span className={styles['ticker-item']}>{t('ticker.loop')}<span className={styles['ticker-dot']}></span></span>
-            
-            <span className={styles['ticker-item']}>{t('ticker.tabPlayer')}<span className={styles['ticker-dot']}></span></span>
-            <span className={styles['ticker-item']}>{t('ticker.bpmControl')}<span className={styles['ticker-dot']}></span></span>
-            <span className={styles['ticker-item']}>{t('ticker.routines')}<span className={styles['ticker-dot']}></span></span>
-            <span className={styles['ticker-item']}>{t('ticker.stats')}<span className={styles['ticker-dot']}></span></span>
-            <span className={styles['ticker-item']}>{t('ticker.streak')}<span className={styles['ticker-dot']}></span></span>
-            <span className={styles['ticker-item']}>{t('ticker.heatmap')}<span className={styles['ticker-dot']}></span></span>
-            <span className={styles['ticker-item']}>{t('ticker.metronome')}<span className={styles['ticker-dot']}></span></span>
-            <span className={styles['ticker-item']}>{t('ticker.loop')}<span className={styles['ticker-dot']}></span></span>
-          </div>
+        <div className={styles.headerActions}>
+          <LanguageSwitcher />
+          <Link href="/login" className={styles.loginLink}>{t('nav.login')}</Link>
+          <Link href="/login" className={cx(styles.button, styles.buttonSmall)}>{t('nav.start')}</Link>
         </div>
+      </header>
 
-        {/*
-        <div className="stats-bar reveal">
-          <div className="stat-item">
-            <div className="stat-value" data-target="12400">0</div>
-            <div className="stat-label">{t('stats.sessions')}</div>
+      <main>
+        {/* ── 1. Hero: one dark field, a two-ink statement ── */}
+        <section className={cx(styles.chapter, styles.hero)} data-tone="dark">
+          <h1 className={styles.heroTitle}>
+            <span className={styles.heroLine1}>{t('hero.line1')}</span>
+            <span className={styles.heroLine2}>{t('hero.line2')}</span>
+          </h1>
+          <div className={styles.heroFoot}>
+            <div className={styles.heroCopy}>
+              <p className={styles.heroSub}>{t('hero.sub')}</p>
+              <div className={styles.actions}>
+                <Link href="/login" className={styles.button}>{t('hero.cta')}</Link>
+                <a href="#app" className={styles.textLink}>{t('hero.secondary')}</a>
+              </div>
+            </div>
+            <div className={styles.heroPhoto}>
+              <Image src="/landing/metronome-nikko.jpg" alt={t('hero.photoAlt')} fill priority sizes="(max-width: 760px) 100vw, 30vw" className={styles.drift} />
+            </div>
           </div>
-          <div className="stat-item">
-            <div className="stat-value" data-target="8300">0</div>
-            <div className="stat-label">{t('stats.hours')}</div>
+        </section>
+
+        <Showcase />
+        <Tempo />
+        <HowItWorks />
+
+        {/* ── 5. Plain numbers: three stepped tiles ── */}
+        <section className={cx(styles.chapter, styles.stats)} data-tone="light">
+          <div className={cx(styles.statTile, styles.statTall, styles.reveal)}>
+            <p className={styles.statFigure}>{t('stats.f1')}</p>
+            <p className={styles.statCaption}>{t('stats.c1')}</p>
           </div>
-          <div className="stat-item">
-            <div className="stat-value" data-target="94">0</div>
-            <div className="stat-label">{t('stats.improve')}</div>
+          <h2 className={cx(styles.statsHeading, styles.reveal)}>{t('stats.heading')}</h2>
+          <div className={cx(styles.statTile, styles.statInk, styles.reveal)}>
+            <p className={styles.statFigure}>{t('stats.f2')}</p>
+            <p className={styles.statCaption}>{t('stats.c2')}</p>
           </div>
-          <div className="stat-item">
-            <div className="stat-value" data-target="3100">0</div>
-            <div className="stat-label">{t('stats.active')}</div>
+          <div className={cx(styles.statTile, styles.statMid, styles.reveal)}>
+            <p className={styles.statFigure}>{t('stats.f3')}</p>
+            <p className={styles.statCaption}>{t('stats.c3')}</p>
           </div>
+        </section>
+
+        {/* ── 6. Pricing: the ticket ── */}
+        <section className={cx(styles.chapter, styles.pricing)} data-tone="dark" id="pricing">
+          <h2 className={cx(styles.chapterHeading, styles.reveal)}>{t('pricing.heading')}</h2>
+          <div className={cx(styles.ticket, styles.reveal)}>
+            <div className={styles.ticketMain}>
+              <p className={styles.ticketTitle}>{t('pricing.ticketTitle')}</p>
+              <ul className={styles.ticketLines}>
+                <li>{t('pricing.l1')}</li>
+                <li>{t('pricing.l2')}</li>
+                <li>{t('pricing.l3')}</li>
+                <li>{t('pricing.l4')}</li>
+              </ul>
+            </div>
+            <div className={styles.ticketStub}>
+              <p className={styles.ticketPrice}>{t('pricing.price')}</p>
+              <p className={styles.ticketPriceSub}>{t('pricing.priceSub')}</p>
+              <Link href="/login" className={styles.ticketButton}>{t('pricing.cta')}</Link>
+            </div>
+            <span className={cx(styles.notch, styles.notchTop)} aria-hidden="true" />
+            <span className={cx(styles.notch, styles.notchBottom)} aria-hidden="true" />
+          </div>
+          <p className={cx(styles.pricingNote, styles.reveal)}>{t('pricing.note')}</p>
+        </section>
+
+        {/* ── 7. Questions ── */}
+        <section className={cx(styles.chapter, styles.faq)} data-tone="light" id="faq">
+          <div className={styles.faqAside}>
+            <h2 className={styles.chapterHeading}>{t('faq.heading')}</h2>
+            <div className={styles.faqPhoto}>
+              <Image src="/landing/close-up-of-an-acoustic-guitar-being.jpg" alt={t('photos.acoustic')} fill sizes="(max-width: 760px) 100vw, 30vw" />
+            </div>
+          </div>
+          <div className={styles.faqList}>
+            {[1, 2, 3, 4, 5, 6].map(n => (
+              <details key={n} name="faq" className={cx(styles.faqItem, styles.reveal)} open={n === 1}>
+                <summary>
+                  {t(`faq.q${n}`)}
+                  <span className={styles.plus} aria-hidden="true" />
+                </summary>
+                <p>{t(`faq.a${n}`)}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* ── 8. The action tile ── */}
+        <section className={cx(styles.chapter, styles.cta)} data-tone="dark">
+          <div className={styles.ctaFlank}>
+            <Image src="/landing/a-close-view-of-a-vintage-guitar.jpg" alt={t('cta.photoAlt')} fill sizes="20vw" />
+          </div>
+          <div className={cx(styles.ctaTile, styles.reveal)}>
+            <h2 className={styles.ctaHeading}>{t('cta.heading')}</h2>
+            <p className={styles.ctaText}>{t('cta.text')}</p>
+            <Link href="/login" className={cx(styles.button, styles.buttonInk)}>{t('cta.btn')}</Link>
+          </div>
+          <div className={cx(styles.ctaFlank, styles.ctaFlankColour)} aria-hidden="true" />
+        </section>
+      </main>
+
+      {/* ── 9. Footer: the contact is the headline ── */}
+      <footer className={cx(styles.chapter, styles.footer)} data-tone="gold">
+        <div className={styles.footerTop}>
+          <p>{t('footer.note1')}<br />{t('footer.note2')}</p>
+          <div className={styles.footerPhoto}>
+            <Image src="/landing/charvel-san-dimas-koa-floyd-rose-closeup.jpg" alt={t('photos.bridge')} fill sizes="(max-width: 760px) 100vw, 34vw" />
+          </div>
+          <a href="#top" className={styles.footerTopLink}>{t('footer.top')}</a>
         </div>
-        */}
-
-        <section className={styles.features} id="features">
-          <div className={`${styles['features-header']} ${styles.reveal}`}>
-            <span className={styles['section-label']}>{t('features.label')}</span>
-            <h2 className={styles['section-title']}>{t('features.title1')}<br />{t('features.title2')} <em>{t('features.title_em')}</em></h2>
-          </div>
-
-          <div className={styles['features-grid']}>
-            <div className={`${styles['feature-card']} ${styles.large} ${styles.reveal}`}>
-              <div>
-                <div className={cx(styles['feature-icon'], styles.box)}>🎸</div>
-                <h3>{t('features.card1.title')}</h3>
-                <p>{t('features.card1.desc')}</p>
-                <div className={styles.tag1Row}>
-                  <span className={styles['mock-tag']}>{t('features.card1.tag1')}</span>
-                  <span className={styles['mock-tag']}>{t('features.card1.tag2')}</span>
-                  <span className={cx(styles['mock-tag'], styles.label)}>× 0.75</span>
-                  <span className={cx(styles['mock-tag'], styles.tag3Label)}>{t('features.card1.tag3')}</span>
-                </div>
-              </div>
-              <div className={styles['mock-player']}>
-                <div className={styles.mockModeRow}>
-                  <span className={styles.mockModeLabel}>{t('features.card1.mockMode')}</span>
-                  <span className={styles.mockLiveLabel}>{t('features.card1.mockLive')}</span>
-                </div>
-                <div className={styles.block}>Eruption — Van Halen</div>
-                <div className={styles['mock-bar']}><div className={styles['mock-bar-fill']}></div></div>
-                <div className={styles.mockBpmCurrentRow}>
-                  <div>
-                    <div className={styles.mockBpmCurrent}>{t('features.card1.mockBpmCurrent')}</div>
-                    <div className={styles['mock-bpm']}>132</div>
-                  </div>
-                  <div className={styles.mockTarget}>
-                    <div className={styles.mockBpmCurrent}>{t('features.card1.mockTarget')}</div>
-                    <div className={styles.mockTargetBlock}>160</div>
-                  </div>
-                  <div className={styles.mockPlayRow}>
-                    <div className={styles.mockPlayBox}>{t('features.card1.mockPlay')}</div>
-                    <div className={styles.mockPlayRowBox}>⏹</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className={`${styles['feature-card']} ${styles.reveal}`}>
-              <div className={cx(styles['feature-icon'], styles.revealBox)}>📋</div>
-              <h3>{t('features.card2.title')}</h3>
-              <p>{t('features.card2.desc')}</p>
-              <div className={styles['mock-routine']}>
-                <div className={styles['mock-routine-item']}>
-                  <div className={cx(styles['mock-dot'], styles.box4)}></div>
-                  {t('features.card2.mockEx1')}
-                  <span>{t('features.card2.mockEx1Time')}</span>
-                </div>
-                <div className={cx(styles['mock-routine-item'], styles.mockEx2Box)}>
-                  <div className={cx(styles['mock-dot'], styles.mockEx2BoxInner)}></div>
-                  {t('features.card2.mockEx2')}
-                  <span className={styles.mockEx2StatusLabel}>{t('features.card2.mockEx2Status')}</span>
-                </div>
-                <div className={styles['mock-routine-item']}>
-                  <div className={cx(styles['mock-dot'], styles.box6)}></div>
-                  {t('features.card2.mockEx3')}
-                  <span>{t('features.card2.mockEx3Time')}</span>
-                </div>
-              </div>
-            </div>
-
-            <div className={`${styles['feature-card']} ${styles.reveal}`}>
-              <div className={cx(styles['feature-icon'], styles.box7)}>📈</div>
-              <h3>{t('features.card3.title')}</h3>
-              <p>{t('features.card3.desc')}</p>
-              <div className={styles['mock-chart']} id="mockChart">
-                <div className={cx(styles['mock-bar-chart'], styles.revealBlock)}></div>
-                <div className={cx(styles['mock-bar-chart'], styles.block4)}></div>
-                <div className={cx(styles['mock-bar-chart'], styles.block5)}></div>
-                <div className={cx(styles['mock-bar-chart'], styles.block6)}></div>
-                <div className={cx(styles['mock-bar-chart'], styles.block7)}></div>
-                <div className={cx(`${styles['mock-bar-chart']} ${styles.hi}`, styles.block8)}></div>
-                <div className={cx(`${styles['mock-bar-chart']} ${styles.hi}`, styles.block9)}></div>
-                <div className={cx(`${styles['mock-bar-chart']} ${styles.hi}`, styles.block10)}></div>
-              </div>
-              <div className={styles.mockSession1SessionRow}>
-                <div>
-                  <div className={styles.mockSession1Session}>{t('features.card3.mockSession1')}</div>
-                  <div className={styles.mockSession1RowBlock}>84 BPM</div>
-                </div>
-                <div className={styles.mockTarget}>
-                  <div className={styles.mockSession1Session}>{t('features.card3.mockToday')}</div>
-                  <div className={styles.block12}>138 BPM</div>
-                </div>
-              </div>
-            </div>
-
-            <div className={cx(`${styles['feature-card']} ${styles.reveal}`, styles.title)}>
-              <div className={styles.titleGrid}>
-                <div>
-                  <div className={cx(styles['feature-icon'], styles.titleGridBox)}>🔥</div>
-                  <h3>{t('features.card4.title')}</h3>
-                  <p>{t('features.card4.desc')}</p>
-                </div>
-                <div>
-                  <div className={styles.grid} id="heatmapMock"></div>
-                  <div className={styles.mockStreakRow}>
-                    <div className={styles.mockStreakBox}>
-                      <div className={styles.mockStreak}>{t('features.card4.mockStreak')}</div>
-                      <div className={styles.mockStreakVal}>{t('features.card4.mockStreakVal')}</div>
-                    </div>
-                    <div className={styles.mockWeekBox}>
-                      <div className={styles.mockWeek}>{t('features.card4.mockWeek')}</div>
-                      <div className={styles.mockWeekVal}>{t('features.card4.mockWeekVal')}</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className={styles.how} id="how">
-          <div className={styles['how-inner']}>
-            <div className={`${styles['how-header']} ${styles.reveal}`}>
-              <span className={styles['section-label']}>{t('how.label')}</span>
-              <h2 className={styles['section-title']}>{t('how.title1')}<br /><em>{t('how.title_em')}</em></h2>
-            </div>
-            <div className={styles.steps}>
-              <div className={`${styles.step} ${styles.reveal}`}>
-                <div className={styles['step-num']}>01</div>
-                <h4>{t('how.step1Title')}</h4>
-                <p>{t('how.step1Desc')}</p>
-              </div>
-              <div className={cx(`${styles.step} ${styles.reveal}`, styles.step2Title)}>
-                <div className={styles['step-num']}>02</div>
-                <h4>{t('how.step2Title')}</h4>
-                <p>{t('how.step2Desc')}</p>
-              </div>
-              <div className={cx(`${styles.step} ${styles.reveal}`, styles.step3Title)}>
-                <div className={styles['step-num']}>03</div>
-                <h4>{t('how.step3Title')}</h4>
-                <p>{t('how.step3Desc')}</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/*
-        <section className="proof" id="testimonios">
-          <div className="proof-header reveal">
-            <span className="section-label">{t('testimonials.label')}</span>
-            <h2 className="section-title">{t('testimonials.title1')}<br /><em>{t('testimonials.title_em')}</em></h2>
-          </div>
-          <div className="testimonials">
-            <div className="testimonial reveal">
-              <div className="stars">★★★★★</div>
-              <p className="testimonial-text">{t('testimonials.t1Text')}</p>
-              <div className="testimonial-author">
-                <div className="author-avatar">JM</div>
-                <div>
-                  <div className="author-name">{t('testimonials.t1Author')}</div>
-                  <div className="author-role">{t('testimonials.t1Role')}</div>
-                </div>
-              </div>
-            </div>
-            <div className="testimonial reveal" style={{ transitionDelay: "0.1s" }}>
-              <div className="stars">★★★★★</div>
-              <p className="testimonial-text">{t('testimonials.t2Text')}</p>
-              <div className="testimonial-author">
-                <div className="author-avatar">SL</div>
-                <div>
-                  <div className="author-name">{t('testimonials.t2Author')}</div>
-                  <div className="author-role">{t('testimonials.t2Role')}</div>
-                </div>
-              </div>
-            </div>
-            <div className="testimonial reveal" style={{ transitionDelay: "0.2s" }}>
-              <div className="stars">★★★★★</div>
-              <p className="testimonial-text">{t('testimonials.t3Text')}</p>
-              <div className="testimonial-author">
-                <div className="author-avatar">AK</div>
-                <div>
-                  <div className="author-name">{t('testimonials.t3Author')}</div>
-                  <div className="author-role">{t('testimonials.t3Role')}</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-        */}
-
-        <section
-          className={cx(styles['cta-section'], styles.labelSection)}
-        >
-          <div className={styles.labelStack}>
-            <span className={cx(styles['section-label'], styles.labelLabel)}>
-              {t('cta.label')}
-            </span>
-
-            <h2 className={cx(`${styles['section-title']} ${styles.reveal}`, styles.title1Heading)}>
-              {t('cta.title1')}<br />
-              {t('cta.title2')}<br />
-              <em>{t('cta.title_em')}</em>
-            </h2>
-
-            <p className={cx(styles.reveal, styles.descText)}>
-              {t('cta.desc')}
-            </p>
-          </div>
-
-          <div className={cx(styles.reveal, styles.labelStack)}>
-            <Link
-              href="/login"
-              className={cx(styles['btn-primary'], styles.btnLink)}
-            >
-              {t('cta.btn')}
-            </Link>
-            <p className={cx(styles['cta-note'], styles.noteText)}>
-              {t('cta.note')}
-            </p>
-          </div>
-        </section>
-
-        <footer>
-          <Link href="#" className={cx(styles.logo, styles.pageRow)}>
-            <img src="/favicon.ico" alt="RiffRoutine" className={styles.image} />
-            Riff<span>Routine</span>
-          </Link>
-          <div className={styles['footer-links']}>
+        <div className={styles.footerContact}>
+          <p className={styles.footerContactLabel}>{t('footer.contactLabel')}</p>
+          <a href={`mailto:${CONTACT_EMAIL}`} className={styles.footerEmail}>
+            hello<wbr />@riffroutine.com
+          </a>
+        </div>
+        <div className={styles.footerMeta}>
+          <nav className={styles.footerLinks} aria-label="Legal">
             <Link href="/privacy">{t('footer.privacy')}</Link>
             <Link href="/terms">{t('footer.terms')}</Link>
             <Link href="/contact">{t('footer.contact')}</Link>
-          </div>
-          <p>{t('footer.copyright')}</p>
-        </footer>
+          </nav>
+          <p className={styles.credits}>
+            {t('footer.photos')}{' '}
+            {credits.map((c, i) => (
+              <span key={c.page}>
+                <a href={c.page} target="_blank" rel="noopener noreferrer">“{c.title}”</a> by {c.creator}, <a href={c.licenseUrl} target="_blank" rel="noopener noreferrer">{c.license}</a>
+                {i < credits.length - 1 ? '; ' : ', via Wikimedia Commons.'}
+              </span>
+            ))}
+          </p>
+          <p>{t('footer.copyright', { year: new Date().getFullYear() })}</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+// ── 2. Inside the app: pick a screen, see it at true size ──────────────────────
+function Showcase() {
+  const t = useTranslations('LandingPage');
+  const [active, setActive] = useState<ShowcaseKey>('library');
+
+  return (
+    <section className={cx(styles.chapter, styles.showcase)} data-tone="light" id="app">
+      <div className={styles.showcaseIndex}>
+        <h2 className={styles.showcaseHeading}>{t('showcase.heading')}</h2>
+        <div className={styles.indexList} role="tablist" aria-label={t('showcase.heading')}>
+          {SHOWCASE.map(key => (
+            <button
+              key={key}
+              role="tab"
+              aria-selected={active === key}
+              aria-controls="showcase-stage"
+              onClick={() => setActive(key)}
+              className={cx(styles.indexItem, active === key && styles.indexItemActive)}
+            >
+              {t(`showcase.${key}`)}
+            </button>
+          ))}
+        </div>
       </div>
-    </>
+      <div className={styles.stage} id="showcase-stage" role="tabpanel">
+        <div className={styles.sheet} key={active} data-ui>
+          {active === 'library' && <LibraryFragment />}
+          {active === 'routine' && <RoutineFragment />}
+          {active === 'player' && <PlayerFragment />}
+          {active === 'year' && <YearFragment />}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function LibraryFragment() {
+  const t = useTranslations('LandingPage.ui');
+  return (
+    <div className={styles.ui}>
+      <div className={styles.uiHead}>
+        <p className={styles.uiTitle}>{t('library')}</p>
+        <p className={styles.uiMeta}>{t('exercises', { count: SAMPLE_EXERCISES.length })}</p>
+      </div>
+      <div className={styles.uiList}>
+        {SAMPLE_EXERCISES.map(ex => (
+          <div key={ex.title} className={styles.uiRow}>
+            <div className={styles.uiRowMain}>
+              <p className={styles.uiRowTitle}>{ex.title}</p>
+              <p className={styles.uiRowMeta}>{t('level', { level: ex.level })} · {ex.techniques.join(' · ')}</p>
+            </div>
+            <div className={styles.uiBpm}>
+              <p className={styles.uiBpmFigures}>
+                <span><strong>{ex.current}</strong> {t('current')}</span>
+                <span>{t('goal')} <strong>{ex.goal}</strong></span>
+              </p>
+              <div className={styles.uiTrack}><div className={styles.uiFill} style={{ width: `${Math.min(100, (ex.current / ex.goal) * 100)}%` }} /></div>
+            </div>
+            <span className={styles.uiPlay}>{t('play')}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RoutineFragment() {
+  const t = useTranslations('LandingPage.ui');
+  return (
+    <div className={styles.ui}>
+      <div className={styles.uiHead}>
+        <p className={styles.uiTitle}>{t('routineName')}</p>
+        <p className={styles.uiMeta}>{t('routineMeta', { count: SAMPLE_ROUTINE.length, minutes: ROUTINE_MINUTES })}</p>
+      </div>
+      <ol className={styles.uiList}>
+        {SAMPLE_ROUTINE.map((row, i) => (
+          <li key={row.title} className={styles.uiRow}>
+            <span className={styles.uiIndex}>{i + 1}</span>
+            <div className={styles.uiRowMain}>
+              <p className={styles.uiRowTitle}>{row.title}</p>
+              <p className={styles.uiRowMeta}>{t('atBpm', { bpm: row.bpm })}</p>
+            </div>
+            <span className={styles.uiFigure}>{row.minutes} <small>{t('min')}</small></span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function PlayerFragment() {
+  const t = useTranslations('LandingPage.ui');
+  const strings = ['e', 'B', 'G', 'D', 'A', 'E'];
+  return (
+    <div className={styles.ui}>
+      <div className={styles.uiHead}>
+        <p className={styles.uiTitle}>{SAMPLE_EXERCISES[3].title}</p>
+        <span className={styles.uiPlay}>{t('savedProgress')}</span>
+      </div>
+      <div className={styles.uiPlayerBar}>
+        <div>
+          <p className={styles.uiLabel}>{t('metronome')}</p>
+          <p className={styles.uiBig}>122 <small>BPM</small></p>
+        </div>
+        <div>
+          <p className={styles.uiLabel}>{t('practising')}</p>
+          <p className={cx(styles.uiBig, styles.uiGold)}>4:12 <small>/ 10:00</small></p>
+        </div>
+      </div>
+      <div className={styles.uiTab} aria-hidden="true">
+        {SAMPLE_TAB.map((frets, s) => (
+          <div key={s} className={styles.uiTabString}>
+            <span className={styles.uiTabName}>{strings[s]}</span>
+            {frets.map((f, i) => <span key={i} className={cx(styles.uiTabCell, i === 4 && styles.uiTabNow)}>{f}</span>)}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function YearFragment() {
+  const t = useTranslations('LandingPage.ui');
+  const tone = (m: number) => (m === 0 ? 0 : m < 20 ? 1 : m < 35 ? 2 : m < 50 ? 3 : 4);
+  return (
+    <div className={styles.ui}>
+      <div className={styles.uiKpis}>
+        <div><p className={styles.uiLabel}>{t('totalTime')}</p><p className={styles.uiBig}>{Math.floor(HEATMAP_MINUTES / 60)} <small>{t('hours')}</small></p></div>
+        <div><p className={styles.uiLabel}>{t('activeDays')}</p><p className={styles.uiBig}>{HEATMAP_ACTIVE_DAYS} <small>{t('days')}</small></p></div>
+        <div><p className={styles.uiLabel}>{t('streak')}</p><p className={cx(styles.uiBig, styles.uiGold)}>{HEATMAP_STREAK} <small>{t('days')}</small></p></div>
+      </div>
+      <p className={styles.uiLabel}>{t('lastMonths')}</p>
+      <div className={styles.uiHeatmap}>
+        {HEATMAP.map((m, i) => <span key={i} data-level={tone(m)} />)}
+      </div>
+      <p className={styles.uiLegend}>{t('less')} <span data-level="1" /><span data-level="2" /><span data-level="3" /><span data-level="4" /> {t('more')}</p>
+    </div>
+  );
+}
+
+// ── 3. Find your tempo: the reader sets it, the card on the left answers ───────
+function Tempo() {
+  const t = useTranslations('LandingPage.tempo');
+  const tNav = useTranslations('LandingPage.nav');
+  const [bpm, setBpm] = useState(120);
+  const [sub, setSub] = useState<Subdivision>(4);
+  const [goal, setGoal] = useState(140);
+
+  const notesPerSecond = ((bpm * sub) / 60).toFixed(1);
+  const pct = goal > 0 ? Math.round((bpm / goal) * 100) : 0;
+
+  return (
+    <section className={cx(styles.chapter, styles.tempo)} data-tone="dark" id="tempo">
+      <div className={styles.tempoField}>
+        <div className={styles.tempoCard} data-ui aria-live="polite">
+          <p className={styles.uiLabel}>{t('outTitle')}</p>
+          <p className={styles.tempoFigure}>{bpm} <small>BPM</small></p>
+          <p className={styles.uiMeta}>{t(`sub${sub}`)} · {t('outNotes', { nps: notesPerSecond })}</p>
+          <div className={styles.uiTrack}><div className={styles.uiFill} style={{ width: `${Math.min(100, pct)}%` }} /></div>
+          <p className={styles.uiMeta}>{t('outGoal', { pct, goal })}</p>
+          <table className={styles.tempoTable}>
+            <thead><tr><th>{t('outTo')}</th><th>{t('outSet')}</th></tr></thead>
+            <tbody>
+              {SUBDIVISIONS.map(s => (
+                <tr key={s} className={s === sub ? styles.tempoRowActive : undefined}>
+                  <td>{t(`sub${s}`)}</td>
+                  <td>{metronomeFor(bpm, sub, s)} <small>BPM</small></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div className={styles.tempoBlocks}>
+        <h2 className={styles.chapterHeading}>{t('heading')}</h2>
+
+        <div className={cx(styles.tempoBlock, styles.reveal)}>
+          <p className={styles.blockTitle}>{t('b1Title')}</p>
+          <p className={styles.blockText}>{t('b1Text')}</p>
+          <label className={styles.control}>
+            <span>{t('b1Control')} <strong>{bpm} BPM</strong></span>
+            <input type="range" min={40} max={240} value={bpm} onChange={e => setBpm(Number(e.target.value))} />
+          </label>
+        </div>
+
+        <div className={cx(styles.tempoBlock, styles.reveal)}>
+          <p className={styles.blockTitle}>{t('b2Title')}</p>
+          <p className={styles.blockText}>{t('b2Text')}</p>
+          <div className={styles.control}>
+            <span>{t('b2Control')}</span>
+            <div className={styles.segmented} role="radiogroup" aria-label={t('b2Control')}>
+              {SUBDIVISIONS.map(s => (
+                <button key={s} role="radio" aria-checked={sub === s} aria-label={t(`sub${s}`)} onClick={() => setSub(s)} className={cx(styles.segment, sub === s && styles.segmentActive)}>{s}</button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className={cx(styles.tempoBlock, styles.reveal)}>
+          <p className={styles.blockTitle}>{t('b3Title')}</p>
+          <p className={styles.blockText}>{t('b3Text')}</p>
+          <label className={styles.control}>
+            <span>{t('b3Control')}</span>
+            <span className={styles.numberField}>
+              <input type="number" min={40} max={400} value={goal} onChange={e => setGoal(Math.max(0, Number(e.target.value)))} />
+              BPM
+            </span>
+          </label>
+        </div>
+
+        <div className={cx(styles.tempoBlock, styles.reveal)}>
+          <p className={styles.blockTitle}>{t('b4Title')}</p>
+          <p className={styles.blockText}>{t('b4Text')}</p>
+          <Link href="/login" className={styles.button}>{tNav('start')}</Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── 4. How it works: one slider drives the clause and the screen ───────────────
+function HowItWorks() {
+  const t = useTranslations('LandingPage.how');
+  const ui = useTranslations('LandingPage.ui');
+  const [stage, setStage] = useState(1);
+  const ex = SAMPLE_EXERCISES[1];
+
+  return (
+    <section className={cx(styles.chapter, styles.how)} data-tone="dark">
+      <div className={styles.howClause}>
+        <h2 className={styles.howHeading} key={stage} aria-live="polite">{t(`s${stage}`)}</h2>
+      </div>
+      <div className={styles.howStage}>
+        <div className={styles.howFragment} key={stage} data-ui>
+          {stage === 1 && (
+            <div className={styles.ui}>
+              <div className={styles.uiDrop}>
+                <p className={styles.uiTitle}>{t('dropTitle')}</p>
+                <p className={styles.uiMeta}>{t('dropFormats')}</p>
+              </div>
+              <div className={styles.uiRow}>
+                <div className={styles.uiRowMain}>
+                  <p className={styles.uiRowTitle}>{t('fileName')}</p>
+                  <p className={styles.uiRowMeta}>48 KB</p>
+                </div>
+                <svg className={styles.uiCheck} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+              </div>
+            </div>
+          )}
+          {stage === 2 && (
+            <div className={styles.ui}>
+              <p className={styles.uiTitle}>{ex.title}</p>
+              <div className={styles.uiKpis}>
+                <div><p className={styles.uiLabel}>{t('suggested')}</p><p className={styles.uiBig}>80 <small>BPM</small></p></div>
+                <div><p className={styles.uiLabel}>{ui('goal')}</p><p className={cx(styles.uiBig, styles.uiGold)}>{ex.goal} <small>BPM</small></p></div>
+              </div>
+              <div className={styles.uiTrack}><div className={styles.uiFill} style={{ width: `${(80 / ex.goal) * 100}%` }} /></div>
+            </div>
+          )}
+          {stage === 3 && (
+            <div className={styles.ui}>
+              <p className={styles.uiLabel}>{t('timer')}</p>
+              <p className={styles.uiBig}>03:12 <small>/ 10:00</small></p>
+              <div className={styles.uiTrack}><div className={styles.uiFill} style={{ width: '32%' }} /></div>
+              <p className={styles.uiMeta}>{t('next', { name: SAMPLE_ROUTINE[3].title })}</p>
+            </div>
+          )}
+          {stage === 4 && (
+            <div className={styles.ui}>
+              <p className={styles.uiLabel}>{t('logged')}</p>
+              <p className={cx(styles.uiBig, styles.uiGold)}>{ex.current} <small>BPM</small></p>
+              <div className={styles.uiTrack}><div className={styles.uiFill} style={{ width: `${(ex.current / ex.goal) * 100}%` }} /></div>
+              <p className={styles.uiMeta}>{t('vsLast', { delta: 8 })} · {Math.round((ex.current / ex.goal) * 100)}% / {ex.goal} BPM</p>
+            </div>
+          )}
+        </div>
+      </div>
+      <div className={styles.howSlider}>
+        <input
+          type="range"
+          min={1}
+          max={4}
+          step={1}
+          value={stage}
+          onChange={e => setStage(Number(e.target.value))}
+          aria-label={t('label')}
+          aria-valuetext={t(`n${stage}`)}
+          style={{ '--progress': `${((stage - 1) / 3) * 100}%` } as React.CSSProperties}
+        />
+        <ol className={styles.howStops}>
+          {[1, 2, 3, 4].map(n => (
+            <li key={n}>
+              <button onClick={() => setStage(n)} className={cx(styles.howStop, stage === n && styles.howStopActive)}>{t(`n${n}`)}</button>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
   );
 }

@@ -145,7 +145,7 @@ export function EarTrainingPanel() {
                     <div className={styles.levelRow}>
                         <div className={styles.levelRow2}>
                             {EAR_TRAINING_LEVELS.map(l => (
-                                <button key={l.id} onClick={() => { setLevel(l); generateQuestion(l); setStreak(0); }} className={styles.levelButton} style={{ border: `1px solid ${level.id === l.id ? 'var(--gold)' : 'rgba(255,255,255,0.1)'}`, background: level.id === l.id ? 'var(--gold)' : 'transparent', color: level.id === l.id ? '#111' : 'var(--muted)' }}>
+                                <button key={l.id} onClick={() => { setLevel(l); generateQuestion(l); setStreak(0); }} className={styles.levelButton} style={{ border: `1px solid ${level.id === l.id ? 'var(--primary)' : 'var(--line-strong)'}`, background: level.id === l.id ? 'var(--primary)' : 'transparent', color: level.id === l.id ? 'var(--on-primary)' : 'var(--muted)' }}>
                                     {t('level')} {l.id}
                                 </button>
                             ))}

@@ -110,7 +110,7 @@ export function SmartFretboard({
         <div className={styles.fullRow2}>
           <button
             onClick={() => setViewMode('full')}
-            className={styles.fullButton} style={{ background: viewMode === 'full' ? 'var(--gold)' : 'transparent', color: viewMode === 'full' ? '#111' : 'var(--muted)' }}
+            className={styles.fullButton} style={{ background: viewMode === 'full' ? 'var(--primary)' : 'transparent', color: viewMode === 'full' ? 'var(--on-primary)' : 'var(--muted)' }}
           >
             {t('viewMode.full')}
           </button>
@@ -118,7 +118,7 @@ export function SmartFretboard({
             onClick={() => !compareMode && setViewMode('positions')}
             disabled={compareMode}
             title={compareMode ? t('viewMode.positionsDisabledInCompare') : undefined}
-            className={styles.button} style={{ background: viewMode === 'positions' ? 'var(--gold)' : 'transparent', color: compareMode ? 'rgba(255,255,255,0.2)' : viewMode === 'positions' ? '#111' : 'var(--muted)', cursor: compareMode ? 'not-allowed' : 'pointer' }}
+            className={styles.button} style={{ background: viewMode === 'positions' ? 'var(--primary)' : 'transparent', color: compareMode ? 'rgba(255,255,255,0.2)' : viewMode === 'positions' ? 'var(--on-primary)' : 'var(--muted)', cursor: compareMode ? 'not-allowed' : 'pointer' }}
           >
             {t('viewMode.positions')}
           </button>
@@ -138,7 +138,7 @@ export function SmartFretboard({
               <div className={styles.box} />
             </>
           )}
-          <button onClick={() => setLeftyMode(!leftyMode)} className={styles.notesButton} style={{ background: leftyMode ? 'var(--gold)' : 'transparent', color: leftyMode ? '#111' : 'var(--muted)' }}>
+          <button onClick={() => setLeftyMode(!leftyMode)} className={styles.notesButton} style={{ background: leftyMode ? 'var(--primary)' : 'transparent', color: leftyMode ? 'var(--on-primary)' : 'var(--muted)' }}>
             {t('leftyMode')}
           </button>
         </div>
@@ -166,7 +166,7 @@ export function SmartFretboard({
                       <button
                         key={idx}
                         onClick={() => setCarouselIndex(idx)}
-                        className={styles.fullStackRowButton} style={{ background: carouselIndex === idx ? 'var(--gold)' : 'rgba(255,255,255,0.1)', color: carouselIndex === idx ? '#111' : '#fff' }}
+                        className={styles.fullStackRowButton} style={{ background: carouselIndex === idx ? 'var(--primary)' : 'rgba(255,255,255,0.1)', color: carouselIndex === idx ? 'var(--on-primary)' : '#fff' }}
                       >
                         {idx + 1}
                       </button>

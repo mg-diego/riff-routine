@@ -22,7 +22,6 @@
   background: var(--surface);
   border-radius: 20px;
   padding: 2.5rem 2rem;
-  box-shadow: 0 24px 64px rgba(0,0,0,0.5);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -38,7 +37,7 @@
   transform: translateX(-50%);
   width: 50%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(var(--gold-rgb), 0.7), transparent);
+  background: transparent;
 }
 
 .row {
@@ -61,19 +60,19 @@
 
 .badgeLifetimeText {
   color: var(--gold);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 600;
   margin: 0;
 }
 
 .headlineTitle {
-  font-family: var(--font-display), sans-serif;
-  font-size: 2.6rem;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.5rem;
   color: var(--text);
   margin: 0;
-  line-height: 1.05;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .subLifetimeText {
@@ -98,10 +97,8 @@
 
 .perksTitleText {
   color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 600;
   margin: 0;
   text-align: left;
 }
@@ -125,11 +122,11 @@
 .ctaButton {
   width: 100%;
   padding: 0.85rem;
-  background: var(--gold);
+  background: var(--primary);
   border: none;
-  border-radius: 10px;
-  color: #111;
-  font-weight: 800;
+  border-radius: 999px;
+  color: var(--on-primary);
+  font-weight: 600;
   font-size: 0.9rem;
   font-family: var(--font-body), sans-serif;
   cursor: pointer;

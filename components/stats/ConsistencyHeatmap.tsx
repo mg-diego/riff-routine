@@ -74,7 +74,7 @@ export function ConsistencyHeatmap() {
   }
 
   const getColor = (minutes: number) => {
-    if (minutes === 0) return 'rgba(255,255,255,0.03)';
+    if (minutes === 0) return 'var(--surface2)';
     if (minutes < 15) return 'rgba(220,185,138,0.2)';
     if (minutes < 30) return 'rgba(220,185,138,0.5)';
     if (minutes < 60) return 'rgba(220,185,138,0.8)';
@@ -114,7 +114,7 @@ export function ConsistencyHeatmap() {
       
       <div className={styles.monStack}>
         
-        <div className={styles.grid} style={{ gridTemplateColumns: `repeat(${columnsCount}, 12px)` }}>
+        <div className={styles.grid} style={{ gridTemplateColumns: `repeat(${columnsCount}, var(--cell))` }}>
           {monthLabels.map(label => (
             <span key={label.colIndex} className={styles.label} style={{ gridColumn: label.colIndex + 1 }}>
               {label.text}

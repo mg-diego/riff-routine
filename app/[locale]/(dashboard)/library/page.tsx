@@ -15,6 +15,7 @@ import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { BecomeProModal } from '@/components/ui/BecomeProModal';
 import styles from './page.module.css';
 import ui from '@/components/ui/ui.module.css';
+import { cx } from '@/lib/cx';
 
 interface ExerciseWithProgress extends Exercise {
   max_bpm_achieved?: number;
@@ -263,7 +264,7 @@ export default function LibraryPage() {
             <button
               data-onboarding="library-01"
               onClick={handleCreateClick}
-              className={styles.newExerciseButton} style={{ background: canCreateExercise ? 'var(--gold)' : 'transparent', color: canCreateExercise ? '#111' : 'var(--gold)', border: canCreateExercise ? 'none' : '1px solid var(--gold)', boxShadow: canCreateExercise ? '0 4px 14px rgba(220,185,138,0.25)' : 'none' }}
+              className={styles.newExerciseButton} style={{ background: canCreateExercise ? 'var(--primary)' : 'transparent', color: canCreateExercise ? 'var(--on-primary)' : 'var(--gold)', border: canCreateExercise ? 'none' : '1px solid var(--gold)'}}
             >
               {canCreateExercise ? (
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
@@ -277,7 +278,7 @@ export default function LibraryPage() {
           <Tooltip text={t('tooltips.importList')}>
             <button
               onClick={handleImportClick}
-              className={styles.importListButton} style={{ background: canCreateExercise ? 'rgba(255,255,255,0.05)' : 'transparent', color: canCreateExercise ? 'var(--text)' : 'var(--muted)', border: canCreateExercise ? '1px solid rgba(255,255,255,0.1)' : '1px solid rgba(255,255,255,0.05)' }}
+              className={styles.importListButton} style={{ background: canCreateExercise ? 'var(--surface2)' : 'transparent', color: canCreateExercise ? 'var(--text)' : 'var(--muted)', border: canCreateExercise ? 'none' : '1px solid var(--line-strong)' }}
             >
               {canCreateExercise ? (
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="12" y1="18" x2="12" y2="12" /><line x1="9" y1="15" x2="15" y2="15" /></svg>
@@ -310,7 +311,7 @@ export default function LibraryPage() {
           <button
             ref={filterBtnRef}
             onClick={() => setFiltersOpen(prev => !prev)}
-            className={styles.filtersBtnButton} style={{ background: filtersOpen || activeFilterCount > 0 ? 'rgba(220,185,138,0.1)' : 'var(--surface)', border: `1px solid ${filtersOpen || activeFilterCount > 0 ? 'rgba(220,185,138,0.3)' : 'rgba(255,255,255,0.1)'}`, color: activeFilterCount > 0 ? 'var(--gold)' : 'var(--text)' }}
+            className={styles.filtersBtnButton} style={{ background: filtersOpen || activeFilterCount > 0 ? 'var(--surface2)' : 'var(--surface)', border: `1px solid ${filtersOpen || activeFilterCount > 0 ? 'var(--line-strong)' : 'var(--line)'}`, color: 'var(--text)' }}
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" y1="6" x2="20" y2="6" /><line x1="8" y1="12" x2="16" y2="12" /><line x1="11" y1="18" x2="13" y2="18" /></svg>
             {t('filtersBtn')}
@@ -390,11 +391,11 @@ export default function LibraryPage() {
         {/* View toggle */}
         <div className={styles.viewListRow}>
           {(['rows', 'cards'] as const).map(mode => (
-            <button key={mode} onClick={() => setViewMode(mode)} className={styles.viewListButton} style={{ background: viewMode === mode ? 'var(--surface2)' : 'transparent', color: viewMode === mode ? 'var(--gold)' : 'var(--muted)' }} title={mode === 'rows' ? t('viewList') : t('viewGrid')}>
+            <button key={mode} onClick={() => setViewMode(mode)} className={styles.viewListButton} style={{ background: viewMode === mode ? 'var(--surface3)' : 'transparent', color: viewMode === mode ? 'var(--text)' : 'var(--faint)' }} title={mode === 'rows' ? t('viewList') : t('viewGrid')}>
               {mode === 'rows' ? (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
               ) : (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></svg>
               )}
             </button>
           ))}
@@ -448,7 +449,7 @@ export default function LibraryPage() {
         </div>
       ) : (
         <>
-          <div data-onboarding="library-09" className={styles.block2} style={{ display: viewMode === 'cards' ? 'grid' : 'flex', gridTemplateColumns: viewMode === 'cards' ? 'repeat(auto-fill, minmax(320px, 1fr))' : 'none', flexDirection: viewMode === 'rows' ? 'column' : 'row' }}>
+          <div data-onboarding="library-09" className={cx(styles.block2, viewMode === 'rows' && styles.rowsList)} style={{ display: viewMode === 'cards' ? 'grid' : 'flex', gridTemplateColumns: viewMode === 'cards' ? 'repeat(auto-fill, minmax(320px, 1fr))' : 'none', flexDirection: viewMode === 'rows' ? 'column' : 'row' }}>
             {currentFiles.map((file) => {
               const isReadonly = isFreeTier(userTier) && files.findIndex(f => f.id === file.id) >= FREE_TIER_LIMITS.exercises;
               return viewMode === 'cards' ? (

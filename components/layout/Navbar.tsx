@@ -11,46 +11,57 @@ import { APP_EVENTS } from '@/lib/events';
 import { isAdminEmail } from '@/lib/admin';
 import { TEACHER_MODE_ENABLED } from '@/lib/features';
 import { SubscriptionTier } from '@/lib/constants';
+import { cx } from '@/lib/cx';
 import styles from './Navbar.module.css';
 
 type Tier = SubscriptionTier;
 type AppMode = 'student' | 'teacher';
 
-const TIER_STYLES: Record<Tier, { label: string; bg: string; color: string; border: string }> = {
-    free: { label: 'FREE', bg: 'rgba(255,255,255,0.07)', color: 'rgba(255,255,255,0.4)', border: 'rgba(255,255,255,0.1)' },
-    pro: { label: 'PRO', bg: 'rgba(220,185,138,0.15)', color: 'var(--gold)', border: 'rgba(220,185,138,0.35)' },
-    lifetime: { label: '∞', bg: 'var(--gold)', color: '#111', border: 'transparent' },
+const TIER_LABEL: Record<Tier, string> = { free: 'Free', pro: 'Pro', lifetime: 'Lifetime' };
+
+// 16px outline icons, one set for the whole sidebar
+const icon = (d: React.ReactNode) => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+);
+const ICONS: Record<string, React.ReactNode> = {
+    '/home': icon(<><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></>),
+    '/practice': icon(<><circle cx="12" cy="12" r="9" /><path d="m10 8.5 5 3.5-5 3.5z" /></>),
+    '/library': icon(<><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z" /><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5" /></>),
+    '/routines': icon(<><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4 6h.01M4 12h.01M4 18h.01" /></>),
+    '/backing-tracks': icon(<><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></>),
+    '/explore': icon(<><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></>),
+    '/stats': icon(<><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>),
+    '/teacher/home': icon(<><rect x="3" y="3" width="7" height="9" /><rect x="14" y="3" width="7" height="5" /><rect x="14" y="12" width="7" height="9" /><rect x="3" y="16" width="7" height="5" /></>),
+    '/teacher/students': icon(<><circle cx="9" cy="8" r="4" /><path d="M2 21v-1a7 7 0 0 1 14 0v1M16 3.5a4 4 0 0 1 0 9M22 21v-1a7 7 0 0 0-4-6.3" /></>),
+    '/teacher/assignments': icon(<><path d="M9 11l3 3 8-8" /><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" /></>),
+    '/teacher/calendar': icon(<><rect x="3" y="4" width="18" height="17" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></>),
 };
 
-function TierBadge({ tier }: { tier: Tier }) {
-    const s = TIER_STYLES[tier];
+function Wordmark({ alt }: { alt: string }) {
     return (
-        <div className={styles.layer} style={{ background: s.bg, color: s.color, border: `1px solid ${s.border}` }}>
-            {s.label}
-        </div>
+        <Link href="/home" className={styles.wordmark}>
+            <span className={styles.logo}>
+                <Image src="/favicon.ico" alt={alt} fill sizes="24px" style={{ objectFit: 'contain' }} />
+            </span>
+            <span className={styles.wordmarkText}>Riff<span className={styles.wordmarkTail}>Routine</span></span>
+        </Link>
     );
 }
 
 function ModeSwitchToggle({ mode, onChange }: { mode: AppMode; onChange: (m: AppMode) => void }) {
     const t = useTranslations('Navbar');
     return (
-        <div className={styles.modeStudentRow}>
-            {(['student', 'teacher'] as AppMode[]).map((m) => {
-                const isActive = mode === m;
-                return (
-                    <button
-                        key={m}
-                        onClick={() => onChange(m)}
-                        className={styles.modeStudentButton} style={{ background: isActive
-                                ? m === 'teacher' ? 'rgba(167,139,250,0.2)' : 'rgba(220,185,138,0.15)'
-                                : 'transparent', color: isActive
-                                ? m === 'teacher' ? '#c4b5fd' : 'var(--gold)'
-                                : 'rgba(255,255,255,0.35)', boxShadow: isActive ? 'inset 0 0 0 1px rgba(255,255,255,0.06)' : 'none' }}
-                    >
-                        {m === 'student' ? t('modeStudent') : t('modeTeacher')}
-                    </button>
-                );
-            })}
+        <div className={styles.modeSwitch} role="group">
+            {(['student', 'teacher'] as AppMode[]).map((m) => (
+                <button
+                    key={m}
+                    onClick={() => onChange(m)}
+                    aria-pressed={mode === m}
+                    className={cx(styles.modeButton, mode === m && styles.modeButtonActive)}
+                >
+                    {m === 'student' ? t('modeStudent') : t('modeTeacher')}
+                </button>
+            ))}
         </div>
     );
 }
@@ -59,14 +70,17 @@ export default function Navbar() {
     const pathname = usePathname();
     const router = useRouter();
     const t = useTranslations('Navbar');
+    const tFooter = useTranslations('Footer');
+    const locale = useLocale();
 
     const [email, setEmail] = useState<string>('');
     const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
     const [tier, setTier] = useState<Tier>('free');
     const [isTeacher, setIsTeacher] = useState(false);
     const [appMode, setAppMode] = useState<AppMode>('student');
-    const [showDropdown, setShowDropdown] = useState(false);
-    const dropdownRef = useRef<HTMLDivElement>(null);
+    const [showAccountMenu, setShowAccountMenu] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false); // phone: the full-screen nav sheet
+    const accountRef = useRef<HTMLDivElement>(null);
 
     const isProOrLifetime = tier === 'pro' || tier === 'lifetime';
 
@@ -112,16 +126,28 @@ export default function Navbar() {
     // Listen for teacher mode activation/deactivation from Profile page
     useAppEvent(APP_EVENTS.TEACHER_MODE_CHANGED, getUser);
 
-    // Close dropdown on outside click
+    // Close the account menu on outside click
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-                setShowDropdown(false);
+            if (accountRef.current && !accountRef.current.contains(event.target as Node)) {
+                setShowAccountMenu(false);
             }
         };
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
+
+    // Navigating closes the phone sheet and the account menu
+    useEffect(() => {
+        setMenuOpen(false);
+        setShowAccountMenu(false);
+    }, [pathname]);
+
+    // The open sheet owns the scroll on a phone
+    useEffect(() => {
+        document.body.style.overflow = menuOpen ? 'hidden' : '';
+        return () => { document.body.style.overflow = ''; };
+    }, [menuOpen]);
 
     const handleModeChange = (m: AppMode) => {
         setAppMode(m);
@@ -136,154 +162,139 @@ export default function Navbar() {
 
     const studentLinks = [
         { name: t('links.home'), path: '/home', onboarding: 'navbarHome' },
+        { name: t('links.practice'), path: '/practice', onboarding: 'navbarPractice' },
         { name: t('links.library'), path: '/library', onboarding: 'navbarLibrary' },
-        { name: t('links.routines'), path: '/routines', onboarding: 'navbarRoutines' },        
+        { name: t('links.routines'), path: '/routines', onboarding: 'navbarRoutines' },
         { name: t('links.backingTracks'), path: '/backing-tracks', onboarding: 'navbarBackingTracks' },
         { name: t('links.explore'), path: '/explore', onboarding: 'navbarExplore' },
-        { name: t('links.practice'), path: '/practice', onboarding: 'navbarPractice' },
         { name: t('links.stats'), path: '/stats', onboarding: 'navbarStats' },
     ];
 
     const teacherLinks = [
         { name: t('links.teacherDashboard'), path: '/teacher/home', onboarding: 'navbar-teacher-home' },
         { name: t('links.students'), path: '/teacher/students', onboarding: 'navbar-teacher-students' },
-        { name: t('links.assignments'), path: '/teacher/assignments', onboarding: 'navbar-teacher-assignments' },       
+        { name: t('links.assignments'), path: '/teacher/assignments', onboarding: 'navbar-teacher-assignments' },
         { name: t('links.calendar'), path: '/teacher/calendar', onboarding: 'navbar-teacher-calendar' },
     ];
 
     const navLinks = appMode === 'teacher' ? teacherLinks : studentLinks;
     const isDemo = email === 'demo@riffroutine.com';
-    const locale = useLocale();
+    const pathWithoutLocale = pathname.replace(/^\/[a-z]{2}(?=\/|$)/, '') || '/';
+    const isActive = (path: string) => pathWithoutLocale === path || pathWithoutLocale.startsWith(path + '/');
 
     return (
-        <nav className={styles.activateTeacherNav} style={{ borderBottom: appMode === 'teacher'
-                ? '1px solid rgba(167,139,250,0.2)'
-                : '1px solid rgba(220,185,138,0.1)' }}>
+        <aside className={cx(styles.sidebar, menuOpen && styles.sidebarOpen, appMode === 'teacher' && styles.teacherMode)}>
 
-            {/* ── Logo ── */}
-            <Link href="/home" className={styles.rowLink}>
-                <div className={styles.block}>
-                    <Image src="/favicon.ico" alt="Logo" fill style={{ objectFit: 'contain' }} />
-                </div>
-                <div className={styles.rowLinkBlock}>
-                    Riff<span className={styles.label}>Routine</span>
-                </div>
-            </Link>
+            {/* ── Wordmark (and the phone's menu button) ── */}
+            <div className={styles.head}>
+                <Wordmark alt={t('logoAlt')} />
+                <button
+                    className={styles.menuButton}
+                    onClick={() => setMenuOpen(o => !o)}
+                    aria-expanded={menuOpen}
+                    aria-controls="app-nav"
+                    aria-label="Menu"
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                        {menuOpen ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+                    </svg>
+                </button>
+            </div>
 
-            {/* ── Nav links ── */}
-            <ul className={styles.list}>
-                {navLinks.map((link) => {
-                    const pathSegments = pathname.split('/');
-                    const currentPathWithoutLocale = '/' + (pathSegments[2] || pathSegments[1] || '');
-                    const isActive = currentPathWithoutLocale === link.path || pathname.includes(link.path);
-                    return (
-                        <li key={link.name}>
-                            <Link data-onboarding={link.onboarding} href={link.path} className={styles.link} style={{ color: isActive ? 'var(--text, #f0e8dc)' : 'var(--muted, rgba(240,232,220,0.45))', fontWeight: isActive ? '600' : '500' }}>
-                                {link.name}
-                            </Link>
-                        </li>
-                    );
-                })}
-            </ul>
-
-            {/* ── Right side ── */}
-            <div className={styles.activateTeacherRow}>
+            <div id="app-nav" className={styles.body}>
 
                 {/* Mode toggle — only when teacher profile is active */}
                 {isProOrLifetime && isTeacher && (
                     <ModeSwitchToggle mode={appMode} onChange={handleModeChange} />
                 )}
 
-                {/* Activate teacher CTA — pro/lifetime but no active teacher profile */}
-                {TEACHER_MODE_ENABLED && isProOrLifetime && !isTeacher && (
-                    <Link
-                        href="/profile#teacher"
-                        className={styles.activateTeacherBox}
-                    >
-                        {t('activateTeacher')}
-                    </Link>
-                )}
+                {/* ── Nav links ── */}
+                <nav aria-label="Main">
+                    <ul className={styles.list}>
+                        {navLinks.map((link) => {
+                            const active = isActive(link.path);
+                            return (
+                                <li key={link.path}>
+                                    <Link
+                                        data-onboarding={link.onboarding}
+                                        href={link.path}
+                                        aria-current={active ? 'page' : undefined}
+                                        className={cx(styles.link, active && styles.linkActive)}
+                                    >
+                                        {ICONS[link.path]}
+                                        {link.name}
+                                    </Link>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </nav>
 
-                {/* ── Avatar + dropdown ── */}
-                <div className={styles.profile} ref={dropdownRef}>
-                    <div
-                        onClick={() => setShowDropdown(!showDropdown)}
-                        className={styles.row} style={{ background: avatarUrl ? 'transparent' : 'rgba(220,185,138,0.15)' }}
-                    >
-                        <div className={styles.dot}>
-                            {avatarUrl ? (
-                                <Image src={avatarUrl} alt="Avatar" fill style={{ objectFit: 'cover' }} />
-                            ) : (
-                                <div className={styles.profileRow}>
-                                    {email ? email[0] : 'U'}
-                                </div>
-                            )}
-                        </div>
-                        <TierBadge tier={tier} />
+                <div className={styles.foot}>
+                    {/* Activate teacher CTA — pro/lifetime but no active teacher profile */}
+                    {TEACHER_MODE_ENABLED && isProOrLifetime && !isTeacher && (
+                        <Link href="/profile#teacher" className={styles.footLink}>
+                            {t('activateTeacher')}
+                        </Link>
+                    )}
+
+                    {tier === 'free' && (
+                        <Link href="/pro" className={styles.upgradeLink}>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                            </svg>
+                            {t('upgradePro')}
+                        </Link>
+                    )}
+
+                    {/* ── Account row + menu ── */}
+                    <div className={styles.account} ref={accountRef}>
+                        <button
+                            className={styles.accountButton}
+                            onClick={() => setShowAccountMenu(s => !s)}
+                            aria-expanded={showAccountMenu}
+                            aria-haspopup="menu"
+                        >
+                            <span className={styles.avatar}>
+                                {avatarUrl ? (
+                                    <Image src={avatarUrl} alt="" fill sizes="28px" style={{ objectFit: 'cover' }} />
+                                ) : (
+                                    <span className={styles.initial}>{email ? email[0] : 'U'}</span>
+                                )}
+                            </span>
+                            <span className={styles.accountEmail}>{email}</span>
+                            <span className={cx(styles.tierChip, tier !== 'free' && styles.tierChipPaid)}>{TIER_LABEL[tier]}</span>
+                        </button>
+
+                        {showAccountMenu && (
+                            <div className={styles.menu} role="menu">
+                                {!isDemo && (
+                                    <Link href="/profile" role="menuitem" className={styles.menuItem} onClick={() => setShowAccountMenu(false)}>
+                                        {t('profile')}
+                                    </Link>
+                                )}
+
+                                {/* Admin link: only for the configured admin users */}
+                                {isAdminEmail(email) && (
+                                    <Link href={`/${locale}/admin`} role="menuitem" className={styles.menuItem} onClick={() => setShowAccountMenu(false)}>
+                                        Admin Panel
+                                    </Link>
+                                )}
+
+                                <button role="menuitem" onClick={handleLogout} className={cx(styles.menuItem, styles.menuItemDanger)}>
+                                    {t('logout')}
+                                </button>
+                            </div>
+                        )}
                     </div>
 
-                    {showDropdown && (
-                        <div className={styles.profileStack}>
-                            {/* User info + tier pill */}
-                            <div className={styles.emailRow}>
-                                <span className={styles.emailLabel}>
-                                    {email}
-                                </span>
-                                <span className={styles.profileStackLabel} style={{ background: TIER_STYLES[tier].bg, color: TIER_STYLES[tier].color, border: `1px solid ${TIER_STYLES[tier].border}` }}>
-                                    {tier === 'lifetime' ? 'LIFETIME' : tier.toUpperCase()}
-                                </span>
-                            </div>
-
-                            {!isDemo && (
-                                <Link
-                                    href="/profile"
-                                    onClick={() => setShowDropdown(false)}
-                                    className={styles.profileLink}
-                                >
-                                    {t('profile')}
-                                </Link>
-                            )}
-
-                            {tier === 'free' && (
-                                <Link
-                                    href="/pro"
-                                    onClick={() => setShowDropdown(false)}
-                                    className={styles.upgradeProRow}
-                                >
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                                    </svg>
-                                    {t('upgradePro')}
-                                </Link>
-                            )}
-
-                            {/* Admin link: only when the panel is enabled for this environment */}
-                            {isAdminEmail(email) && (
-                                <Link
-                                    href={`/${locale}/admin`}
-                                    onClick={() => setShowDropdown(false)}
-                                    className={styles.profileRowLink}
-                                >
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                    </svg>
-                                    Admin Panel
-                                </Link>
-                            )}
-
-                            <div className={styles.box} />
-
-                            <button
-                                onClick={handleLogout}
-                                className={styles.logoutButton}
-                            >
-                                {t('logout')}
-                            </button>
-                        </div>
-                    )}
+                    <div className={styles.legal}>
+                        <Link href="/privacy">{tFooter('privacy')}</Link>
+                        <Link href="/terms">{tFooter('terms')}</Link>
+                        <Link href="/contact">{tFooter('contact')}</Link>
+                    </div>
                 </div>
             </div>
-        </nav>
+        </aside>
     );
 }

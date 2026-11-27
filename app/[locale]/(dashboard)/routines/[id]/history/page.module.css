@@ -24,11 +24,13 @@
 }
 
 .performanceInTitle {
-  font-family: var(--font-display), sans-serif;
-  font-size: 3rem;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.5rem;
   color: var(--text);
   margin: 0 0 0.5rem 0;
-  line-height: 1;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .routineNameLabel {
@@ -54,7 +56,7 @@
   padding: 0.6rem 1.2rem;
   border-radius: 8px;
   font-family: var(--font-body), sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
   display: flex;
@@ -104,18 +106,19 @@
 }
 
 .completedSessionsGridLabel {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--muted);
-  text-transform: uppercase;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  font-weight: 600;
 }
 
 .text {
-  font-size: 2.2rem;
+  font-size: 1.5rem;
   margin: 0.2rem 0 0;
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-body), sans-serif;
   line-height: 1;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 .completedSessionsGridText {
@@ -125,11 +128,12 @@
 }
 
 .minutesPerSessionHeading {
-  font-family: var(--font-display), sans-serif;
-  font-size: 1.5rem;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.125rem;
   color: var(--text);
   margin: 0 0 1.5rem 0;
-  letter-spacing: 0.05em;
+  letter-spacing: -0.01em;
+  font-weight: 600;
 }
 
 .completedSessionsStackBlock {
@@ -137,11 +141,12 @@
 }
 
 .exerciseProgressHeading {
-  font-family: var(--font-display), sans-serif;
-  font-size: 1.5rem;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.125rem;
   color: var(--text);
   margin: 0 0 1rem 0;
-  letter-spacing: 0.05em;
+  letter-spacing: -0.01em;
+  font-weight: 600;
 }
 
 .lastPracticeGrid {
@@ -163,7 +168,7 @@
 .subheading {
   margin: 0;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
@@ -176,10 +181,8 @@
 }
 
 .bpmEvolutionLabel {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 600;
   color: rgba(var(--gold-rgb), 0.5);
   display: block;
   margin-bottom: 0.35rem;
@@ -193,7 +196,7 @@
 
 .bpmDeltaLabel {
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
   padding: 0.2rem 0.5rem;
   border-radius: 100px;
 }
@@ -207,33 +210,37 @@
 }
 
 .totalTimeShortLabel {
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.07em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 600;
   color: rgba(255,255,255,0.3);
   display: block;
 }
 
 .totalSecondsLabel {
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 500;
   color: var(--text);
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-body), sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 .totalTimeShortGridLabel {
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 500;
   color: var(--success);
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-body), sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 .label7 {
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: 1rem;
+  font-weight: 500;
   color: var(--gold);
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-body), sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 .towardsGoalRow {
@@ -243,14 +250,14 @@
 }
 
 .towardsGoalLabel {
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
   color: rgba(255,255,255,0.3);
   font-weight: 600;
 }
 
 .pctOfGoalLabel {
-  font-size: 0.65rem;
-  font-weight: 700;
+  font-size: 0.6875rem;
+  font-weight: 600;
 }
 
 .lastPracticeStackBox {
@@ -284,11 +291,9 @@
 .exercise2 {
   width: 250px;
   flex-shrink: 0;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
   font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .exerciseRowInner {
@@ -346,7 +351,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
+  font-weight: 600;
   font-size: 0.85rem;
   transition: all 0.2s;
 }
@@ -362,7 +367,7 @@
 }
 
 .diffLabel {
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
   background: rgba(255,255,255,0.6);
   padding: 1px 3px;
   border-radius: 3px;
@@ -413,19 +418,17 @@
   border-bottom: 1px solid rgba(255,255,255,0.1);
   color: var(--muted);
   font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .th {
   padding: 1.2rem 1.5rem;
-  font-weight: 700;
+  font-weight: 600;
   width: 40px;
 }
 
 .actionsTh {
   padding: 1.2rem 1.5rem;
-  font-weight: 700;
+  font-weight: 600;
   text-align: right;
 }
 
@@ -452,7 +455,7 @@
 .minTd {
   padding: 1rem 1.5rem;
   color: var(--gold);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .exercisesCountTd {
@@ -499,8 +502,6 @@
   margin: 0 0 1rem 0;
   color: var(--muted);
   font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .noExercisesText {
@@ -627,7 +628,7 @@
 .td8 {
   padding: 0.8rem 1rem;
   color: var(--gold);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.9rem;
 }
 
@@ -667,4 +668,13 @@
 
 .expanded {
   border-bottom: none;
+}
+
+/* One colour in the title: the name is not styled apart */
+.performanceInTitle > span {
+  color: inherit;
+}
+
+.backBlock {
+  color: var(--faint);
 }

@@ -70,5 +70,5 @@
 .formatLayerButtonActive {
   background: rgba(var(--gold-rgb), 0.12);
   color: var(--gold);
-  font-weight: 700;
+  font-weight: 600;
 }

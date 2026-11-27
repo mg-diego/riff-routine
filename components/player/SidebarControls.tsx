@@ -130,7 +130,7 @@ export function SidebarControls({
           e.preventDefault();
           handleMetronome();
           setIsMetronomeOn(prev => {
-            showToast('🥁', prev ? t('toasts.metronomeOff') : t('toasts.metronomeOn'));
+            showToast('', prev ? t('toasts.metronomeOff') : t('toasts.metronomeOn'));
             return prev;
           });
           break;
@@ -139,7 +139,7 @@ export function SidebarControls({
           e.preventDefault();
           handleLooping();
           setIsLooping(prev => {
-            showToast('🔁', prev ? t('toasts.loopOff') : t('toasts.loopOn'));
+            showToast('', prev ? t('toasts.loopOff') : t('toasts.loopOn'));
             return prev;
           });
           break;
@@ -148,14 +148,14 @@ export function SidebarControls({
         case 'NumpadAdd':
           e.preventDefault();
           handleSpeedUp();
-          showToast('⚡', t('toasts.speedUp'));
+          showToast('', t('toasts.speedUp'));
           break;
 
         case 'Minus':
         case 'NumpadSubtract':
           e.preventDefault();
           handleSpeedDown();
-          showToast('🐢', t('toasts.speedDown'));
+          showToast('', t('toasts.speedDown'));
           break;
       }
     };
@@ -283,16 +283,16 @@ export function SidebarControls({
           <div className={styles.toolsStack}>
             <p className={styles['sb-section-label']}>{t('sections.tools')}</p>
             <button className={`${styles['sb-toggle-btn']} ${isMetronomeOn ? styles.on : ''}`} onClick={handleMetronome} disabled={!isLoaded}>
-              {isMetronomeOn ? '🔴' : '⚪️'} {t('labels.metronome')} <span className={styles['sb-kbd']}>M</span>
+              <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.metronome')} <span className={styles['sb-kbd']}>M</span>
             </button>
             <button className={`${styles['sb-toggle-btn']} ${isCountIn ? styles.on : ''}`} onClick={handleCountIn} disabled={!isLoaded}>
-              {isCountIn ? '🔴' : '⚪️'} {t('labels.countIn')}
+              <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.countIn')}
             </button>
             <button className={`${styles['sb-toggle-btn']} ${styles.loop} ${isLooping ? styles.on : ''}`} onClick={handleLooping} disabled={!isLoaded}>
-              {isLooping ? '🟣' : '⚪️'} {t('labels.loop')} <span className={styles['sb-kbd']}>L</span>
+              <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.loop')} <span className={styles['sb-kbd']}>L</span>
             </button>
             <button className={`${styles['sb-toggle-btn']} ${styles.sel} ${hasSelection ? styles.on : ''}`} onClick={clearSelection} disabled={!isLoaded || !hasSelection}>
-              {hasSelection ? `✖️ ${t('labels.clearSelection')}` : `🖱️ ${t('labels.dragToSelect')}`}
+              <span className={styles['sb-dot']} aria-hidden="true" /> {hasSelection ? t('labels.clearSelection') : t('labels.dragToSelect')}
             </button>
           </div>
 

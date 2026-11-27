@@ -162,10 +162,10 @@ export default function ProPage() {
             {/* Billing toggle */}
             <div className={styles.row}>
                 {(['monthly', 'annual'] as const).map(b => (
-                    <button key={b} onClick={() => setBilling(b)} className={styles.button} style={{ background: billing === b ? 'var(--gold)' : 'transparent', color: billing === b ? '#111' : 'var(--muted)' }}>
+                    <button key={b} onClick={() => setBilling(b)} className={styles.button} style={{ background: billing === b ? 'var(--primary)' : 'transparent', color: billing === b ? 'var(--on-primary)' : 'var(--muted)' }}>
                         {t(`billing.${b}`)}
                         {b === 'annual' && (
-                            <span className={styles.label} style={{ background: billing === 'annual' ? 'rgba(0,0,0,0.18)' : 'rgba(220,185,138,0.15)', color: billing === 'annual' ? '#111' : 'var(--gold)' }}>
+                            <span className={styles.label} style={{ background: billing === 'annual' ? 'rgba(0,0,0,0.18)' : 'rgba(220,185,138,0.15)', color: billing === 'annual' ? 'var(--on-primary)' : 'var(--gold)' }}>
                                 -{annualSaving}%
                             </span>
                         )}
@@ -253,19 +253,14 @@ function PlanCard({
                 ? '1.5px solid rgba(220,185,138,0.4)'
                 : isLifetime
                     ? '1.5px solid rgba(220,185,138,0.15)'
-                    : '1px solid rgba(255,255,255,0.06)', boxShadow: highlighted ? '0 0 48px rgba(220,185,138,0.07)' : 'none' }}>
+                    : '1px solid rgba(255,255,255,0.06)'}}>
 
-            {(highlighted || isLifetime) && (
-                <div className={styles.layer} style={{ width: highlighted ? '65%' : '40%', background: highlighted
-                        ? 'linear-gradient(90deg, transparent, rgba(220,185,138,0.7), transparent)'
-                        : 'linear-gradient(90deg, transparent, rgba(220,185,138,0.3), transparent)' }} />
-            )}
 
             {/* Badge — "Most popular" or "Best value" or "Current plan" */}
             {(badge || isCurrentPlan || isLifetime) && (
                 <div className={styles.currentPlanLayer} style={{ background: isCurrentPlan
                         ? 'rgba(255,255,255,0.07)'
-                        : highlighted ? 'var(--gold)' : 'rgba(220,185,138,0.1)', color: isCurrentPlan ? 'var(--muted)' : highlighted ? '#111' : 'var(--gold)', border: isCurrentPlan || (!highlighted && isLifetime) ? '1px solid rgba(220,185,138,0.25)' : 'none' }}>
+                        : highlighted ? 'var(--gold)' : 'rgba(220,185,138,0.1)', color: isCurrentPlan ? 'var(--muted)' : highlighted ? 'var(--on-primary)' : 'var(--gold)', border: isCurrentPlan || (!highlighted && isLifetime) ? '1px solid rgba(220,185,138,0.25)' : 'none' }}>
                     {isCurrentPlan ? t('currentPlan') : badge ?? t('lifetime.badge')}
                 </div>
             )}

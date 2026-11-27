@@ -87,7 +87,7 @@ export function RoutineCard({ routine, onDelete, readonly = false }: RoutineCard
               {routine.title}
               {readonly && (
                 <span className={styles.lockedTooltipLabel}>
-                  {t('lockedTooltip').toUpperCase()}
+                  {t('lockedTooltip')}
                 </span>
               )}
             </h3>

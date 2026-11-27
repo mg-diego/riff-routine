@@ -1,7 +1,9 @@
-import { Bebas_Neue, DM_Sans } from 'next/font/google';
+import { Bebas_Neue, Inter } from 'next/font/google';
 
 // Self-hosted at build time by next/font (no render-blocking request to Google Fonts).
 // Exposed as CSS variables: var(--font-display) and var(--font-body).
+
+// Brand face: the wordmark and the marketing pages only
 export const displayFont = Bebas_Neue({
   weight: '400',
   subsets: ['latin'],
@@ -9,8 +11,8 @@ export const displayFont = Bebas_Neue({
   variable: '--font-display',
 });
 
-// Variable font: a single file covers every weight used in the app (300–800)
-export const bodyFont = DM_Sans({
+// Text face for the whole app. Variable font: one file covers every weight (400–600 in the app)
+export const bodyFont = Inter({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-body',

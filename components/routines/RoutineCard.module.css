@@ -1,94 +1,94 @@
 .lockedTooltipBox {
-  background: var(--surface);
-  border-radius: 10px;
-  border: 1px solid rgba(255,255,255,0.05);
-  overflow: hidden;
-  transition: all 0.2s ease;
+  background: transparent;
 }
 
 .lockedTooltipRow {
-  padding: 1rem 1.5rem;
+  padding: 16px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
-  gap: 1rem;
+  gap: 16px;
+  transition: background-color 0.15s ease;
 }
 
 .lockedTooltipRow2 {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 14px;
   flex: 1;
+  min-width: 0;
 }
 
 .label {
+  display: inline-flex;
   transition: transform 0.2s;
-  color: var(--gold);
-  font-size: 0.8rem;
+  color: var(--faint);
+  font-size: 0.625rem;
 }
 
 .lockedTooltipSubheading {
   color: var(--text);
   margin: 0;
-  font-size: 1.1rem;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
 .lockedTooltipLabel {
-  margin-left: 0.75rem;
-  font-size: 0.7rem;
-  background: rgba(255,193,7,0.1);
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
+  margin-left: 10px;
+  font-size: 0.6875rem;
+  background: rgba(var(--gold-rgb), 0.14);
+  padding: 2px 8px;
+  border-radius: 999px;
   color: var(--gold);
-  font-weight: bold;
+  font-weight: 550;
   vertical-align: middle;
 }
 
 .lockedDescriptionText {
-  margin: 0.2rem 0 0 0;
-  font-size: 0.75rem;
-  color: var(--gold);
-  opacity: 0.8;
+  margin: 4px 0 0 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
 }
 
 .exerciseCountText {
-  margin: 0;
-  font-size: 0.8rem;
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
 .lockedTooltipRow3 {
   display: flex;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 4px;
 }
 
 .lockedTooltipButton {
-  padding: 0.6rem 1.2rem;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  font-family: var(--font-body), sans-serif;
-  transition: background 0.2s;
-  display: flex;
+  width: auto;
+  height: 32px;
+  margin-right: 8px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  text-transform: uppercase;
-  height: 42px;
+  gap: 7px;
+  white-space: nowrap;
+  background: var(--surface2);
+  color: var(--text);
+  border: none;
+  cursor: pointer;
 }
 
 .loadingBox {
-  padding: 0 1.5rem 1.5rem 3rem;
-  border-top: 1px solid rgba(255,255,255,0.03);
-  background: rgba(0,0,0,0.1);
+  padding: 4px 20px 18px 44px;
 }
 
 .text {
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--muted);
-  margin-bottom: 1rem;
-  font-style: italic;
+  margin: 0 0 10px;
 }
 
 .loadingList {
@@ -104,35 +104,54 @@
 
 .item {
   color: var(--text);
-  font-size: 0.85rem;
-  padding: 0.3rem 0;
+  font-size: 0.875rem;
+  padding: 4px 0;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 10px;
 }
 
 .loadingListLabel {
-  color: var(--gold);
-  font-size: 0.7rem;
+  color: var(--faint);
+  font-size: 0.75rem;
 }
 
 /* Play button */
 .lockedTooltipButton {
-  background: var(--gold);
-  color: #111;
+  width: auto;
+  height: 32px;
+  margin-right: 8px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  background: var(--surface2);
+  color: var(--text);
   border: none;
   cursor: pointer;
 }
 
 .lockedTooltipButton:hover {
-  background: var(--gold-dark);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .playReadonly,
 .playReadonly:hover {
-  background: rgba(255,255,255,0.05);
-  color: var(--muted);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: var(--surface2);
+  color: var(--faint);
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: 0.6;
+}
+
+.lockedTooltipBox + .lockedTooltipBox {
+  border-top: 1px solid var(--line);
+}
+
+.lockedTooltipRow:hover {
+  background: var(--surface-hover);
 }

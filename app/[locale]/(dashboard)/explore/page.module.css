@@ -45,7 +45,7 @@
   color: var(--gold);
   border-radius: 20px;
   padding: 0.15rem 0.5rem;
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   font-weight: 600;
 }
 
@@ -80,20 +80,20 @@
 
 .playButton {
   flex: 1;
-  background: var(--gold);
-  color: #111;
+  background: var(--surface2);
+  color: var(--text);
   border: none;
-  padding: 0.6rem;
-  border-radius: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 999px;
   cursor: pointer;
-  font-size: 0.88rem;
-  font-weight: 700;
-  font-family: var(--font-body), sans-serif;
-  transition: all 0.2s;
+  font-size: 0.8125rem;
+  font-weight: 550;
 }
 
 .playButton:hover {
-  background: var(--gold-dark);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .alreadyAddedButton {
@@ -131,7 +131,7 @@
   color: #111;
   padding: 0.8rem 1.5rem;
   border-radius: 100px;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.9rem;
   box-shadow: 0 10px 25px rgba(var(--success-rgb), 0.3);
   z-index: 50;
@@ -169,11 +169,12 @@
 }
 
 .toolsHeading {
-  font-family: var(--font-display), sans-serif;
-  font-size: 2.2rem;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.125rem;
   color: var(--text);
   margin: 0 0 1.5rem 0;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.01em;
+  font-weight: 600;
 }
 
 .grid {
@@ -183,13 +184,14 @@
 }
 
 .exercisesHeading {
-  font-family: var(--font-display), sans-serif;
-  font-size: 2.2rem;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.125rem;
   color: var(--text);
   margin: 0 0 2rem 0;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.01em;
   border-bottom: 1px solid rgba(255,255,255,0.05);
   padding-bottom: 0.5rem;
+  font-weight: 600;
 }
 
 .generalStack {
@@ -199,7 +201,7 @@
 }
 
 .generalSubheading {
-  color: var(--gold);
+  color: var(--text);
   font-size: 1.2rem;
   margin: 0 0 1rem 0;
   font-weight: 600;

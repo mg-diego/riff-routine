@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useTranslations } from 'next-intl';
 import styles from './BpmVelocityKpi.module.css';
+import kpi from './GlobalKpis.module.css';
 
 export function BpmVelocityKpi() {
   const t = useTranslations('BpmVelocityKpi');
@@ -73,33 +74,26 @@ export function BpmVelocityKpi() {
     fetchBpmVelocity();
   }, []);
 
-  if (loading) {
-    return (
-      <div className={`surface-card ${styles.row}`}>
-        <span className={styles.label} />
-      </div>
-    );
-  }
-
   const isPositive = velocity !== null && velocity > 0;
-  const isNeutral = velocity === 0;
-  const color = isPositive ? '#34d399' : isNeutral ? 'var(--muted)' : '#e74c3c';
+  const isNeutral = !velocity;
   const sign = isPositive ? '+' : '';
 
+  // Shares the KPI strip's cell styles so it reads as the strip's fourth figure
   return (
-    <div className="surface-card">
-      <h3 className={styles.titleSubheading}>
+    <div className={kpi.cell}>
+      <p className={kpi.label}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /><polyline points="16 7 22 7 22 13" /></svg>
         {t('title')}
-      </h3>
-      <div className={styles.unitRow}>
-        <p className={styles.text} style={{ color: color }}>
-          {sign}{velocity}
-        </p>
-        <span className={styles.unitLabel}>{t('unit')}</span>
-      </div>
-      <p className={styles.descriptionText}>
-        {t('description')}
       </p>
+      <p className={kpi.value}>
+        {loading ? (
+          <span className={styles.placeholder} />
+        ) : (
+          <span className={isPositive ? styles.up : isNeutral ? undefined : styles.down}>{sign}{velocity}</span>
+        )}
+        <span className={kpi.unit}>{t('unit')}</span>
+      </p>
+      <p className={kpi.caption}>{t('description')}</p>
     </div>
   );
 }

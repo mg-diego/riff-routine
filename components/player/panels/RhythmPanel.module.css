@@ -9,8 +9,8 @@
 .row2 {
   display: flex;
   align-items: center;
-  font-size: 0.6rem;
-  font-weight: 700;
+  font-size: 0.6875rem;
+  font-weight: 600;
   margin-bottom: -4px;
   opacity: 0.9;
 }
@@ -56,12 +56,13 @@
 }
 
 .titleSubheading {
-  color: var(--gold);
+  color: var(--text);
   margin-top: 0;
   margin-bottom: 0.5rem;
-  font-size: 1.4rem;
-  font-family: var(--font-display), sans-serif;
-  letter-spacing: 0.05em;
+  font-size: 1.125rem;
+  font-family: var(--font-body), sans-serif;
+  letter-spacing: -0.01em;
+  font-weight: 600;
 }
 
 .descriptionText {
@@ -138,12 +139,12 @@
 }
 
 .generateButton {
-  background: var(--gold);
-  color: #111;
+  background: var(--primary);
+  color: var(--on-primary);
   border: none;
   padding: 0.5rem 1rem;
-  border-radius: 6px;
-  font-weight: 700;
+  border-radius: 999px;
+  font-weight: 600;
   cursor: pointer;
   font-family: var(--font-body), sans-serif;
 }
@@ -161,9 +162,7 @@
   margin: 0 0 0.8rem 0;
   color: rgba(var(--gold-rgb), 0.7);
   font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  font-weight: 600;
 }
 
 .symbolRow {
@@ -214,8 +213,6 @@
   color: var(--muted);
   font-size: 0.85rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .grid {
@@ -267,7 +264,7 @@
 .generateRowButtonActive {
   background: rgba(var(--gold-rgb), 0.12);
   color: var(--gold);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Remove-measure button (disabled while only one measure is left) */

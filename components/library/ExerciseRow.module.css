@@ -1,258 +1,212 @@
-.noFileRow {
-  background: var(--surface);
-  padding: 1rem 1.5rem;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  transition: all 0.2s;
-  flex-wrap: wrap;
-  position: relative;
-  overflow: hidden;
-}
-
-.layer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, rgba(var(--danger-rgb), 0.8), transparent);
-}
-
-.noFile {
-  flex: 1 1 200px;
-  min-width: 0;
-}
-
-.noFileRow2 {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 0.6rem;
-}
-
-.noFileRow3 {
-  color: var(--danger);
-  display: flex;
-  align-items: center;
-}
-
-.subheading {
-  color: var(--text);
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--font-body), sans-serif;
-  display: flex;
-  align-items: center;
-}
-
-.levelRow {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.levelLabel {
-  border-radius: 6px;
-  padding: 0.2rem 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.systemBadgeLabel {
-  font-size: 0.55rem;
-  letter-spacing: 0.05em;
-  background: rgba(var(--violet-rgb), 0.15);
-  padding: 0.15rem 0.4rem;
-  border-radius: 4px;
-  color: var(--violet);
-  border: 1px solid rgba(var(--violet-rgb), 0.2);
-  font-weight: 800;
-  text-transform: uppercase;
-}
-
-.lockedBadgeLabel {
-  font-size: 0.7rem;
-  background: rgba(255,193,7,0.1);
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-  color: var(--gold);
-  font-weight: bold;
-}
-
-.lockedDescriptionText {
-  margin: 0.4rem 0 0 0;
-  font-size: 0.75rem;
-  color: var(--gold);
-  opacity: 0.8;
-}
-
+/* One row of the library list: identity | speed toward goal | actions.
+   Rows sit in one surface (the list wrapper) and are split by 1px rules. */
 .row {
-  flex: 1 1 200px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.label {
-  background: rgba(255,255,255,0.03);
-  border: 1px solid rgba(255,255,255,0.08);
-  color: var(--muted);
-  border-radius: 4px;
-  padding: 0.25rem 0.6rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.noFileRowLabel {
-  color: var(--muted);
-  font-size: 0.72rem;
-  padding: 0.2rem 0.3rem;
-  font-weight: 600;
-}
-
-.currentStack {
-  flex: 1 1 180px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.currentBox {
-  background: rgba(0,0,0,0.2);
-  padding: 0.6rem 0.8rem;
-  border-radius: 8px;
-  border: 1px solid rgba(255,255,255,0.03);
-}
-
-.currentRow {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.75rem;
-  color: var(--muted);
-  font-weight: 500;
-}
-
-.currentRow2 {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px auto;
   align-items: center;
-  gap: 0.4rem;
+  gap: 32px;
+  padding: 16px 20px;
+  transition: background-color 0.15s ease;
 }
 
-.currentRowLabel {
-  color: var(--gold);
+.row + .row {
+  border-top: 1px solid var(--line);
 }
 
-.strong {
-  color: var(--text);
-  font-size: 0.9rem;
-}
-
-.label4 {
-  color: var(--violet);
-}
-
-.box {
-  height: 4px;
-  background: rgba(255,255,255,0.08);
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-.block {
-  height: 100%;
-  border-radius: 4px;
-  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.lockedTooltipRow {
-  flex: 0 0 auto;
-  display: flex;
-  gap: 0.6rem;
-  margin-left: auto;
-  align-items: center;
-}
-
-.lockedTooltipButton {
-  padding: 0.6rem 1.2rem;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  font-weight: 800;
-  font-family: var(--font-body), sans-serif;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  height: 42px;
-}
-
-.lockedTooltipRow2 {
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-}
-
-/* Container states */
-.noFileRow {
-  border: 1px solid rgba(255,255,255,0.05);
-}
-
-.noFileRow:not(.readonly):hover {
-  border-color: rgba(var(--gold-rgb), 0.3);
-}
-
-.missing {
-  border-color: rgba(var(--danger-rgb), 0.15);
-}
-
-.missing:not(.readonly):hover {
-  border-color: rgba(var(--danger-rgb), 0.4);
+.row:not(.readonly):hover {
+  background: var(--surface-hover);
 }
 
 .readonly {
   opacity: 0.7;
 }
 
-/* Play button states */
-.lockedTooltipButton {
-  background: var(--gold);
-  color: #111;
-  border: none;
-  cursor: pointer;
+.identity {
+  min-width: 0;
 }
 
-.lockedTooltipButton:hover {
-  background: #c9a676;
-  transform: translateY(-2px);
-}
-
-.playMissing {
-  background: rgba(255,255,255,0.05);
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
   color: var(--text);
-  border: 1px solid rgba(255,255,255,0.1);
+  min-width: 0;
 }
 
-.playMissing:hover {
-  background: rgba(255,255,255,0.1);
+.titleText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.missingIcon {
+  display: flex;
+  flex: none;
+  color: var(--danger);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.level {
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Techniques read as one line: "Lv. 3 · Legato · Solo" */
+.tag::before {
+  content: '·';
+  margin: 0 7px;
+  color: var(--faint);
+}
+
+.systemBadge,
+.lockedBadge {
+  flex: none;
+  margin-left: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.systemBadge {
+  background: var(--surface3);
+  color: var(--muted);
+}
+
+.lockedBadge {
+  background: rgba(var(--gold-rgb), 0.14);
+  color: var(--gold);
+}
+
+.lockedDescription {
+  margin: 6px 0 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.bpm {
+  min-width: 0;
+}
+
+.bpmFigures {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bpmValue {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bpmCaption {
+  font-size: 0.75rem;
+  color: var(--faint);
+}
+
+.bpmGoal {
+  font-size: 0.8125rem;
+  font-weight: 550;
+  color: var(--muted);
+}
+
+.bpmEmpty {
+  color: var(--faint);
+}
+
+.track {
+  margin-top: 8px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface3);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--gold);
+  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.playButton {
+  width: auto;
+  height: 32px;
+  margin-right: 8px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 999px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.playButton:hover {
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .playReadonly,
 .playReadonly:hover {
-  background: rgba(255,255,255,0.05);
-  color: var(--muted);
-  border: 1px solid rgba(255,255,255,0.1);
+  background: var(--surface2);
+  color: var(--faint);
   cursor: not-allowed;
-  opacity: 0.5;
+  opacity: 0.6;
   transform: none;
+}
+
+.editWrap {
+  display: flex;
+  align-items: center;
+}
+
+.editLocked {
+  opacity: 0.3;
+  cursor: not-allowed;
+  filter: grayscale(1);
+}
+
+@media (max-width: 900px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) 180px;
+    gap: 12px 24px;
+  }
+
+  .actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 560px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px 16px;
+  }
 }

@@ -1,267 +1,340 @@
-.layer {
-  position: absolute;
-  bottom: -4px;
-  right: -6px;
-  font-size: 0.48rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  line-height: 1;
-  padding: 2px 4px;
-  border-radius: 4px;
-  font-family: var(--font-body), sans-serif;
-  pointer-events: none;
-  white-space: nowrap;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
-}
-
-.modeStudentRow {
-  display: flex;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 8px;
-  padding: 3px;
-  gap: 2px;
-}
-
-.modeStudentButton {
-  padding: 0.3rem 0.75rem;
-  border-radius: 6px;
-  border: none;
-  cursor: pointer;
-  font-size: 0.75rem;
-  font-weight: 600;
-  font-family: var(--font-body), sans-serif;
-  letter-spacing: 0.02em;
-  transition: all 0.18s ease;
-}
-
-.activateTeacherNav {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1.25rem 3rem;
-  background: rgba(13,13,13,0.92);
-  backdrop-filter: blur(12px);
+/* Sidebar on the page ground, divided from the canvas by one rule.
+   Desktop: 232px column, sticky to the viewport. Below 1024px: a 56px top bar whose menu opens the nav as a sheet. */
+.sidebar {
   position: sticky;
   top: 0;
+  height: 100vh;
+  width: var(--sidebar-width);
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 12px 16px;
+  background: var(--bg);
+  border-right: 1px solid var(--line);
   z-index: 100;
 }
 
-.block {
-  width: 28px;
-  height: 28px;
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px 24px;
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.logo {
   position: relative;
+  width: 24px;
+  height: 24px;
+  flex: none;
 }
 
-.rowLinkBlock {
+/* The brand face stays on the wordmark only */
+.wordmarkText {
   font-family: var(--font-display), sans-serif;
-  font-size: 1.6rem;
+  font-size: 1.45rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
   color: var(--gold);
-  letter-spacing: 0.05em;
 }
 
-.label {
+.wordmarkTail {
   color: var(--text);
+}
+
+.menuButton {
+  display: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--text);
+  border-radius: var(--radius-control);
+}
+
+.menuButton:hover {
+  background: var(--surface);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
 }
 
 .list {
-  display: flex;
-  gap: 2.5rem;
   list-style: none;
   margin: 0;
   padding: 0;
-  font-family: var(--font-body), sans-serif;
-  align-items: center;
-}
-
-.activateTeacherRow {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.profile {
-  position: relative;
-}
-
-.row {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid rgba(var(--gold-rgb), 0.3);
-  color: var(--gold);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-family: var(--font-display), sans-serif;
-  cursor: pointer;
-  font-size: 1.1rem;
-  text-transform: uppercase;
-  transition: all 0.2s ease;
-  position: relative;
-  overflow: visible;
-}
-
-.dot {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  overflow: hidden;
-  position: relative;
-  flex-shrink: 0;
-}
-
-.profileRow {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.profileStack {
-  position: absolute;
-  top: calc(100% + 0.75rem);
-  right: 0;
-  background: var(--surface);
-  border: 1px solid rgba(255,255,255,0.05);
-  border-radius: 12px;
-  padding: 0.5rem;
   display: flex;
   flex-direction: column;
-  min-width: 220px;
-  z-index: 50;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-  font-family: var(--font-body), sans-serif;
+  gap: 2px;
 }
 
-.emailRow {
-  padding: 0.75rem 0.5rem;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
-  margin-bottom: 0.25rem;
+/* 34px pitch; the active item is its label brightening on a neutral step, never the accent */
+.link {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 450;
+  text-decoration: none;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-.emailLabel {
-  font-size: 0.75rem;
+.link svg {
+  flex: none;
+  color: var(--faint);
+  transition: color 0.15s ease;
+}
+
+.link:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.linkActive,
+.linkActive:hover {
+  color: var(--text);
+  font-weight: 550;
+  background: var(--surface);
+}
+
+.linkActive svg,
+.link:hover svg {
+  color: var(--text);
+}
+
+.foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.footLink,
+.upgradeLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  font-size: 0.875rem;
+  text-decoration: none;
   color: var(--muted);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.upgradeLink {
+  color: var(--gold);
+  font-weight: 550;
+}
+
+.footLink:hover,
+.upgradeLink:hover {
+  background: var(--surface);
+}
+
+.account {
+  position: relative;
+}
+
+.accountButton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 48px;
+  padding: 0 10px;
+  background: transparent;
+  border-radius: var(--radius-control);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 450;
+  text-align: left;
+}
+
+.accountButton:hover,
+.accountButton[aria-expanded='true'] {
+  background: var(--surface);
+}
+
+.avatar {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.initial {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.accountEmail {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 140px;
+  color: var(--muted);
 }
 
-.profileStackLabel {
-  font-size: 0.6rem;
-  font-weight: 800;
-  letter-spacing: 0.07em;
-  padding: 2px 6px;
-  border-radius: 5px;
-  flex-shrink: 0;
-  margin-left: 0.5rem;
+.tierChip {
+  flex: none;
+  font-size: 0.6875rem;
+  font-weight: 550;
+  line-height: 1;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: var(--surface2);
+  color: var(--muted);
 }
 
-.box {
-  height: 1px;
-  background: rgba(255,255,255,0.05);
-  margin: 0.25rem 0;
-}
-
-.logoutButton {
-  background: transparent;
-  border: none;
-  color: var(--red, var(--danger));
-  text-align: left;
-  padding: 0.6rem 0.5rem;
-  cursor: pointer;
-  border-radius: 6px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  transition: background 0.2s ease;
-}
-
-.logoutButton:hover {
-  background: rgba(var(--danger-rgb), 0.1);
-}
-
-.rowLink {
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.link {
-  text-decoration: none;
-  font-size: 0.9rem;
-  transition: color 0.2s ease;
-}
-
-.activateTeacherBox {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: rgba(var(--violet-rgb), 0.8);
-  text-decoration: none;
-  padding: 0.3rem 0.75rem;
-  border: 1px solid rgba(var(--violet-rgb), 0.2);
-  border-radius: 6px;
-  transition: all 0.2s;
-  font-family: var(--font-body), sans-serif;
-  white-space: nowrap;
-}
-
-.profileLink {
-  text-decoration: none;
-  color: var(--text);
-  padding: 0.6rem 0.5rem;
-  border-radius: 6px;
-  font-size: 0.85rem;
-  font-weight: 500;
-  transition: background 0.2s ease;
-  display: block;
-}
-
-.upgradeProRow {
-  text-decoration: none;
-  padding: 0.6rem 0.5rem;
-  border-radius: 6px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  transition: background 0.2s ease;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
+.tierChipPaid {
+  background: rgba(var(--gold-rgb), 0.14);
   color: var(--gold);
 }
 
-.profileRowLink {
-  text-decoration: none;
-  color: #a855f7;
-  padding: 0.6rem 0.5rem;
-  border-radius: 6px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  transition: background 0.2s ease;
+/* Floats above the account row: the one place with a shadow */
+.menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 6px);
   display: flex;
-  align-items: center;
-  gap: 0.4rem;
+  flex-direction: column;
+  padding: 6px;
+  background: var(--surface2);
+  border-radius: var(--radius-inner);
+  box-shadow: var(--shadow-float);
+  z-index: 10;
+  animation: fadeUp 0.14s ease-out;
 }
 
-.profileLink:hover {
-  background: rgba(255,255,255,0.05);
+.menuItem {
+  display: block;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 450;
+  text-align: left;
+  text-decoration: none;
 }
 
-.upgradeProRow:hover {
-  background: rgba(var(--gold-rgb), 0.07);
+.menuItem:hover {
+  background: var(--surface3);
 }
 
-.profileRowLink:hover {
-  background: rgba(168,85,247,0.1);
+.menuItemDanger {
+  color: var(--danger);
 }
 
-.activateTeacherBox:hover {
-  background: rgba(var(--violet-rgb), 0.08);
-  border-color: rgba(var(--violet-rgb), 0.4);
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 8px 10px 0;
+}
+
+.legal a {
+  font-size: 0.75rem;
+  color: var(--faint);
+  text-decoration: none;
+}
+
+.legal a:hover {
+  color: var(--text);
+}
+
+.modeSwitch {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface);
+  border-radius: var(--radius-control);
+}
+
+.modeButton {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.modeButtonActive {
+  background: var(--surface3);
+  color: var(--text);
+}
+
+.teacherMode .linkActive svg {
+  color: var(--violet-light);
+}
+
+/* ── Phone and tablet: top bar + full-screen sheet ── */
+@media (max-width: 1023px) {
+  .sidebar {
+    width: 100%;
+    height: auto;
+    padding: 0;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .head {
+    height: 56px;
+    padding: 0 8px 0 16px;
+  }
+
+  .menuButton {
+    display: flex;
+  }
+
+  .body {
+    display: none;
+    position: fixed;
+    inset: 57px 0 0 0;
+    padding: 12px 16px 24px;
+    background: var(--bg);
+  }
+
+  .sidebarOpen .body {
+    display: flex;
+  }
+
+  .link,
+  .footLink,
+  .upgradeLink {
+    height: 44px;
+    font-size: 1rem;
+  }
 }

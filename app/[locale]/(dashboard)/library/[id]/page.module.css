@@ -120,11 +120,11 @@
 .savingButton {
   width: 100%;
   padding: 1rem;
-  background: var(--gold);
-  color: #111;
+  background: var(--primary);
+  color: var(--on-primary);
   border: none;
-  border-radius: 8px;
-  font-weight: 700;
+  border-radius: 999px;
+  font-weight: 600;
   font-size: 1rem;
   font-family: var(--font-body), sans-serif;
   transition: background 0.2s;

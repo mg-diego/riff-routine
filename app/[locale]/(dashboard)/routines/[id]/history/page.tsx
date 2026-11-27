@@ -331,7 +331,7 @@ export default function RoutineHistoryPage({ params }: RoutineHistoryProps) {
 
       <div className={styles.statsRow}>
         {(['stats', 'history'] as const).map(tab => (
-          <button key={tab} onClick={() => setActiveTab(tab)} className={styles.statsButton} style={{ background: activeTab === tab ? 'var(--gold)' : 'transparent', color: activeTab === tab ? '#111' : 'var(--muted)' }}>
+          <button key={tab} onClick={() => setActiveTab(tab)} className={styles.statsButton} style={{ background: activeTab === tab ? 'var(--surface3)' : 'transparent', color: activeTab === tab ? 'var(--text)' : 'var(--muted)' }}>
             {tab === 'stats' ? (
               <><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2" /><line x1="3" y1="9" x2="21" y2="9" /><line x1="9" y1="21" x2="9" y2="9" /></svg>{t('tabs.stats')}</>
             ) : (
@@ -345,7 +345,7 @@ export default function RoutineHistoryPage({ params }: RoutineHistoryProps) {
 
       {sessions.length === 0 ? (
         <div className="empty-state">
-          <div className={styles.backBlock}>📈</div>
+          <div className={styles.backBlock}><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /><polyline points="16 7 22 7 22 13" /></svg></div>
           <p className={styles.titleText}>{t('noData.title')}</p>
           <p className={styles.descriptionText}>{t('noData.description')}</p>
         </div>
@@ -435,7 +435,7 @@ export default function RoutineHistoryPage({ params }: RoutineHistoryProps) {
                             <span className={styles.pctOfGoalLabel} style={{ color: pctOfGoal >= 100 ? '#4ade80' : 'var(--gold)' }}>{pctOfGoal}%</span>
                           </div>
                           <div className={styles.lastPracticeStackBox}>
-                            <div className={styles.lastPracticeStackBlock} style={{ width: `${pctOfGoal}%`, background: pctOfGoal >= 100 ? '#4ade80' : 'var(--gold)' }} />
+                            <div className={styles.lastPracticeStackBlock} style={{ width: `${pctOfGoal}%`, background: pctOfGoal >= 100 ? '#4ade80' : 'var(--primary)' }} />
                           </div>
                         </div>
                       )}
@@ -625,7 +625,8 @@ export default function RoutineHistoryPage({ params }: RoutineHistoryProps) {
           />
         </div>
       )}
-
+
+
     </div>
   );
 }

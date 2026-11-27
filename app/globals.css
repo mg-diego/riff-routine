@@ -1,35 +1,64 @@
-
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+/* ── Tokens ──────────────────────────────────────────
+   Warm true-dark: one ground, elevation by lightness steps (no borders or shadows on cards at rest).
+   Gold is the one hue: data, the wordmark and focus. Primary actions are an inverted cream pill. */
 :root {
   /* Brand */
   --gold: #dcb98a;
   --gold-dark: #b8945f;
   --gold-rgb: 220, 185, 138; /* for alpha variants: rgba(var(--gold-rgb), 0.3) */
 
-  /* Surfaces & text */
-  --bg: #111;
-  --surface: #1c1c1c;
-  --surface2: #252525;
-  --text: #f0e8dc;
-  --muted: #6a5f52;
+  /* Ground and surfaces, one lightness step apart */
+  --bg: #0e0d0c;
+  --surface: #181716;
+  --surface2: #22201e;
+  --surface3: #2c2a27;
+  --surface-hover: #1d1c1a; /* a card under the pointer */
+  --line: #24221f;        /* structural 1px rules */
+  --line-strong: #3a3733; /* control outlines, dashed empty slots */
 
-  /* Status / accents */
-  --danger: #e74c3c;
-  --danger-rgb: 231, 76, 60;
-  --success: #4ade80;
-  --success-rgb: 74, 222, 128;
-  --violet: #a78bfa; /* teacher mode */
+  /* Text in three tiers, each at 4.5:1 or more on every surface */
+  --text: #f0e8dc;
+  --muted: #b3aa9d;
+  --faint: #948b80;
+
+  /* Primary action: inverted */
+  --primary: #f0e8dc;
+  --primary-hover: #fff8ee;
+  --on-primary: #0e0d0c;
+
+  /* Status: pale pair on dark */
+  --danger: #ec6a5c;
+  --danger-rgb: 236, 106, 92;
+  --success: #5cc98a;
+  --success-rgb: 92, 201, 138;
+  --violet: #a78bfa; /* teacher mode (hidden behind a flag) taste-skill-ignore */
   --violet-light: #c4b5fd;
   --violet-rgb: 167, 139, 250;
+
+  /* Shape and rhythm */
+  --radius-card: 16px;
+  --radius-inner: 12px;
+  --radius-control: 8px;
+  --control-height: 36px;
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --sidebar-width: 232px;
+}
+
+html {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  font-family: var(--font-body), sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.5;
   background-color: var(--bg);
   color: var(--text);
   margin: 0;
@@ -37,130 +66,63 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   overflow-y: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+::selection {
+  background: rgba(var(--gold-rgb), 0.3);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid rgba(var(--gold-rgb), 0.75);
+  outline-offset: 2px;
+}
+
+/* Fields keep a visible focus even where a module sets `outline: none` on the class */
+input:not([type='range']):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid rgba(var(--gold-rgb), 0.55);
+  outline-offset: 1px;
+}
+
+::placeholder {
+  color: var(--faint);
+  opacity: 1;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
 }
 
 .main-panel {
   flex: 1;
-  /* Eliminamos height: 100vh porque el padre ahora controla la altura */
-  background-image: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(220, 185, 138, 0.07) 0%, transparent 60%);
   display: flex;
   flex-direction: column;
   padding: 0; /* Dejamos que los componentes internos decidan su propio padding */
   gap: 0; /* Quitamos el gap para que el header pegue perfectamente con el área de la partitura */
 }
 
-.sidebar {
-  width: 320px; /* Reducido ligeramente de 340px para darle más espacio a la partitura */
-  min-width: 320px;
-  height: 100%;
-  /* height: 100vh; <- Eliminamos esto para que se adapte al contenedor padre con bordes redondeados */
-  background-color: var(--surface);
-  border-left: 1px solid rgba(220, 185, 138, 0.15);
-  padding: 1.5rem; /* Padding más equilibrado */
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem; /* Gap ligeramente reducido */
-  box-shadow: -5px 0 20px rgba(0, 0, 0, 0.2); /* Sombra más sutil y elegante */
-  z-index: 10;
-}
-
-header {
-  display: flex;
-  align-items: baseline;
-  gap: 0.75rem;
-  border-bottom: 1px solid rgba(220, 185, 138, 0.15);
-  padding-bottom: 1rem;
-}
-
-header h1 {
-  font-family: var(--font-display), sans-serif;
-  font-size: 2.4rem;
-  letter-spacing: 0.06em;
-  color: var(--gold);
-  margin: 0;
-  line-height: 1;
-}
-
-header span {
-  color: var(--muted);
-  font-size: 0.85rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.drop-zone {
-  border: 1.5px dashed rgba(220, 185, 138, 0.4);
-  border-radius: 10px;
-  padding: 2.2rem;
-  text-align: center;
-  color: var(--gold);
-  background: var(--surface2);
-  transition: all 0.25s;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 1rem;
-  letter-spacing: 0.02em;
-  position: relative;
-  overflow: hidden;
-}
-
-.drop-zone::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at center, rgba(220, 185, 138, 0.07) 0%, transparent 70%);
-  opacity: 0;
-  transition: opacity 0.25s;
-}
-
-.drop-zone.dragover {
-  border-color: var(--gold);
-  background: rgba(220, 185, 138, 0.06);
-}
-
-.drop-zone.dragover::before {
-  opacity: 1;
-}
-
-.drop-zone .sub {
-  display: block;
-  margin-top: 0.4rem;
-  font-size: 0.78rem;
-  color: var(--muted);
-  font-weight: 400;
-  letter-spacing: 0.03em;
-}
-
-.sidebar h2 {
-  font-family: var(--font-display), sans-serif;
-  font-size: 1.8rem;
-  color: var(--text);
-  margin: 0;
-  letter-spacing: 0.05em;
-}
-
-.player-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-}
-
 select,
 button {
   width: 100%;
-  padding: 0.65rem 1rem; /* Ligeramente más estilizados */
-  font-size: 0.9rem;
-  border-radius: 6px;
+  padding: 0.65rem 1rem;
+  font-size: 0.875rem;
+  border-radius: var(--radius-control);
   cursor: pointer;
   font-family: var(--font-body), sans-serif;
-  font-weight: 600;
-  transition: all 0.2s;
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.1s ease;
 }
 
 select {
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--line-strong);
   background-color: var(--surface2);
   color: var(--text);
 }
@@ -179,44 +141,8 @@ button {
   border: none;
 }
 
-#play-pause-btn {
-  background-color: var(--gold);
-  color: #111;
-  margin-top: 0.5rem;
-}
-
-#play-pause-btn:hover:not(:disabled) {
-  background-color: var(--gold-dark);
-}
-
-#play-pause-btn:active:not(:disabled) {
+button:active:not(:disabled) {
   transform: scale(0.98);
-}
-
-#stop-btn {
-  background-color: transparent;
-  color: var(--text);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-}
-
-#stop-btn:hover:not(:disabled) {
-  background-color: rgba(255, 255, 255, 0.05);
-}
-
-.metronome-btn {
-  background-color: var(--surface2);
-  color: var(--text);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.metronome-btn:hover:not(:disabled) {
-  background-color: #333;
-}
-
-.metronome-btn.active {
-  background-color: #e74c3c;
-  color: #fff;
-  border-color: #e74c3c;
 }
 
 button:disabled {
@@ -224,143 +150,20 @@ button:disabled {
   cursor: not-allowed;
 }
 
-.mixer {
-  background: transparent;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.mixer h3 {
-  margin: 0;
-  font-size: 1.1rem;
-  color: var(--gold);
-  border-bottom: 1px solid rgba(220, 185, 138, 0.2);
-  padding-bottom: 0.5rem;
-}
-
-.mixer-tracks {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.track-row {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  background: var(--surface2);
-  padding: 0.75rem; /* Reducido de 0.85rem para ahorrar espacio vertical en la barra lateral */
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.track-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.track-name {
-  font-size: 0.9rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-weight: 500;
-  color: var(--text);
-  flex: 1;
-}
-
-.btn-view {
-  width: auto;
-  padding: 0.3rem 0.5rem;
-  background-color: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: var(--text);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 4px;
-  transition: all 0.2s;
-}
-
-.btn-view:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
-.btn-view.active {
-  background-color: rgba(220, 185, 138, 0.15);
-  border-color: var(--gold);
-  color: var(--gold);
-}
-
-.track-volume {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-}
-
-.track-volume span {
-  font-size: 0.75rem;
-  color: var(--muted);
-  font-weight: bold;
-  width: 20px;
-}
-
-.vol-slider {
-  flex: 1;
-  cursor: pointer;
-  accent-color: var(--gold);
-}
-
-.track-actions {
-  display: flex;
-  gap: 0.4rem;
-}
-
-.btn-mute,
-.btn-solo {
-  flex: 1;
-  padding: 0.4rem 0;
-  font-size: 0.8rem;
-  background-color: rgba(255, 255, 255, 0.05);
-  color: var(--text);
-  border-radius: 4px;
-}
-
-.btn-mute:hover {
-  background-color: rgba(231, 76, 60, 0.2);
-}
-
-.btn-solo:hover {
-  background-color: rgba(241, 196, 15, 0.2);
-}
-
-.btn-mute.muted {
-  background-color: #e74c3c;
-  color: #fff;
-}
-
-.btn-solo.active {
-  background-color: #f1c40f;
-  color: #000;
-}
-
 .alphatab-wrapper {
   flex: 1;
-  /* Le damos el mismo padding lateral que tiene el PlayerHeader (1.75rem) 
+  /* Le damos el mismo padding lateral que tiene el PlayerHeader (1.75rem)
      para que el inicio del pentagrama quede perfectamente alineado con los textos de arriba */
-  padding: 1.5rem 1.75rem; 
+  padding: 1.5rem 1.75rem;
   display: flex;
   flex-direction: column;
 }
 
 .alphatab-container {
   background-color: #fff;
-  border-radius: 8px;
+  border-radius: var(--radius-inner);
   overflow: hidden;
   flex: 1; /* Para que ocupe el alto disponible */
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); /* Sombra más suave para no sobrecargar */
 }
 
 /* Selección de compases con el ratón */
@@ -396,74 +199,86 @@ button:disabled {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 .loader {
   display: inline-block;
   width: 24px;
   height: 24px;
-  border: 3px solid rgba(220, 185, 138, 0.3);
+  border: 2px solid rgba(var(--gold-rgb), 0.2);
   border-top-color: var(--gold);
+  border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--surface);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(220, 185, 138, 0.3);
+  background: var(--surface3);
   border-radius: 10px;
+  border: 2px solid var(--bg);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--gold);
+  background: var(--line-strong);
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(220, 185, 138, 0.3) var(--surface);
+  scrollbar-color: var(--surface3) transparent;
 }
 
 /* ── Shared UI primitives ─────────────────────────── */
 .page-title {
-  font-family: var(--font-display), sans-serif;
-  font-size: 3rem;
-  color: var(--gold);
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: var(--text);
   margin: 0;
-  line-height: 1;
 }
 
 .page-subtitle {
   color: var(--muted);
-  margin: 0.5rem 0 0;
-  font-size: 0.9rem;
+  margin: 0.375rem 0 0;
+  font-size: 0.9375rem;
 }
 
 .section-label {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--muted);
 }
 
 .surface-card {
   background: var(--surface);
-  padding: 2rem;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 1.5rem;
+  border-radius: var(--radius-card);
 }
 
 .empty-state {
-  background: var(--surface);
-  padding: 4rem 2rem;
-  border-radius: 12px;
-  border: 1px dashed rgba(220, 185, 138, 0.3);
+  background: transparent;
+  padding: 3rem 2rem;
+  border-radius: var(--radius-card);
+  border: 1px dashed var(--line-strong);
   text-align: center;
+  color: var(--muted);
 }
 
 .loader-container {
@@ -473,10 +288,13 @@ button:disabled {
 }
 
 .alert-error {
-  background: rgba(231, 76, 60, 0.12);
-  border: 1px solid rgba(231, 76, 60, 0.35);
-  border-radius: 8px;
+  background: rgba(var(--danger-rgb), 0.12);
+  border-radius: var(--radius-control);
   padding: 0.75rem 1rem;
-  color: #e74c3c;
-  font-size: 0.88rem;
+  color: var(--danger);
+  font-size: 0.875rem;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
 }

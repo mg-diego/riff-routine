@@ -74,8 +74,8 @@ function Row({ label, description, children }: { label: string; description?: st
 
 function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <button onClick={() => onChange(!checked)} className={styles.button} style={{ background: checked ? 'var(--gold)' : 'rgba(255,255,255,0.1)' }}>
-      <div className={styles.layer} style={{ left: checked ? '23px' : '3px', background: checked ? '#111' : 'rgba(255,255,255,0.5)' }} />
+    <button onClick={() => onChange(!checked)} className={styles.button} style={{ background: checked ? 'var(--primary)' : 'rgba(255,255,255,0.1)' }}>
+      <div className={styles.layer} style={{ left: checked ? '23px' : '3px', background: checked ? 'var(--on-primary)' : 'rgba(255,255,255,0.5)' }} />
     </button>
   );
 }
@@ -515,7 +515,7 @@ export default function ProfilePage() {
         <Row label={t('preferences.defaultView')} description={t('preferences.defaultViewDesc')}>
           <div className={styles.labelStackRow}>
             {(['notes', 'intervals'] as const).map(v => (
-              <button key={v} onClick={() => setDefaultView(v)} className={styles.labelStackButton} style={{ background: defaultView === v ? 'var(--gold)' : 'rgba(255,255,255,0.04)', color: defaultView === v ? '#111' : 'var(--muted)', border: defaultView === v ? 'none' : '1px solid rgba(255,255,255,0.08)' }}>
+              <button key={v} onClick={() => setDefaultView(v)} className={styles.labelStackButton} style={{ background: defaultView === v ? 'var(--primary)' : 'rgba(255,255,255,0.04)', color: defaultView === v ? 'var(--on-primary)' : 'var(--muted)', border: defaultView === v ? 'none' : '1px solid rgba(255,255,255,0.08)' }}>
                 {t(`preferences.${v}`)}
               </button>
             ))}

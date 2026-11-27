@@ -14,15 +14,17 @@
 }
 
 .newTrackButton {
-  background: var(--gold);
-  color: #111;
+  width: auto;
+  align-self: flex-end;
+  height: var(--control-height);
+  padding: 0 18px;
+  background: var(--primary);
+  color: var(--on-primary);
   border: none;
-  padding: 0.8rem 1.5rem;
-  border-radius: 8px;
-  font-weight: 700;
+  border-radius: 999px;
+  font-weight: 550;
+  font-size: 0.875rem;
   cursor: pointer;
-  font-family: var(--font-body), sans-serif;
-  transition: transform 0.15s ease;
 }
 
 .newTrackButton:hover {

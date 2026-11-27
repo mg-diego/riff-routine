@@ -1,14 +1,35 @@
-.stack {
+/* Sidebar + canvas. The canvas is fluid up to 1280px of content, centred on the area beside the sidebar,
+   with one 40px gutter (24px on a tablet, 16px on a phone). */
+.shell {
   display: flex;
-  flex-direction: column;
   min-height: 100vh;
   width: 100%;
 }
 
 .main {
   flex: 1;
-  padding: 2.5rem 2rem;
-  width: 100%;
-  max-width: 1600px;
-  margin: 0 auto;
+  min-width: 0;
+  padding: 40px;
+}
+
+.main > * {
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (max-width: 1023px) {
+  .shell {
+    flex-direction: column;
+  }
+
+  .main {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .main {
+    padding: 20px 16px 32px;
+  }
 }

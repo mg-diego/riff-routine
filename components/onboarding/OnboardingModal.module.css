@@ -63,12 +63,12 @@
 }
 
 .finishButton {
-  background: var(--gold);
+  background: var(--primary);
   border: none;
-  border-radius: 7px;
-  color: #111;
+  border-radius: 999px;
+  color: var(--on-primary);
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 600;
   font-family: var(--font-body), sans-serif;
   transition: opacity 0.15s;
 }
@@ -121,7 +121,6 @@
 .layer {
   position: absolute;
   inset: 0;
-  backdrop-filter: blur(3px);
 }
 
 .layer2 {
@@ -163,12 +162,13 @@
 }
 
 .titleHeading {
-  font-family: var(--font-display), sans-serif;
-  font-size: 2rem;
-  color: var(--gold);
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.125rem;
+  color: var(--text);
   margin: 0 0 0.5rem;
-  letter-spacing: 0.04em;
-  line-height: 1.1;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  font-weight: 600;
 }
 
 .descriptionText {
@@ -221,12 +221,13 @@
 }
 
 .label {
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-body), sans-serif;
   font-size: 1rem;
   color: var(--gold);
-  letter-spacing: 0.04em;
+  letter-spacing: -0.01em;
   line-height: 1.2;
   flex: 1;
+  font-weight: 600;
 }
 
 .navigatingText {

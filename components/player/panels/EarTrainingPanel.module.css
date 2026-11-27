@@ -1,7 +1,7 @@
 @keyframes et-fadeInUp  { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
 @keyframes et-slideDown { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
 @keyframes et-ripple    { 0% { transform:translate(-50%,-50%) scale(0.5); opacity:0.6; } 100% { transform:translate(-50%,-50%) scale(2.8); opacity:0; } }
-@keyframes et-pulse     { 0%,100% { box-shadow:0 0 0 0 rgba(var(--gold-rgb), 0.4); } 50% { box-shadow:0 0 0 12px rgba(var(--gold-rgb), 0); } }
+@keyframes et-pulse     { 0%,100% { } 50% { } }
 @keyframes et-shake     { 0%,100% { transform:translateX(0); } 20%,60% { transform:translateX(-4px); } 40%,80% { transform:translateX(4px); } }
 @keyframes et-pop       { 0% { transform:scale(1); } 40% { transform:scale(1.06); } 100% { transform:scale(1); } }
 .et-btn { transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s; }
@@ -28,12 +28,13 @@
 }
 
 .titleHeading {
-  color: var(--gold);
-  font-family: var(--font-display), sans-serif;
-  font-size: 1.8rem;
+  color: var(--text);
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.125rem;
   margin: 0;
-  letter-spacing: 0.04em;
-  line-height: 1;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  font-weight: 600;
 }
 
 .text {
@@ -58,7 +59,7 @@
   border-radius: 100px;
   cursor: pointer;
   font-size: 0.7rem;
-  font-weight: 700;
+  font-weight: 600;
   transition: all 0.2s;
 }
 
@@ -69,17 +70,18 @@
 }
 
 .currentStreak2 {
-  font-size: 0.55rem;
+  font-size: 0.75rem;
   color: var(--muted);
-  text-transform: uppercase;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+  font-weight: 600;
 }
 
 .block {
-  font-family: var(--font-display), sans-serif;
-  font-size: 1.6rem;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.5rem;
   line-height: 1;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 .label {
@@ -88,7 +90,7 @@
 }
 
 .record {
-  font-size: 0.55rem;
+  font-size: 0.6875rem;
   color: rgba(var(--gold-rgb), 0.4);
 }
 
@@ -203,9 +205,10 @@
 }
 
 .chordLabel {
-  font-family: var(--font-display), sans-serif;
-  font-size: 1.3rem;
-  letter-spacing: 0.04em;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  font-weight: 600;
 }
 
 .tapToListenBox {
@@ -244,23 +247,21 @@
 .listenFirstStackButton {
   padding: 1rem 0.75rem;
   border-radius: 10px;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.88rem;
   font-family: var(--font-body), sans-serif;
 }
 
 .nextChordButton {
   padding: 0.75rem;
-  border-radius: 100px;
-  background: var(--gold);
-  color: #111;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
   border: none;
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
   font-size: 0.85rem;
   font-family: var(--font-body), sans-serif;
-  letter-spacing: 0.04em;
-  box-shadow: 0 4px 14px rgba(var(--gold-rgb), 0.25);
   animation: et-fadeInUp 0.25s ease;
   transition: opacity 0.15s;
   margin-top: 0.25rem;

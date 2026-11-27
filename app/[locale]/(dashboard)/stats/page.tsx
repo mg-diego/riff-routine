@@ -146,7 +146,7 @@ export default function StatsPage() {
               <button
                 key={opt.value}
                 onClick={() => isLocked ? setShowProModal(true) : setDateFilter(opt.value)}
-                className={styles.button} style={{ background: dateFilter === opt.value ? 'rgba(255,255,255,0.08)' : 'transparent', color: isLocked ? 'var(--muted)' : (dateFilter === opt.value ? 'var(--text)' : 'var(--muted)'), fontWeight: dateFilter === opt.value ? 700 : 400, opacity: isLocked ? 0.6 : 1 }}
+                className={styles.button} style={{ background: dateFilter === opt.value ? 'var(--surface3)' : 'transparent', color: isLocked ? 'var(--faint)' : (dateFilter === opt.value ? 'var(--text)' : 'var(--muted)'), fontWeight: dateFilter === opt.value ? 550 : 450 }}
               >
                 {opt.label}
                 {isLocked && (

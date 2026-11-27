@@ -35,7 +35,7 @@ export function StatsCarousel({ dateFilter }: Props) {
 
         <div className={styles.row3}>
           {slides.map((_, i) => (
-            <div key={i} onClick={() => setActiveSlide(i)} className={styles.dot} style={{ background: i === activeSlide ? 'var(--gold)' : 'rgba(255,255,255,0.2)' }} />
+            <div key={i} onClick={() => setActiveSlide(i)} className={styles.dot} style={{ background: i === activeSlide ? 'var(--text)' : 'var(--line-strong)' }} />
           ))}
         </div>
 

@@ -315,7 +315,7 @@ export default function CreateRoutinePage() {
 
                     <button
                       disabled={isSelected}
-                      className={styles.noCategoryRowButton} style={{ background: isSelected ? 'transparent' : 'var(--gold)', color: isSelected ? 'var(--gold)' : '#111', cursor: isSelected ? 'default' : 'pointer' }}
+                      className={styles.noCategoryRowButton} style={{ background: isSelected ? 'transparent' : 'var(--primary)', color: isSelected ? 'var(--gold)' : 'var(--on-primary)', cursor: isSelected ? 'default' : 'pointer' }}
                     >
                       {isSelected ? (
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>

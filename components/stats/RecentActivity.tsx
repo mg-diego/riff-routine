@@ -28,15 +28,8 @@ interface GroupedDay {
 const ITEMS_PER_PAGE = 10;
 
 function TechniqueTag({ technique }: { technique: string }) {
-  const colors: Record<string, { bg: string; text: string }> = {
-    'Legato': { bg: 'rgba(167,139,250,0.15)', text: '#a78bfa' },
-    'Picking': { bg: 'rgba(96,165,250,0.15)', text: '#60a5fa' },
-    'Sweep': { bg: 'rgba(52,211,153,0.15)', text: '#34d399' },
-    'Tapping': { bg: 'rgba(251,191,36,0.15)', text: '#fbbf24' },
-    'Vibrato': { bg: 'rgba(248,113,113,0.15)', text: '#f87171' },
-    'Bending': { bg: 'rgba(220,185,138,0.15)', text: '#dcb98a' },
-  };
-  const color = colors[technique] || { bg: 'rgba(255,255,255,0.07)', text: 'var(--muted)' };
+  // Neutral chips: a hue per technique turned the list into a rainbow
+  const color = { bg: 'var(--surface2)', text: 'var(--muted)' };
   return (
     <span className={styles.label} style={{ background: color.bg, color: color.text }}>
       {technique}

@@ -76,8 +76,8 @@
 }
 
 .noFileWarningLabel {
-  font-size: 0.65rem;
-  font-weight: 700;
+  font-size: 0.6875rem;
+  font-weight: 600;
   color: var(--danger);
   display: flex;
   align-items: center;
@@ -90,10 +90,8 @@
   color: var(--violet);
   padding: 0.2rem 0.5rem;
   border-radius: 4px;
-  font-size: 0.65rem;
-  text-transform: uppercase;
-  font-weight: 800;
-  letter-spacing: 0.05em;
+  font-size: 0.75rem;
+  font-weight: 600;
   white-space: nowrap;
   align-self: flex-start;
 }
@@ -139,8 +137,8 @@
 }
 
 .addButton:hover {
-  background: var(--gold);
-  color: #111;
+  background: var(--primary-hover);
+  color: var(--on-primary);
   border-color: var(--gold);
 }
 

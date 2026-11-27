@@ -1,80 +1,77 @@
-.totalTimeGrid {
+/* Four figures in one container split by dividers: label over value, units as grey suffixes */
+.strip {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 1rem;
-}
-
-.totalTimeBox {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   background: var(--surface);
-  padding: 1.5rem;
-  border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.04);
+  border-radius: var(--radius-card);
 }
 
-.totalTimeRow {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.6rem;
+.cell {
+  padding: 22px 24px;
+  min-width: 0;
 }
 
-.text {
-  color: var(--text);
-  font-size: 2.4rem;
-  margin: 0;
-  font-family: var(--font-display), sans-serif;
-  line-height: 1;
-  display: flex;
-  align-items: baseline;
-  gap: 0.3rem;
-  flex-wrap: wrap;
+.cell + .cell {
+  border-left: 1px solid var(--line);
 }
 
 .label {
-  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--muted);
-  font-family: var(--font-body), sans-serif;
-  font-weight: 600;
 }
 
-.daysUnitText {
+.label svg {
+  flex: none;
+  color: var(--faint);
+}
+
+.value {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 14px 0 0;
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   color: var(--text);
-  font-size: 2.4rem;
-  margin: 0;
-  font-family: var(--font-display), sans-serif;
-  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
-.daysUnitLabel {
-  font-size: 0.9rem;
+.valueLive {
+  color: var(--gold);
+}
+
+.unit {
+  margin-right: 6px;
+  font-size: 0.875rem;
+  font-weight: 450;
+  letter-spacing: 0;
+  color: var(--faint);
+}
+
+.caption {
+  margin: 6px 0 0;
+  font-size: 0.8125rem;
   color: var(--muted);
-  font-family: var(--font-body), sans-serif;
-  font-weight: 600;
-  margin-left: 0.3rem;
 }
 
-.currentStreak {
-  padding: 1.5rem;
-  border-radius: 12px;
-}
+@media (max-width: 900px) {
+  .strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-.daysUnitText2 {
-  font-size: 2.4rem;
-  margin: 0;
-  font-family: var(--font-display), sans-serif;
-  line-height: 1;
-}
+  .cell:nth-child(3) {
+    border-left: none;
+  }
 
-.daysUnitLabel2 {
-  font-size: 0.9rem;
-  font-family: var(--font-body), sans-serif;
-  font-weight: 600;
-  margin-left: 0.3rem;
-}
-
-.streakText {
-  margin: 0.4rem 0 0;
-  font-size: 0.72rem;
-  color: #fb923c;
-  font-weight: 600;
+  .cell:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
 }

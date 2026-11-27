@@ -21,8 +21,8 @@
 
 .titleGrid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
   align-items: start;
 }
 
@@ -41,10 +41,8 @@
 .routineNameFieldLabel {
   display: block;
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   margin-bottom: 0.5rem;
 }
 
@@ -70,11 +68,13 @@
 }
 
 .titleHeading {
-  font-family: var(--font-display), sans-serif;
-  font-size: 1.8rem;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.125rem;
   color: var(--text);
   margin: 0;
-  line-height: 1;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .label {
@@ -83,7 +83,7 @@
   padding: 0.2rem 0.6rem;
   border-radius: 12px;
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .emptyStack {
@@ -127,7 +127,7 @@
 .label2 {
   font-size: 0.7rem;
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .noFileWarningRow2 {
@@ -189,12 +189,12 @@
 .savingButton {
   width: 100%;
   padding: 1rem;
-  background: var(--gold);
-  color: #111;
+  background: var(--primary);
+  color: var(--on-primary);
   margin-top: 1.5rem;
   border: none;
-  border-radius: 8px;
-  font-weight: 700;
+  border-radius: 999px;
+  font-weight: 600;
   font-size: 1rem;
   font-family: var(--font-body), sans-serif;
   transition: background 0.2s;
@@ -209,11 +209,13 @@
 }
 
 .titleGridHeading {
-  font-family: var(--font-display), sans-serif;
-  font-size: 1.8rem;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.125rem;
   color: var(--text);
   margin: 0 0 1.5rem 0;
-  line-height: 1;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .searchInput {
@@ -268,8 +270,8 @@
 }
 
 .noGpLabel {
-  font-size: 0.65rem;
-  font-weight: 700;
+  font-size: 0.6875rem;
+  font-weight: 600;
   color: var(--danger);
   display: flex;
   align-items: center;
@@ -302,4 +304,10 @@
 
 .descriptionTextarea:focus {
   border-color: var(--gold);
+}
+
+@media (max-width: 760px) {
+  .titleGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

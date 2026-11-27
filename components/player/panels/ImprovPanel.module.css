@@ -37,7 +37,6 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.15);
 }
 
 .row {
@@ -53,11 +52,12 @@
 }
 
 .analyzerTitleHeading {
-  color: var(--gold);
+  color: var(--text);
   margin: 0 0 0.5rem 0;
-  font-size: 2.2rem;
-  font-family: var(--font-display), sans-serif;
-  letter-spacing: 0.02em;
+  font-size: 1.125rem;
+  font-family: var(--font-body), sans-serif;
+  letter-spacing: -0.01em;
+  font-weight: 600;
 }
 
 .analyzerDescriptionText {
@@ -126,7 +126,6 @@
 .waitingVideoLabel {
   font-family: var(--font-body), sans-serif;
   font-size: 0.85rem;
-  letter-spacing: 0.1em;
   font-weight: 600;
 }
 
@@ -187,7 +186,7 @@
   border: none;
   color: var(--gold);
   font-size: 1.2rem;
-  font-weight: bold;
+  font-weight: 600;
   outline: none;
   width: 100%;
   font-family: var(--font-body), sans-serif;
@@ -208,17 +207,18 @@
   background: transparent;
   border: none;
   color: var(--gold);
-  font-family: var(--font-display), sans-serif;
-  font-size: 1.1rem;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.125rem;
   outline: none;
   padding: 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 .label {
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 600;
   color: rgba(var(--gold-rgb), 0.4);
 }
 
@@ -247,10 +247,8 @@
   color: #111;
   padding: 0.3rem 0.6rem;
   border-radius: 6px;
-  font-size: 0.7rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-size: 0.75rem;
+  font-weight: 600;
   display: flex;
   align-items: center;
   gap: 0.3rem;
@@ -454,7 +452,6 @@
   border-radius: 12px;
   border: 1px solid rgba(var(--gold-rgb), 0.3);
   margin-top: 0.5rem;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
 }
 
 .fretboardLabelRow {
@@ -466,16 +463,17 @@
 }
 
 .fretboardLabelSubheading {
-  color: var(--gold);
+  color: var(--text);
   margin: 0;
-  font-size: 1.4rem;
-  font-family: var(--font-display), sans-serif;
-  letter-spacing: 0.05em;
+  font-size: 1.125rem;
+  font-family: var(--font-body), sans-serif;
+  letter-spacing: -0.01em;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   flex: 1;
+  font-weight: 600;
 }
 
 .rootLabel {
@@ -583,10 +581,11 @@
 
 .subheading {
   margin: 0 0 1rem 0;
-  color: var(--gold);
-  font-size: 1.3rem;
-  font-family: var(--font-display), sans-serif;
-  letter-spacing: 0.05em;
+  color: var(--text);
+  font-size: 1rem;
+  font-family: var(--font-body), sans-serif;
+  letter-spacing: -0.01em;
+  font-weight: 600;
 }
 
 .stack {
@@ -637,11 +636,10 @@
 }
 
 .suggestedScalesBoxButtonActive {
-  background: var(--gold);
-  color: #111;
-  font-weight: 700;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
   border-color: var(--gold);
-  box-shadow: 0 4px 12px rgba(var(--gold-rgb), 0.3);
 }
 
 /* All-scales pills */
@@ -657,8 +655,8 @@
 }
 
 .noScalesFoundBoxButtonActive {
-  background: var(--gold);
-  color: #111;
+  background: var(--primary);
+  color: var(--on-primary);
   border-color: var(--gold);
   font-weight: 600;
 }

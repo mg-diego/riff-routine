@@ -81,7 +81,7 @@ export function usePlayerHeader({
     const activeMetronomeBpm = showBpmInputs
         ? (parseInt(bpmCurrent) || exercise?.bpm_goal || exercise?.bpm_suggested || 100)
         : metronomeBpm;
-    const { isMetronomePlaying, setIsMetronomePlaying, handleToggleMetronome } = useMetronome(activeMetronomeBpm);
+    const { isMetronomePlaying, setIsMetronomePlaying, handleToggleMetronome, currentBeat, beatsPerMeasure } = useMetronome(activeMetronomeBpm);
 
     const currentExerciseKey = exercise?.id || 'free-mode';
     const displaySeconds = exerciseTimes[currentExerciseKey] !== undefined
@@ -273,7 +273,7 @@ export function usePlayerHeader({
         metronomeBpm, setMetronomeBpm,
         isPreviewMode, isRoutine, isFree,
         showBpmInputs, showMetronome, bpmSuggested,
-        isMetronomePlaying, handleToggleMetronome,
+        isMetronomePlaying, handleToggleMetronome, currentBeat, beatsPerMeasure,
         handleNext, handlePrev,
         handleCloseClick, handleSave, handleSaveToLibrary,
     };

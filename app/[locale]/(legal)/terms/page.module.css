@@ -1,39 +1,38 @@
 .block {
-  margin-bottom: 2.5rem;
+  margin-bottom: 48px;
 }
 
 .heading {
-  font-family: var(--font-display), sans-serif;
-  font-size: 1.6rem;
-  color: var(--gold);
-  margin: 0 0 0.75rem 0;
-  letter-spacing: 0.03em;
+  font-size: 1.25rem;
+  color: var(--text);
+  margin: 0 0 12px 0;
+  letter-spacing: -0.015em;
+  font-weight: 600;
 }
 
 .block2 {
-  border-left: 3px solid rgba(var(--gold-rgb), 0.25);
-  padding-left: 1.25rem;
+  padding: 0;
 }
 
 .text {
-  color: var(--muted);
-  font-size: 0.95rem;
-  line-height: 1.75;
-  margin: 0 0 0.75rem 0;
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.7;
+  margin: 0 0 12px 0;
 }
 
 .list {
-  margin: 0.5rem 0;
-  padding-left: 1.25rem;
+  margin: 8px 0;
+  padding-left: 20px;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 6px;
 }
 
 .item {
-  color: var(--muted);
-  font-size: 0.95rem;
-  line-height: 1.7;
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.65;
 }
 
 .labelStack {
@@ -44,26 +43,21 @@
 }
 
 .label {
-  margin-bottom: 2rem;
+  margin-bottom: 48px;
   flex-shrink: 0;
 }
 
 .lastUpdatedText {
   color: var(--muted);
-  margin: 0.5rem 0 0;
-  font-size: 0.85rem;
+  margin: 16px 0 0;
+  font-size: 0.875rem;
 }
 
 .introBox {
-  background: var(--surface);
-  border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.05);
-  padding: 2.5rem;
-  max-width: 780px;
+  max-width: 720px;
   width: 100%;
 }
 
 .introBoxBlock {
-  border-top: 1px solid rgba(255,255,255,0.06);
-  margin: 2rem 0;
+  margin: 40px 0;
 }

@@ -50,7 +50,7 @@ export function ModalActions({ onClose, onSubmit, uploading, label }: ModalActio
     <div className={styles.cancelRow}>
       <button onClick={onClose} className={styles.cancelButton}
       >{t('cancel')}</button>
-      <button onClick={onSubmit} disabled={uploading} className={styles.savingButton} style={{ cursor: uploading ? 'not-allowed' : 'pointer', background: uploading ? 'rgba(220,185,138,0.3)' : 'var(--gold)', color: uploading ? 'var(--muted)' : '#111', boxShadow: uploading ? 'none' : '0 4px 14px rgba(220,185,138,0.25)' }}>
+      <button onClick={onSubmit} disabled={uploading} className={styles.savingButton} style={{ cursor: uploading ? 'not-allowed' : 'pointer', background: uploading ? 'var(--surface3)' : 'var(--primary)', color: uploading ? 'var(--muted)' : 'var(--on-primary)'}}>
         {uploading ? (
           <>
             <span className={styles.label} />

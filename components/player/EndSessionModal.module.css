@@ -18,11 +18,13 @@
 }
 
 .titleHeading {
-  font-family: var(--font-display), sans-serif;
-  font-size: 2.5rem;
-  color: var(--gold);
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.5rem;
+  color: var(--text);
   margin: 0 0 0.2rem 0;
-  line-height: 1;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .subtitleText {
@@ -72,12 +74,10 @@
 
 .bpmFinalLabelFieldLabel {
   display: block;
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   color: rgba(var(--gold-rgb), 0.6);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   margin-bottom: 0.3rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .input {
@@ -89,7 +89,7 @@
   border-radius: 6px;
   text-align: center;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   outline: none;
   box-sizing: border-box;
   height: 36px;
@@ -130,7 +130,7 @@
 
 .label {
   color: var(--muted);
-  font-weight: bold;
+  font-weight: 600;
 }
 
 .clearLogButton {
@@ -175,18 +175,18 @@
 
 .savingButton {
   flex: 1;
-  background: var(--gold);
+  background: var(--primary);
   border: none;
-  color: #111;
+  color: var(--on-primary);
   padding: 0.8rem;
-  border-radius: 8px;
-  font-weight: 700;
+  border-radius: 999px;
+  font-weight: 600;
   transition: all 0.2s;
   font-size: 0.9rem;
 }
 
 .savingButton:hover {
-  background: var(--gold-dark);
+  background: var(--primary-hover);
 }
 
 .clearLogButton:hover {

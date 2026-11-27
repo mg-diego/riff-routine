@@ -336,9 +336,7 @@ export function Fretboard({
                       {isActive && (
                         <div
                           className={cx(styles.row7, leftyMode && styles.lefty, !isCurrentlyEditing && (initAudio || playRealSound) && styles.playable)}
-                          style={{ background: dotBackground, color: isCompareShared ? '#fff' : textColor, boxShadow: isCompareShared
-                              ? `0 2px 6px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.15)`
-                              : '0 2px 4px rgba(0,0,0,0.5)', opacity: noteOpacity, textShadow: isCompareShared ? '0 1px 2px rgba(0,0,0,0.8)' : 'none' }}
+                          style={{ background: dotBackground, color: isCompareShared ? '#fff' : textColor, opacity: noteOpacity }}
                         >
                           {displayText}
                         </div>

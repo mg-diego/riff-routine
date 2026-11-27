@@ -1,12 +1,13 @@
+/* Quiet 32px icon action: grey at rest, a neutral step on hover; only delete turns to the danger colour */
 .button {
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--muted);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  width: 42px;
-  height: 42px;
-  border-radius: 8px;
+  background: transparent;
+  color: var(--faint);
+  border: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--radius-control);
   cursor: pointer;
-  transition: all 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -15,25 +16,19 @@
 
 .button:hover {
   color: var(--accent);
-  border-color: rgba(var(--accent-rgb), 0.4);
-  background: rgba(var(--accent-rgb), 0.05);
+  background: var(--surface2);
 }
 
-.edit {
-  --accent: var(--gold);
-  --accent-rgb: var(--gold-rgb);
-}
-
+.edit,
 .history {
-  --accent: #60a5fa;
-  --accent-rgb: 96, 165, 250;
+  --accent: var(--text);
 }
 
 .delete {
-  --accent: #ff4444;
-  --accent-rgb: 255, 68, 68;
+  --accent: var(--danger);
 }
 
 .icon {
-  transform: scale(1.8);
+  width: 16px;
+  height: 16px;
 }

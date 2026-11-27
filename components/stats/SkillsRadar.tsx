@@ -34,11 +34,12 @@ export function SkillsRadar({ dateFilter }: Props) {
   }), [PILLAR_NAMES]);
 
   const PILLAR_COLORS: Record<string, string> = useMemo(() => ({
-    [PILLAR_NAMES.SPEED]: '#f87171',
-    [PILLAR_NAMES.EXPRESSION]: '#a78bfa',
-    [PILLAR_NAMES.PRECISION]: '#34d399',
-    [PILLAR_NAMES.RHYTHM]: '#fbbf24',
-    [PILLAR_NAMES.THEORY]: '#60a5fa'
+    // One hue for the whole chart: the pillars are told apart by their names, not by colour
+    [PILLAR_NAMES.SPEED]: 'var(--gold)',
+    [PILLAR_NAMES.EXPRESSION]: 'var(--gold)',
+    [PILLAR_NAMES.PRECISION]: 'var(--gold)',
+    [PILLAR_NAMES.RHYTHM]: 'var(--gold)',
+    [PILLAR_NAMES.THEORY]: 'var(--gold)'
   }), [PILLAR_NAMES]);
 
   // Agrupamos las técnicas por pilar para pintarlas en la leyenda y el tooltip
@@ -141,7 +142,7 @@ export function SkillsRadar({ dateFilter }: Props) {
   const isEmpty = data.every(d => d.A === 0);
   if (isEmpty) return (
     <div className={styles.noDataStack}>
-      <span className={styles.noDataStackLabel}>🎸</span>
+      <h3 className={styles.titleSubheading}>{t('title')}</h3>
       <p className={styles.noDataText}>{t('noData')}</p>
     </div>
   );
@@ -184,10 +185,10 @@ export function SkillsRadar({ dateFilter }: Props) {
         <div className={styles.tooltipLabel}>
           <ResponsiveContainer width="100%" height="100%">
             <RadarChart cx="50%" cy="50%" outerRadius="80%" data={data}>
-              <PolarGrid stroke="rgba(255,255,255,0.1)" />
+              <PolarGrid stroke="var(--line-strong)" />
               <PolarAngleAxis dataKey="subject" tick={{ fill: 'var(--muted)', fontSize: 13, fontWeight: 500 }} />
               <PolarRadiusAxis axisLine={false} tick={false} />
-              <Radar name={t('tooltipLabel')} dataKey="A" stroke={mainColor} fill={mainColor} fillOpacity={0.5} />
+              <Radar name={t('tooltipLabel')} dataKey="A" stroke={mainColor} fill={mainColor} fillOpacity={0.18} strokeWidth={2} />
               <Tooltip content={<CustomTooltip />} cursor={false} />
             </RadarChart>
           </ResponsiveContainer>

@@ -16,11 +16,12 @@
 }
 
 .titleHeading {
-  color: var(--gold);
-  font-family: var(--font-display), sans-serif;
-  font-size: 2.5rem;
+  color: var(--text);
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.5rem;
   margin: 0;
-  letter-spacing: 0.04em;
+  letter-spacing: -0.015em;
+  font-weight: 600;
 }
 
 .rootRow {
@@ -39,8 +40,6 @@
 .rootLabel {
   font-size: 0.75rem;
   color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
   font-weight: 600;
 }
 
@@ -174,12 +173,14 @@
 }
 
 .notFoundSubheading {
-  font-family: var(--font-display), sans-serif;
-  font-size: 3rem;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.5rem;
   margin: 0;
   color: var(--text);
-  line-height: 1;
+  line-height: 1.25;
   text-transform: none;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .inversionLabel {
@@ -188,8 +189,7 @@
   color: #fcd34d;
   padding: 0.4rem 0.8rem;
   border-radius: 8px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  font-weight: 600;
   border: 1px solid rgba(245, 158, 11, 0.3);
 }
 
@@ -248,7 +248,7 @@
 .position {
   color: var(--muted);
   font-size: 0.8rem;
-  font-weight: bold;
+  font-weight: 600;
 }
 
 .block {

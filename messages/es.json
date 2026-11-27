@@ -1,119 +1,152 @@
 {
   "LandingPage": {
     "nav": {
-      "features": "Funciones",
-      "how": "Cómo funciona",
-      "community": "Comunidad",
+      "app": "La app",
+      "tempo": "Tempo",
+      "pricing": "Precios",
+      "faq": "Preguntas",
       "login": "Entrar",
-      "startFree": "Empezar gratis"
+      "start": "Empieza gratis"
     },
     "hero": {
-      "eyebrow": "Optimiza tu práctica. Acelera tu progreso.",
-      "title1": "TOCA",
-      "title_em": "MEJOR",
-      "title2": "CADA DÍA",
-      "sub": "RiffRoutine es tu sala de ensayo personal. Sube tus tabs, construye rutinas, mide tu progreso y nunca más practiques sin rumbo.",
-      "startBtn": "Empieza gratis ahora",
-      "howBtn": "Ver cómo funciona",
-      "scroll": "Scroll"
+      "line1": "Toca",
+      "line2": "mejor",
+      "sub": "RiffRoutine es una sala de ensayo para guitarristas en tu navegador: tus tablaturas, un metrónomo, rutinas cronometradas y los BPM que alcanzas, sesión tras sesión. Empezar es gratis.",
+      "cta": "Empieza gratis",
+      "secondary": "Ver la app",
+      "photoAlt": "Un metrónomo de cuerda con su escala de tempos"
     },
-    "ticker": {
-      "tabPlayer": "Reproductor de tabs",
-      "bpmControl": "Control de BPM",
-      "routines": "Rutinas de práctica",
-      "stats": "Estadísticas de consistencia",
-      "streak": "Racha diaria",
-      "heatmap": "Mapa de progreso",
-      "metronome": "Metrónomo integrado",
-      "loop": "Modo bucle"
+    "showcase": {
+      "heading": "Cuatro pantallas que usarás cada día",
+      "library": "Tu biblioteca",
+      "routine": "Una rutina",
+      "player": "El reproductor",
+      "year": "Tu año"
     },
-    "stats": {
-      "sessions": "Sesiones completadas",
-      "hours": "Horas de práctica",
-      "improve": "% usuarios mejoran su BPM",
-      "active": "Guitarristas activos"
+    "ui": {
+      "library": "Biblioteca",
+      "exercises": "{count} ejercicios",
+      "level": "Nv. {level}",
+      "current": "Act.",
+      "goal": "Meta",
+      "play": "Tocar",
+      "routineName": "Rutina diaria",
+      "routineMeta": "{count} ejercicios · {minutes} min",
+      "min": "min",
+      "atBpm": "{bpm} BPM",
+      "metronome": "Metrónomo",
+      "practising": "Practicando",
+      "savedProgress": "Guardar progreso",
+      "totalTime": "Tiempo total",
+      "activeDays": "Días activos",
+      "streak": "Racha",
+      "days": "días",
+      "hours": "h",
+      "lastMonths": "Últimos 6 meses",
+      "less": "Menos",
+      "more": "Más"
     },
-    "features": {
-      "label": "Funciones",
-      "title1": "Todo lo que necesitas",
-      "title2": "para",
-      "title_em": "progresar",
-      "card1": {
-        "title": "Reproductor Inmersivo",
-        "desc": "Carga cualquier archivo Guitar Pro o tab y practícalo en nuestro reproductor con metrónomo integrado, control de velocidad, modo bucle y visualización de partituras. Tu sala de ensayo en el navegador.",
-        "tag1": "Metrónomo",
-        "tag2": "Bucle",
-        "tag3": "Pistas múltiples",
-        "mockMode": "MODO EJERCICIO",
-        "mockLive": "● EN VIVO",
-        "mockBpmCurrent": "BPM actual",
-        "mockTarget": "Objetivo",
-        "mockPlay": "▶ Play"
-      },
-      "card2": {
-        "title": "Rutinas Inteligentes",
-        "desc": "Crea rutinas de práctica con duración y BPM objetivo por ejercicio. El temporizador automático te avisa cuando es hora de pasar al siguiente.",
-        "mockEx1": "Alternate Picking — Escala mayor",
-        "mockEx1Time": "10 min",
-        "mockEx2": "Sweep Picking — Arpegio Am",
-        "mockEx2Status": "● Activo",
-        "mockEx3": "Legato — Lick de Satch",
-        "mockEx3Time": "15 min"
-      },
-      "card3": {
-        "title": "Tracking de BPM",
-        "desc": "Registra tu velocidad en cada sesión y visualiza cómo mejoras con el tiempo. Porcentaje hacia tu objetivo, histórico y comparativa entre sesiones.",
-        "mockSession1": "Primera sesión",
-        "mockToday": "Hoy"
-      },
-      "card4": {
-        "title": "Estadísticas & Consistencia",
-        "desc": "Mapa de calor anual, racha de días, tiempo total acumulado por técnica, radar de habilidades. Todo para que nunca pierdas el hilo de tu progreso.",
-        "mockStreak": "Racha",
-        "mockStreakVal": "23 días 🔥",
-        "mockWeek": "Esta semana",
-        "mockWeekVal": "4h 20m"
-      }
+    "tempo": {
+      "heading": "Encuentra tu tempo",
+      "b1Title": "Parte de la velocidad que tocas limpio.",
+      "b1Text": "Pon el metrónomo que aguantas sin fallos. Ese es el número que cuenta.",
+      "b1Control": "Metrónomo",
+      "b2Title": "Elige la subdivisión.",
+      "b2Text": "Las mismas notas, otro pulso: mira qué metrónomo poner para cada figura.",
+      "b2Control": "Notas por pulso",
+      "b3Title": "Ponle número al objetivo.",
+      "b3Text": "Cada ejercicio guarda unos BPM objetivo, y su barra avanza cada vez que anotas una sesión.",
+      "b3Control": "Objetivo",
+      "b4Title": "Guárdalo como ejercicio.",
+      "b4Text": "Guarda el tempo con tu tablatura y retómalo mañana donde lo dejaste.",
+      "outTitle": "Pon el metrónomo a",
+      "outNotes": "{nps} notas por segundo",
+      "outTo": "Para tocar en",
+      "outSet": "Metrónomo",
+      "outGoal": "{pct}% de tu objetivo de {goal} BPM",
+      "sub1": "Negras",
+      "sub2": "Corcheas",
+      "sub3": "Tresillos",
+      "sub4": "Semicorcheas",
+      "sub5": "Quintillos",
+      "sub6": "Seisillos",
+      "sub8": "Fusas"
     },
     "how": {
-      "label": "Proceso",
-      "title1": "En 3 pasos estás",
-      "title_em": "practicando",
-      "step1Title": "Crea tu cuenta",
-      "step1Desc": "Regístrate gratis en menos de 30 segundos. Sin tarjeta, sin compromisos. Solo tú y tu guitarra.",
-      "step2Title": "Sube tus tabs",
-      "step2Desc": "Importa tus archivos Guitar Pro, crea ejercicios propios y organízalos en tu biblioteca personal.",
-      "step3Title": "Practica con foco",
-      "step3Desc": "Lanza una rutina, sigue el temporizador y registra tu BPM. Tu progreso se guarda solo."
+      "label": "Paso",
+      "s1": "Primero, sube una tablatura",
+      "s2": "Después, fija un objetivo",
+      "s3": "Luego, sigue la rutina",
+      "s4": "Al final, anota tus BPM",
+      "n1": "Sube",
+      "n2": "Objetivo",
+      "n3": "Practica",
+      "n4": "Anota",
+      "dropTitle": "Suelta tu archivo de Guitar Pro",
+      "dropFormats": ".gp, .gp3, .gp4, .gp5, .gpx o PDF",
+      "fileName": "Arpegios Sweep Picking.gp5",
+      "suggested": "Sugerido",
+      "timer": "Temporizador del ejercicio",
+      "next": "Siguiente: {name}",
+      "logged": "Sesión guardada",
+      "vsLast": "+{delta} BPM respecto a tu última sesión"
     },
-    "testimonials": {
-      "label": "Comunidad",
-      "title1": "Lo que dicen los",
-      "title_em": "guitarristas",
-      "t1Text": "Llevaba años practicando sin estructura. Desde que uso RiffRoutine sé exactamente cuánto he mejorado y qué tengo que trabajar.",
-      "t1Author": "Jorge M.",
-      "t1Role": "Guitarrista intermedio · Madrid",
-      "t2Text": "El sistema de rutinas es una locura. Puedo reproducir la tab mientras corre el temporizador y el metrónomo. Todo en uno.",
-      "t2Author": "Sara L.",
-      "t2Role": "Semi-profesional · Barcelona",
-      "t3Text": "Ver cómo sube tu BPM semana a semana es adictivo. Pasé de 90 a 145 BPM en alt picking en 3 meses con disciplina real.",
-      "t3Author": "Alex K.",
-      "t3Role": "Guitarrista avanzado · Valencia"
+    "stats": {
+      "heading": "Números claros",
+      "f1": "0 €",
+      "c1": "para empezar: 3 rutinas y 10 ejercicios, sin tarjeta",
+      "f2": "8",
+      "c2": "herramientas de práctica además de tus tabs: escalas, acordes, ritmo, oído y más",
+      "f3": "6",
+      "c3": "tipos de archivo: .gp, .gp3, .gp4, .gp5, .gpx y PDF"
+    },
+    "pricing": {
+      "heading": "Pásate a Pro cuando lo necesites",
+      "ticketTitle": "RiffRoutine Pro",
+      "l1": "Rutinas y ejercicios ilimitados",
+      "l2": "Todo tu historial de práctica",
+      "l3": "Todos los controles del reproductor",
+      "l4": "O 119 € una vez, para siempre",
+      "price": "4,99 €",
+      "priceSub": "al mes, o 39,99 € al año",
+      "cta": "Empieza gratis",
+      "note": "El plan gratuito incluye 3 rutinas, 10 ejercicios y las estadísticas de tus últimos 30 días. Mejora desde la app cuando quieras."
+    },
+    "faq": {
+      "heading": "Preguntas",
+      "q1": "¿Qué archivos puedo cargar?",
+      "a1": "Archivos de Guitar Pro (.gp, .gp3, .gp4, .gp5 y .gpx), que suenan en el reproductor interactivo con tablatura y metrónomo, y partituras en PDF, que lees mientras corren el temporizador y el metrónomo.",
+      "q2": "¿Tengo que instalar algo?",
+      "a2": "No. RiffRoutine funciona en el navegador. Entra y tienes ahí tu biblioteca, tus rutinas y tus estadísticas.",
+      "q3": "¿El plan gratuito es gratis de verdad?",
+      "a3": "Sí, sin tarjeta. Incluye 3 rutinas, 10 ejercicios, todas las herramientas de práctica y las estadísticas de tus últimos 30 días.",
+      "q4": "¿Puedo cancelar Pro?",
+      "a4": "Cuando quieras, desde tu perfil. Los pagos van por Stripe y nunca guardamos los datos de tu tarjeta.",
+      "q5": "¿Dónde se guardan mis datos?",
+      "a5": "En servidores de Supabase en la Unión Europea. Puedes borrar tu cuenta y todo su contenido desde tu perfil.",
+      "q6": "¿En qué idiomas está?",
+      "a6": "En español e inglés. Cámbialo cuando quieras desde la barra superior o tu perfil."
     },
     "cta": {
-      "label": "¿Listo?",
-      "title1": "DEJA DE",
-      "title2": "TOCAR AL",
-      "title_em": "AZAR",
-      "desc": "Únete a los guitarristas que practican con intención, miden su progreso y mejoran cada semana.",
-      "btn": "Empieza gratis — sin tarjeta",
-      "note": "✓ Gratis  ·  ✓ Sin instalación  ·  ✓ Cancela cuando quieras"
+      "heading": "Tu próxima sesión empieza aquí",
+      "text": "Crea tu cuenta, carga una tablatura y pon el metrónomo. Te lleva un minuto.",
+      "btn": "Empieza gratis",
+      "photoAlt": "El panel de controles de un amplificador de guitarra antiguo"
     },
     "footer": {
+      "note1": "Una sala de ensayo para guitarristas.",
+      "note2": "En español e inglés.",
+      "top": "Volver arriba",
+      "contactLabel": "Escríbenos",
       "privacy": "Privacidad",
       "terms": "Términos",
       "contact": "Contacto",
-      "copyright": "© 2026 RiffRoutine. Hecho para guitarristas."
+      "photos": "Fotos:",
+      "copyright": "© {year} RiffRoutine"
+    },
+    "photos": {
+      "acoustic": "Manos sobre el mástil y las cuerdas de una guitarra acústica",
+      "bridge": "Un puente de trémolo en una guitarra eléctrica de madera"
     }
   },
   "LoginPage": {
@@ -132,18 +165,13 @@
       "statsText": "Visualiza tu consistencia"
     },
     "leftPanel": {
-      "widget1Label": "Racha de Práctica",
-      "widget1Val": "14 Días Seguidos",
-      "widget2Label": "Pico de Velocidad",
-      "widget2Val": "180 BPM",
-      "titleLine1": "TU SALA",
-      "titleLine2": "DE",
-      "titleLine2Gold": "ENSAYO",
-      "titleLine3": "DIGITAL."
+      "line1": "Tu sala",
+      "line2": "de ensayo",
+      "sub": "Tablaturas, metrónomo, rutinas y tus BPM, en un solo sitio. Empezar es gratis."
     },
     "form": {
-      "titleLogin": "Bienvenido",
-      "titleSignup": "Únete",
+      "titleLogin": "Hola de nuevo",
+      "titleSignup": "Crea tu cuenta",
       "subLogin": "Accede a tu cuenta para continuar",
       "subSignup": "Crea tu cuenta gratuita hoy",
       "tabLogin": "Iniciar sesión",
@@ -155,7 +183,9 @@
       "btnSubmitSignup": "Crear cuenta gratis",
       "divider": "o",
       "btnDemo": "Explorar como Invitado",
-      "backLink": "← Volver a la landing"
+      "backLink": "Volver a la portada",
+      "emailLabel": "Correo electrónico",
+      "passwordLabel": "Contraseña"
     }
   },
   "StatsPage": {
@@ -568,7 +598,7 @@
       "evening": "Buenas noches"
     },
     "hero": {
-      "streakActive": "🔥 Llevas {streak} días seguidos practicando. ¡No lo rompas!",
+      "streakActive": "Llevas {streak} días seguidos practicando. ¡No lo rompas!",
       "noStreak": "¿Qué vamos a tocar hoy?"
     },
     "mainCta": {
@@ -951,7 +981,7 @@
     "subtitle": "Selecciona un ejercicio del catálogo o tu biblioteca personal",
     "searchPlaceholder": "Buscar por nombre o técnica...",
     "noResults": "No se encontraron ejercicios con esa búsqueda.",
-    "noFileWarning": "⚠️ Sin archivo GP",
+    "noFileWarning": "Sin archivo GP",
     "catalogBadge": "Catálogo",
     "techniqueFallback": "Other",
     "difficultyLabel": "Dificultad:",
@@ -971,8 +1001,8 @@
     "back": "← Volver a Mis Rutinas",
     "titlePlaceholder": "Nombre de la rutina",
     "descriptionPlaceholder": "Sin descripción — click para añadir",
-    "estimatedTime": "⏱️ Tiempo estimado:",
-    "exercisesCount": "🎸 Ejercicios:",
+    "estimatedTime": "Tiempo estimado:",
+    "exercisesCount": "Ejercicios:",
     "addExercise": "+ Añadir Ejercicio"
   },
   "CreateRoutineModal": {
@@ -1725,11 +1755,13 @@
     "sys_rhythm_notes": "Entrena tu reloj interno con la Pirámide de Subdivisión.",
     "sys_ear_training_title": "Entramiento Auditivo",
     "sys_ear_training_technique": "Entramiento Auditivo",
-    "sys_ear_training_notes": "Entrena tu oído para reconocer la cualidad y estructura de los acordes.",    
+    "sys_ear_training_notes": "Entrena tu oído para reconocer la cualidad y estructura de los acordes.",
     "sys_harmonization_title": "Armonización",
     "sys_harmonization_technique": "Armonización",
     "sys_harmonization_notes": "Explora matrices de acordes diatónicos a través de múltiples modos. Encuentra acordes pivote al instante para modular o componer pistas desde una perspectiva global.",
     "sys_speed_title": "Velocidad",
+    "sys_speed_technique": "Velocidad",
+    "sys_speed_notes": "Traduce el tempo del metrónomo entre subdivisiones y repite licks de 16 notas para subir tu velocidad limpia.",
     "sys_3_notes_beat_title": "3 Notas por Beat",
     "sys_3_notes_beat_notes": "Ejercicio rítmico basado en tresillos. Ideal para desarrollar el sentido del tiempo en compases compuestos o licks de blues y rock.",
     "sys_4_notes_beat_title": "4 Notas por Beat",
@@ -1974,13 +2006,13 @@
       "empty": "No tienes alumnos activos."
     },
     "days": {
+      "0": "Domingo",
       "1": "Lunes",
       "2": "Martes",
       "3": "Miércoles",
       "4": "Jueves",
       "5": "Viernes",
-      "6": "Sábado",
-      "0": "Domingo"
+      "6": "Sábado"
     }
   },
   "ChordsPanel": {

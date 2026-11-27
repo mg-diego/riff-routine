@@ -311,10 +311,10 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
         {/* Analysis column */}
         <div className={styles.knowTonalityStack}>
           <div className={styles.knowTonalityRow}>
-            <button onClick={() => { setInputMode('tonality'); setActiveScale(null); }} className={styles.knowTonalityButton} style={{ background: inputMode === 'tonality' ? 'var(--gold)' : 'transparent', color: inputMode === 'tonality' ? '#111' : 'var(--muted)' }}>
+            <button onClick={() => { setInputMode('tonality'); setActiveScale(null); }} className={styles.knowTonalityButton} style={{ background: inputMode === 'tonality' ? 'var(--primary)' : 'transparent', color: inputMode === 'tonality' ? 'var(--on-primary)' : 'var(--muted)' }}>
               {t('knowTonality')}
             </button>
-            <button onClick={() => { setInputMode('chords'); setActiveScale(null); }} className={styles.knowTonalityButton} style={{ background: inputMode === 'chords' ? 'var(--gold)' : 'transparent', color: inputMode === 'chords' ? '#111' : 'var(--muted)' }}>
+            <button onClick={() => { setInputMode('chords'); setActiveScale(null); }} className={styles.knowTonalityButton} style={{ background: inputMode === 'chords' ? 'var(--primary)' : 'transparent', color: inputMode === 'chords' ? 'var(--on-primary)' : 'var(--muted)' }}>
               {t('knowChords')}
             </button>
           </div>
@@ -423,7 +423,7 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
                     className={cx(styles.suggestedScalesBoxButton, isActive && styles.suggestedScalesBoxButtonActive)}
                   >
                     <span className={styles.suggestedScalesBoxLabel}>{scale.label}</span>
-                    <span className={styles.suggestedScalesBoxButtonLabel} style={{ color: isActive ? '#111' : 'var(--gold)' }}>
+                    <span className={styles.suggestedScalesBoxButtonLabel} style={{ color: isActive ? 'var(--on-primary)' : 'var(--gold)' }}>
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
                     </span>
                   </button>
@@ -451,7 +451,7 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
                         className={cx(styles.suggestedScalesBoxButton, isActive && styles.suggestedScalesBoxButtonActive)}
                       >
                         <span className={styles.suggestedScalesBoxLabel}>{scale.label}</span>
-                        <span className={styles.suggestedScalesBoxButtonLabel} style={{ color: isActive ? '#111' : 'var(--gold)' }}>
+                        <span className={styles.suggestedScalesBoxButtonLabel} style={{ color: isActive ? 'var(--on-primary)' : 'var(--gold)' }}>
                           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
                         </span>
                       </button>

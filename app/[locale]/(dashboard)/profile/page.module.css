@@ -1,43 +1,43 @@
 /* Base styles (element-specific classes below override them) */
 .input {
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 8px;
-  padding: 0.55rem 0.85rem;
+  background: var(--surface2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  height: 38px;
+  padding: 0 12px;
   color: var(--text);
   font-size: 0.875rem;
-  font-family: var(--font-body), sans-serif;
   outline: none;
   width: 100%;
-  box-sizing: border-box;
-  transition: border-color 0.2s;
+  transition: border-color 0.15s;
 }
 
 .btnPrimary {
-  padding: 0.55rem 1.1rem;
-  background: var(--gold);
+  width: auto;
+  align-self: flex-end;
+  height: var(--control-height);
+  padding: 0 20px;
+  background: var(--primary);
   border: none;
-  border-radius: 8px;
-  color: #111;
-  font-weight: 700;
-  font-size: 0.82rem;
-  font-family: var(--font-body), sans-serif;
+  border-radius: 999px;
+  color: var(--on-primary);
+  font-weight: 550;
+  font-size: 0.875rem;
   cursor: pointer;
-  transition: opacity 0.15s;
   flex-shrink: 0;
 }
 
 .btnGhost {
-  padding: 0.55rem 1.1rem;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 8px;
-  color: var(--muted);
-  font-weight: 600;
-  font-size: 0.82rem;
-  font-family: var(--font-body), sans-serif;
+  width: auto;
+  height: var(--control-height);
+  padding: 0 16px;
+  background: var(--surface2);
+  border: none;
+  border-radius: 999px;
+  color: var(--text);
+  font-weight: 500;
+  font-size: 0.875rem;
   cursor: pointer;
-  transition: all 0.15s;
   flex-shrink: 0;
 }
 
@@ -47,7 +47,7 @@
   border: 1px solid rgba(var(--violet-rgb), 0.35);
   border-radius: 8px;
   color: var(--violet-light);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.82rem;
   font-family: var(--font-body), sans-serif;
   cursor: pointer;
@@ -56,19 +56,17 @@
 }
 
 .label {
-  font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
+  font-size: 0.75rem;
+  font-weight: 600;
   padding: 3px 8px;
   border-radius: 6px;
   font-family: var(--font-body), sans-serif;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .section {
   background: var(--surface);
-  border-radius: 12px;
+  border-radius: var(--radius-card);
   overflow: hidden;
 }
 
@@ -78,7 +76,7 @@
 
 .heading {
   font-size: 0.95rem;
-  font-weight: 700;
+  font-weight: 600;
   margin: 0;
 }
 
@@ -145,29 +143,27 @@
 .labelText {
   color: var(--gold);
   font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: 600;
   margin: 0 0 0.3rem;
   opacity: 0.7;
 }
 
 .title {
-  font-family: var(--font-display), sans-serif;
-  font-size: 2.5rem;
-  color: var(--gold);
+  font-size: 1.5rem;
+  color: var(--text);
   margin: 0;
-  line-height: 1;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .usernameRow {
   background: var(--surface);
-  border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.05);
-  padding: 1.5rem;
+  border-radius: var(--radius-card);
+  padding: 24px;
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 20px;
   flex-wrap: wrap;
 }
 
@@ -196,10 +192,12 @@
 }
 
 .initialsLabel {
-  font-family: var(--font-display), sans-serif;
-  font-size: 1.4rem;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.5rem;
   color: var(--gold);
-  letter-spacing: 0.05em;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .usernameRowInner {
@@ -237,8 +235,6 @@
   color: var(--muted);
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .usernamePlaceholderStack {
@@ -421,7 +417,6 @@
   font-weight: 600;
   font-size: 0.85rem;
   font-family: var(--font-body), sans-serif;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
   z-index: 9998;
 }
 

@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
-import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 import { getStartDate } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import { Exercise } from '@/lib/types';
@@ -10,7 +9,6 @@ import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import styles from './CategoryDistribution.module.css';
 
 interface DistributionData { name: string; value: number; }
-const COLORS = ['#dcb98a', '#a78bfa', '#34d399', '#f87171', '#fbbf24', '#818cf8'];
 
 interface Props { dateFilter: string; }
 
@@ -85,95 +83,41 @@ export function CategoryDistribution({ dateFilter }: Props) {
     return data.reduce((acc, curr) => acc + curr.value, 0);
   }, [data]);
 
-  const renderCustomLabel = ({ cx, cy, midAngle, outerRadius, fill, percent, name }: any) => {
-    if (percent < 0.04) return null;
-
-    const RADIAN = Math.PI / 180;
-    const radius = outerRadius + 20;
-    const x = cx + radius * Math.cos(-midAngle * RADIAN);
-    const y = cy + radius * Math.sin(-midAngle * RADIAN);
-    const textAnchor = x > cx ? 'start' : 'end';
-
-    return (
-      <text 
-        x={x} 
-        y={y} 
-        fill={fill} 
-        textAnchor={textAnchor} 
-        dominantBaseline="central" 
-        fontSize="0.75rem" 
-        fontWeight="600"
-        style={{ fontFamily: 'var(--font-body), sans-serif' }}
-      >
-        {`${name} ${(percent * 100).toFixed(0)}%`}
-      </text>
-    );
-  };
-
-  const CustomTooltip = ({ active, payload }: any) => {
-    if (active && payload && payload.length) {
-      const categoryData = payload[0].payload;
-      const percentage = totalMinutesAllCategories > 0 
-        ? ((categoryData.value / totalMinutesAllCategories) * 100).toFixed(1) 
-        : 0;
-
-      return (
-        <div className={styles.box}>
-          <p className={styles.text}>
-            {categoryData.name}
-          </p>
-          <div className={styles.row}>
-            <span className={styles.label}>
-              {formatTime(categoryData.value)}
-            </span>
-            <span className={styles.percentageLabel}>
-              ({percentage}%)
-            </span>
-          </div>
-        </div>
-      );
-    }
-    return null;
-  };
-
   if (loading) return (
-    <div className={styles.row2}>
+    <div className={styles.frame}>
       <span className="loader" />
     </div>
   );
 
   if (data.length === 0) return (
-    <div className={styles.noDataStack}>
-      <span className={styles.noDataStackLabel}>🎸</span>
-      <p className={styles.noDataText}>{t('noData')}</p>
+    <div className={`${styles.frame} ${styles.frameEmpty}`}>
+      <h3 className={styles.title}>{t('title')}</h3>
+      <p className={styles.empty}>{t('noData')}</p>
     </div>
   );
 
+  // Ranked list: the bar is each technique's share of practice time, scaled to the largest
+  const max = data[0]?.value || 1;
+
   return (
-    <div className={styles.titleStack}>
-      <h3 className={styles.titleSubheading}>
-        {t('title')}
-      </h3>
-      <div className={styles.block}>
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart margin={{ top: 20, right: 30, bottom: 20, left: 30 }}>
-            <Pie 
-              data={data} 
-              cx="50%" 
-              cy="50%" 
-              innerRadius="55%" 
-              outerRadius="80%" 
-              paddingAngle={3} 
-              dataKey="value"
-              label={renderCustomLabel}
-              labelLine={{ stroke: 'rgba(255,255,255,0.2)', strokeWidth: 1 }}
-            >
-              {data.map((_, index) => <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} stroke="none" />)}
-            </Pie>
-            <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(255,255,255,0.05)' }} />
-          </PieChart>
-        </ResponsiveContainer>
-      </div>
+    <div className={styles.frame}>
+      <h3 className={styles.title}>{t('title')}</h3>
+      <ol className={styles.list}>
+        {data.map(d => {
+          const pct = totalMinutesAllCategories > 0 ? (d.value / totalMinutesAllCategories) * 100 : 0;
+          return (
+            <li key={d.name} className={styles.item}>
+              <div className={styles.itemHead}>
+                <span className={styles.name}>{d.name}</span>
+                <span className={styles.figure}>
+                  {formatTime(d.value)} <span className={styles.pct}>{pct.toFixed(1)}%</span>
+                </span>
+              </div>
+              <div className={styles.bar} style={{ width: `${(d.value / max) * 100}%` }} />
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }

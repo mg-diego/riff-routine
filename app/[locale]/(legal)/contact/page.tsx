@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import styles from './page.module.css';
-import ui from '@/components/ui/ui.module.css';
 import { cx } from '@/lib/cx';
 
 const CONTACT_EMAIL = 'hello@riffRoutine.com';
@@ -34,10 +33,9 @@ export default function ContactPage() {
   const labelStyle: React.CSSProperties = {
     display: 'block',
     color: 'var(--muted)',
-    fontSize: '0.8rem',
-    fontWeight: 600,
+    fontSize: '0.875rem',
+    fontWeight: 500,
     marginBottom: '0.4rem',
-    letterSpacing: '0.04em',
   };
 
   return (
@@ -45,9 +43,6 @@ export default function ContactPage() {
 
       {/* Hero */}
       <div className={styles.label}>
-        <p className={ui.eyebrow}>
-          {t('hero.label')}
-        </p>
         <h1 className="page-title">
           {t('hero.title')}
         </h1>

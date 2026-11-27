@@ -13,7 +13,8 @@ export const ALPHATAB_CDN_URL = `https://cdn.jsdelivr.net/npm/@coderline/alphata
 export const ALPHATAB_SCRIPT_URL = `${ALPHATAB_CDN_URL}/alphaTab.min.js`;
 
 export const DIFFICULTY_COLORS: { [key: number]: string } = {
-    1: '#4ade80', 2: '#a3e635', 3: '#facc15', 4: '#fb923c', 5: '#f87171'
+    // One warm ramp in the brand's family: harder levels read hotter, without a rainbow
+    1: '#a39a8e', 2: '#c2b29a', 3: '#d6b98f', 4: '#e3a878', 5: '#ec8a6c'
 };
 
 export const CHROMATIC_NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];

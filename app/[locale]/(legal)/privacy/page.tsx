@@ -3,7 +3,6 @@
 import React from 'react';
 import { useTranslations } from 'next-intl';
 import styles from './page.module.css';
-import ui from '@/components/ui/ui.module.css';
 
 const CONTACT_EMAIL = 'hello@riffRoutine.com';
 
@@ -46,9 +45,6 @@ export default function PrivacyPage() {
 
       {/* Hero */}
       <div className={styles.label}>
-        <p className={ui.eyebrow}>
-          {t('hero.label')}
-        </p>
         <h1 className="page-title">
           {t('hero.title')}
         </h1>

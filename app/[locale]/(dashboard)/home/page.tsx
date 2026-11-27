@@ -8,17 +8,17 @@ import { formatKpiTime } from '@/lib/utils';
 import { useOnboarding } from '@/hooks/useOnboarding'; // Asegúrate de ajustar la ruta si es necesario
 
 const Icons = {
-  Guitar: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18" /></svg>,
-  Routine: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /><polyline points="10 9 9 9 8 9" /></svg>,
-  Library: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>,
-  Explore: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>,
-  Stats: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg>,
-  Play: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3" /></svg>,
-  Fire: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></svg>,
-  Clock: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>,
-  Target: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></svg>,
-  Upload: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>,
-  Info: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>
+  Guitar: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18" /></svg>,
+  Routine: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /><polyline points="10 9 9 9 8 9" /></svg>,
+  Library: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>,
+  Explore: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>,
+  Stats: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg>,
+  Play: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3" /></svg>,
+  Fire: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></svg>,
+  Clock: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>,
+  Target: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></svg>,
+  Upload: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>,
+  Info: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>
 };
 import styles from './page.module.css';
 import { TEACHER_MODE_ENABLED } from '@/lib/features';
@@ -128,11 +128,11 @@ export default function HomePage() {
   // ──────────────────────────────────────────────────────────────────────────
 
   const navSections = [
-    { label: t('nav.practice.label'), href: '/practice', icon: Icons.Guitar, desc: t('nav.practice.desc'), accent: '#dcb98a' },
-    { label: t('nav.library.label'), href: '/library', icon: Icons.Library, desc: t('nav.library.desc'), accent: '#60a5fa' },
-    { label: t('nav.routines.label'), href: '/routines', icon: Icons.Routine, desc: t('nav.routines.desc'), accent: '#a78bfa' },
-    { label: t('nav.explore.label'), href: '/explore', icon: Icons.Explore, desc: t('nav.explore.desc'), accent: '#34d399' },
-    { label: t('nav.stats.label'), href: '/stats', icon: Icons.Stats, desc: t('nav.stats.desc'), accent: '#f87171' },
+    { label: t('nav.practice.label'), href: '/practice', icon: Icons.Guitar, desc: t('nav.practice.desc') },
+    { label: t('nav.library.label'), href: '/library', icon: Icons.Library, desc: t('nav.library.desc') },
+    { label: t('nav.routines.label'), href: '/routines', icon: Icons.Routine, desc: t('nav.routines.desc') },
+    { label: t('nav.explore.label'), href: '/explore', icon: Icons.Explore, desc: t('nav.explore.desc') },
+    { label: t('nav.stats.label'), href: '/stats', icon: Icons.Stats, desc: t('nav.stats.desc') },
   ];
 
   useEffect(() => { fetchDashboardData(); }, []);
@@ -293,18 +293,17 @@ export default function HomePage() {
   const greeting = greetingHour < 13 ? t('greeting.morning') : greetingHour < 20 ? t('greeting.afternoon') : t('greeting.evening');
 
   return (
-    <div data-onboarding="home" className={styles.streakActive}>
+    <div data-onboarding="home" className={styles.page}>
 
-      {/* Header */}
-      <div className={styles.streakActive2}>
-        <p className={styles.text}>{greeting},</p>
-        <h1 className={styles.title}>
-          {loading ? '...' : userName}
+      {/* Title row: the greeting is the screen's h1 */}
+      <header className={styles.titleRow}>
+        <h1 className={styles.greeting}>
+          {greeting}, <span className={styles.userName}>{loading ? '…' : userName}</span>
         </h1>
-        <p className={styles.streakActiveText}>
+        <p className={styles.subline}>
           {streak > 1 ? t('hero.streakActive', { streak }) : t('hero.noStreak')}
         </p>
-      </div>
+      </header>
 
       {/* ── Pending invites ── */}
       {pendingInvites.length > 0 && (
@@ -322,152 +321,121 @@ export default function HomePage() {
 
       {/* ── Onboarding CTA (Conditional) ── */}
       {onboardingEligible && (
-        <div className={styles.titleRow}>
-          <div className={styles.titleRowInner}>
-            <div className={styles.titleRowInnerRow}>
-              <Icons.Info />
-            </div>
-            <div>
-              <h3 className={styles.titleSubheading}>
-                {t('onboarding.title', { defaultValue: '¿Quieres realizar el tutorial de la aplicación?' })}
-              </h3>
-              <p className={styles.descText}>
-                {t('onboarding.desc', { defaultValue: 'Descubre cómo sacarle el máximo partido a todas las herramientas.' })}
-              </p>
-            </div>
+        <section className={styles.tutorial}>
+          <span className={styles.tutorialIcon}><Icons.Info /></span>
+          <div className={styles.tutorialText}>
+            <h2 className={styles.tutorialTitle}>
+              {t('onboarding.title', { defaultValue: '¿Quieres realizar el tutorial de la aplicación?' })}
+            </h2>
+            <p className={styles.tutorialDesc}>
+              {t('onboarding.desc', { defaultValue: 'Descubre cómo sacarle el máximo partido a todas las herramientas.' })}
+            </p>
           </div>
-
-          <div className={styles.btnStartRow}>
-            <button
-              onClick={startOnboarding}
-              className={styles.btnStartButton}
-            >
-              {t('onboarding.btnStart', { defaultValue: 'Comenzar' })}
-            </button>
-            <button
-              onClick={completeOnboarding}
-              className={styles.btnSkipButton}
-            >
+          <div className={styles.tutorialActions}>
+            <button onClick={completeOnboarding} className={styles.textButton}>
               {t('onboarding.btnSkip', { defaultValue: 'Marcar como completado' })}
             </button>
+            <button onClick={startOnboarding} className={styles.secondaryButton}>
+              {t('onboarding.btnStart', { defaultValue: 'Comenzar' })}
+            </button>
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Main CTA */}
-      <div className={styles.continueRow}
-        onClick={() => lastSession?.routineId ? router.push(`/practice?routine=${lastSession.routineId}`) : router.push('/practice')}
-      >
-        <div>
-          <span className={styles.continueLabel}>
+      <div className={styles.grid}>
+
+        {/* Lead block: what to practise now */}
+        <section
+          className={styles.continueCard}
+          onClick={() => lastSession?.routineId ? router.push(`/practice?routine=${lastSession.routineId}`) : router.push('/practice')}
+        >
+          <p className={styles.cardLabel}>
             {lastSession?.routineName ? t('mainCta.continue') : t('mainCta.startNow')}
-          </span>
-          <h2 className={styles.freePracticeHeading}>
+          </p>
+          <h2 className={styles.continueTitle}>
             {lastSession?.routineName || t('mainCta.freePractice')}
           </h2>
           {lastSession && (
-            <p className={styles.lastSessionText}>
+            <p className={styles.continueMeta}>
               {t('mainCta.lastSession', { time: timeAgo(lastSession.startedAt, t), duration: formatKpiTime(lastSession.durationSeconds, t('time.min')) })}
             </p>
           )}
-        </div>
-        <button className={styles.btnContinueButton}>
-          <Icons.Play /> {lastSession?.routineName ? t('mainCta.btnContinue') : t('mainCta.btnOpenPlayer')}
-        </button>
-      </div>
+          <button className={styles.primaryButton}>
+            <Icons.Play /> {lastSession?.routineName ? t('mainCta.btnContinue') : t('mainCta.btnOpenPlayer')}
+          </button>
+        </section>
 
-      {/* KPIs */}
-      <div className={styles.streakGrid}>
-        <div className={styles.streakBox}>
-          <div className={styles.streakRow}>
-            <span style={{ color: streak > 0 ? '#fb923c' : 'var(--muted)' }}><Icons.Fire /></span>
-            <span className="section-label">{t('kpis.streak')}</span>
-          </div>
-          <p className={styles.daysText} style={{ color: streak > 0 ? '#fb923c' : 'var(--muted)' }}>
-            {loading ? '—' : (streak === 1 ? t('kpis.days', { count: streak }) : t('kpis.daysPlural', { count: streak }))}
-          </p>
-        </div>
-
-        <div className={styles.streakBox}>
-          <div className={styles.streakRow}>
-            <span className={styles.streakRowLabel}><Icons.Clock /></span>
-            <span className="section-label">{t('kpis.thisWeek')}</span>
-          </div>
-          <p className={styles.minText}>
-            {loading ? '—' : formatKpiTime(weekMinutes * 60, t('time.min'))}
-          </p>
-          {!loading && prevWeekMinutes > 0 && (
-            <p className={styles.vsLastWeekText} style={{ color: weekDelta >= 0 ? '#4ade80' : '#f87171' }}>
-              {weekDelta >= 0 ? '▲' : '▼'} {t('kpis.vsLastWeek', { delta: Math.abs(weekDelta) })}
-            </p>
-          )}
-        </div>
-
-        <div
-          className={cx(styles.almostThereBox, closestExercise && styles.clickable)}
+        {/* Signature: the exercise closest to its BPM goal */}
+        <section
+          className={cx(styles.goalCard, closestExercise && styles.clickable)}
           onClick={() => closestExercise && router.push(`/library/${closestExercise.exerciseId}/history`)}
         >
-          <div className={styles.streakRow}>
-            <span className={styles.label3}><Icons.Target /></span>
-            <span className="section-label">{t('kpis.almostThere')}</span>
-          </div>
+          <p className={styles.cardLabel}>{t('kpis.almostThere')}</p>
           {loading ? (
-            <p className={styles.almostThereBoxText}>—</p>
+            <p className={styles.dash}>—</p>
           ) : closestExercise ? (
             <>
-              <p className={styles.text3}>{closestExercise.title}</p>
-              <div className={styles.box}>
-                <div className={styles.almostThereBoxInner} style={{ width: `${closestExercise.pct}%` }} />
+              <h2 className={styles.goalTitle}>{closestExercise.title}</h2>
+              <p className={styles.goalFigure}>
+                {closestExercise.lastBpm}<span className={styles.goalOf}> / {closestExercise.targetBpm} BPM</span>
+              </p>
+              <div className={styles.goalTrack} aria-hidden="true">
+                <div className={styles.goalFill} style={{ width: `${Math.min(closestExercise.pct, 100)}%` }} />
               </div>
-              <p className={styles.lastBpmText}>
-                {closestExercise.lastBpm} / {closestExercise.targetBpm} BPM · <span className={styles.almostThereBoxLabel}>{closestExercise.pct}%</span>
+              <p className={styles.goalMeta}>
+                <span className={styles.goalPct}>{closestExercise.pct}%</span>
               </p>
             </>
           ) : (
-            <p className={styles.addBpmGoalText}>{t('kpis.addBpmGoal')}</p>
+            <p className={styles.goalEmpty}>{t('kpis.addBpmGoal')}</p>
           )}
-        </div>
-      </div>
+        </section>
 
-      {/* Secondary CTA */}
-      <div className={styles.streakActiveRow}>
-        <div className={styles.titleRowInner}>
-          <div className={styles.streakActiveBox}>
-            <Icons.Upload />
+        {/* KPIs: one container split by a divider */}
+        <section className={styles.kpis}>
+          <div className={styles.kpi}>
+            <p className={styles.kpiLabel}><Icons.Fire /> {t('kpis.streak')}</p>
+            <p className={cx(styles.kpiValue, streak > 0 && styles.kpiValueLive)}>
+              {loading ? '—' : (streak === 1 ? t('kpis.days', { count: streak }) : t('kpis.daysPlural', { count: streak }))}
+            </p>
           </div>
+          <div className={styles.kpi}>
+            <p className={styles.kpiLabel}><Icons.Clock /> {t('kpis.thisWeek')}</p>
+            <p className={styles.kpiValue}>
+              {loading ? '—' : formatKpiTime(weekMinutes * 60, t('time.min'))}
+            </p>
+            {!loading && prevWeekMinutes > 0 && (
+              <p className={cx(styles.kpiDelta, weekDelta > 0 && styles.kpiDeltaUp)}>
+                {weekDelta >= 0 ? '+' : '−'}{t('kpis.vsLastWeek', { delta: Math.abs(weekDelta) })}
+              </p>
+            )}
+          </div>
+        </section>
+
+        {/* Free practice */}
+        <section className={styles.freeCard}>
           <div>
-            <p className={styles.titleText}>{t('secondaryCta.title')}</p>
-            <p className={styles.descText2}>{t('secondaryCta.desc')}</p>
+            <h2 className={styles.freeTitle}><Icons.Upload /> {t('secondaryCta.title')}</h2>
+            <p className={styles.freeDesc}>{t('secondaryCta.desc')}</p>
           </div>
-        </div>
-        <button
-          onClick={() => router.push('/practice')}
-          className={styles.btnButton}
-        >
-          {t('secondaryCta.btn')}
-        </button>
+          <button onClick={() => router.push('/practice')} className={styles.secondaryButton}>
+            {t('secondaryCta.btn')}
+          </button>
+        </section>
       </div>
 
       {/* Quick access */}
-      <div>
-        <h2 className={styles.quickAccessHeading}>{t('quickAccess')}</h2>
-        <div className={styles.grid}>
-          {navSections.map(({ label, href, icon: Icon, desc, accent }) => (
-            <button
-              key={href}
-              onClick={() => router.push(href)}
-              className={styles.button}
-              style={{ '--accent': accent } as React.CSSProperties}
-            >
-              <span className={styles.accentIcon}><Icon /></span>
-              <div>
-                <p className={styles.text5}>{label}</p>
-                <p className={styles.text6}>{desc}</p>
-              </div>
+      <section>
+        <h2 className={styles.sectionHeading}>{t('quickAccess')}</h2>
+        <div className={styles.quickGrid}>
+          {navSections.map(({ label, href, icon: Icon, desc }) => (
+            <button key={href} onClick={() => router.push(href)} className={styles.quickItem}>
+              <span className={styles.quickLabel}><Icon /> {label}</span>
+              <span className={styles.quickDesc}>{desc}</span>
             </button>
           ))}
         </div>
-      </div>
+      </section>
 
     </div>
   );

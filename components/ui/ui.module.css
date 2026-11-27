@@ -8,77 +8,74 @@
 }
 
 .formTitle {
-  color: var(--gold);
-  font-family: var(--font-display), sans-serif;
-  font-size: 2.5rem;
-  line-height: 1;
-  margin: 0 0 1.5rem 0;
+  color: var(--text);
+  font-size: 1.5rem;
+  line-height: 1.25;
+  margin: 0 0 24px 0;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .overlayBlur {
   align-items: center;
-  backdrop-filter: blur(5px);
-  background: rgba(0,0,0,0.85);
+  background: rgba(0,0,0,0.72);
   display: flex;
   inset: 0;
   justify-content: center;
-  padding: 1rem;
+  padding: 16px;
   position: fixed;
   z-index: 9998;
 }
 
 .overlay {
   align-items: center;
-  background: rgba(0,0,0,0.7);
+  background: rgba(0,0,0,0.72);
   display: flex;
   inset: 0;
   justify-content: center;
-  padding: 1rem;
+  padding: 16px;
   position: fixed;
   z-index: 200;
 }
 
 .teacherEyebrow {
   color: var(--violet-light);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  font-weight: 600;
   margin: 0 0 0.3rem;
   opacity: 0.7;
-  text-transform: uppercase;
 }
 
 .teacherTitle {
   color: var(--violet-light);
-  font-family: var(--font-display), sans-serif;
-  font-size: 2.5rem;
-  line-height: 1;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.5rem;
+  line-height: 1.25;
   margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
 .eyebrow {
-  color: var(--gold);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  margin: 0 0 0.4rem 0;
-  opacity: 0.7;
-  text-transform: uppercase;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  margin: 0 0 6px 0;
 }
 
 .backLink {
+  width: auto;
   align-items: center;
   background: transparent;
   border: none;
   color: var(--muted);
   cursor: pointer;
   display: flex;
-  font-family: var(--font-body), sans-serif;
-  font-size: 0.9rem;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 450;
+  gap: 6px;
+  margin-bottom: 20px;
   padding: 0;
-  transition: color 0.2s;
 }
 
 .backLink:hover {

@@ -9,7 +9,7 @@
 }
 
 .titleHeading {
-  color: var(--gold);
+  color: var(--text);
   margin: 0 0 1rem;
   font-size: 1.8rem;
 }
@@ -37,10 +37,10 @@
 .upgradeButton {
   flex: 1;
   padding: 0.8rem;
-  background: var(--gold);
+  background: var(--primary);
   border: none;
-  color: #000;
-  border-radius: 8px;
-  font-weight: bold;
+  color: var(--on-primary);
+  border-radius: 999px;
+  font-weight: 600;
   cursor: pointer;
 }

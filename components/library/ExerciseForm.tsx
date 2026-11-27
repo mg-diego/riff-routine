@@ -23,8 +23,8 @@ interface ExerciseFormProps {
 }
 
 const labelStyle: React.CSSProperties = {
-    display: 'block', fontSize: '0.8rem', fontWeight: 700,
-    color: 'var(--text)', letterSpacing: '0.04em', textTransform: 'uppercase',
+    display: 'block', fontSize: '0.875rem', fontWeight: 500,
+    color: 'var(--text)',
     marginBottom: '0.5rem',
 };
 
@@ -63,7 +63,7 @@ export function ExerciseForm({
                             <button
                                 key={cat}
                                 onClick={() => toggleCategory(cat)}
-                                className={styles.button} style={{ borderColor: active ? 'var(--gold)' : 'rgba(255,255,255,0.05)', background: active ? 'var(--gold)' : 'rgba(255,255,255,0.04)', color: active ? '#111' : 'var(--muted)', boxShadow: active ? '0 2px 8px rgba(220,185,138,0.2)' : 'none', opacity: isSystem ? 0.5 : 1, cursor: isSystem ? 'not-allowed' : 'pointer', pointerEvents: isSystem ? 'none' : 'auto' }}
+                                className={styles.button} style={{ borderColor: active ? 'var(--primary)' : 'rgba(255,255,255,0.05)', background: active ? 'var(--primary)' : 'rgba(255,255,255,0.04)', color: active ? 'var(--on-primary)' : 'var(--muted)', opacity: isSystem ? 0.5 : 1, cursor: isSystem ? 'not-allowed' : 'pointer', pointerEvents: isSystem ? 'none' : 'auto' }}
                             >
                                 {cat}
                             </button>
@@ -94,7 +94,7 @@ export function ExerciseForm({
                 </label>
                 <div className={styles.row}>
                     {[1, 2, 3, 4, 5].map(n => (
-                        <button key={n} onClick={() => setDifficulty(n)} className={styles.button2} style={{ background: difficulty >= n ? DIFFICULTY_COLORS[n] : 'rgba(255,255,255,0.05)', color: difficulty >= n ? '#111' : 'var(--muted)', transform: difficulty === n ? 'scale(1.08)' : 'scale(1)', boxShadow: difficulty === n ? `0 4px 12px ${DIFFICULTY_COLORS[n]}55` : 'none', cursor: isSystem ? 'not-allowed' : 'pointer', pointerEvents: isSystem ? 'none' : 'auto' }}>{n}</button>
+                        <button key={n} onClick={() => setDifficulty(n)} className={styles.button2} style={{ background: difficulty >= n ? DIFFICULTY_COLORS[n] : 'rgba(255,255,255,0.05)', color: difficulty >= n ? 'var(--on-primary)' : 'var(--muted)', transform: difficulty === n ? 'scale(1.08)' : 'scale(1)', cursor: isSystem ? 'not-allowed' : 'pointer', pointerEvents: isSystem ? 'none' : 'auto' }}>{n}</button>
                     ))}
                 </div>
             </div>

@@ -63,8 +63,8 @@ function EditableField({
 
   if (isEditing) {
     const sharedStyle: React.CSSProperties = {
-      background: 'rgba(255,255,255,0.04)',
-      border: '1px solid rgba(220,185,138,0.4)',
+      background: 'var(--surface)',
+      border: '1px solid var(--line-strong)',
       borderRadius: '6px',
       outline: 'none',
       color: 'inherit',
@@ -134,8 +134,8 @@ export function RoutineHeader({ routine, totalDuration, exerciseCount, onAddClic
             value={routine.title}
             placeholder={t('titlePlaceholder')}
             onSave={val => onUpdateRoutine?.('title', val)}
-            style={{ fontFamily: 'var(--font-display), sans-serif', fontSize: '3rem', color: 'var(--gold)', margin: 0, lineHeight: 1 }}
-            inputStyle={{ fontFamily: 'var(--font-display), sans-serif', fontSize: '3rem', color: 'var(--gold)', letterSpacing: '0.02em' }}
+            style={{ fontSize: '1.5rem', fontWeight: 600, letterSpacing: '-0.015em', color: 'var(--text)', margin: 0, lineHeight: 1.25 }}
+            inputStyle={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--text)' }}
           />
 
           <EditableField
@@ -143,7 +143,7 @@ export function RoutineHeader({ routine, totalDuration, exerciseCount, onAddClic
             value={routine.description || ''}
             placeholder={t('descriptionPlaceholder')}
             onSave={val => onUpdateRoutine?.('description', val)}
-            style={{ color: 'var(--muted)', margin: '0.5rem 0 0', fontSize: '0.95rem', fontFamily: 'var(--font-body), sans-serif', fontWeight: 'normal' }}
+            style={{ color: 'var(--muted)', margin: '0.375rem 0 0', fontSize: '0.9375rem', fontWeight: 'normal' }}
             inputStyle={{ color: 'var(--muted)', fontSize: '0.95rem' }}
           />
 

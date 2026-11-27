@@ -37,95 +37,71 @@ export function ExerciseRow({ file, currentBpm, onEdit, onHistory, onDelete, rea
   const missingFile = !file.file_url;
 
   return (
-    <div className={cx(styles.noFileRow, missingFile && styles.missing, readonly && styles.readonly)}>
-      {missingFile && (
-        <div className={styles.layer} />
-      )}
+    <div className={cx(styles.row, missingFile && styles.missing, readonly && styles.readonly)}>
 
-      <div className={styles.noFile}>
-        {/* Fila 1: Icono y Título */}
-        <div className={styles.noFileRow2}>
+      {/* Identity: title, then level · techniques · badges on one grey line */}
+      <div className={styles.identity}>
+        <h3 className={styles.title} title={file.title}>
           {missingFile && (
-            <div title={t('noFile')} className={styles.noFileRow3}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <span title={t('noFile')} className={styles.missingIcon}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                 <path d="M14 2v6h6" />
                 <line x1="9" y1="15" x2="15" y2="15" />
               </svg>
-            </div>
-          )}
-          <h3 className={styles.subheading} title={file.title}>
-            {file.title}
-          </h3>
-        </div>
-
-        {/* Fila 2: Badges (Dificultad + Sistema/Locked) */}
-        <div className={styles.levelRow}>
-          {/* Chip de Nivel */}
-          <span className={styles.levelLabel} style={{ background: DIFFICULTY_COLORS[diff] + '15', color: DIFFICULTY_COLORS[diff], border: `1px solid ${DIFFICULTY_COLORS[diff]}30` }}>{t('level', { level: diff })}</span>
-
-          {/* Chip de Sistema (Violeta) */}
-          {isFromSystem && (
-            <span className={styles.systemBadgeLabel}>
-              {t('systemBadge')}
             </span>
           )}
+          <span className={styles.titleText}>{file.title}</span>
+        </h3>
 
-          {/* Chip de Locked (Solo si readonly es true) */}
-          {readonly && (
-            <span className={styles.lockedBadgeLabel}>
-              {t('lockedBadge')}
-            </span>
-          )}
+        <div className={styles.meta}>
+          <span className={styles.level} style={{ color: DIFFICULTY_COLORS[diff] }}>{t('level', { level: diff })}</span>
+          {cats.slice(0, 3).map(cat => (
+            <span key={cat} className={styles.tag}>{cat}</span>
+          ))}
+          {cats.length > 3 && <span className={styles.tag}>+{cats.length - 3}</span>}
+          {isFromSystem && <span className={styles.systemBadge}>{t('systemBadge')}</span>}
+          {readonly && <span className={styles.lockedBadge}>{t('lockedBadge')}</span>}
         </div>
 
         {readonly && (
-          <p className={styles.lockedDescriptionText}>
+          <p className={styles.lockedDescription}>
             {t('lockedDescription')}
           </p>
         )}
       </div>
 
-      <div className={styles.row}>
-        {cats.slice(0, 3).map(cat => (
-          <span key={cat} className={styles.label}>
-            {cat}
-          </span>
-        ))}
-        {cats.length > 3 && <span className={styles.noFileRowLabel}>+{cats.length - 3}</span>}
-      </div>
-
-      <div className={styles.currentStack}>
-        {(activeBpm || file.bpm_goal) && (
-          <div className={styles.currentBox}>
-            <div className={styles.currentRow} style={{ marginBottom: hasProgressBpms ? '0.4rem' : 0 }}>
+      {/* Speed toward the goal: the one hue is on this bar */}
+      <div className={styles.bpm}>
+        {(activeBpm || file.bpm_goal) ? (
+          <>
+            <div className={styles.bpmFigures}>
               {activeBpm ? (
-                <div className={styles.currentRow2}>
-                  <span className={styles.currentRowLabel}>▶</span>
-                  <span>
-                    <strong className={styles.strong}>{activeBpm}</strong> {isCurrent ? t('bpmStatus.current') : isSuggested ? t('bpmStatus.suggested') : t('bpmStatus.initial')}
+                <span>
+                  <strong className={styles.bpmValue}>{activeBpm}</strong>{' '}
+                  <span className={styles.bpmCaption}>
+                    {isCurrent ? t('bpmStatus.current') : isSuggested ? t('bpmStatus.suggested') : t('bpmStatus.initial')}
                   </span>
-                </div>
+                </span>
               ) : <span />}
               {file.bpm_goal && (
-                <div className={styles.currentRow2}>
-                  <span className={styles.label4}>🎯</span>
-                  <span>
-                    <strong className={styles.strong}>{file.bpm_goal}</strong> {t('goal')}
-                  </span>
-                </div>
+                <span className={styles.bpmCaption}>
+                  {t('goal')} <strong className={styles.bpmGoal}>{file.bpm_goal}</strong>
+                </span>
               )}
             </div>
-            {hasProgressBpms && (
-              <div className={styles.box}>
-                <div className={styles.block} style={{ background: `linear-gradient(90deg, var(--gold), ${progressPercent >= 100 ? '#4ade80' : '#c9a676'})`, width: `${progressPercent}%` }} />
-              </div>
-            )}
-          </div>
+            <div className={styles.track}>
+              {hasProgressBpms && (
+                <div className={styles.fill} style={{ width: `${progressPercent}%` }} />
+              )}
+            </div>
+          </>
+        ) : (
+          <span className={styles.bpmEmpty}>—</span>
         )}
       </div>
 
-      <div className={styles.lockedTooltipRow}>
+      <div className={styles.actions}>
 
         <button
           data-onboarding="library-10"
@@ -142,14 +118,14 @@ export function ExerciseRow({ file, currentBpm, onEdit, onHistory, onDelete, rea
               window.location.href = `/practice?id=${file.id}`;
             }
           }}
-          className={cx(styles.lockedTooltipButton, readonly ? styles.playReadonly : missingFile && styles.playMissing)}
+          className={cx(styles.playButton, readonly && styles.playReadonly)}
         >
           {missingFile ? (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M8.5 3h7l3 18h-13z" /><path d="M12 21l4.5-16" /><circle cx="14.25" cy="13" r="2.5" fill="currentColor" stroke="none" />
             </svg>
           ) : (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
               <path d="M6 4l14 8-14 8V4z" />
             </svg>
           )}
@@ -158,7 +134,7 @@ export function ExerciseRow({ file, currentBpm, onEdit, onHistory, onDelete, rea
 
         <div
           title={readonly ? t('lockedTooltip') : undefined}
-          className={styles.lockedTooltipRow2} style={{ opacity: readonly ? 0.3 : 1, cursor: readonly ? 'not-allowed' : 'pointer', filter: readonly ? 'grayscale(1)' : 'none' }}
+          className={cx(styles.editWrap, readonly && styles.editLocked)}
           onClick={(e) => {
             if (readonly) {
               e.stopPropagation();

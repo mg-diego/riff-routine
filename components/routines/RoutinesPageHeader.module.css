@@ -10,25 +10,24 @@
 .newRoutineButton {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  padding: 0.8rem 1.5rem;
-  border-radius: 8px;
-  font-weight: 700;
+  gap: 8px;
+  height: var(--control-height);
+  padding: 0 18px;
+  border-radius: 999px;
+  font-weight: 550;
   cursor: pointer;
-  font-family: var(--font-body), sans-serif;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
   transition: all 0.2s;
   white-space: nowrap;
   width: fit-content;
   flex-shrink: 0;
-  background: var(--gold);
-  color: #111;
+  background: var(--primary);
+  color: var(--on-primary);
   border: none;
-  box-shadow: 0 4px 14px rgba(var(--gold-rgb), 0.25);
 }
 
 .newRoutineButton:hover {
-  background: var(--gold-dark);
+  background: var(--primary-hover);
 }
 
 /* Free tier limit reached: outlined button that leads to the pro modal */
@@ -36,7 +35,6 @@
   background: transparent;
   color: var(--gold);
   border: 1px solid var(--gold);
-  box-shadow: none;
 }
 
 .locked:hover {

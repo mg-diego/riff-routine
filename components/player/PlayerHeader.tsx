@@ -38,10 +38,9 @@ interface PlayerHeaderProps {
     localSessionLogs: Record<string, { bpm: number | null, seconds: number }>;
 }
 
-function ModeBadge({ cfg }: { cfg: { icon: string; label: string; color: string } }) {
+function ModeBadge({ cfg }: { cfg: { label: string } }) {
     return (
-        <div className={styles['ph-badge']} style={{ color: cfg.color }}>
-            <span className={styles.label}>{cfg.icon}</span>
+        <div className={styles['ph-badge']}>
             {cfg.label}
         </div>
     );
@@ -70,8 +69,8 @@ function TitleSection({ isFree, isRoutine, routineName, exercise, fileName, onFi
                     </h1>
                     
                     {hasFile && (
-                        <span className={styles.noFileRowLabel} style={{ background: isPdf ? 'rgba(231, 76, 60, 0.15)' : 'rgba(52, 152, 219, 0.15)', color: isPdf ? '#e74c3c' : '#3498db' }}>
-                            {isPdf ? '📄 PDF' : '🎵 GP5'}
+                        <span className={styles.noFileRowLabel}>
+                            {isPdf ? 'PDF' : 'GP5'}
                         </span>
                     )}
                 </div>
@@ -151,18 +150,18 @@ export function PlayerHeader({
 }: PlayerHeaderProps) {
     const t = useTranslations('PlayerHeader');
 
-    const MODE_CONFIG: Record<PracticeMode, { label: string; icon: string; color: string }> = useMemo(() => ({
-        free: { label: t('modes.free'), icon: '🎸', color: '#7dd3fc' },
-        library: { label: t('modes.library'), icon: '📚', color: 'var(--gold)' },
-        routine: { label: t('modes.routine'), icon: '🔁', color: '#a78bfa' },
-        scales: { label: t('modes.scales'), icon: '🎹', color: 'var(--gold)' },
-        improvisation: { label: t('modes.improvisation'), icon: '🎷', color: 'var(--gold)' },
-        composition: { label: t('modes.composition'), icon: '🧠', color: 'var(--gold)' },
-        chords: { label: t('modes.chords'), icon: '🎵', color: 'var(--gold)' },
-        rhythm: { label: t('modes.rhythm'), icon: '🥁', color: 'var(--gold)' },        
-        earTraining: { label: t('modes.earTraining'), icon: '👂', color: 'var(--gold)' },
-        harmonization: { label: t('modes.harmonization'), icon: '🎸', color: 'var(--gold)' },        
-        speed: { label: t('modes.speed'), icon: '🎸', color: 'var(--gold)' }
+    const MODE_CONFIG: Record<PracticeMode, { label: string }> = useMemo(() => ({
+        free: { label: t('modes.free') },
+        library: { label: t('modes.library') },
+        routine: { label: t('modes.routine') },
+        scales: { label: t('modes.scales') },
+        improvisation: { label: t('modes.improvisation') },
+        composition: { label: t('modes.composition') },
+        chords: { label: t('modes.chords') },
+        rhythm: { label: t('modes.rhythm') },        
+        earTraining: { label: t('modes.earTraining') },
+        harmonization: { label: t('modes.harmonization') },        
+        speed: { label: t('modes.speed') }
     }), [t]);
 
     const cfg = MODE_CONFIG[mode] ?? MODE_CONFIG.free;
@@ -180,7 +179,7 @@ export function PlayerHeader({
         metronomeBpm, setMetronomeBpm,
         isPreviewMode, isRoutine, isFree,
         showBpmInputs, showMetronome, bpmSuggested,
-        isMetronomePlaying, handleToggleMetronome,
+        isMetronomePlaying, handleToggleMetronome, currentBeat, beatsPerMeasure,
         handleNext, handlePrev, handleCloseClick, handleSave, handleSaveToLibrary,
     } = usePlayerHeader({
         mode, exercise, routineTargetBpm, routineTargetDuration,
@@ -242,7 +241,7 @@ export function PlayerHeader({
                                     <div className={cx(styles['ph-bpm-block'], styles.metronome2)}>
                                         {showBpmInputs && <span className={cx(styles['ph-bpm-label'], styles.metronomeLabel2)}>{t('labels.metronome')}</span>}
                                         <button onClick={handleToggleMetronome} title={isMetronomePlaying ? t('tooltips.pauseMetronome') : t('tooltips.startMetronome')}
-                                            className={styles.pauseMetronomeButton} style={{ background: isMetronomePlaying ? 'rgba(231,76,60,0.15)' : 'var(--gold)', color: isMetronomePlaying ? '#e74c3c' : '#111', border: isMetronomePlaying ? '1px solid rgba(231,76,60,0.4)' : 'none', boxShadow: isMetronomePlaying ? 'none' : '0 4px 12px rgba(220,185,138,0.25)' }}
+                                            className={styles.pauseMetronomeButton} style={{ background: isMetronomePlaying ? 'rgba(var(--danger-rgb),0.15)' : 'var(--primary)', color: isMetronomePlaying ? 'var(--danger)' : 'var(--on-primary)', border: 'none'}}
                                         >
                                             {isMetronomePlaying ? (
                                                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -254,6 +253,12 @@ export function PlayerHeader({
                                                 </svg>
                                             )}
                                         </button>
+                                    </div>
+                                    <div className={cx(styles.beatDots, isMetronomePlaying && styles.beatDotsActive)} aria-hidden="true">
+                                        {Array.from({ length: beatsPerMeasure }).map((_, i) => (
+                                            <span key={i}
+                                                className={cx(styles.beatDot, i === 0 && styles.beatDotDownbeat, i === currentBeat && styles.beatDotOn)} />
+                                        ))}
                                     </div>
                                 </div>
                             </div>
@@ -285,11 +290,11 @@ export function PlayerHeader({
                             </div>
 
                             <div className={styles['ph-timer-display']}>
-                                <span className={styles['ph-timer-status']} style={{ color: timerDone ? '#4ade80' : isTimerRunning ? 'var(--gold)' : 'rgba(255,255,255,0.3)' }}>
+                                <span className={styles['ph-timer-status']} style={{ color: timerDone ? 'var(--success)' : isTimerRunning ? 'var(--gold)' : 'var(--faint)' }}>
                                     {timerDone ? t('labels.timerCompleted') : isTimerRunning ? t('labels.timerRunning') : t('labels.timerPaused')}
                                 </span>
                                 <div className={styles.routineTargetDurationRow}>
-                                    <span className={styles['ph-timer-val']} style={{ color: timerDone ? '#4ade80' : 'var(--text, #f0e8dc)' }}>
+                                    <span className={styles['ph-timer-val']} style={{ color: timerDone ? 'var(--success)' : 'var(--text)' }}>
                                         {formatClock(displaySeconds || 0)}
                                     </span>
                                     {routineTargetDuration && (
@@ -324,7 +329,7 @@ export function PlayerHeader({
 
                         {timerPct !== null && (
                             <div className={styles['ph-timer-track']}>
-                                <div className={styles['ph-timer-fill']} style={{ width: `${timerPct}%`, background: timerDone ? '#4ade80' : '#a78bfa' }} />
+                                <div className={styles['ph-timer-fill']} style={{ width: `${timerPct}%`, background: timerDone ? 'var(--success)' : 'var(--gold)' }} />
                             </div>
                         )}
                     </div>
