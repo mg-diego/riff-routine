@@ -12,7 +12,7 @@ export interface TrainerSettings {
     rampEvery: number;
     slowPct: number;
     intervalBars: number;
-    /** Rising tone over beats 2..n of the bar before a noticeable tempo change. */
+    /** Beats 2..n of the bar before a noticeable tempo change rise in pitch and level (cueClickFor). */
     cueSound: boolean;
 }
 
@@ -32,6 +32,28 @@ export const DEFAULT_TRAINER: TrainerSettings = {
 export function isNoticeableChange(from: number, to: number): boolean {
     const diff = Math.abs(to - from);
     return diff > 0 && diff >= Math.max(4, from * 0.05);
+}
+
+/**
+ * Notes for the countdown, read from the last beat backwards: the last beat
+ * before a change is always G#6, the leading tone into the A6 downbeat
+ * accent of the next bar (C#6 → E6 → G#6 → A6 in 4/4).
+ */
+const CUE_NOTES_FROM_END = [1661.2, 1318.5, 1108.7, 987.8, 880];
+
+/**
+ * Click for beat `beat` (1-based beats after the downbeat, 1..beatsPerMeasure-1)
+ * of the bar before a noticeable tempo change: the regular click, but rising in
+ * pitch and getting louder towards the change. The downbeat is never touched.
+ */
+export function cueClickFor(beat: number, beatsPerMeasure: number): { freq: number; peak: number } {
+    const fromEnd = Math.max(0, beatsPerMeasure - 1 - beat);
+    const cueBeats = Math.max(1, beatsPerMeasure - 1);
+    const progress = cueBeats === 1 ? 1 : (beat - 1) / (cueBeats - 1); // 0 on beat 2 … 1 on the last beat
+    return {
+        freq: CUE_NOTES_FROM_END[Math.min(fromEnd, CUE_NOTES_FROM_END.length - 1)],
+        peak: 0.6 + 0.3 * progress, // regular beat is 0.5
+    };
 }
 
 const MIN_TRAINER_BPM = 10;

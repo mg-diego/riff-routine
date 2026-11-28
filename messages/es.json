@@ -921,7 +921,7 @@
         "barsEach": "Compases por tramo",
         "intervalHint": "{bars, plural, one {# compás} other {# compases}} a {slow} BPM y {bars} a {fast} BPM, en bucle.",
         "cueSound": "Aviso sonoro antes del cambio",
-        "cueSoundHint": "Un tono suave que sube en cada tiempo del último compás antes de un cambio de tempo notable.",
+        "cueSoundHint": "En el último compás antes de un cambio notable, los clics suben de nota y de volumen hasta el cambio.",
         "cueAnnounce": "Próximo compás a {bpm} BPM"
       },
       "speedTrainerHint": "El entrenador controla el tempo mientras está activo."

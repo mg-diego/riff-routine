@@ -921,7 +921,7 @@
         "barsEach": "Bars per phase",
         "intervalHint": "{bars, plural, one {# bar} other {# bars}} at {slow} BPM and {bars} at {fast} BPM, on a loop.",
         "cueSound": "Sound cue before a change",
-        "cueSoundHint": "A soft tone that climbs on each beat of the last bar before a noticeable tempo change.",
+        "cueSoundHint": "In the last bar before a noticeable change, the clicks rise in pitch and volume up to the change.",
         "cueAnnounce": "Next bar at {bpm} BPM"
       },
       "speedTrainerHint": "The trainer sets the tempo while it's on."

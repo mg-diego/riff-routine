@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { DEFAULT_TRAINER, isNoticeableChange, normalizeTrainer, trainerBpmForBar, type TrainerSettings } from '@/lib/tempoTrainer';
+import { cueClickFor, DEFAULT_TRAINER, isNoticeableChange, normalizeTrainer, trainerBpmForBar, type TrainerSettings } from '@/lib/tempoTrainer';
 
 export const MIN_BPM = 30;
 export const MAX_BPM = 300;
@@ -95,29 +95,17 @@ const CLICKS: Record<ClickKind, { freq: number; type: OscillatorType; peak: numb
     count: { freq: 1175, type: 'sine', peak: 0.85, decay: 0.09 },
 };
 
-/**
- * Trainer heads-up before a tempo change: a soft tone layered on top of the
- * normal click on beats 2..n of the last bar, climbing a major arpeggio
- * (C6 E6 G6 C7 …) so it reads as a countdown without hiding the pulse.
- */
-const CUE_TONES = [1046.5, 1318.5, 1568, 2093, 2637, 3136];
-
-function scheduleCueTone(ctx: AudioContext, out: AudioNode, step: number, time: number) {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(CUE_TONES[Math.min(step, CUE_TONES.length - 1)], time);
-    gain.gain.setValueAtTime(0.0001, time);
-    gain.gain.exponentialRampToValueAtTime(0.22, time + 0.004);
-    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.12);
-    osc.connect(gain);
-    gain.connect(out);
-    osc.start(time);
-    osc.stop(time + 0.13);
-}
-
-function scheduleClick(ctx: AudioContext, out: AudioNode, kind: ClickKind, time: number) {
-    const { freq, type, peak, decay } = CLICKS[kind];
+function scheduleClick(
+    ctx: AudioContext, out: AudioNode, kind: ClickKind, time: number,
+    /** Tempo-change countdown: same click shape, different pitch/level (see cueClickFor). */
+    override?: { freq: number; peak: number },
+) {
+    const base = CLICKS[kind];
+    const { type } = base;
+    const freq = override?.freq ?? base.freq;
+    const peak = override?.peak ?? base.peak;
+    // A touch longer so the rising pitch registers as a note, not just a tick.
+    const decay = override ? base.decay + 0.03 : base.decay;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type;
@@ -248,11 +236,10 @@ export function useMetronome(bpm: number) {
 
                 const bpmNow = tempoNow(s);
                 const beatDur = 60 / bpmNow;
-                scheduleClick(ctx, out, sub > 0 ? 'sub' : beat === 0 ? 'accent' : 'beat', nextTime);
-                // Countdown on beats 2..n of the bar before a noticeable change; the "1" keeps its plain accent.
-                if (sub === 0 && beat > 0 && upcoming != null && s.trainer.cueSound) {
-                    scheduleCueTone(ctx, out, beat - 1, nextTime);
-                }
+                // Bar before a noticeable change: beats 2..n climb in pitch and level (the "1" keeps its accent).
+                const cue = sub === 0 && beat > 0 && upcoming != null && s.trainer.cueSound
+                    ? cueClickFor(beat, s.beatsPerMeasure) : undefined;
+                scheduleClick(ctx, out, sub > 0 ? 'sub' : beat === 0 ? 'accent' : 'beat', nextTime, cue);
                 if (sub === 0) visualQueue.push({ beat, time: nextTime, countIn: false, bpm: bpmNow, upcoming: s.trainer.mode === 'off' ? null : upcoming });
 
                 nextTime += beatDur / s.subdivision;
