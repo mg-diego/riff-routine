@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { Exercise } from '@/lib/types';
 import { canAddExercises } from '@/lib/subscription';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
+import { classificationColumns, classifyLegacy, getClassification, type Classification } from '@/lib/taxonomy';
 
 interface BulkExerciseInput {
     title: string;
@@ -12,7 +13,7 @@ interface BulkExerciseInput {
 
 interface CreateExerciseParams {
     name: string;
-    categories: string[];
+    classification: Classification;
     difficulty: number;
     bpmSuggested: string | number;
     bpmGoal: string | number;
@@ -54,7 +55,8 @@ export function useExerciseActions() {
             const payload = parsedData.map(ex => ({
                 user_id: user.id,
                 title: ex.title.trim(),
-                technique: ex.technique.trim() || null,
+                // Import still takes the legacy technique names; derive the new axes from them.
+                ...classificationColumns(classifyLegacy(ex.technique)),
                 bpm_goal: ex.bpm_goal ? parseInt(ex.bpm_goal, 10) : null,
                 is_system: false
             }));
@@ -99,7 +101,7 @@ export function useExerciseActions() {
                 user_id: user.id,
                 title: params.name.trim(),
                 file_url: currentFileUrl,
-                technique: params.categories.join(', '),
+                ...classificationColumns(params.classification),
                 bpm_suggested: params.bpmSuggested ? parseInt(String(params.bpmSuggested)) : null,
                 bpm_goal: params.bpmGoal ? parseInt(String(params.bpmGoal)) : null,
                 difficulty: params.difficulty,
@@ -146,7 +148,7 @@ export function useExerciseActions() {
                 .insert({
                     user_id: user.id,
                     title: systemExercise.title,
-                    technique: systemExercise.technique,
+                    ...classificationColumns(getClassification(systemExercise)),
                     file_url: systemExercise.file_url,
                     is_system: false,
                     bpm_suggested: systemExercise.bpm_suggested,

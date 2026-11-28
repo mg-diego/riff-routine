@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { Exercise } from '@/lib/types';
+import { classificationColumns, DEFAULT_AREA, DEFAULT_FORMAT, getClassification, type Classification } from '@/lib/taxonomy';
 import { ExerciseForm } from '@/components/library/ExerciseForm';
 import { useTranslations } from 'next-intl';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
@@ -28,7 +29,7 @@ export default function ExerciseDetailsPage() {
     const [dragOver, setDragOver] = useState(false);
 
     const [name, setName] = useState('');
-    const [categories, setCategories] = useState<string[]>([]);
+    const [classification, setClassification] = useState<Classification>({ area: DEFAULT_AREA, techniques: [], format: DEFAULT_FORMAT });
     const [bpmSuggested, setBpmSuggested] = useState<string | number>('');
     const [bpmGoal, setBpmGoal] = useState<string | number>('');
     const [difficulty, setDifficulty] = useState(3);
@@ -62,7 +63,7 @@ export default function ExerciseDetailsPage() {
 
             setExercise(data);
             setName(formatExercise(data).title || '');
-            setCategories(data.technique ? data.technique.split(', ') : []);
+            setClassification(getClassification(data));
             setBpmSuggested(data.bpm_suggested || '');
             setBpmGoal(data.bpm_goal || '');
             setDifficulty(data.difficulty || 3);
@@ -111,7 +112,6 @@ export default function ExerciseDetailsPage() {
     const handleSubmit = async () => {
         if (!exercise) return;
         if (!name.trim()) return setError(t('form.nameRequired'));
-        if (categories.length === 0) return setError(t('form.categoryRequired'));
 
         try {
             setSaving(true);
@@ -149,7 +149,7 @@ export default function ExerciseDetailsPage() {
                     title: name.trim(),
                     file_url: currentFileUrl,
                     file_type: currentFileType, // Guardamos el formato correcto en BD
-                    technique: categories.join(', '),
+                    ...classificationColumns(classification),
                     bpm_suggested: bpmSuggested ? parseInt(String(bpmSuggested)) : null,
                     bpm_goal: bpmGoal ? parseInt(String(bpmGoal)) : null,
                     difficulty,
@@ -259,7 +259,7 @@ export default function ExerciseDetailsPage() {
                     </div>
 
                     <div className={styles.stack}>
-                        <ExerciseForm {...{ name, setName, categories, setCategories, bpmSuggested, setBpmSuggested, bpmGoal, setBpmGoal, difficulty, setDifficulty, notes, setNotes, isSystem: isSystem || false }} />
+                        <ExerciseForm {...{ name, setName, classification, setClassification, bpmSuggested, setBpmSuggested, bpmGoal, setBpmGoal, difficulty, setDifficulty, notes, setNotes, isSystem: isSystem || false }} />
                     </div>
 
                     {error && (

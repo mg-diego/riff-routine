@@ -395,7 +395,22 @@
       "exercises": "Exercises",
       "goals": "Tempo goals",
       "rotation": "Rotation"
-    }
+    },
+    "filters": {
+      "area": "Area",
+      "format": "Format",
+      "allAreas": "All",
+      "show": "Show {count, plural, one {# exercise} other {# exercises}}",
+      "noTechniques": "No exercises have techniques yet.",
+      "levelCount": "Level {level}: {count}",
+      "score": "Score",
+      "scores": {
+        "gp": "Guitar Pro",
+        "pdf": "PDF",
+        "none": "No file"
+      }
+    },
+    "showMore": "Show {count} more · {remaining} left"
   },
   "NewExercisePage": {
     "back": "Back to library",
@@ -707,7 +722,11 @@
     "difficulty": "Difficulty",
     "difficultyLevel": "{level} — {label}",
     "notes": "Notes / Observations",
-    "notesPlaceholder": "e.g. Practice slowly with metronome..."
+    "notesPlaceholder": "e.g. Practice slowly with metronome...",
+    "area": "Area *",
+    "format": "Format *",
+    "techniques": "Techniques",
+    "optional": "optional"
   },
   "ExerciseHistory": {
     "title": "Practice History",
@@ -1083,8 +1102,7 @@
     "description": "Average improvement per exercise"
   },
   "CategoryDistribution": {
-    "title": "Distribution by Technique",
-    "generalFallback": "Other",
+    "title": "Time by technique",
     "noData": "No data for this period",
     "timeUnits": {
       "month": "month",
@@ -1092,7 +1110,9 @@
       "day": "d",
       "hour": "h",
       "minute": "min"
-    }
+    },
+    "noTechniques": "This period you only practised exercises without techniques.",
+    "untagged": "Plus {time} in exercises without techniques (songs, theory, ear…)."
   },
   "ConsistencyHeatmap": {
     "title": "Consistency Map (Last Year)",
@@ -1148,22 +1168,20 @@
     }
   },
   "SkillsRadar": {
-    "title": "Skills Radar",
+    "title": "Time by area",
     "noData": "No data for this period",
-    "footerNote": "The color reflects your main focus in this period.",
     "tooltipLabel": "Time",
-    "pillars": {
-      "Speed": "Speed",
-      "Expression": "Expression",
-      "Precision": "Precision",
-      "Rhythm": "Rhythm",
-      "Theory": "Theory"
-    }
+    "share": "{pct}% of the time",
+    "openLegend": "What each area covers",
+    "closeLegend": "Back to the chart",
+    "legendTitle": "What each area covers",
+    "untouched": "No practice this period: {areas}",
+    "allCovered": "You practised every area this period."
   },
   "StatsCarousel": {
     "slides": {
-      "focus": "Training Focus",
-      "radar": "Skills Radar"
+      "focus": "Techniques",
+      "radar": "Areas"
     }
   },
   "DeleteButton": {
@@ -2245,6 +2263,56 @@
       "load": "Couldn't load the rotation.",
       "remove": "Couldn't remove from the rotation.",
       "missingTable": "The rotation isn't enabled in the database yet (the migration hasn't been applied)."
+    }
+  },
+  "Taxonomy": {
+    "areas": {
+      "technique": "Technique",
+      "rhythm": "Rhythm",
+      "theory": "Theory & fretboard",
+      "ear": "Ear",
+      "creativity": "Creativity",
+      "repertoire": "Repertoire"
+    },
+    "areaHints": {
+      "technique": "Mechanics: picking, legato, sweep, speed",
+      "rhythm": "Strumming, subdivisions, palm muting, groove",
+      "theory": "Scales, chords, arpeggios, notes on the neck",
+      "ear": "Intervals, chords by ear, transcription",
+      "creativity": "Improvisation, composition, phrasing",
+      "repertoire": "Songs, solos and riffs to play all the way through"
+    },
+    "groups": {
+      "rightHand": "Picking hand",
+      "leftHand": "Fretting hand",
+      "coordination": "Coordination"
+    },
+    "techniques": {
+      "alternate_picking": "Alternate picking",
+      "downpicking": "Downpicking",
+      "economy_picking": "Economy picking",
+      "sweep_picking": "Sweep picking",
+      "hybrid_picking": "Hybrid picking",
+      "tremolo_picking": "Tremolo picking",
+      "string_skipping": "String skipping",
+      "palm_muting": "Palm muting",
+      "legato": "Legato",
+      "tapping": "Tapping",
+      "bending": "Bending",
+      "vibrato": "Vibrato",
+      "slides": "Slides",
+      "stretches": "Stretches",
+      "synchronization": "Hand sync",
+      "position_shifts": "Position shifts"
+    },
+    "formats": {
+      "exercise": "Exercise",
+      "study": "Study",
+      "warmup": "Warm-up",
+      "lick": "Lick",
+      "riff": "Riff",
+      "solo": "Solo",
+      "song": "Song"
     }
   }
 }

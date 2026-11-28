@@ -7,6 +7,8 @@ import { Exercise } from '@/lib/types';
 import { useTranslations } from 'next-intl';
 import { HistoryButton } from '@/components/ui/HistoryButton';
 import { useExerciseActions } from '@/hooks/useExerciseActions';
+import { AREAS, getClassification } from '@/lib/taxonomy';
+import { useTaxonomy } from '@/hooks/useTaxonomy';
 import styles from './page.module.css';
 import { cx } from '@/lib/cx';
 import ui from '@/components/ui/ui.module.css';
@@ -15,6 +17,7 @@ export default function ExplorePage() {
     const router = useRouter();
     const t = useTranslations('ExplorePage');
     const st = useTranslations('SystemExercises');
+    const { areaLabel, describe } = useTaxonomy();
 
     const { checkLimitAndFork, saving, error: hookError, setError: setHookError } = useExerciseActions();
 
@@ -103,18 +106,19 @@ export default function ExplorePage() {
     const toolsExercises = systemExercises.filter(ex => !ex.file_url);
     const tabsExercises = systemExercises.filter(ex => ex.file_url);
 
-    const groupedTabs = tabsExercises.reduce((acc, exercise) => {
-        const mainTech = exercise.technique ? exercise.technique.split(',')[0].trim() : 'General';
-        if (!acc[(mainTech)]) acc[(mainTech)] = [];
-        acc[(mainTech)].push(exercise);
-        return acc;
-    }, {} as Record<string, Exercise[]>);
+    // Score-based system exercises grouped by area, in the taxonomy's order.
+    const groupedTabs = AREAS
+        .map(area => [area, tabsExercises.filter(ex => getClassification(ex).area === area)] as const)
+        .filter(([, exercises]) => exercises.length > 0);
 
     const renderExerciseCard = (exercise: Exercise) => {
         const displayTitle = st(exercise.title);
-        const displayTechnique = exercise.technique && !!exercise.file_url? exercise.technique : st(exercise?.technique || "") ;
         const displayNotes = exercise.notes ? st(exercise.notes) : '';
-        const cats = displayTechnique ? displayTechnique.split(', ') : [];
+        const d = describe(exercise);
+        // Tools show their area; scores show their format and techniques (the area is the section heading).
+        const cats = exercise.file_url
+            ? [...(d.format !== 'exercise' ? [d.formatLabel] : []), ...d.techniqueLabels]
+            : [d.areaLabel];
 
         const showAddButton = exercise.is_system && exercise.file_url != null;
         const isAlreadyAdded = addedExercises.has(exercise.id);
@@ -246,11 +250,11 @@ export default function ExplorePage() {
                             </h2>
 
                             <div className={styles.generalStack}>
-                                {Object.entries(groupedTabs).map(([technique, exercises]) => (
-                                    <div key={technique}>
+                                {groupedTabs.map(([area, exercises]) => (
+                                    <div key={area}>
                                         <h3 className={styles.generalSubheading}>
                                             <span className={styles.generalSubheadingLabel}></span>
-                                            {technique === 'General' ? t('blocks.general') : technique}
+                                            {areaLabel(area)}
                                         </h3>
                                         <div className={styles.grid}>
                                             {exercises.map(renderExerciseCard)}

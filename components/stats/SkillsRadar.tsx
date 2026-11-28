@@ -1,137 +1,47 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
-import { supabase } from '@/lib/supabase';
+import React, { useState } from 'react';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, Tooltip } from 'recharts';
-import { formatTime, getStartDate } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
+import { AREAS, type Area } from '@/lib/taxonomy';
+import { untouchedAreas } from '@/lib/practiceStats';
+import { useTaxonomy } from '@/hooks/useTaxonomy';
+import { usePracticeBreakdown } from '@/hooks/usePracticeBreakdown';
 import styles from './SkillsRadar.module.css';
 
 interface Props { dateFilter: string; }
 
+interface RadarPoint { area: Area; subject: string; minutes: number; share: number; hint: string; }
+
+// "45 min" / "3 h 20 min": short units read the same in Spanish and English.
+const timeStr = (minutes: number) => {
+  const m = Math.round(minutes);
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60), rest = m % 60;
+  return rest ? `${h} h ${rest} min` : `${h} h`;
+};
+
+/** Recharts clones this with active/payload; everything else comes in the data point. */
+function AreaTooltip({ active, payload, shareLabel }: {
+  active?: boolean; payload?: { payload: RadarPoint }[]; shareLabel: (pct: number) => string;
+}) {
+  if (!active || !payload?.length) return null;
+  const point = payload[0].payload;
+  return (
+    <div className={styles.tooltipLabelBox} style={{ border: '1px solid var(--gold)' }}>
+      <p className={styles.text} style={{ color: 'var(--gold)' }}>{point.subject}</p>
+      <p className={styles.tooltipLabelText}>{timeStr(point.minutes)} · {shareLabel(point.share)}</p>
+      <p className={styles.tooltipLabelBoxText}>{point.hint}</p>
+    </div>
+  );
+}
+
+/** Practice time per area (taxonomy), as a radar, plus the areas left untouched. */
 export function SkillsRadar({ dateFilter }: Props) {
   const t = useTranslations('SkillsRadar');
-  const [data, setData] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [mainColor, setMainColor] = useState('var(--gold)');
+  const { t: tx, areaLabel } = useTaxonomy();
+  const { loading, breakdown } = usePracticeBreakdown(dateFilter);
   const [showLegend, setShowLegend] = useState(false);
-
-  const PILLAR_NAMES = useMemo(() => ({
-    SPEED: t('pillars.Speed'),
-    EXPRESSION: t('pillars.Expression'),
-    PRECISION: t('pillars.Precision'),
-    RHYTHM: t('pillars.Rhythm'),
-    THEORY: t('pillars.Theory')
-  }), [t]);
-
-  const TECHNIQUE_MAP: Record<string, string> = useMemo(() => ({
-    'Alternate Picking': PILLAR_NAMES.SPEED, 'Down Picking': PILLAR_NAMES.SPEED, 'Sweep Picking': PILLAR_NAMES.PRECISION, 'Economy Picking': PILLAR_NAMES.SPEED,
-    'Legato': PILLAR_NAMES.SPEED, 'Bending': PILLAR_NAMES.EXPRESSION, 'Vibrato': PILLAR_NAMES.EXPRESSION, 'Slide': PILLAR_NAMES.EXPRESSION,
-    'Fingerstyle': PILLAR_NAMES.PRECISION, 'String Skipping': PILLAR_NAMES.PRECISION, 'Tapping': PILLAR_NAMES.PRECISION,
-    'sys_chords_technique': PILLAR_NAMES.THEORY, 'Rhythm': PILLAR_NAMES.RHYTHM, 'Strumming': PILLAR_NAMES.RHYTHM,
-    'sys_scales_technique': PILLAR_NAMES.THEORY, 'sys_improvisation_technique': PILLAR_NAMES.EXPRESSION, 'sys_rhythm_technique': PILLAR_NAMES.RHYTHM,
-    'sys_ear_training_technique': PILLAR_NAMES.THEORY
-  }), [PILLAR_NAMES]);
-
-  const PILLAR_COLORS: Record<string, string> = useMemo(() => ({
-    // One hue for the whole chart: the pillars are told apart by their names, not by colour
-    [PILLAR_NAMES.SPEED]: 'var(--gold)',
-    [PILLAR_NAMES.EXPRESSION]: 'var(--gold)',
-    [PILLAR_NAMES.PRECISION]: 'var(--gold)',
-    [PILLAR_NAMES.RHYTHM]: 'var(--gold)',
-    [PILLAR_NAMES.THEORY]: 'var(--gold)'
-  }), [PILLAR_NAMES]);
-
-  // Agrupamos las técnicas por pilar para pintarlas en la leyenda y el tooltip
-  const groupedTechniques = useMemo(() => {
-    const map: Record<string, string[]> = {};
-    Object.entries(TECHNIQUE_MAP).forEach(([tech, pillar]) => {
-      // Limpiamos los nombres de sistema para que sean legibles
-      const cleanTech = tech
-        .replace('sys_chords_technique', 'Chords')
-        .replace('sys_scales_technique', 'Scales')
-        .replace('sys_improvisation_technique', 'Improvisation')        
-        .replace('sys_ear_training_technique', 'Ear Training')
-        .replace('sys_rhythm_technique', 'Rhythm');
-      
-      if (!map[pillar]) map[pillar] = [];
-      if (!map[pillar].includes(cleanTech)) map[pillar].push(cleanTech);
-    });
-    return map;
-  }, [TECHNIQUE_MAP]);
-
-  useEffect(() => { fetchRadarData(); }, [dateFilter]);
-
-  const fetchRadarData = async () => {
-    setLoading(true);
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setLoading(false); return; }
-
-    let query = supabase
-      .from('practice_logs')
-      .select('duration_seconds, exercises(technique)')
-      .eq('user_id', user.id);
-
-    const startDate = getStartDate(dateFilter);
-    if (startDate) query = query.gte('created_at', startDate);
-
-    const { data: logs } = await query;
-
-    if (logs) {
-      const stats: Record<string, number> = { 
-        [PILLAR_NAMES.SPEED]: 0, 
-        [PILLAR_NAMES.PRECISION]: 0, 
-        [PILLAR_NAMES.RHYTHM]: 0, 
-        [PILLAR_NAMES.THEORY]: 0, 
-        [PILLAR_NAMES.EXPRESSION]: 0 
-      };
-
-      logs.forEach((log: any) => {
-        const rawTech = Array.isArray(log.exercises) ? log.exercises[0]?.technique : log.exercises?.technique;
-        const pillar = TECHNIQUE_MAP[rawTech] || PILLAR_NAMES.PRECISION;
-        stats[pillar] += (log.duration_seconds || 0) / 60;
-      });
-
-      let dominantPillar = PILLAR_NAMES.SPEED; 
-      let maxVal = 0;
-      Object.entries(stats).forEach(([key, val]) => { 
-        if (val > maxVal) { maxVal = val; dominantPillar = key; } 
-      });
-      setMainColor(PILLAR_COLORS[dominantPillar] || 'var(--gold)');
-
-      const maxValue = Math.max(...Object.values(stats).map(v => Math.round(v)), 1);
-      setData(Object.keys(stats).map(key => ({ subject: key, A: Math.round(stats[key]), fullMark: maxValue })));
-    }
-    setLoading(false);
-  };
-
-  // Tooltip personalizado para inyectar la lista de técnicas al pasar el ratón
-  const CustomTooltip = ({ active, payload, label }: any) => {
-    if (active && payload && payload.length) {
-      const value = payload[0].value;
-      const timeParts = formatTime(Math.round(value));
-      const timeStr = timeParts.length ? timeParts.map((p: any) => `${p.value} ${p.unit}`).join(' ') : '0 min';
-      const techs = groupedTechniques[label] || [];
-
-      return (
-        <div className={styles.tooltipLabelBox} style={{ border: `1px solid ${PILLAR_COLORS[label] || mainColor}` }}>
-          <p className={styles.text} style={{ color: PILLAR_COLORS[label] || mainColor }}>
-            {label}
-          </p>
-          <p className={styles.tooltipLabelText}>
-            {timeStr} {t('tooltipLabel')}
-          </p>
-          <div>
-            <span className={styles.label}>Técnicas:</span>
-            <p className={styles.tooltipLabelBoxText}>
-              {techs.join(', ')}
-            </p>
-          </div>
-        </div>
-      );
-    }
-    return null;
-  };
 
   if (loading) return (
     <div className={styles.row}>
@@ -139,21 +49,31 @@ export function SkillsRadar({ dateFilter }: Props) {
     </div>
   );
 
-  const isEmpty = data.every(d => d.A === 0);
-  if (isEmpty) return (
+  if (!breakdown || breakdown.totalMinutes <= 0) return (
     <div className={styles.noDataStack}>
       <h3 className={styles.titleSubheading}>{t('title')}</h3>
       <p className={styles.noDataText}>{t('noData')}</p>
     </div>
   );
 
+  const total = breakdown.totalMinutes;
+  const data: RadarPoint[] = AREAS.map(a => ({
+    area: a,
+    subject: areaLabel(a),
+    minutes: Math.round(breakdown.byArea[a]),
+    share: total > 0 ? Math.round((breakdown.byArea[a] / total) * 100) : 0,
+    hint: tx(`areaHints.${a}`),
+  }));
+  const missing = untouchedAreas(breakdown);
+
+
   return (
     <div className={styles.titleStack}>
-      
-      {/* Botón de Información (Info / Cerrar) */}
-      <button 
-        onClick={() => setShowLegend(!showLegend)}
-        title="Ver categorías"
+      <button
+        onClick={() => setShowLegend(v => !v)}
+        title={showLegend ? t('closeLegend') : t('openLegend')}
+        aria-label={showLegend ? t('closeLegend') : t('openLegend')}
+        aria-pressed={showLegend}
         className={styles.button} style={{ background: showLegend ? 'rgba(255,255,255,0.1)' : 'transparent' }}
       >
         {showLegend ? (
@@ -163,41 +83,40 @@ export function SkillsRadar({ dateFilter }: Props) {
         )}
       </button>
 
-      <h3 className={styles.titleSubheading}>
-        {showLegend ? 'Categorías de Práctica' : t('title')}
-      </h3>
+      <h3 className={styles.titleSubheading}>{showLegend ? t('legendTitle') : t('title')}</h3>
 
-      {/* Alternamos entre el Gráfico y la Leyenda */}
       {showLegend ? (
         <div className={`logs-scroll ${styles.stack}`}>
-          {Object.entries(groupedTechniques).map(([pillar, techs]) => (
-            <div key={pillar} className={styles.box} style={{ borderLeft: `3px solid ${PILLAR_COLORS[pillar] || 'var(--gold)'}` }}>
-              <h4 className={styles.subheading} style={{ color: PILLAR_COLORS[pillar] || 'var(--gold)' }}>
-                {pillar}
+          {AREAS.map(a => (
+            <div key={a} className={styles.box} style={{ borderLeft: '3px solid var(--gold)' }}>
+              <h4 className={styles.subheading} style={{ color: 'var(--gold)' }}>
+                {areaLabel(a)} <span className={styles.legendTime}>{timeStr(breakdown.byArea[a])}</span>
               </h4>
-              <p className={styles.titleStackText}>
-                {techs.join(', ')}
-              </p>
+              <p className={styles.titleStackText}>{tx(`areaHints.${a}`)}</p>
             </div>
           ))}
         </div>
       ) : (
         <div className={styles.tooltipLabel}>
           <ResponsiveContainer width="100%" height="100%">
-            <RadarChart cx="50%" cy="50%" outerRadius="80%" data={data}>
+            <RadarChart cx="50%" cy="50%" outerRadius="78%" data={data}>
               <PolarGrid stroke="var(--line-strong)" />
-              <PolarAngleAxis dataKey="subject" tick={{ fill: 'var(--muted)', fontSize: 13, fontWeight: 500 }} />
+              <PolarAngleAxis dataKey="subject" tick={{ fill: 'var(--muted)', fontSize: 12, fontWeight: 500 }} />
               <PolarRadiusAxis axisLine={false} tick={false} />
-              <Radar name={t('tooltipLabel')} dataKey="A" stroke={mainColor} fill={mainColor} fillOpacity={0.18} strokeWidth={2} />
-              <Tooltip content={<CustomTooltip />} cursor={false} />
+              <Radar name={t('tooltipLabel')} dataKey="minutes" stroke="var(--gold)" fill="var(--gold)" fillOpacity={0.18} strokeWidth={2} />
+              <Tooltip content={<AreaTooltip shareLabel={pct => t('share', { pct })} />} cursor={false} />
             </RadarChart>
           </ResponsiveContainer>
         </div>
       )}
 
-      <p className={styles.footerNoteText} style={{ opacity: showLegend ? 0 : 1 }}>
-        {t('footerNote')}
-      </p>
+      {!showLegend && (
+        <p className={styles.footerNoteText}>
+          {missing.length === 0
+            ? t('allCovered')
+            : t('untouched', { areas: missing.map(areaLabel).join(', ') })}
+        </p>
+      )}
     </div>
   );
 }

@@ -7,6 +7,8 @@ import { getStartDate } from '@/lib/utils';
 import { useTranslations, useLocale } from 'next-intl';
 import { Exercise } from '@/lib/types';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
+import { getClassification, type Classification } from '@/lib/taxonomy';
+import { useTaxonomy } from '@/hooks/useTaxonomy';
 import styles from './RecentActivity.module.css';
 import { cx } from '@/lib/cx';
 
@@ -17,7 +19,7 @@ interface ActivityLog {
   created_at: string;
   bpm_used: number | null;
   duration_seconds: number | null;
-  exercises: { id: string; title: string; technique: string | null; };
+  exercises: { id: string; title: string; taxonomy: Classification };
 }
 
 interface GroupedDay {
@@ -50,6 +52,7 @@ export function RecentActivity({ dateFilter }: Props) {
   useEffect(() => { fetchActivity(); }, [page, dateFilter]);
 
   const { formatExercise } = useTranslatedExercise();
+  const { summary } = useTaxonomy();
 
   const fetchActivity = async () => {
     setLoading(true);
@@ -61,7 +64,7 @@ export function RecentActivity({ dateFilter }: Props) {
 
     let query = supabase
       .from('practice_logs')
-      .select('id, created_at, bpm_used, duration_seconds, exercises(id, user_id, title, technique)', { count: 'exact' })
+      .select('id, created_at, bpm_used, duration_seconds, exercises(id, user_id, title, technique, area, techniques, format)', { count: 'exact' })
       .eq('user_id', user.id)
       .order('created_at', { ascending: false });
 
@@ -83,7 +86,7 @@ export function RecentActivity({ dateFilter }: Props) {
           exercises: {
             id: rawExercise?.id || '',
             title: translatedEx?.title || '',
-            technique: translatedEx?.technique || '',
+            taxonomy: getClassification(rawExercise ?? {}),
           }
         };
       }));
@@ -169,7 +172,7 @@ export function RecentActivity({ dateFilter }: Props) {
                         <span className={styles.unknownExerciseLabel}>
                           {log.exercises?.title || t('unknownExercise')}
                         </span>
-                        {log.exercises?.technique && <TechniqueTag technique={log.exercises.technique} />}
+                        {log.exercises && <TechniqueTag technique={summary(log.exercises.taxonomy)} />}
                       </div>
                       <span className={styles.label3}>
                         {new Date(log.created_at).toLocaleTimeString(locale === 'es' ? 'es-ES' : 'en-US', { hour: '2-digit', minute: '2-digit' })}

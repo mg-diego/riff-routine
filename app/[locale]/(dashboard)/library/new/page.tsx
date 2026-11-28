@@ -6,6 +6,7 @@ import { ExerciseForm } from '@/components/library/ExerciseForm';
 import { useTranslations } from 'next-intl';
 import { useExerciseActions } from '@/hooks/useExerciseActions';
 import { VALID_FILE_TYPES } from '@/lib/constants';
+import { DEFAULT_AREA, DEFAULT_FORMAT, type Classification } from '@/lib/taxonomy';
 import styles from './page.module.css';
 import ui from '@/components/ui/ui.module.css';
 
@@ -20,7 +21,7 @@ export default function NewExercisePage() {
   const [dragOver, setDragOver] = useState(false);
 
   const [name, setName] = useState('');
-  const [categories, setCategories] = useState<string[]>([]);
+  const [classification, setClassification] = useState<Classification>({ area: DEFAULT_AREA, techniques: [], format: DEFAULT_FORMAT });
   const [bpmSuggested, setBpmSuggested] = useState<string | number>('');
   const [bpmGoal, setBpmGoal] = useState<string | number>('');
   const [difficulty, setDifficulty] = useState(0);
@@ -66,13 +67,12 @@ export default function NewExercisePage() {
   const handleSubmit = async () => {
     // Validaciones locales de UI rápidas
     if (!name.trim()) return setError(t('form.nameRequired'));
-    if (categories.length === 0) return setError(t('form.categoryRequired'));
     if (difficulty < 1 || difficulty > 5) return setError(t('form.difficultyRequired'));
 
     // Delegamos la creación al hook
     const newExerciseId = await createCustomExercise({
       name,
-      categories,
+      classification,
       difficulty,
       bpmSuggested,
       bpmGoal,
@@ -140,7 +140,7 @@ export default function NewExercisePage() {
         </div>
 
         <div className={styles.stack}>
-          <ExerciseForm {...{ name, setName, categories, setCategories, bpmSuggested, setBpmSuggested, bpmGoal, setBpmGoal, difficulty, setDifficulty, notes, setNotes, isSystem: false }} />
+          <ExerciseForm {...{ name, setName, classification, setClassification, bpmSuggested, setBpmSuggested, bpmGoal, setBpmGoal, difficulty, setDifficulty, notes, setNotes, isSystem: false }} />
         </div>
 
         {error && (

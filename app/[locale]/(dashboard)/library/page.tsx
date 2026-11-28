@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { Exercise } from '@/lib/types';
-import { TECHNIQUES, SUBSCRIPTION_TIERS, SubscriptionTier, DIFFICULTY_COLORS } from '@/lib/constants';
+import { SUBSCRIPTION_TIERS, SubscriptionTier, DIFFICULTY_COLORS } from '@/lib/constants';
+import { AREAS, FORMATS, TECHNIQUE_GROUPS, getClassification, type Area, type Format, type Technique, type TechniqueGroup } from '@/lib/taxonomy';
+import { useTaxonomy } from '@/hooks/useTaxonomy';
 import { FREE_TIER_LIMITS, fetchSubscriptionTier, isFreeTier } from '@/lib/subscription';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
 import { ExerciseCard } from '@/components/library/ExerciseCard';
@@ -23,7 +25,9 @@ interface ExerciseWithProgress extends Exercise {
   max_bpm_achieved?: number;
 }
 
-const ITEMS_PER_PAGE = 20;
+// Everything is already loaded client-side: show it in chunks instead of pages.
+// Cards use 24 so full rows work for 2, 3 and 4 columns.
+const CHUNK = { rows: 50, cards: 24 } as const;
 
 // ── Tooltip ──────────────────────────────────────────────────────────────────
 function Tooltip({ text, children }: { text: string; children: React.ReactNode }) {
@@ -50,6 +54,20 @@ function FilterPill({ label, onRemove }: { label: string; onRemove: () => void }
   );
 }
 
+/** How the exercise is practised: Guitar Pro (playback, speed, loop), PDF (read only) or no file at all. */
+type ScoreKind = 'gp' | 'pdf' | 'none';
+const SCORE_KINDS: ScoreKind[] = ['gp', 'pdf', 'none'];
+const scoreKindOf = (ex: Exercise): ScoreKind =>
+  !ex.file_url ? 'none'
+    : ex.file_type === 'pdf' || ex.file_url.toLowerCase().includes('.pdf') ? 'pdf'
+    : 'gp';
+
+const filterChipStyle = (active: boolean): React.CSSProperties => ({
+  border: `1px solid ${active ? 'rgba(220,185,138,0.4)' : 'rgba(255,255,255,0.08)'}`,
+  background: active ? 'rgba(220,185,138,0.12)' : 'transparent',
+  color: active ? 'var(--gold)' : 'var(--muted)',
+});
+
 export default function LibraryPage() {
   const router = useRouter();
   const t = useTranslations('LibraryPage');
@@ -64,7 +82,11 @@ export default function LibraryPage() {
   const [tab, setTab] = useState<'exercises' | 'goals' | 'rotation'>('exercises');
 
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedTechniques, setSelectedTechniques] = useState<string[]>([]);
+  const [selectedAreas, setSelectedAreas] = useState<Area[]>([]);
+  const [selectedFormats, setSelectedFormats] = useState<Format[]>([]);
+  const [selectedTechniques, setSelectedTechniques] = useState<Technique[]>([]);
+  const [selectedScores, setSelectedScores] = useState<ScoreKind[]>([]);
+  const { t: tx, areaLabel, formatLabel, techniqueLabel, searchText } = useTaxonomy();
   const [difficultyFilter, setDifficultyFilter] = useState<number | ''>('');
   const [sortBy, setSortBy] = useState<string>('created_desc');
 
@@ -73,7 +95,7 @@ export default function LibraryPage() {
   const filterPanelRef = useRef<HTMLDivElement>(null);
   const filterBtnRef = useRef<HTMLButtonElement>(null);
 
-  const [currentPage, setCurrentPage] = useState(1);
+  const [chunks, setChunks] = useState(1);
 
   const [exerciseToDelete, setExerciseToDelete] = useState<Exercise | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -94,7 +116,7 @@ export default function LibraryPage() {
   }, []);
 
   useEffect(() => { fetchExercises(); }, []);
-  useEffect(() => { setCurrentPage(1); }, [searchTerm, selectedTechniques, difficultyFilter, sortBy]);
+  useEffect(() => { setChunks(1); }, [searchTerm, selectedAreas, selectedFormats, selectedTechniques, selectedScores, difficultyFilter, sortBy, viewMode]);
 
   const fetchExercises = async () => {
     setLoading(true);
@@ -181,25 +203,55 @@ export default function LibraryPage() {
     }
   };
 
-  const toggleTechnique = (tech: string) => {
-    setSelectedTechniques(prev =>
-      prev.includes(tech) ? prev.filter(t => t !== tech) : [...prev, tech]
-    );
-  };
+  const toggleIn = <T,>(set: React.Dispatch<React.SetStateAction<T[]>>) => (value: T) =>
+    set(prev => prev.includes(value) ? prev.filter(v => v !== value) : [...prev, value]);
+  // Area works like tabs: one at a time; clicking the active one goes back to "All".
+  const selectArea = (a: Area) => setSelectedAreas(prev => (prev.length === 1 && prev[0] === a ? [] : [a]));
+  const toggleFormat = toggleIn(setSelectedFormats);
+  const toggleTechnique = toggleIn(setSelectedTechniques);
+  const toggleScore = toggleIn(setSelectedScores);
 
   const clearAllFilters = () => {
-    setSearchTerm(''); setSelectedTechniques([]); setDifficultyFilter(''); setSortBy('created_desc');
+    setSearchTerm(''); setSelectedAreas([]); setSelectedFormats([]); setSelectedTechniques([]); setSelectedScores([]);
+    setDifficultyFilter(''); setSortBy('created_desc');
   };
 
   const handleEditNavigation = (exercise: Exercise) => router.push(`/library/${exercise.id}`);
   const handleHistoryNavigation = (exercise: Exercise) => router.push(`/library/${exercise.id}/history`);
 
-  const filteredFiles = files.filter(file => {
-    const matchesSearch = file.title.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCat = selectedTechniques.length === 0 || selectedTechniques.some(tech => file.technique?.includes(tech));
+  // Everything except the area, so the area bar can show how many each area would leave.
+  const filteredExceptArea = files.filter(file => {
+    const q = searchTerm.toLowerCase();
+    const c = getClassification(file);
+    const matchesSearch = !q || file.title.toLowerCase().includes(q) || searchText(file).includes(q);
+    const matchesFormat = selectedFormats.length === 0 || selectedFormats.includes(c.format);
+    const matchesTech = selectedTechniques.length === 0 || selectedTechniques.some(tech => c.techniques.includes(tech));
     const matchesDiff = difficultyFilter !== '' ? file.difficulty === difficultyFilter : true;
-    return matchesSearch && matchesCat && matchesDiff;
+    const matchesScore = selectedScores.length === 0 || selectedScores.includes(scoreKindOf(file));
+    return matchesSearch && matchesFormat && matchesTech && matchesDiff && matchesScore;
   });
+  const filteredFiles = selectedAreas.length === 0
+    ? filteredExceptArea
+    : filteredExceptArea.filter(file => selectedAreas.includes(getClassification(file).area));
+
+  const areaCounts = AREAS.map(a => [a, filteredExceptArea.filter(f => getClassification(f).area === a).length] as const);
+
+  // Only offer what the library actually uses, with how many exercises have it.
+  const libraryFacets = useMemo(() => {
+    const formats = new Map<Format, number>();
+    const techniques = new Map<Technique, number>();
+    const levels = new Map<number, number>();
+    const scores = new Map<ScoreKind, number>();
+    files.forEach(f => {
+      const c = getClassification(f);
+      const kind = scoreKindOf(f);
+      scores.set(kind, (scores.get(kind) ?? 0) + 1);
+      formats.set(c.format, (formats.get(c.format) ?? 0) + 1);
+      c.techniques.forEach(tech => techniques.set(tech, (techniques.get(tech) ?? 0) + 1));
+      if (f.difficulty) levels.set(f.difficulty, (levels.get(f.difficulty) ?? 0) + 1);
+    });
+    return { formats, techniques, levels, scores };
+  }, [files]);
 
   const sortedFiles = [...filteredFiles].sort((a, b) => {
     switch (sortBy) {
@@ -213,14 +265,9 @@ export default function LibraryPage() {
     }
   });
 
-  const totalPages = Math.ceil(sortedFiles.length / ITEMS_PER_PAGE);
-  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-  const currentFiles = sortedFiles.slice(startIndex, startIndex + ITEMS_PER_PAGE);
-
-  const goToPage = (page: number) => {
-    setCurrentPage(Math.max(1, Math.min(page, totalPages)));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const chunkSize = CHUNK[viewMode];
+  const currentFiles = sortedFiles.slice(0, chunks * chunkSize);
+  const remaining = sortedFiles.length - currentFiles.length;
 
   const canCreateExercise = !isFreeTier(userTier) || files.length < FREE_TIER_LIMITS.exercises;
 
@@ -237,9 +284,13 @@ export default function LibraryPage() {
 
   // Active filter count for badge
   const activeFilterCount =
+    (selectedAreas.length > 0 ? 1 : 0) +
+    (selectedFormats.length > 0 ? 1 : 0) +
     (selectedTechniques.length > 0 ? 1 : 0) +
-    (difficultyFilter !== '' ? 1 : 0) +
-    (sortBy !== 'created_desc' ? 1 : 0);
+    (selectedScores.length > 0 ? 1 : 0) +
+    (difficultyFilter !== '' ? 1 : 0);
+  // The panel's own badge leaves the area out: that lives in the bar above the list.
+  const panelFilterCount = activeFilterCount - (selectedAreas.length > 0 ? 1 : 0);
 
   const sortLabel: Record<string, string> = {
     created_desc: t('sortBy.createdDesc'),
@@ -326,13 +377,14 @@ export default function LibraryPage() {
           <button
             ref={filterBtnRef}
             onClick={() => setFiltersOpen(prev => !prev)}
-            className={styles.filtersBtnButton} style={{ background: filtersOpen || activeFilterCount > 0 ? 'var(--surface2)' : 'var(--surface)', border: `1px solid ${filtersOpen || activeFilterCount > 0 ? 'var(--line-strong)' : 'var(--line)'}`, color: 'var(--text)' }}
+            aria-expanded={filtersOpen}
+            className={styles.filtersBtnButton} style={{ background: filtersOpen || panelFilterCount > 0 ? 'var(--surface2)' : 'var(--surface)', border: `1px solid ${filtersOpen || panelFilterCount > 0 ? 'var(--line-strong)' : 'var(--line)'}`, color: 'var(--text)' }}
           >
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" y1="6" x2="20" y2="6" /><line x1="8" y1="12" x2="16" y2="12" /><line x1="11" y1="18" x2="13" y2="18" /></svg>
             {t('filtersBtn')}
-            {activeFilterCount > 0 && (
+            {panelFilterCount > 0 && (
               <span className={styles.label}>
-                {activeFilterCount}
+                {panelFilterCount}
               </span>
             )}
           </button>
@@ -343,65 +395,98 @@ export default function LibraryPage() {
               ref={filterPanelRef}
               className={styles.techniquesPlaceholderStack}
             >
-              {/* Techniques */}
-              <div>
-                <p className={styles.techniquesPlaceholderText}>
-                  {t('techniquesPlaceholder')}
-                </p>
-                <div className={styles.techRow}>
-                  {TECHNIQUES.map(tech => {
-                    const active = selectedTechniques.includes(tech);
+              <div className={styles.panelColumns}>
+                <div className={styles.panelColumn}>
+                  {/* Format: only the ones in use */}
+                  <div>
+                    <p className={styles.techniquesPlaceholderText}>{t('filters.format')}</p>
+                    <div className={styles.techRow}>
+                      {FORMATS.filter(f => libraryFacets.formats.has(f)).map(f => (
+                        <button key={f} onClick={() => toggleFormat(f)} className={styles.techButton} style={filterChipStyle(selectedFormats.includes(f))}>
+                          {formatLabel(f)} <span className={styles.facetCount}>{libraryFacets.formats.get(f)}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Score file: what you practise with */}
+                  <div>
+                    <p className={styles.techniquesPlaceholderText}>{t('filters.score')}</p>
+                    <div className={styles.techRow}>
+                      {SCORE_KINDS.filter(k => libraryFacets.scores.has(k)).map(k => (
+                        <button key={k} onClick={() => toggleScore(k)} className={styles.techButton} style={filterChipStyle(selectedScores.includes(k))}>
+                          {t(`filters.scores.${k}`)} <span className={styles.facetCount}>{libraryFacets.scores.get(k)}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Difficulty */}
+                  <div>
+                    <p className={styles.techniquesPlaceholderText}>{t('difficultyPlaceholder')}</p>
+                    <div className={styles.techniquesPlaceholderStackRow}>
+                      {[1, 2, 3, 4, 5].map(n => {
+                        const active = difficultyFilter === n;
+                        const colors = DIFFICULTY_COLORS;
+                        const count = libraryFacets.levels.get(n) ?? 0;
+                        return (
+                          <button key={n} onClick={() => setDifficultyFilter(active ? '' : n)} disabled={!count && !active}
+                            title={t('filters.levelCount', { level: n, count })}
+                            className={styles.levelButton} style={{ border: `1px solid ${active ? colors[n] + '60' : 'rgba(255,255,255,0.08)'}`, background: active ? colors[n] + '18' : 'transparent', color: active ? colors[n] : 'var(--muted)' }}>
+                            {n}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Techniques in use, grouped by hand */}
+                <div className={styles.panelColumn}>
+                  <p className={styles.techniquesPlaceholderText}>{t('techniquesPlaceholder')}</p>
+                  {libraryFacets.techniques.size === 0 ? (
+                    <p className={styles.panelEmpty}>{t('filters.noTechniques')}</p>
+                  ) : (Object.keys(TECHNIQUE_GROUPS) as TechniqueGroup[]).map(group => {
+                    const inUse = TECHNIQUE_GROUPS[group].filter(tech => libraryFacets.techniques.has(tech));
+                    if (!inUse.length) return null;
                     return (
-                      <button key={tech} onClick={() => toggleTechnique(tech)} className={styles.techButton} style={{ border: `1px solid ${active ? 'rgba(220,185,138,0.4)' : 'rgba(255,255,255,0.08)'}`, background: active ? 'rgba(220,185,138,0.12)' : 'transparent', color: active ? 'var(--gold)' : 'var(--muted)' }}>
-                        {tech}
-                      </button>
+                      <div key={group} className={styles.filterGroup}>
+                        <span className={styles.filterGroupLabel}>{tx(`groups.${group}`)}</span>
+                        <div className={styles.techRow}>
+                          {inUse.map(tech => (
+                            <button key={tech} onClick={() => toggleTechnique(tech)} className={styles.techButton} style={filterChipStyle(selectedTechniques.includes(tech))}>
+                              {techniqueLabel(tech)} <span className={styles.facetCount}>{libraryFacets.techniques.get(tech)}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Difficulty */}
-              <div>
-                <p className={styles.techniquesPlaceholderText}>
-                  {t('difficultyPlaceholder')}
-                </p>
-                <div className={styles.techniquesPlaceholderStackRow}>
-                  {[1, 2, 3, 4, 5].map(n => {
-                    const active = difficultyFilter === n;
-                    const colors = DIFFICULTY_COLORS;
-                    return (
-                      <button key={n} onClick={() => setDifficultyFilter(active ? '' : n)} className={styles.techniquesPlaceholderStackButton} style={{ border: `1px solid ${active ? colors[n] + '60' : 'rgba(255,255,255,0.08)'}`, background: active ? colors[n] + '18' : 'transparent', color: active ? colors[n] : 'var(--muted)' }}>
-                        {'★'.repeat(n)}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Sort */}
-              <div>
-                <p className={styles.techniquesPlaceholderText}>
-                  {t('sortLabel')}
-                </p>
-                <div className={styles.stack}>
-                  {Object.entries(sortLabel).map(([key, label]) => (
-                    <button key={key} onClick={() => setSortBy(key)} className={styles.button4} style={{ background: sortBy === key ? 'rgba(220,185,138,0.1)' : 'transparent', color: sortBy === key ? 'var(--gold)' : 'var(--muted)', fontWeight: sortBy === key ? 700 : 400 }}>
-                      {label}
-                      {sortBy === key && <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Clear all */}
-              {activeFilterCount > 0 && (
-                <button onClick={() => { clearAllFilters(); setFiltersOpen(false); }} className={styles.clearFiltersButton}>
+              <div className={styles.panelFooter}>
+                <button onClick={() => { setSelectedFormats([]); setSelectedTechniques([]); setSelectedScores([]); setDifficultyFilter(''); }}
+                  disabled={panelFilterCount === 0} className={styles.panelClear}>
                   {t('clearFilters')}
                 </button>
-              )}
+                <button onClick={() => setFiltersOpen(false)} className={styles.panelApply}>
+                  {t('filters.show', { count: filteredFiles.length })}
+                </button>
+              </div>
             </div>
           )}
         </div>
+
+        {/* Sort: an ordering, not a filter */}
+        <label className={styles.sortSelect}>
+          <span className={styles.sortSelectLabel}>{t('sortLabel')}</span>
+          <select value={sortBy} onChange={e => setSortBy(e.target.value)}>
+            {Object.entries(sortLabel).map(([key, label]) => (
+              <option key={key} value={key}>{label}</option>
+            ))}
+          </select>
+        </label>
 
         {/* View toggle */}
         <div className={styles.viewListRow}>
@@ -417,17 +502,38 @@ export default function LibraryPage() {
         </div>
       </div>
 
-      {/* ── Active filter pills ── */}
-      {(selectedTechniques.length > 0 || difficultyFilter !== '' || sortBy !== 'created_desc') && (
+      {/* ── Area: the main facet, always one click away ── */}
+      {files.length > 0 && (
+        <div className={styles.areaBar} role="group" aria-label={t('filters.area')}>
+          <button type="button" aria-pressed={selectedAreas.length === 0}
+            className={cx(styles.areaChip, selectedAreas.length === 0 && styles.areaChipOn)}
+            onClick={() => setSelectedAreas([])}>
+            {t('filters.allAreas')} <span className={styles.facetCount}>{filteredExceptArea.length}</span>
+          </button>
+          {areaCounts.filter(([a, n]) => n > 0 || selectedAreas.includes(a)).map(([a, n]) => (
+            <button key={a} type="button" aria-pressed={selectedAreas.includes(a)}
+              className={cx(styles.areaChip, selectedAreas.includes(a) && styles.areaChipOn)}
+              onClick={() => selectArea(a)}>
+              {areaLabel(a)} <span className={styles.facetCount}>{n}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* ── Active panel filters ── */}
+      {panelFilterCount > 0 && (
         <div className={styles.clearFiltersRow}>
+          {selectedFormats.map(f => (
+            <FilterPill key={f} label={formatLabel(f)} onRemove={() => toggleFormat(f)} />
+          ))}
           {selectedTechniques.map(tech => (
-            <FilterPill key={tech} label={tech} onRemove={() => toggleTechnique(tech)} />
+            <FilterPill key={tech} label={techniqueLabel(tech)} onRemove={() => toggleTechnique(tech)} />
+          ))}
+          {selectedScores.map(k => (
+            <FilterPill key={k} label={t(`filters.scores.${k}`)} onRemove={() => toggleScore(k)} />
           ))}
           {difficultyFilter !== '' && (
             <FilterPill label={`${'★'.repeat(difficultyFilter as number)}`} onRemove={() => setDifficultyFilter('')} />
-          )}
-          {sortBy !== 'created_desc' && (
-            <FilterPill label={sortLabel[sortBy]} onRemove={() => setSortBy('created_desc')} />
           )}
           <button onClick={clearAllFilters} className={styles.clearFiltersButton2}>
             {t('clearFilters')}
@@ -475,18 +581,10 @@ export default function LibraryPage() {
             })}
           </div>
 
-          {totalPages > 1 && (
-            <div className={styles.prevRow}>
-              <button onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1} className={styles.prevButton} style={{ color: currentPage === 1 ? 'var(--muted)' : 'var(--text)', cursor: currentPage === 1 ? 'not-allowed' : 'pointer' }}>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
-                {t('pagination.prev')}
-              </button>
-              <span className={styles.pageLabel}>
-                {t('pagination.page')} <strong className={styles.strong}>{currentPage}</strong> {t('pagination.of')} {totalPages}
-              </span>
-              <button onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages} className={styles.prevButton} style={{ color: currentPage === totalPages ? 'var(--muted)' : 'var(--text)', cursor: currentPage === totalPages ? 'not-allowed' : 'pointer' }}>
-                {t('pagination.next')}
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+          {remaining > 0 && (
+            <div className={styles.showMoreRow}>
+              <button onClick={() => setChunks(c => c + 1)} className={styles.showMoreButton}>
+                {t('showMore', { count: Math.min(remaining, chunkSize), remaining })}
               </button>
             </div>
           )}

@@ -1,16 +1,18 @@
 "use client";
 
 import React from 'react';
-import { TECHNIQUES, DIFFICULTY_COLORS } from '@/lib/constants';
+import { DIFFICULTY_COLORS } from '@/lib/constants';
 import { useTranslations } from 'next-intl';
+import { AREAS, FORMATS, TECHNIQUE_GROUPS, type Classification, type TechniqueGroup, type Technique } from '@/lib/taxonomy';
+import { useTaxonomy } from '@/hooks/useTaxonomy';
 import styles from './ExerciseForm.module.css';
 import { cx } from '@/lib/cx';
 
 interface ExerciseFormProps {
     name: string;
     setName: React.Dispatch<React.SetStateAction<string>>;
-    categories: string[];
-    setCategories: React.Dispatch<React.SetStateAction<string[]>>;
+    classification: Classification;
+    setClassification: React.Dispatch<React.SetStateAction<Classification>>;
     bpmSuggested: number | string;
     setBpmSuggested: React.Dispatch<React.SetStateAction<number | string>>;
     bpmGoal: number | string;
@@ -29,13 +31,26 @@ const labelStyle: React.CSSProperties = {
 };
 
 export function ExerciseForm({
-    name, setName, categories, setCategories, bpmSuggested, setBpmSuggested, bpmGoal, setBpmGoal, difficulty, setDifficulty, notes, setNotes, isSystem
+    name, setName, classification, setClassification, bpmSuggested, setBpmSuggested, bpmGoal, setBpmGoal, difficulty, setDifficulty, notes, setNotes, isSystem
 }: ExerciseFormProps) {
     const t = useTranslations('ExerciseForm');
     const tConstants = useTranslations('MusicConstants');
+    const { t: tx, areaLabel, techniqueLabel, formatLabel } = useTaxonomy();
 
-    const toggleCategory = (cat: string) =>
-        setCategories((prev: string[]) => prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat]);
+    const toggleTechnique = (tech: Technique) =>
+        setClassification(prev => ({
+            ...prev,
+            techniques: prev.techniques.includes(tech) ? prev.techniques.filter(x => x !== tech) : [...prev.techniques, tech],
+        }));
+
+    const chipStyle = (active: boolean): React.CSSProperties => ({
+        borderColor: active ? 'var(--primary)' : 'rgba(255,255,255,0.05)',
+        background: active ? 'var(--primary)' : 'rgba(255,255,255,0.04)',
+        color: active ? 'var(--on-primary)' : 'var(--muted)',
+        opacity: isSystem ? 0.5 : 1,
+        cursor: isSystem ? 'not-allowed' : 'pointer',
+        pointerEvents: isSystem ? 'none' : 'auto',
+    });
 
     return (
         <>
@@ -47,28 +62,64 @@ export function ExerciseForm({
                     className={cx(styles.input, styles.nameInput)} style={{ opacity: isSystem ? 0.5 : 1, cursor: isSystem ? 'not-allowed' : 'text' }} />
             </div>
 
-            <div data-onboarding="library-04">
-                <label style={labelStyle}>
-                    {t('categories')}
-                    {categories.length > 0 && (
-                        <span className={styles.selectedLabel}>
-                            {t('selected', { count: categories.length })}
-                        </span>
-                    )}
-                </label>
-                <div className={styles.grid}>
-                    {TECHNIQUES.map(cat => {
-                        const active = categories.includes(cat);
-                        return (
-                            <button
-                                key={cat}
-                                onClick={() => toggleCategory(cat)}
-                                className={styles.button} style={{ borderColor: active ? 'var(--primary)' : 'rgba(255,255,255,0.05)', background: active ? 'var(--primary)' : 'rgba(255,255,255,0.04)', color: active ? 'var(--on-primary)' : 'var(--muted)', opacity: isSystem ? 0.5 : 1, cursor: isSystem ? 'not-allowed' : 'pointer', pointerEvents: isSystem ? 'none' : 'auto' }}
-                            >
-                                {cat}
+            <div data-onboarding="library-04" className={styles.taxonomy}>
+                {/* Area: what skill it trains (one, required) */}
+                <div>
+                    <label style={labelStyle}>{t('area')}</label>
+                    <div className={styles.areaGrid}>
+                        {AREAS.map(a => {
+                            const active = classification.area === a;
+                            return (
+                                <button key={a} type="button" aria-pressed={active}
+                                    onClick={() => setClassification(prev => ({ ...prev, area: a }))}
+                                    className={styles.areaCard} style={chipStyle(active)}>
+                                    <span className={styles.areaName}>{areaLabel(a)}</span>
+                                    <span className={styles.areaHint}>{tx(`areaHints.${a}`)}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                {/* Format: what kind of piece it is (one) */}
+                <div>
+                    <label style={labelStyle}>{t('format')}</label>
+                    <div className={styles.chipRow}>
+                        {FORMATS.map(f => (
+                            <button key={f} type="button" aria-pressed={classification.format === f}
+                                onClick={() => setClassification(prev => ({ ...prev, format: f }))}
+                                className={styles.button} style={chipStyle(classification.format === f)}>
+                                {formatLabel(f)}
                             </button>
-                        );
-                    })}
+                        ))}
+                    </div>
+                </div>
+
+                {/* Techniques: which mechanics it drills (optional, several) */}
+                <div>
+                    <label style={labelStyle}>
+                        {t('techniques')}
+                        <span className={styles.optionalLabel}>{t('optional')}</span>
+                        {classification.techniques.length > 0 && (
+                            <span className={styles.selectedLabel}>
+                                {t('selected', { count: classification.techniques.length })}
+                            </span>
+                        )}
+                    </label>
+                    {(Object.keys(TECHNIQUE_GROUPS) as TechniqueGroup[]).map(group => (
+                        <div key={group} className={styles.techGroup}>
+                            <span className={styles.techGroupLabel}>{tx(`groups.${group}`)}</span>
+                            <div className={styles.chipRow}>
+                                {TECHNIQUE_GROUPS[group].map(tech => (
+                                    <button key={tech} type="button" aria-pressed={classification.techniques.includes(tech)}
+                                        onClick={() => toggleTechnique(tech)}
+                                        className={styles.button} style={chipStyle(classification.techniques.includes(tech))}>
+                                        {techniqueLabel(tech)}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
                 </div>
             </div>
 

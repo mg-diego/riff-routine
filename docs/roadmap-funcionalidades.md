@@ -14,10 +14,11 @@ Cada bloque tiene: qué hace la app de referencia, cómo adaptarlo aquí, qué d
 | 2 | Controles de metrónomo (compás, subdivisión, % velocidad, entrada, atajos) | Alta | ✅ Hecho |
 | 1 | Objetivos de tempo por hitos | Alta | ✅ Hecho (requiere migración SQL) |
 | 3 | Rotación ("mantenlo en tus manos") | Alta | ✅ Hecho (requiere migración SQL) |
-| 4 | Plan automático por tiempo disponible | Media | Pendiente (necesita categorías) |
+| T | Taxonomía de ejercicios (área · técnicas · formato) — ver [taxonomia-ejercicios.md](taxonomia-ejercicios.md) | **Alta (en curso)** | Fases 1–3 hechas; siguiente: plan automático (fase 4) |
+| 4 | Plan automático por tiempo disponible | Media | Pendiente (tras taxonomía) |
 | 5 | Entrenador de tempo en el metrónomo (rampa / lento-rápido) | Media | ✅ Hecho |
 | 6 | Registro manual de práctica (sin temporizador) | Media | Pendiente |
-| 7 | Reparto por categorías en Estadísticas | Media | Pendiente |
+| 7 | Reparto por categorías en Estadísticas | Media | ✅ Hecho (fase 3 de la taxonomía) |
 | 8 | Exportar CSV (sesiones, canciones, resumen) | Baja | Descartado por ahora |
 | 9 | Retos diarios | Baja | Pendiente |
 | 10 | Afinador por micrófono | Baja | Pendiente |

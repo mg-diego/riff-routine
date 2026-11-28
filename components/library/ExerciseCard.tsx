@@ -7,6 +7,7 @@ import { DeleteButton } from '@/components/ui/DeleteButton';
 import { EditButton } from '@/components/ui/EditButton';
 import { HistoryButton } from '@/components/ui/HistoryButton';
 import { useTranslations } from 'next-intl';
+import { useTaxonomy } from '@/hooks/useTaxonomy';
 import styles from './ExerciseCard.module.css';
 import { cx } from '@/lib/cx';
 
@@ -22,7 +23,10 @@ interface ExerciseCardProps {
 export function ExerciseCard({ file, currentBpm, onEdit, onHistory, onDelete, readonly = false }: ExerciseCardProps) {
   const t = useTranslations('ExerciseRow');
   
-  const cats = file.technique ? file.technique.split(', ') : [];
+  const { describe } = useTaxonomy();
+  // Area first, then the format when it isn't a plain exercise, then techniques.
+  const d = describe(file);
+  const cats = [d.areaLabel, ...(d.format !== 'exercise' ? [d.formatLabel] : []), ...d.techniqueLabels];
   const diff = file.difficulty || 1;
   const isFromSystem = !!file.forked_from;
 

@@ -4,6 +4,7 @@ import React from 'react';
 import { Exercise } from '@/lib/types';
 import { DeleteButton } from '@/components/ui/DeleteButton';
 import { useTranslations } from 'next-intl';
+import { useTaxonomy } from '@/hooks/useTaxonomy';
 import styles from './RoutineExerciseItem.module.css';
 
 interface RoutineExerciseDetail {
@@ -29,6 +30,7 @@ interface RoutineExerciseItemProps {
 
 export function RoutineExerciseItem({ item, index, isFirst, isLast, onMove, onUpdateSetting, onRemove }: RoutineExerciseItemProps) {
   const t = useTranslations('RoutineExerciseItem');
+  const { summary } = useTaxonomy();
 
   const minutes = item.target_duration_seconds != null
     ? Math.round(item.target_duration_seconds / 60)
@@ -55,7 +57,7 @@ export function RoutineExerciseItem({ item, index, isFirst, isLast, onMove, onUp
             <h3 className={styles.subheading}>{item.exercises.title}</h3>
           </div>
           <div className={styles.techniqueFallbackRow2}>
-            <span>{item.exercises.technique || t('techniqueFallback')}</span>
+            <span>{summary(item.exercises)}</span>
             <span>•</span>
             <span>{t('difficultyLabel')} {item.exercises.difficulty || 1}</span>
             <span>•</span>

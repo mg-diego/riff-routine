@@ -5,6 +5,7 @@ import { Exercise } from '@/lib/types';
 import { Modal } from '@/components/ui/Modal';
 import { DIFFICULTY_COLORS } from '@/lib/constants';
 import { useTranslations } from 'next-intl';
+import { useTaxonomy } from '@/hooks/useTaxonomy';
 import styles from './AddExerciseModal.module.css';
 import { cx } from '@/lib/cx';
 
@@ -17,10 +18,11 @@ interface AddExerciseModalProps {
 export function AddExerciseModal({ exercises, onAdd, onClose }: AddExerciseModalProps) {
   const t = useTranslations('AddExerciseModal');
   const [searchTerm, setSearchTerm] = useState('');
+  const { summary, searchText } = useTaxonomy();
 
-  const filteredExercises = exercises.filter(ex => 
-    ex.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    (ex.technique && ex.technique.toLowerCase().includes(searchTerm.toLowerCase()))
+  const filteredExercises = exercises.filter(ex =>
+    ex.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    searchText(ex).includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -65,7 +67,7 @@ export function AddExerciseModal({ exercises, onAdd, onClose }: AddExerciseModal
                     )}
                   </div>
                   <div className={styles.techniqueFallbackRow}>
-                    <span className={styles.techniqueFallbackLabel}>{ex.technique || t('techniqueFallback')}</span>
+                    <span className={styles.techniqueFallbackLabel}>{summary(ex)}</span>
                     <span className={styles.label}>•</span>
                     <span className={styles.difficultyLabel}>{t('difficultyLabel')} <strong style={{ color: DIFFICULTY_COLORS[ex.difficulty || 1] }}>{ex.difficulty || 1}</strong></span>
                   </div>

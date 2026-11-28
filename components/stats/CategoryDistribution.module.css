@@ -73,3 +73,9 @@
 .item:not(:first-child) .bar {
   background: rgba(var(--gold-rgb), 0.55);
 }
+
+.untagged {
+  margin: 14px 0 0;
+  font-size: 0.75rem;
+  color: var(--faint);
+}

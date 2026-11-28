@@ -7,6 +7,7 @@ import { Exercise } from '@/lib/types';
 import { useTranslations } from 'next-intl';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
+import { useTaxonomy } from '@/hooks/useTaxonomy';
 import styles from './page.module.css';
 import ui from '@/components/ui/ui.module.css';
 import { cx } from '@/lib/cx';
@@ -23,6 +24,7 @@ interface SelectedExercise {
 export default function CreateRoutinePage() {
   const router = useRouter();
   const t = useTranslations('CreateRoutinePage');
+  const { summary, searchText } = useTaxonomy();
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -143,7 +145,7 @@ export default function CreateRoutinePage() {
 
   const filteredExercises = allExercises.filter(ex =>
     ex.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (ex.technique && ex.technique.toLowerCase().includes(searchTerm.toLowerCase()))
+    searchText(ex).includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -303,7 +305,7 @@ export default function CreateRoutinePage() {
                       </p>
                       <div className={styles.noFileWarningRow2}>
                         <p className={styles.noCategoryText}>
-                          {ex.technique || t('labels.noCategory')}
+                          {summary(ex)}
                         </p>
                         {hasNoFile && (
                           <span className={styles.noGpLabel}>

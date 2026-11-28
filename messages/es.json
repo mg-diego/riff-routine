@@ -395,7 +395,22 @@
       "exercises": "Ejercicios",
       "goals": "Objetivos de tempo",
       "rotation": "Rotación"
-    }
+    },
+    "filters": {
+      "area": "Área",
+      "format": "Formato",
+      "allAreas": "Todas",
+      "show": "Ver {count, plural, one {# ejercicio} other {# ejercicios}}",
+      "noTechniques": "Aún no hay ejercicios con técnicas asignadas.",
+      "levelCount": "Nivel {level}: {count}",
+      "score": "Partitura",
+      "scores": {
+        "gp": "Guitar Pro",
+        "pdf": "PDF",
+        "none": "Sin archivo"
+      }
+    },
+    "showMore": "Mostrar {count} más · quedan {remaining}"
   },
   "NewExercisePage": {
     "back": "Volver a la biblioteca",
@@ -707,7 +722,11 @@
     "difficulty": "Dificultad",
     "difficultyLevel": "{level} — {label}",
     "notes": "Notas / Observaciones",
-    "notesPlaceholder": "Ej: Practicar lento con metrónomo..."
+    "notesPlaceholder": "Ej: Practicar lento con metrónomo...",
+    "area": "Área *",
+    "format": "Formato *",
+    "techniques": "Técnicas",
+    "optional": "opcional"
   },
   "ExerciseHistory": {
     "title": "Historial de Práctica",
@@ -1083,8 +1102,7 @@
     "description": "Mejora media por ejercicio"
   },
   "CategoryDistribution": {
-    "title": "Distribución por Técnica",
-    "generalFallback": "Other",
+    "title": "Tiempo por técnica",
     "noData": "Sin datos para este período",
     "timeUnits": {
       "month": "mes",
@@ -1092,7 +1110,9 @@
       "day": "d",
       "hour": "h",
       "minute": "min"
-    }
+    },
+    "noTechniques": "En este periodo solo has practicado ejercicios sin técnicas asignadas.",
+    "untagged": "Además, {time} en ejercicios sin técnica (canciones, teoría, oído…)."
   },
   "ConsistencyHeatmap": {
     "title": "Mapa de Consistencia (Último año)",
@@ -1148,22 +1168,20 @@
     }
   },
   "SkillsRadar": {
-    "title": "Radar de Habilidades",
+    "title": "Tiempo por área",
     "noData": "Sin datos para este período",
-    "footerNote": "El color refleja tu enfoque principal en este período.",
     "tooltipLabel": "Tiempo",
-    "pillars": {
-      "Speed": "Velocidad",
-      "Expression": "Expresión",
-      "Precision": "Precisión",
-      "Rhythm": "Ritmo",
-      "Theory": "Teoría"
-    }
+    "share": "{pct} % del tiempo",
+    "openLegend": "Ver qué entra en cada área",
+    "closeLegend": "Volver al gráfico",
+    "legendTitle": "Qué entra en cada área",
+    "untouched": "Sin práctica en este periodo: {areas}",
+    "allCovered": "Has practicado todas las áreas en este periodo."
   },
   "StatsCarousel": {
     "slides": {
-      "focus": "Foco de Entrenamiento",
-      "radar": "Radar de Habilidades"
+      "focus": "Técnicas",
+      "radar": "Áreas"
     }
   },
   "DeleteButton": {
@@ -2245,6 +2263,56 @@
       "load": "No se pudo cargar la rotación.",
       "remove": "No se pudo quitar de la rotación.",
       "missingTable": "La rotación aún no está activada en la base de datos (falta aplicar la migración)."
+    }
+  },
+  "Taxonomy": {
+    "areas": {
+      "technique": "Técnica",
+      "rhythm": "Ritmo",
+      "theory": "Teoría y diapasón",
+      "ear": "Oído",
+      "creativity": "Creatividad",
+      "repertoire": "Repertorio"
+    },
+    "areaHints": {
+      "technique": "Mecánica: púa, legato, sweep, velocidad",
+      "rhythm": "Rasgueo, subdivisiones, palm muting, groove",
+      "theory": "Escalas, acordes, arpegios, notas en el mástil",
+      "ear": "Intervalos, acordes de oído, transcripción",
+      "creativity": "Improvisación, composición, fraseo",
+      "repertoire": "Canciones, solos y riffs para tocar enteros"
+    },
+    "groups": {
+      "rightHand": "Mano derecha",
+      "leftHand": "Mano izquierda",
+      "coordination": "Coordinación"
+    },
+    "techniques": {
+      "alternate_picking": "Púa alterna",
+      "downpicking": "Solo púa abajo",
+      "economy_picking": "Economy picking",
+      "sweep_picking": "Sweep",
+      "hybrid_picking": "Púa híbrida",
+      "tremolo_picking": "Trémolo",
+      "string_skipping": "Salto de cuerda",
+      "palm_muting": "Palm muting",
+      "legato": "Legato",
+      "tapping": "Tapping",
+      "bending": "Bending",
+      "vibrato": "Vibrato",
+      "slides": "Slides",
+      "stretches": "Aperturas",
+      "synchronization": "Sincronía entre manos",
+      "position_shifts": "Cambios de posición"
+    },
+    "formats": {
+      "exercise": "Ejercicio",
+      "study": "Estudio",
+      "warmup": "Calentamiento",
+      "lick": "Lick",
+      "riff": "Riff",
+      "solo": "Solo",
+      "song": "Canción"
     }
   }
 }

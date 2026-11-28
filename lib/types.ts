@@ -4,7 +4,12 @@ export interface Exercise {
   title: string;
   file_url: string | null;
   file_type: string | null;
+  /** Legacy free-form tags ("Legato, Alternate Picking"); superseded by area/techniques/format (lib/taxonomy.ts). */
   technique: string | null;
+  /** Taxonomy (supabase/migrations/20261128_exercise_taxonomy.sql); read via getClassification() for a fallback. */
+  area?: string | null;
+  techniques?: string[] | null;
+  format?: string | null;
   bpm_suggested: number | null;
   bpm_goal: number | null;
   difficulty: number;

@@ -1,68 +1,18 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
-import { supabase } from '@/lib/supabase';
-import { getStartDate } from '@/lib/utils';
+import React from 'react';
 import { useTranslations } from 'next-intl';
-import { Exercise } from '@/lib/types';
-import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
+import { useTaxonomy } from '@/hooks/useTaxonomy';
+import { usePracticeBreakdown } from '@/hooks/usePracticeBreakdown';
 import styles from './CategoryDistribution.module.css';
-
-interface DistributionData { name: string; value: number; }
 
 interface Props { dateFilter: string; }
 
+/** Ranked practice time per technique (taxonomy); time without techniques is noted apart. */
 export function CategoryDistribution({ dateFilter }: Props) {
   const t = useTranslations('CategoryDistribution');
-  const [data, setData] = useState<DistributionData[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => { fetchDistribution(); }, [dateFilter]);
-
-  const { formatExercise } = useTranslatedExercise();
-
-  const fetchDistribution = async () => {
-    setLoading(true);
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { setLoading(false); return; }
-
-    let query = supabase
-      .from('practice_logs')
-      .select('duration_seconds, exercises(id, user_id, title, technique)')
-      .eq('user_id', user.id);
-
-    const startDate = getStartDate(dateFilter);
-    if (startDate) query = query.gte('created_at', startDate);
-
-    const { data: logs } = await query;
-
-    if (logs) {
-      const stats: Record<string, number> = {};
-
-      logs.forEach((log: any) => {
-        const rawExercise = Array.isArray(log.exercises) ? log.exercises[0] : log.exercises;
-        const translatedEx = formatExercise(rawExercise as Exercise);
-        const techniqueField = translatedEx?.technique || t('generalFallback');
-        const seconds = log.duration_seconds || 0;
-        const techniqueList = techniqueField.split(',').map((t: string) => t.trim()).filter(Boolean);
-
-        if (techniqueList.length > 0) {
-          const secsEach = seconds / techniqueList.length;
-          techniqueList.forEach((tech: string) => {
-            stats[tech] = (stats[tech] || 0) + secsEach;
-          });
-        }
-      });
-
-      setData(
-        Object.entries(stats)
-          .map(([name, secs]) => ({ name, value: Number((secs / 60).toFixed(1)) }))
-          .filter(d => d.value > 0)
-          .sort((a, b) => b.value - a.value)
-      );
-    }
-    setLoading(false);
-  };
+  const { techniqueLabel } = useTaxonomy();
+  const { loading, breakdown } = usePracticeBreakdown(dateFilter);
 
   const formatTime = (totalMinutes: number) => {
     if (!totalMinutes) return `0 ${t('timeUnits.minute')}`;
@@ -79,45 +29,48 @@ export function CategoryDistribution({ dateFilter }: Props) {
     return parts.join(' ');
   };
 
-  const totalMinutesAllCategories = useMemo(() => {
-    return data.reduce((acc, curr) => acc + curr.value, 0);
-  }, [data]);
-
   if (loading) return (
     <div className={styles.frame}>
       <span className="loader" />
     </div>
   );
 
-  if (data.length === 0) return (
+  const ranked = (breakdown?.byTechnique ?? []).filter(([, minutes]) => minutes >= 0.5);
+  const untagged = breakdown?.withoutTechnique ?? 0;
+  const techniqueTotal = ranked.reduce((acc, [, minutes]) => acc + minutes, 0);
+
+  if (ranked.length === 0) return (
     <div className={`${styles.frame} ${styles.frameEmpty}`}>
       <h3 className={styles.title}>{t('title')}</h3>
-      <p className={styles.empty}>{t('noData')}</p>
+      <p className={styles.empty}>{breakdown && breakdown.totalMinutes > 0 ? t('noTechniques') : t('noData')}</p>
     </div>
   );
 
-  // Ranked list: the bar is each technique's share of practice time, scaled to the largest
-  const max = data[0]?.value || 1;
+  // Ranked list: each bar is the technique's share of technique time, scaled to the largest.
+  const max = ranked[0][1] || 1;
 
   return (
     <div className={styles.frame}>
       <h3 className={styles.title}>{t('title')}</h3>
       <ol className={styles.list}>
-        {data.map(d => {
-          const pct = totalMinutesAllCategories > 0 ? (d.value / totalMinutesAllCategories) * 100 : 0;
+        {ranked.map(([tech, minutes]) => {
+          const pct = techniqueTotal > 0 ? (minutes / techniqueTotal) * 100 : 0;
           return (
-            <li key={d.name} className={styles.item}>
+            <li key={tech} className={styles.item}>
               <div className={styles.itemHead}>
-                <span className={styles.name}>{d.name}</span>
+                <span className={styles.name}>{techniqueLabel(tech)}</span>
                 <span className={styles.figure}>
-                  {formatTime(d.value)} <span className={styles.pct}>{pct.toFixed(1)}%</span>
+                  {formatTime(minutes)} <span className={styles.pct}>{pct.toFixed(1)}%</span>
                 </span>
               </div>
-              <div className={styles.bar} style={{ width: `${(d.value / max) * 100}%` }} />
+              <div className={styles.bar} style={{ width: `${(minutes / max) * 100}%` }} />
             </li>
           );
         })}
       </ol>
+      {untagged >= 1 && (
+        <p className={styles.untagged}>{t('untagged', { time: formatTime(untagged) })}</p>
+      )}
     </div>
   );
 }

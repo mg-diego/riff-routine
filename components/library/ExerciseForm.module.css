@@ -85,3 +85,80 @@
 .notesPlaceholderTextarea:focus {
   border-color: var(--gold);
 }
+
+
+/* Taxonomy: area cards, format and technique chips */
+.taxonomy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.areaGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 0.5rem;
+}
+
+.areaCard {
+  width: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid;
+  text-align: left;
+  font-family: var(--font-body), sans-serif;
+  transition: all 0.15s;
+}
+
+.areaName {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.areaHint {
+  font-size: 0.68rem;
+  font-weight: 500;
+  line-height: 1.3;
+  opacity: 0.8;
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chipRow .button {
+  width: auto;
+  padding: 0.45rem 0.75rem;
+}
+
+.techGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
+.techGroup:first-of-type {
+  margin-top: 0;
+}
+
+.techGroupLabel {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.optionalLabel {
+  margin-left: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--faint);
+  font-weight: 400;
+}
