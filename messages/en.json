@@ -680,7 +680,8 @@
       "teacherDashboard": "Dashboard",
       "students": "My students",
       "assignments": "Assignments",
-      "calendar": "Calendario"
+      "calendar": "Calendario",
+      "theory": "Theory"
     },
     "profile": "My Profile",
     "languageLabel": "Language",
@@ -2313,6 +2314,36 @@
       "riff": "Riff",
       "solo": "Solo",
       "song": "Song"
+    }
+  },
+  "Theory": {
+    "title": "Music theory",
+    "subtitle": "A level map from the fundamentals to modern harmony, with examples to listen to and self-correcting exercises.",
+    "spanishOnly": "Lessons are only available in Spanish for now.",
+    "levelLabel": "Level {roman}",
+    "lessonsCount": "{done} of {total} lessons",
+    "upcoming": "Coming soon",
+    "minutes": "{n} min",
+    "start": "Start",
+    "continue": "Continue",
+    "review": "Review",
+    "completed": "Lesson completed",
+    "lessonOf": "Lesson {n} of {total}",
+    "complete": "Mark as completed",
+    "completeHint": "Get at least 80% in the exercises to complete it.",
+    "prev": "Previous",
+    "next": "Next",
+    "backToMap": "Back to the map",
+    "breadcrumb": "Breadcrumb",
+    "listen": "Listen",
+    "notFound": "That lesson doesn't exist.",
+    "drill": {
+      "check": "Check",
+      "score": "{score} of {total} right",
+      "retry": "Try again",
+      "notesPlaceholder": "e.g. C E G",
+      "chordPlaceholder": "e.g. Dm7",
+      "analysisPlaceholder": "e.g. V/II"
     }
   }
 }

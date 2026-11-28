@@ -1,0 +1,258 @@
+.page {
+  max-width: 860px;
+}
+
+.header {
+  margin-bottom: 28px;
+}
+
+.langNote {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: var(--faint);
+}
+
+/* Vertical path of levels joined by a line */
+.path {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+}
+
+.level {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.level:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 21px;
+  top: 46px;
+  bottom: -14px;
+  width: 2px;
+  background: var(--line);
+}
+
+.badge {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  font: 700 0.85rem var(--font-body), sans-serif;
+  z-index: 1;
+}
+
+.levelDone .badge {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.levelLocked .badge {
+  color: var(--faint);
+  border-color: var(--line);
+}
+
+.levelBody {
+  min-width: 0;
+  padding: 16px 18px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.levelLocked .levelBody {
+  background: transparent;
+  border-style: dashed;
+}
+
+.levelHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.kicker {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.levelTitle {
+  margin: 2px 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.levelLocked .levelTitle {
+  color: var(--muted);
+}
+
+.levelCta {
+  flex-shrink: 0;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font: 600 0.82rem var(--font-body), sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.levelCta:hover {
+  background: var(--primary-hover);
+}
+
+.soon {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--faint);
+}
+
+.levelSummary {
+  margin: 8px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.track {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface3);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--gold);
+  transition: width 0.3s ease;
+}
+
+.progressText {
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.lessons {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+
+.lesson {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.lessons li:last-child .lesson {
+  border-bottom: none;
+}
+
+.lesson:hover .lessonTitle {
+  text-decoration: underline;
+}
+
+.lessonDot {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--surface2);
+  color: var(--muted);
+  font: 700 0.72rem var(--font-body), sans-serif;
+}
+
+.lessonDotDone {
+  background: rgba(var(--gold-rgb), 0.16);
+  color: var(--gold);
+}
+
+.lessonTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.lessonMeta {
+  font-size: 0.75rem;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.topic {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+
+@media (max-width: 640px) {
+  .level {
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .badge {
+    width: 34px;
+    height: 34px;
+    font-size: 0.72rem;
+  }
+
+  .level:not(:last-child)::before {
+    left: 16px;
+    top: 36px;
+  }
+
+  .levelHead {
+    flex-direction: column;
+  }
+}

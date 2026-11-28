@@ -15,6 +15,7 @@ Cada bloque tiene: qué hace la app de referencia, cómo adaptarlo aquí, qué d
 | 1 | Objetivos de tempo por hitos | Alta | ✅ Hecho (requiere migración SQL) |
 | 3 | Rotación ("mantenlo en tus manos") | Alta | ✅ Hecho (requiere migración SQL) |
 | T | Taxonomía de ejercicios (área · técnicas · formato) — ver [taxonomia-ejercicios.md](taxonomia-ejercicios.md) | **Alta (en curso)** | Fases 1–3 hechas; siguiente: plan automático (fase 4) |
+| TM | Teoría musical por niveles — ver [teoria-musical.md](teoria-musical.md) | **Alta (en curso)** | Niveles I y II escritos |
 | 4 | Plan automático por tiempo disponible | Media | Pendiente (tras taxonomía) |
 | 5 | Entrenador de tempo en el metrónomo (rampa / lento-rápido) | Media | ✅ Hecho |
 | 6 | Registro manual de práctica (sin temporizador) | Media | Pendiente |

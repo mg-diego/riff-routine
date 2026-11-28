@@ -31,6 +31,7 @@ const ICONS: Record<string, React.ReactNode> = {
     '/backing-tracks': icon(<><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></>),
     '/explore': icon(<><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></>),
     '/stats': icon(<><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>),
+    '/theory': icon(<><path d="M2 5h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z" /><path d="M22 5h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z" /></>),
     '/teacher/home': icon(<><rect x="3" y="3" width="7" height="9" /><rect x="14" y="3" width="7" height="5" /><rect x="14" y="12" width="7" height="9" /><rect x="3" y="16" width="7" height="5" /></>),
     '/teacher/students': icon(<><circle cx="9" cy="8" r="4" /><path d="M2 21v-1a7 7 0 0 1 14 0v1M16 3.5a4 4 0 0 1 0 9M22 21v-1a7 7 0 0 0-4-6.3" /></>),
     '/teacher/assignments': icon(<><path d="M9 11l3 3 8-8" /><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" /></>),
@@ -167,6 +168,7 @@ export default function Navbar() {
         { name: t('links.routines'), path: '/routines', onboarding: 'navbarRoutines' },
         { name: t('links.backingTracks'), path: '/backing-tracks', onboarding: 'navbarBackingTracks' },
         { name: t('links.explore'), path: '/explore', onboarding: 'navbarExplore' },
+        { name: t('links.theory'), path: '/theory', onboarding: 'navbarTheory' },
         { name: t('links.stats'), path: '/stats', onboarding: 'navbarStats' },
     ];
 

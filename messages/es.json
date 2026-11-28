@@ -680,7 +680,8 @@
       "teacherDashboard": "Dashboard",
       "students": "Mis alumnos",
       "assignments": "Asignaciones",
-      "calendar": "Calendario"
+      "calendar": "Calendario",
+      "theory": "Teoría"
     },
     "profile": "Mi Perfil",
     "languageLabel": "Idioma",
@@ -2313,6 +2314,36 @@
       "riff": "Riff",
       "solo": "Solo",
       "song": "Canción"
+    }
+  },
+  "Theory": {
+    "title": "Teoría musical",
+    "subtitle": "Un mapa de niveles desde los fundamentos hasta la armonía moderna, con ejemplos para escuchar y ejercicios que se corrigen solos.",
+    "spanishOnly": "",
+    "levelLabel": "Nivel {roman}",
+    "lessonsCount": "{done} de {total} lecciones",
+    "upcoming": "Próximamente",
+    "minutes": "{n} min",
+    "start": "Empezar",
+    "continue": "Continuar",
+    "review": "Repasar",
+    "completed": "Lección completada",
+    "lessonOf": "Lección {n} de {total}",
+    "complete": "Marcar como completada",
+    "completeHint": "Saca al menos un 80 % en los ejercicios para completarla.",
+    "prev": "Anterior",
+    "next": "Siguiente",
+    "backToMap": "Volver al mapa",
+    "breadcrumb": "Ruta",
+    "listen": "Escuchar",
+    "notFound": "Esa lección no existe.",
+    "drill": {
+      "check": "Corregir",
+      "score": "{score} de {total} correctas",
+      "retry": "Volver a intentarlo",
+      "notesPlaceholder": "p. ej. C E G",
+      "chordPlaceholder": "p. ej. Dm7",
+      "analysisPlaceholder": "p. ej. V/II"
     }
   }
 }

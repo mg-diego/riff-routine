@@ -1,0 +1,150 @@
+.page {
+  max-width: 760px;
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-size: 0.8rem;
+  color: var(--faint);
+}
+
+.crumbs a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.crumbs a:hover {
+  color: var(--text);
+}
+
+.header {
+  margin-bottom: 26px;
+}
+
+.kicker {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.title {
+  margin: 6px 0 8px;
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.summary {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.footer {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.completeRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.complete {
+  width: auto; /* globals.css gives every button width: 100% */
+  padding: 0.65rem 1.3rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font: 600 0.9rem var(--font-body), sans-serif;
+  cursor: pointer;
+}
+
+.complete:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.complete:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.hint {
+  font-size: 0.8rem;
+  color: var(--faint);
+}
+
+.done {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.navLink {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.navLink:hover {
+  background: var(--surface);
+}
+
+.navNext {
+  text-align: right;
+}
+
+.navLabel {
+  font-size: 0.72rem;
+  color: var(--faint);
+}
+
+.navTitle {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+
+.notFound {
+  color: var(--muted);
+}
+
+.back {
+  color: var(--text);
+}
+
+@media (max-width: 560px) {
+  .nav {
+    grid-template-columns: 1fr;
+  }
+
+  .navNext {
+    text-align: left;
+  }
+}
