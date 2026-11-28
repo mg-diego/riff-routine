@@ -2344,6 +2344,22 @@
       "notesPlaceholder": "p. ej. C E G",
       "chordPlaceholder": "p. ej. Dm7",
       "analysisPlaceholder": "p. ej. V/II"
+    },
+    "ear": {
+      "start": "Empezar",
+      "hint": "Escucha y elige la respuesta. Cada pregunta suena en una tonalidad distinta.",
+      "replay": "Escuchar otra vez",
+      "next": "Siguiente",
+      "again": "Repetir",
+      "question": "{n} de {total}",
+      "right": "¡Correcto!",
+      "wrong": "Era: {answer}",
+      "score": "{score} de {total}",
+      "passed": "superado",
+      "failed": "necesitas un 80 %"
+    },
+    "rhythm": {
+      "countIn": "Suena un compás de claqueta antes · {bpm} ppm."
     }
   }
 }

@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "theory:voicings": "node --max-old-space-size=4096 scripts/build-theory-voicings.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.9.0",

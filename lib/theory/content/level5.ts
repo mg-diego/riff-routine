@@ -386,5 +386,149 @@ export const level5: Level = {
                 },
             ],
         },
+
+        // ── 5 ────────────────────────────────────────────────────────────────
+        {
+            id: '5-analysis-minor-mishap',
+            title: 'Análisis: Minor Mishap',
+            summary: 'Un tema en menor que mezcla las tres escalas menores.',
+            minutes: 10,
+            blocks: [
+                {
+                    type: 'text',
+                    text: '*Minor Mishap* (Tommy Flanagan) está en **Si bemol menor**. Es un buen ejercicio de campo armónico menor: el I y el IV son menores, el V aparece como **Vm** (menor natural) pero también tonicizado con dominantes, y en el puente aparecen acordes de la menor natural y uno de **intercambio modal**.',
+                },
+                {
+                    type: 'table',
+                    headers: ['I', 'II', 'bIII', 'IV', 'V', 'bVI', 'bVII'],
+                    rows: [['Bbm7', 'C°', 'DbMaj7', 'Ebm7', 'Fm7', 'GbMaj7', 'Ab7']],
+                    caption: 'Campo armónico de Si bemol menor natural, la referencia para este tema.',
+                },
+                {
+                    type: 'progression',
+                    playable: true,
+                    sections: [
+                        { label: 'A', bars: [
+                            { c: ['Bbm', 'Gm7(b5)'], d: ['Im', 'IIm7(b5) rel.'] }, { c: ['C7', 'F7'], d: ['V/V', 'V7'] }, { c: ['Bbm', 'Gm7(b5)'], d: ['Im', 'IIm7(b5) rel.'] }, { c: ['C7', 'F7'], d: ['V/V', 'V7'] },
+                            { c: 'Bbm', d: 'Im' }, { c: ['Ebm', 'Bbm6'], d: ['IVm', 'Im6'] }, { c: 'Gm7(b5)', d: 'IIm7(b5) rel.' }, { c: 'C7', d: 'V/V' },
+                        ] },
+                        { label: 'A2 · hacia el V menor', bars: [
+                            { c: ['Fm', 'Dm7(b5)'], d: ['Vm', 'IIm7(b5) rel.'] }, { c: ['G7', 'C7'], d: ['V/II', 'V/V'] }, { c: ['Fm', 'Dm7(b5)'], d: ['Vm', 'IIm7(b5) rel.'] }, { c: ['G7', 'C7'], d: ['V/II', 'V/V'] },
+                            { c: 'Fm', d: 'Vm' }, { c: ['Bbm', 'Fm6'], d: ['Im', 'Vm6'] }, { c: ['G7', 'C7'], d: ['V/II', 'V/V'] }, { c: 'Fm', d: 'Vm' },
+                        ] },
+                        { label: 'B', bars: [
+                            { c: 'Fm7', d: 'Vm7' }, { c: 'Bb7', d: 'V/IV' }, { c: 'EbMaj7', d: 'IVMaj7 (int. modal)' }, { c: 'EbMaj7', d: 'IVMaj7' },
+                            { c: 'Ebm7', d: 'IVm7' }, { c: 'Ab7', d: 'bVII7' }, { c: 'DbMaj7', d: 'bIIIMaj7' }, { c: ['C7', 'F7'], d: ['V/V', 'V7'] },
+                        ] },
+                        { label: 'A', bars: [
+                            { c: ['Bbm', 'Gm7(b5)'], d: ['Im', 'IIm7(b5) rel.'] }, { c: ['C7', 'F7'], d: ['V/V', 'V7'] }, { c: ['Bbm', 'Gm7(b5)'], d: ['Im', 'IIm7(b5) rel.'] }, { c: ['C7', 'F7'], d: ['V/V', 'V7'] },
+                            { c: 'Bbm', d: 'Im' }, { c: ['Ebm', 'Bbm6'], d: ['IVm', 'Im6'] }, { c: ['C7', 'F7'], d: ['V/V', 'V7'] }, { c: 'Bbm', d: 'Im' },
+                        ] },
+                    ],
+                },
+                {
+                    type: 'list',
+                    items: [
+                        '**Gm7(b5) – C7**: el semidisminuido está una cuarta justa por debajo de C7, así que es un **IIm7 relativo modal**. C7 es el dominante secundario del V (V/V) y F7 el dominante principal (de la menor armónica).',
+                        'En la segunda sección la misma fórmula se traslada al **Fm**: Dm7(b5) – G7 – C7 – Fm. Por un momento el Fm suena como tónica (se dice que se **toniciza**), aunque sigue siendo el Vm del tema.',
+                        '**Bb7 – EbMaj7**: Bb7 es el V/IV y resuelve en un IV **mayor**, que no está en ninguna de las tres escalas menores de Si bemol: viene de **intercambio modal** (Nivel VI).',
+                        '**Ebm7 – Ab7 – DbMaj7**: IVm7 y bVII7 de la menor natural llevando al bIIIMaj7 (función de tónica). Ab7 también puede verse como el V/bIII.',
+                        'El I aparece como tríada o con sexta (**Bbm6**), como vimos en *Summertime*.',
+                    ],
+                },
+            ],
+        },
+
+        // ── 6 ────────────────────────────────────────────────────────────────
+        {
+            id: '5-analysis-misty',
+            title: 'Análisis: Misty',
+            summary: 'Análisis armónico y melódico de una balada.',
+            minutes: 10,
+            blocks: [
+                {
+                    type: 'text',
+                    text: '*Misty* (Erroll Garner) está en **Mi bemol mayor**. Armónicamente es un repaso de IIm7 relativos y dominantes secundarios; melódicamente, un buen ejemplo de cómo una melodía apoya sus notas largas en **tensiones** y notas del acorde.',
+                },
+                {
+                    type: 'callout',
+                    tone: 'tip',
+                    title: 'Campo armónico de Mi bemol mayor',
+                    text: 'EbMaj7 (I) · Fm7 (II) · Gm7 (III) · AbMaj7 (IV) · Bb7 (V) · Cm7 (VI) · D°/Dm7(b5) (VII).',
+                },
+                {
+                    type: 'progression',
+                    playable: true,
+                    sections: [
+                        { label: 'A', bars: [
+                            { c: 'EbMaj7', d: 'I' }, { c: ['Bbm7', 'Eb7'], d: ['IIm7 rel.', 'V/IV'] }, { c: 'AbMaj7', d: 'IV' }, { c: ['Abm7', 'Db7'], d: ['IIm7 rel.', 'susV/VI'] },
+                            { c: ['EbMaj7', 'Cm7'], d: ['I', 'VIm7'] }, { c: ['Fm7', 'Bb7'], d: ['IIm7', 'V7'] }, { c: ['Gm7', 'C7'], d: ['IIIm7', 'V/II'] }, { c: ['Fm7', 'Bb7'], d: ['IIm7', 'V7'] },
+                        ] },
+                        { label: 'B', bars: [
+                            { c: 'Bbm7', d: 'IIm7 rel.' }, { c: 'Eb7(b9)', d: 'V/IV' }, { c: 'AbMaj7', d: 'IV' }, { c: 'AbMaj7', d: 'IV' },
+                            { c: 'Am7', d: 'IIm7 rel.' }, { c: ['D7', 'F7'], d: ['V/III', 'V/V'] }, { c: ['Gm7(b5)', 'C7(b9)'], d: ['IIm7(b5) rel.', 'V/II'] }, { c: ['Fm7', 'Bb7'], d: ['IIm7', 'V7'] },
+                        ] },
+                        { label: 'A', bars: [
+                            { c: 'EbMaj7', d: 'I' }, { c: ['Bbm7', 'Eb7'], d: ['IIm7 rel.', 'V/IV'] }, { c: 'AbMaj7', d: 'IV' }, { c: ['Abm7', 'Db7'], d: ['IIm7 rel.', 'susV/VI'] },
+                            { c: ['EbMaj7', 'Cm7'], d: ['I', 'VIm7'] }, { c: ['Fm7', 'Bb7'], d: ['IIm7', 'V7'] }, { c: 'Eb6', d: 'I' }, { c: ['Fm7', 'Bb7'], d: ['IIm7', 'V7'] },
+                        ] },
+                    ],
+                },
+                {
+                    type: 'list',
+                    items: [
+                        '**Bbm7 – Eb7 – AbMaj7**: IIm7 relativo, dominante secundario del IV y resolución. Es la fórmula más típica para llegar al IV.',
+                        '**Abm7 – Db7**: Db7 está medio tono por encima de Cm7, así que es el **sustituto tritonal del VI**, y Abm7 su IIm7 relativo (no diatónico). En lugar de ir al Cm7 directamente, vuelve al I, que comparte función de tónica con el VI.',
+                        '**Gm7 – C7 – Fm7**: Gm7 es diatónico (III) y a la vez IIm7 relativo de C7 (V/II).',
+                        'En el puente, **Gm7(b5) – C7(b9)** es un **IIm7 relativo modal**: semidisminuido, como los de la tonalidad menor, aunque resuelve en el Fm7 del campo mayor.',
+                    ],
+                },
+                { type: 'heading', text: 'Análisis melódico' },
+                {
+                    type: 'list',
+                    items: [
+                        'Sobre **EbMaj7** la melodía arranca en la **7ª** (Re) y baja por notas del acorde: la séptima mayor larga es lo que da el color de balada.',
+                        'Sobre los IIm7 relativos (**Bbm7**, **Abm7**) la melodía insiste en la **novena** y en la tercera menor: las notas repetidas de la melodía son tensiones del acorde.',
+                        'En las cadencias **Fm7 – Bb7** aparecen la **11ª** sobre el Bb7 (sus4) y notas de paso que llevan a la 5ª o la tónica.',
+                        'Al final, **Eb6**: la melodía termina en la tónica, sostenida sobre un acorde de sexta.',
+                    ],
+                },
+                {
+                    type: 'callout',
+                    tone: 'guitar',
+                    title: 'Pruébalo tú',
+                    text: 'Busca la melodía de *Misty* (o de cualquier balada que toques), escribe debajo de cada nota larga su relación con el acorde y compárala con este resumen. Después improvisa usando como notas de apoyo las mismas tensiones.',
+                },
+            ],
+        },
+
+        // ── + ────────────────────────────────────────────────────────────────
+        {
+            id: '5-ear',
+            title: 'Entrena el oído: las tres menores',
+            summary: 'Natural, armónica y melódica, y los grados del campo menor.',
+            minutes: 8,
+            blocks: [
+                {
+                    type: 'scaleListen',
+                    root: 'A',
+                    items: [{ scale: 'naturalMinor' }, { scale: 'harmonicMinor' }, { scale: 'melodicMinor' }],
+                    caption: 'Fíjate en el 6º y el 7º grado: es lo único que cambia.',
+                },
+                { type: 'earQuiz', mode: 'scale', title: '¿Qué escala menor suena?', options: ['naturalMinor', 'harmonicMinor', 'melodicMinor'], rounds: 9 },
+                {
+                    type: 'earQuiz',
+                    mode: 'progression',
+                    title: '¿Qué acorde suena entre las dos tónicas menores?',
+                    rounds: 8,
+                    options: [
+                        { label: 'IVm7', chords: ['Am', 'Dm7', 'Am'] },
+                        { label: 'IV7 (IV melódico)', chords: ['Am', 'D7', 'Am'] },
+                        { label: 'V7 (menor armónica)', chords: ['Am', 'E7', 'Am'] },
+                        { label: 'Vm7 (menor natural)', chords: ['Am', 'Em7', 'Am'] },
+                    ],
+                },
+            ],
+        },
     ],
 };

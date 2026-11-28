@@ -4,10 +4,10 @@ import { level2 } from './content/level2';
 import { level3 } from './content/level3';
 import { level4 } from './content/level4';
 import { level5 } from './content/level5';
-
-/** Upcoming levels: topics follow the course material (lessons not written yet). */
-const upcoming = (number: number, title: string, topics: string[]): Level =>
-    ({ number, title, summary: '', topics, lessons: [] });
+import { level6 } from './content/level6';
+import { level7 } from './content/level7';
+import { level8 } from './content/level8';
+import { level9 } from './content/level9';
 
 export const LEVELS: Level[] = [
     level1,
@@ -15,10 +15,10 @@ export const LEVELS: Level[] = [
     level3,
     level4,
     level5,
-    upcoming(6, 'Modos', ['Modos de la escala mayor', 'Notas características', 'Intercambio modal']),
-    upcoming(7, 'Modos en profundidad', ['Modos griegos: sonoridad y uso']),
-    upcoming(8, 'Por definir', []),
-    upcoming(9, 'Ritmo y escalas exóticas', ['Lectura rítmica', 'Escala Hirajoshi']),
+    level6,
+    level7,
+    level8,
+    level9,
 ];
 
 export const getLevel = (n: number) => LEVELS.find(l => l.number === n) ?? null;

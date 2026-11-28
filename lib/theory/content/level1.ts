@@ -179,6 +179,47 @@ export const level1: Level = {
             ],
         },
 
+
+        // ── + ────────────────────────────────────────────────────────────────
+        {
+            id: '1-rhythm',
+            title: 'Leer ritmo: pulso y compás',
+            summary: 'Contar en voz alta negras, blancas, redondas, corcheas y sus silencios.',
+            minutes: 8,
+            blocks: [
+                {
+                    type: 'text',
+                    text: 'El **pulso** es el latido regular de la música, lo que marcas con el pie. El **compás** agrupa los pulsos: en un **4/4** cuentas "1 2 3 4" y vuelves a empezar; en un **3/4**, "1 2 3". El número de arriba dice cuántos tiempos tiene el compás; el de abajo, qué figura vale un tiempo (4 = negra).',
+                },
+                {
+                    type: 'callout',
+                    tone: 'rule',
+                    title: 'Cómo leer un ritmo',
+                    text: 'Cuenta **en voz alta y sin parar** los tiempos del compás y toca solo donde empieza cada figura. Las figuras largas se sostienen mientras sigues contando; los silencios se cuentan igual, pero sin tocar. Debajo de cada ejemplo tienes el conteo.',
+                },
+                { type: 'heading', text: 'Negras, blancas y redondas' },
+                { type: 'rhythm', notes: 'q q q q | h h | w', bpm: 80, caption: 'Una negra por tiempo, una blanca cada dos, una redonda por compás.' },
+                { type: 'rhythm', notes: 'h q q | q q h | q h q | w', bpm: 80 },
+                { type: 'heading', text: 'Silencios' },
+                { type: 'rhythm', notes: 'q rq q rq | h rh | rq q q q | w', bpm: 80, caption: 'El silencio también se cuenta: el tiempo sigue pasando aunque no suene nada.' },
+                { type: 'heading', text: 'Corcheas: dividir el tiempo en dos' },
+                {
+                    type: 'text',
+                    text: 'Dos corcheas ocupan un tiempo. Se cuentan **"1 y 2 y 3 y 4 y"**: el número cae con el pie abajo y la "y" con el pie arriba. En la guitarra, la púa baja en el número y sube en la "y".',
+                },
+                { type: 'rhythm', notes: 'e e e e e e e e | q e e q e e | e e q h', bpm: 72 },
+                { type: 'rhythm', notes: 're e re e re e re e | q re e q q', bpm: 72, caption: 'Corcheas a contratiempo: tocas solo en las "y". Es la base del reggae y del ska.' },
+                { type: 'heading', text: 'En 3/4' },
+                { type: 'rhythm', notes: 'q q q | h q | e e q q | h.', time: '3/4', bpm: 90, caption: 'El último compás es una **blanca con puntillo**: el puntillo suma la mitad de su valor (2 + 1 = 3 tiempos). Lo verás en detalle en el Nivel II.' },
+                {
+                    type: 'callout',
+                    tone: 'guitar',
+                    title: 'Practícalo con la guitarra',
+                    text: 'Elige un acorde o una sola nota y toca cada ejemplo con el metrónomo, contando en voz alta. Empieza lento (60 ppm) y no subas hasta que no falle ninguna repetición.',
+                },
+            ],
+        },
+
         // ── 3 ────────────────────────────────────────────────────────────────
         {
             id: '1-notes',
@@ -465,6 +506,44 @@ export const level1: Level = {
                         { root: 'C', note: 'E' }, { root: 'C', note: 'B' }, { root: 'C', note: 'G' }, { root: 'C', note: 'Eb' },
                     ],
                 },
+            ],
+        },
+
+        // ── + ────────────────────────────────────────────────────────────────
+        {
+            id: '1-ear',
+            title: 'Entrena el oído: intervalos',
+            summary: 'Reconocer de oído los intervalos del nivel.',
+            minutes: 6,
+            blocks: [
+                {
+                    type: 'text',
+                    text: 'Reconocer intervalos de oído te permite sacar melodías y entender lo que suena. El truco clásico es asociar cada intervalo al **comienzo de una melodía** que conozcas.',
+                },
+                {
+                    type: 'table',
+                    headers: ['Intervalo', 'Suena como el comienzo de…'],
+                    rows: [
+                        ['2ª menor', 'el tema de *Tiburón*'],
+                        ['2ª mayor', '*Cumpleaños feliz* (2ª y 3ª nota)'],
+                        ['3ª menor', '*Greensleeves*'],
+                        ['3ª mayor', '*Oh When the Saints*'],
+                        ['4ª justa', 'la *Marcha nupcial*'],
+                        ['5ª justa', 'el tema de *Star Wars*'],
+                        ['8ª justa', '*Somewhere Over the Rainbow*'],
+                    ],
+                },
+                {
+                    type: 'listen',
+                    caption: 'Escúchalos antes de empezar.',
+                    items: [
+                        { label: '2ª menor', pitches: ['C4', 'Db4'] }, { label: '2ª mayor', pitches: ['C4', 'D4'] },
+                        { label: '3ª menor', pitches: ['C4', 'Eb4'] }, { label: '3ª mayor', pitches: ['C4', 'E4'] },
+                        { label: '4ª justa', pitches: ['C4', 'F4'] }, { label: '5ª justa', pitches: ['C4', 'G4'] },
+                        { label: '8ª justa', pitches: ['C4', 'C5'] },
+                    ],
+                },
+                { type: 'earQuiz', mode: 'interval', title: '¿Qué intervalo suena?', options: ['2m', '2', '3m', '3', '4', '5', '8'], rounds: 10 },
             ],
         },
     ],

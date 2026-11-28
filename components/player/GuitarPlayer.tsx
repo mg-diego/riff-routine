@@ -17,7 +17,7 @@ import { CompositionPanel } from './panels/CompositionPanel';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { ChordsPanel } from './panels/ChordsPanel';
 import { supabase } from '@/lib/supabase';
-import { ALPHATAB_SCRIPT_URL } from '@/lib/constants';
+import { ALPHATAB_SCRIPT_URL, CHROMATIC_NOTES } from '@/lib/constants';
 import { matchesSpecialMode, resolveSpecialMode } from '@/lib/practiceModes';
 import { BackingTracksLibrary } from '@/components/backing-tracks/BackingTracksLibrary';
 import { RhythmPanel } from './panels/RhythmPanel';
@@ -79,11 +79,18 @@ export default function GuitarPlayer() {
                 if (data) setImprovTrack(data);
                 setIsLoadingTrack(false);
             } else if (trackIdFromUrl === 'new') {
-                setImprovTrack(NEW_TRACK);
+                // Links from the theory lessons can preset the key: ?key=A&tonality=minor
+                const key = searchParams.get('key');
+                const tonality = searchParams.get('tonality');
+                setImprovTrack({
+                    ...NEW_TRACK,
+                    tonality_note: key && CHROMATIC_NOTES.includes(key) ? key : '',
+                    tonality_type: tonality === 'major' || tonality === 'minor' ? tonality : '',
+                });
             }
         };
         fetchTrack();
-    }, [mode, trackIdFromUrl, activeExercise]);
+    }, [mode, trackIdFromUrl, activeExercise, searchParams]);
 
     // Never send PDFs to alphaTab
     useEffect(() => {

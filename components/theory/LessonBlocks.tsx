@@ -5,27 +5,19 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { cx } from '@/lib/cx';
 import type { Block } from '@/lib/theory/types';
-import { analyzeChord, chordNotes, chordPitches, normalizeAnalysis, diatonicAbove, harmonicField, INTERVALS, intervalBetween, noteEquals, parseChordSymbol, parseNote, scaleNotes, transpose, type IntervalCode, type Note } from '@/lib/theory/notes';
+import { analyzeChordFull, INTERVAL_INFO, midiOf, SCALES, chordNotes, chordPitches, normalizeAnalysis, diatonicAbove, harmonicField, INTERVALS, intervalBetween, noteEquals, parentOf, parseChordLoose, parseChordSymbol, parseNote, scaleNotes, transpose, type IntervalCode, type Note } from '@/lib/theory/notes';
 import { CHORD_NAMES, chordSymbol, INTERVAL_LABELS, noteGlyph, noteSolfege, SCALE_NAMES } from '@/lib/theory/labels';
-import { playGroups, playPitches } from '@/lib/theory/audio';
+import { playGroups, playPitches, playScaleOverDrone } from '@/lib/theory/audio';
 import { Staff } from './Staff';
 import { ChordDiagram } from './ChordDiagram';
-import { Fretboard } from './Fretboard';
+import { Fretboard, pickPositions } from './Fretboard';
+import { panelVoicing } from '@/lib/theory/voicings';
+import { Rich } from './Rich';
+import { EarQuiz, type EarQuizBlock } from './EarQuiz';
+import { Rhythm } from './Rhythm';
 import styles from './theory.module.css';
 
-// ── Inline text: **bold** and *italic* ───────────────────────────────────────
-
-export function Rich({ text }: { text: string }) {
-    const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).filter(Boolean);
-    return (
-        <>
-            {parts.map((p, i) =>
-                p.startsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong>
-                    : p.startsWith('*') ? <em key={i}>{p.slice(1, -1)}</em>
-                        : <React.Fragment key={i}>{p}</React.Fragment>)}
-        </>
-    );
-}
+export { Rich } from './Rich';
 
 // ── Completion: drills report whether they are passed ────────────────────────
 
@@ -62,8 +54,8 @@ interface DrillItem {
     notes: Note[];
     /** Expected chord for 'chord' inputs. */
     chord?: { root: Note; type: string };
-    /** Expected analysis ("V/II") for 'analysis' inputs. */
-    analysis?: string;
+    /** Accepted normalized analyses ("V/II", "IVm") for 'analysis' inputs. */
+    analysis?: string[];
     interval: IntervalCode | null;
     solution: string;
 }
@@ -112,8 +104,12 @@ function buildDrillItems(block: DrillBlock): DrillItem[] {
             return block.items.flatMap(it => {
                 const key = parseNote(it.key)!;
                 return it.chords.map(c => {
-                    const a = analyzeChord(key, c) ?? '—';
-                    return { head: c, sub: `${noteGlyph(key)} mayor`, prompt: '', input: 'analysis' as const, notes: [], interval: null, analysis: a, solution: a };
+                    const a = analyzeChordFull(key, c);
+                    const from = a?.from.length ? ` (${a.from.slice(0, 2).map(m => SCALE_NAMES[m]).join(', ')})` : '';
+                    return {
+                        head: c, sub: `${noteGlyph(key)} mayor`, prompt: '', input: 'analysis' as const, notes: [], interval: null,
+                        analysis: a?.accept ?? [], solution: a ? a.display + from : '—',
+                    };
                 });
             });
         case 'degreeChord':
@@ -126,6 +122,32 @@ function buildDrillItems(block: DrillBlock): DrillItem[] {
                     head: roman, sub: `${noteGlyph(key)} ${SCALE_NAMES[scale]}`, prompt: '', input: 'chord', notes: [],
                     chord: c.type ? { root: c.root, type: c.type } : undefined, interval: null,
                     solution: c.type ? chordSymbol(c.root, c.type) : '—',
+                };
+            });
+        case 'secondaryDominant':
+            return block.items.map(it => {
+                const key = parseNote(it.key)!;
+                const target = harmonicField(key, 'major')[it.degree - 1];
+                const root = transpose(target.root, '5')!;
+                const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][it.degree - 1];
+                return {
+                    head: `V7/${roman}`, sub: `${noteGlyph(key)} mayor`, prompt: '', input: 'chord', notes: [],
+                    chord: { root, type: '7' }, interval: null,
+                    solution: `${chordSymbol(root, '7')} → ${target.type ? chordSymbol(target.root, target.type) : noteGlyph(target.root)}`,
+                };
+            });
+        case 'parentScale':
+            return block.items.map(it => {
+                const root = parseNote(it.root)!;
+                const parent = parentOf(root, it.mode)!;
+                return { head: `${noteGlyph(root)} ${SCALE_NAMES[it.mode]}`, sub: '', prompt: '', input: 'note', notes: [parent.root], interval: null, solution: `${noteGlyph(parent.root)} ${SCALE_NAMES[parent.scale]}` };
+            });
+        case 'findKey':
+            return block.items.map(it => {
+                const key = parseNote(it.key)!;
+                return {
+                    head: it.chords.join(' – '), sub: '', prompt: '', input: 'note', notes: [key], interval: null,
+                    solution: `${noteGlyph(key)} ${it.minor ? 'menor' : 'mayor'}`,
                 };
             });
     }
@@ -148,7 +170,7 @@ function IntervalDrill(block: DrillBlock) {
         const it = items[i];
         if (it.input === 'interval') return values[i] === it.interval;
         if (it.input === 'notes') return matchesNotes(values[i], it.notes);
-        if (it.input === 'analysis') return !!values[i].trim() && normalizeAnalysis(values[i]) === it.analysis;
+        if (it.input === 'analysis') return !!values[i].trim() && !!it.analysis?.includes(normalizeAnalysis(values[i]));
         if (it.input === 'chord') {
             const c = parseChordSymbol(values[i]);
             return !!c && !!it.chord && noteEquals(c.root, it.chord.root) && c.type === it.chord.type;
@@ -164,7 +186,7 @@ function IntervalDrill(block: DrillBlock) {
     return (
         <section className={styles.drill}>
             <h3 className={styles.drillTitle}>{block.title}</h3>
-            <div className={cx(styles.drillGrid, (block.mode === 'buildChord' || block.mode === 'buildScale') && styles.drillGridWide)}>
+            <div className={cx(styles.drillGrid, (block.mode === 'buildChord' || block.mode === 'buildScale' || block.mode === 'findKey') && styles.drillGridWide)}>
                 {items.map((it, i) => {
                     const state = !checked || !values[i] ? null : isRight(i) ? 'right' : 'wrong';
                     const aria = `${it.head} ${it.prompt}`.trim();
@@ -210,7 +232,7 @@ function Progression({ sections, caption, playable }: ProgressionBlock) {
     const t = useTranslations('Theory');
     const play = () => {
         const groups = sections.flatMap(sec => sec.bars.flatMap(b => asList(b.c)))
-            .map(sym => parseChordSymbol(sym.split('/')[0]))
+            .map(sym => parseChordLoose(sym))
             .map(c => (c ? chordPitches(c.root, c.type) : []))
             .filter(g => g.length > 0);
         return playGroups(groups, 1.1);
@@ -246,6 +268,33 @@ function Progression({ sections, caption, playable }: ProgressionBlock) {
             )}
         </figure>
     );
+}
+
+type ScaleListenBlock = Extract<Block, { type: 'scaleListen' }>;
+
+/** One button per scale: each plays over a drone on the same root. */
+function ScaleListen({ root, items, caption }: ScaleListenBlock) {
+    const note = parseNote(root)!;
+    const base = midiOf({ ...note, octave: 3 });
+    const rootMidi = base < 52 ? base + 12 : base;
+    return (
+        <figure className={styles.figure}>
+            <div className={styles.listenRow}>
+                {items.map((it, i) => (
+                    <PlayButton key={i} label={it.label ?? `${noteGlyph(note)} ${SCALE_NAMES[it.scale]}`}
+                        onPlay={() => playScaleOverDrone(rootMidi, (SCALES[it.scale] as readonly IntervalCode[]).map(c => INTERVAL_INFO[c].semitones))} />
+                ))}
+            </div>
+            {caption && <figcaption className={styles.caption}><Rich text={caption} /></figcaption>}
+        </figure>
+    );
+}
+
+/** Ear quiz wired to the lesson's completion requirement. */
+function EarQuizView({ block }: { block: EarQuizBlock }) {
+    const [passed, setPassed] = useState(false);
+    useRequirement(passed);
+    return <EarQuiz block={block} onResult={setPassed} />;
 }
 
 function BlockView({ block }: { block: Block }) {
@@ -322,22 +371,34 @@ function BlockView({ block }: { block: Block }) {
             );
         case 'intervalDrill':
             return <IntervalDrill {...block} />;
-        case 'fretboard':
+        case 'fretboard': {
+            const positions = pickPositions(block.items);
             return (
                 <figure className={styles.figure}>
                     <div className={styles.chordRow}>
-                        {block.items.map((f, i) => <Fretboard key={i} {...f} />)}
+                        {block.items.map((f, i) => <Fretboard key={i} {...f} position={positions[i]} />)}
                     </div>
                     {block.caption && <figcaption className={styles.caption}><Rich text={block.caption} /></figcaption>}
                 </figure>
             );
+        }
         case 'progression':
             return <Progression {...block} />;
+        case 'scaleListen':
+            return <ScaleListen {...block} />;
+        case 'earQuiz':
+            return <EarQuizView block={block} />;
+        case 'rhythm':
+            return <Rhythm {...block} />;
         case 'chords':
             return (
                 <figure className={styles.figure}>
                     <div className={styles.chordRow}>
-                        {block.items.map((c, i) => <ChordDiagram key={i} {...c} />)}
+                        {block.items.map((c, i) => {
+                            const root = parseNote(c.root);
+                            const fromPanel = c.rootString && root ? panelVoicing(root, c.chord, c.rootString, c.near) : null;
+                            return <ChordDiagram key={i} name={c.name} root={c.root} chord={c.chord} frets={fromPanel ?? c.frets ?? []} />;
+                        })}
                     </div>
                     {block.caption && <figcaption className={styles.caption}><Rich text={block.caption} /></figcaption>}
                 </figure>

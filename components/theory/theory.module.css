@@ -196,6 +196,7 @@
 
 /* Drills and practice links */
 .drill,
+.ear,
 .practice {
   padding: 18px;
   border-radius: var(--radius-card);
@@ -404,4 +405,99 @@
   font-weight: 600;
   color: var(--text);
   white-space: nowrap;
+}
+
+/* Ear-training quiz */
+.earHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.earHead .drillTitle { margin-bottom: 12px; }
+
+.earCounter {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.earStart {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.earHint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.earBar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 36px;
+}
+
+.earFeedback {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.earOk { color: var(--success); }
+.earKo { color: var(--danger); }
+
+.earOptions {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.earOption {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface2);
+  color: var(--text);
+  font: 600 0.84rem var(--font-body), sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.earOption:hover:not(:disabled) { background: var(--surface3); }
+.earOption:disabled { cursor: default; }
+.earOptionRight { border-color: var(--success); color: var(--success); }
+.earOptionWrong { border-color: var(--danger); color: var(--danger); }
+
+/* Tables: keep the first column (row labels) visible while scrolling sideways */
+.table th:first-child,
+.table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.table td:first-child { background: var(--bg); }
+
+/* Phones: several neck windows / chord boxes become a swipeable row */
+@media (max-width: 640px) {
+  .chordRow {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .chordRow > * {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
 }

@@ -2,8 +2,8 @@ import { ACCIDENTAL_GLYPH, CHORD_SUFFIX, type ChordType, type IntervalCode, type
 
 /** Course content is Spanish for now; these labels follow it. */
 export const INTERVAL_LABELS: Record<IntervalCode, string> = {
-    '2m': '2ª menor', '2': '2ª mayor', '3m': '3ª menor', '3': '3ª mayor',
-    '4': '4ª justa', '4aum': '4ª aumentada', '5dism': '5ª disminuida', '5': '5ª justa', '5aum': '5ª aumentada',
+    '2m': '2ª menor', '2': '2ª mayor', '2aum': '2ª aumentada', '3m': '3ª menor', '3': '3ª mayor',
+    '4dism': '4ª disminuida', '4': '4ª justa', '4aum': '4ª aumentada', '5dism': '5ª disminuida', '5': '5ª justa', '5aum': '5ª aumentada',
     '6m': '6ª menor', '6': '6ª mayor', '7dism': '7ª disminuida', '7m': '7ª menor', '7': '7ª mayor', '8': '8ª justa',
 };
 
@@ -27,5 +27,10 @@ export const chordSymbol = (root: Note, type: ChordType) => `${noteGlyph(root)}$
 export const SCALE_NAMES: Record<ScaleName, string> = {
     major: 'mayor', naturalMinor: 'menor natural', harmonicMinor: 'menor armónica', melodicMinor: 'menor melódica',
     dorian: 'dórica', phrygian: 'frigia', lydian: 'lidia', mixolydian: 'mixolidia', aeolian: 'eólica', locrian: 'locria',
-    pentatonicMinor: 'pentatónica menor', pentatonicMajor: 'pentatónica mayor', hirajoshi: 'Hirajoshi',
+    pentatonicMinor: 'pentatónica menor', pentatonicMajor: 'pentatónica mayor', hirajoshi: 'Hirajoshi', blues: 'de blues', majorBlues: 'de blues mayor',
+    locrianNat6: 'locria ♮6', ionianAug: 'jónica #5', dorianSharp4: 'dórica #4', phrygianDominant: 'frigia dominante',
+    lydianSharp2: 'lidia #2', superlocrianBb7: 'superlocria bb7',
+    dorianB2: 'dórica b2', lydianAug: 'lidia aumentada', lydianDominant: 'lidia dominante', mixolydianB6: 'mixolidia b6',
+    locrianNat2: 'locria ♮2', altered: 'alterada',
+    iwato: 'Iwato', hirajoshi3: 'Hirajoshi (3er modo)', inScale: 'In', hirajoshi5: 'Hirajoshi (5º modo)',
 };

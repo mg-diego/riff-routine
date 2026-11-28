@@ -221,8 +221,70 @@ export const level4: Level = {
                 {
                     type: 'practice',
                     text: 'Improvisa sobre un backing track usando solo las notas del arpegio de cada acorde.',
-                    href: '/practice?mode=improvisation',
+                    href: '/practice?mode=improvisation&trackId=new&key=C&tonality=major',
                     cta: 'Abrir improvisación',
+                },
+            ],
+        },
+
+
+        // ── + ────────────────────────────────────────────────────────────────
+        {
+            id: '4-drop2',
+            title: 'Voicings drop 2',
+            summary: 'Tétradas de cuatro notas en cuerdas contiguas, en todas sus inversiones.',
+            minutes: 10,
+            blocks: [
+                {
+                    type: 'text',
+                    text: 'Una tétrada "cerrada" (C – E – G – B, todas seguidas) es casi imposible de tocar en la guitarra. Si a esa posición le **bajas una octava la segunda nota empezando por arriba**, obtienes un **drop 2**: cuatro notas en cuatro cuerdas seguidas, cómodo y con un sonido equilibrado. Es el voicing más usado en el jazz y el pop sofisticado.',
+                },
+                {
+                    type: 'staff',
+                    groups: [
+                        { pitches: ['C4', 'E4', 'G4', 'B4'], label: 'Cerrado' },
+                        { pitches: ['G3', 'C4', 'E4', 'B4'], label: 'Drop 2', bar: true },
+                    ],
+                    caption: 'El Sol (segunda nota desde arriba) baja una octava.',
+                    playable: true,
+                },
+                {
+                    type: 'chords',
+                    caption: '**Cuerdas 1-4**: los cinco tipos de tétrada sobre Do con la tónica en el bajo. Cada uno cambia solo una o dos notas respecto al anterior.',
+                    items: [
+                        { name: 'CMaj7', root: 'C', chord: 'maj7', frets: [null, null, 10, 12, 12, 12] },
+                        { name: 'C7', root: 'C', chord: '7', frets: [null, null, 10, 12, 11, 12] },
+                        { name: 'Cm7', root: 'C', chord: 'm7', frets: [null, null, 10, 12, 11, 11] },
+                        { name: 'Cm7(b5)', root: 'C', chord: 'm7b5', frets: [null, null, 10, 11, 11, 11] },
+                    ],
+                },
+                {
+                    type: 'chords',
+                    caption: '**Cuerdas 2-5**: el mismo orden. Los conoces de los acordes con séptima del Nivel II.',
+                    items: [
+                        { name: 'CMaj7', root: 'C', chord: 'maj7', frets: [null, 3, 5, 4, 5, null] },
+                        { name: 'C7', root: 'C', chord: '7', frets: [null, 3, 5, 3, 5, null] },
+                        { name: 'Cm7', root: 'C', chord: 'm7', frets: [null, 3, 5, 3, 4, null] },
+                        { name: 'Cm7(b5)', root: 'C', chord: 'm7b5', frets: [null, 3, 4, 3, 4, null] },
+                        { name: 'C°7', root: 'C', chord: 'dim7', frets: [null, 3, 4, 2, 4, null] },
+                    ],
+                },
+                { type: 'heading', text: 'Las cuatro inversiones' },
+                {
+                    type: 'chords',
+                    caption: 'CMaj7 drop 2 en las cuerdas 1-4, con la 3ª, la 5ª, la 7ª y la tónica en el bajo. Sube por el mástil enlazándolas.',
+                    items: [
+                        { name: 'CMaj7/E', root: 'C', chord: 'maj7', frets: [null, null, 2, 4, 1, 3] },
+                        { name: 'CMaj7/G', root: 'C', chord: 'maj7', frets: [null, null, 5, 5, 5, 7] },
+                        { name: 'CMaj7/B', root: 'C', chord: 'maj7', frets: [null, null, 9, 9, 8, 8] },
+                        { name: 'CMaj7', root: 'C', chord: 'maj7', frets: [null, null, 10, 12, 12, 12] },
+                    ],
+                },
+                {
+                    type: 'callout',
+                    tone: 'guitar',
+                    title: 'Cómo usarlos',
+                    text: 'Toca un II – V – I (Dm7 – G7 – CMaj7) en drop 2 sin mover la mano más de dos trastes: elige para cada acorde la inversión más cercana a la anterior. Es la conducción de voces del Nivel III llevada a cuatro notas.',
                 },
             ],
         },
@@ -328,6 +390,16 @@ export const level4: Level = {
                 },
                 {
                     type: 'intervalDrill',
+                    mode: 'secondaryDominant',
+                    title: 'Escribe el dominante secundario de cada grado',
+                    items: [
+                        { key: 'C', degree: 3 }, { key: 'E', degree: 2 }, { key: 'A', degree: 4 }, { key: 'Db', degree: 5 },
+                        { key: 'G', degree: 2 }, { key: 'F#', degree: 6 }, { key: 'G', degree: 3 }, { key: 'F#', degree: 5 },
+                        { key: 'A', degree: 5 }, { key: 'F', degree: 4 }, { key: 'Eb', degree: 3 }, { key: 'Bb', degree: 2 },
+                    ],
+                },
+                {
+                    type: 'intervalDrill',
                     mode: 'analysis',
                     title: 'Analiza armónicamente cada acorde (escribe el grado, V/… o susV/…)',
                     items: [
@@ -407,16 +479,150 @@ export const level4: Level = {
                         { label: 'Con IIm7 relativo modal', bars: [{ c: 'GMaj7', d: 'I' }, { c: 'Am7', d: 'IIm7' }, { c: 'C#m7(b5)', d: 'IIm7(b5) rel.' }, { c: 'F#7', d: 'V/III' }, { c: 'Bm7', d: 'IIIm7' }, { c: 'GMaj7', d: 'I' }] },
                     ],
                 },
-                { type: 'heading', text: 'Análisis armónico, segunda versión' },
+                {
+                    type: 'callout',
+                    tone: 'rule',
+                    title: 'Un paso más en el análisis',
+                    text: 'Después de las flechas de los dominantes, pon un **corchete** desde cada menor séptima (o semidisminuido) situado una cuarta justa por debajo de un dominante hasta ese dominante. Si el IIm7 relativo es diatónico, escribe también su grado. El método completo, con todos los pasos, está en el Nivel VIII.',
+                },
+            ],
+        },
+
+        // ── 6 ────────────────────────────────────────────────────────────────
+        {
+            id: '4-analysis-fly-me',
+            title: 'Análisis: Fly Me to the Moon',
+            summary: 'Dominantes secundarios y IIm7 relativos en un standard.',
+            minutes: 10,
+            blocks: [
+                {
+                    type: 'text',
+                    text: '*Fly Me to the Moon* (Bart Howard) está en **Do mayor** y reúne casi todo lo visto en este nivel: un ciclo de quintas diatónico (VIm7 – IIm7 – V7 – I – IV – VIIm7(b5)) adornado con dominantes secundarios. Aquí tienes la armonía analizada; la melodía y la letra no se incluyen.',
+                },
+                {
+                    type: 'callout',
+                    tone: 'tip',
+                    title: 'Campo armónico de Do mayor',
+                    text: 'CMaj7 (I) · Dm7 (II) · Em7 (III) · FMaj7 (IV) · G7 (V) · Am7 (VI) · Bm7(b5) (VII). Lo que no esté aquí, búscalo entre los dominantes secundarios.',
+                },
+                {
+                    type: 'progression',
+                    playable: true,
+                    sections: [
+                        { label: 'A', bars: [
+                            { c: 'Am7', d: 'VIm7' }, { c: 'Dm7', d: 'IIm7' }, { c: 'G7', d: 'V7' }, { c: ['CMaj7', 'C7'], d: ['I', 'V/IV'] },
+                            { c: 'FMaj7', d: 'IV' }, { c: 'Bm7(b5)', d: 'VIIm7(b5)' }, { c: 'E7', d: 'V/VI' }, { c: ['Am7', 'A7'], d: ['VIm7', 'V/II'] },
+                            { c: 'Dm7', d: 'IIm7' }, { c: 'G7', d: 'V7' }, { c: 'CMaj7', d: 'I' }, { c: ['Em7', 'A7'], d: ['IIIm7', 'V/II'] },
+                            { c: 'Dm7', d: 'IIm7' }, { c: 'G7', d: 'V7' }, { c: 'CMaj7', d: 'I' }, { c: ['Bm7(b5)', 'E7'], d: ['VIIm7(b5)', 'V/VI'] },
+                        ] },
+                        { label: 'B', bars: [
+                            { c: 'Am7', d: 'VIm7' }, { c: 'Dm7', d: 'IIm7' }, { c: 'G7', d: 'V7' }, { c: ['CMaj7', 'C7'], d: ['I', 'V/IV'] },
+                            { c: 'FMaj7', d: 'IV' }, { c: 'Bm7(b5)', d: 'VIIm7(b5)' }, { c: 'E7', d: 'V/VI' }, { c: ['Am7', 'A7'], d: ['VIm7', 'V/II'] },
+                            { c: 'Dm7', d: 'IIm7' }, { c: 'G7', d: 'V7' }, { c: 'Em7', d: 'IIIm7' }, { c: 'A7', d: 'V/II' },
+                            { c: 'Dm7', d: 'IIm7' }, { c: 'G7', d: 'V7' }, { c: 'C6', d: 'I' }, { c: ['Bm7(b5)', 'E7'], d: ['VIIm7(b5)', 'V/VI'] },
+                        ] },
+                    ],
+                },
                 {
                     type: 'list',
-                    ordered: true,
                     items: [
-                        'Coloca los grados del campo armónico.',
-                        'Pon flechas en los dominantes: enteras si resuelven una quinta abajo, punteadas si resuelven medio tono abajo.',
-                        'Pon **corchetes** donde haya un acorde menor con séptima menor, o semidisminuido, una cuarta justa por debajo de un dominante.',
-                        'Repasa flechas y corchetes: qué dominante es cada uno y si el IIm7 relativo es diatónico (si lo es, escribe su grado debajo).',
-                        'Por último, las cadencias.',
+                        '**C7 → FMaj7**: el I se convierte en dominante (V/IV) añadiéndole la séptima menor. Es un recurso muy común para ir al IV.',
+                        '**E7 → Am7** (V/VI) y **A7 → Dm7** (V/II): cada dominante secundario está una quinta justa por encima del acorde al que resuelve.',
+                        '**Bm7(b5) – E7 – Am7** y **Em7 – A7 – Dm7**: el acorde anterior a cada dominante secundario está una cuarta justa por debajo de él. Son **IIm7 relativos diatónicos**: se marcan con corchete hasta el dominante pero se analizan con su grado (VII y III). El Bm7(b5), además, es modal (semidisminuido).',
+                        'La sección A termina en **Bm7(b5) – E7**, que vuelve a llevar al Am7 del principio: el tema es un ciclo que se cierra sobre sí mismo.',
+                        '**Dm7 – G7 – CMaj7** es una cadencia compuesta auténtica (IIm7 – V7 – I) y aparece varias veces.',
+                    ],
+                },
+                {
+                    type: 'intervalDrill',
+                    mode: 'analysis',
+                    title: 'Analiza estos fragmentos (en Do mayor)',
+                    items: [
+                        { key: 'C', chords: ['CMaj7', 'C7', 'FMaj7'] },
+                        { key: 'C', chords: ['Bm7(b5)', 'E7', 'Am7', 'A7', 'Dm7'] },
+                    ],
+                },
+            ],
+        },
+
+        // ── 7 ────────────────────────────────────────────────────────────────
+        {
+            id: '4-analysis-bunko',
+            title: 'Análisis: Bunko',
+            summary: 'Sustitutos tritonales, IIm7 relativos y disminuidos de paso.',
+            minutes: 10,
+            blocks: [
+                {
+                    type: 'text',
+                    text: '*Bunko* (Lennie Niehaus) está en **Fa mayor**. Además de dominantes secundarios, tiene **sustitutos tritonales**, **IIm7 relativos** no diatónicos y acordes **disminuidos de paso**.',
+                },
+                {
+                    type: 'callout',
+                    tone: 'tip',
+                    title: 'Campo armónico de Fa mayor',
+                    text: 'FMaj7 (I) · Gm7 (II) · Am7 (III) · BbMaj7 (IV) · C7 (V) · Dm7 (VI) · Em7(b5) (VII).',
+                },
+                {
+                    type: 'progression',
+                    playable: true,
+                    sections: [
+                        { label: 'A', bars: [
+                            { c: ['F', 'A°'], d: ['I', 'dism. de paso'] }, { c: ['Gm7', 'C7(b9)'], d: ['IIm7', 'V7'] }, { c: ['F', 'Ab7'], d: ['I', 'susV/II'] }, { c: ['Gm7', 'C7(b9)'], d: ['IIm7', 'V7'] },
+                            { c: ['Cm7', 'F7'], d: ['IIm7 rel.', 'V/IV'] }, { c: ['Bb', 'B°'], d: ['IV', 'dism. de paso'] }, { c: ['F', 'G7', 'C7'], d: ['I', 'V/V', 'V7'] }, { c: 'F', d: 'I' },
+                        ] },
+                        { label: 'B', bars: [
+                            { c: 'Cm7', d: 'IIm7 rel.' }, { c: 'F7', d: 'V/IV' }, { c: 'Bb', d: 'IV' }, { c: 'Bb', d: 'IV' },
+                            { c: 'Bbm7', d: 'IIm7 rel.' }, { c: 'Eb7', d: 'V/bIII' }, { c: 'Ab', d: 'bIII' }, { c: ['Gm7', 'C7'], d: ['IIm7', 'V7'] },
+                        ] },
+                        { label: 'A', bars: [
+                            { c: ['F', 'A°'], d: ['I', 'dism. de paso'] }, { c: ['Gm7', 'C7(b9)'], d: ['IIm7', 'V7'] }, { c: ['F', 'Ab7'], d: ['I', 'susV/II'] }, { c: ['Gm7', 'C7(b9)'], d: ['IIm7', 'V7'] },
+                            { c: ['Cm7', 'F7'], d: ['IIm7 rel.', 'V/IV'] }, { c: ['Bb', 'B°'], d: ['IV', 'dism. de paso'] }, { c: ['F', 'G7', 'C7'], d: ['I', 'V/V', 'V7'] }, { c: 'F', d: 'I' },
+                        ] },
+                    ],
+                },
+                {
+                    type: 'list',
+                    items: [
+                        '**Ab7 → Gm7**: está medio tono por encima del acorde al que resuelve, así que es el **sustituto tritonal del II** (susV/II). En el análisis, flecha punteada.',
+                        '**Cm7 – F7 – Bb**: Cm7 está una cuarta justa por debajo de F7 y no pertenece a Fa mayor: es un **IIm7 relativo no diatónico** de F7, que a su vez es el V/IV.',
+                        '**Bbm7 – Eb7 – Ab**: la misma fórmula hacia **Ab**, un bIII que no es del campo armónico (viene del modo menor; lo verás con el **intercambio modal**). Eb7 es su dominante y Bbm7 su IIm7 relativo.',
+                        '**A°** y **B°** conectan por semitonos dos acordes del campo (F – A° – Gm7 y Bb – B° – F). Se llaman disminuidos de paso.',
+                        '**G7 – C7 – F**: un dominante secundario del V (V/V) encadenado con el V principal.',
+                    ],
+                },
+                {
+                    type: 'callout',
+                    tone: 'guitar',
+                    title: 'La b9 en los dominantes',
+                    text: 'El C7 aparece como **C7(b9)**. Es habitual añadir la novena menor a un dominante, sobre todo cuando resuelve en un acorde **menor**. Para improvisar sobre él, prueba el arpegio disminuido medio tono por encima (Db°7) que viste en este nivel.',
+                },
+            ],
+        },
+
+        // ── + ────────────────────────────────────────────────────────────────
+        {
+            id: '4-ear',
+            title: 'Entrena el oído: menores y dominantes',
+            summary: 'Las escalas menores y a qué grado va un dominante secundario.',
+            minutes: 8,
+            blocks: [
+                {
+                    type: 'scaleListen',
+                    root: 'A',
+                    caption: 'Antes de empezar: mayor, menor natural y menor armónica sobre la misma tónica.',
+                    items: [{ scale: 'major' }, { scale: 'naturalMinor' }, { scale: 'harmonicMinor' }],
+                },
+                { type: 'earQuiz', mode: 'scale', title: '¿Qué escala suena?', options: ['major', 'naturalMinor', 'harmonicMinor'], rounds: 8 },
+                {
+                    type: 'earQuiz',
+                    mode: 'progression',
+                    title: '¿Hacia qué grado va el dominante secundario?',
+                    rounds: 8,
+                    options: [
+                        { label: 'V/II (→ IIm7)', chords: ['CMaj7', 'A7', 'Dm7'] },
+                        { label: 'V/IV (→ IVMaj7)', chords: ['CMaj7', 'C7', 'FMaj7'] },
+                        { label: 'V/V (→ V7)', chords: ['CMaj7', 'D7', 'G7'] },
+                        { label: 'V/VI (→ VIm7)', chords: ['CMaj7', 'E7', 'Am7'] },
                     ],
                 },
             ],

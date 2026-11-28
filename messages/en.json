@@ -2344,6 +2344,22 @@
       "notesPlaceholder": "e.g. C E G",
       "chordPlaceholder": "e.g. Dm7",
       "analysisPlaceholder": "e.g. V/II"
+    },
+    "ear": {
+      "start": "Start",
+      "hint": "Listen and pick the answer. Each question is in a different key.",
+      "replay": "Listen again",
+      "next": "Next",
+      "again": "Try again",
+      "question": "{n} of {total}",
+      "right": "Correct!",
+      "wrong": "It was: {answer}",
+      "score": "{score} of {total}",
+      "passed": "passed",
+      "failed": "you need 80 %"
+    },
+    "rhythm": {
+      "countIn": "One bar of click plays first · {bpm} bpm."
     }
   }
 }

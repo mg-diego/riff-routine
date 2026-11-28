@@ -42,20 +42,26 @@ const pitchClass = (n: Note) => (((NATURAL_SEMITONES[n.letter] + n.accidental) %
 // ── Intervals ────────────────────────────────────────────────────────────────
 
 export const INTERVALS = [
-    '2m', '2', '3m', '3', '4', '4aum', '5dism', '5', '5aum', '6m', '6', '7dism', '7m', '7', '8',
+    '2m', '2', '2aum', '3m', '3', '4dism', '4', '4aum', '5dism', '5', '5aum', '6m', '6', '7dism', '7m', '7', '8',
 ] as const;
 export type IntervalCode = typeof INTERVALS[number];
 
 /** Number (2nd, 3rd…) and size in semitones of each interval. */
 export const INTERVAL_INFO: Record<IntervalCode, { number: number; semitones: number }> = {
-    '2m': { number: 2, semitones: 1 }, '2': { number: 2, semitones: 2 },
+    '2m': { number: 2, semitones: 1 }, '2': { number: 2, semitones: 2 }, '2aum': { number: 2, semitones: 3 },
     '3m': { number: 3, semitones: 3 }, '3': { number: 3, semitones: 4 },
-    '4': { number: 4, semitones: 5 }, '4aum': { number: 4, semitones: 6 },
+    '4dism': { number: 4, semitones: 4 }, '4': { number: 4, semitones: 5 }, '4aum': { number: 4, semitones: 6 },
     '5dism': { number: 5, semitones: 6 }, '5': { number: 5, semitones: 7 }, '5aum': { number: 5, semitones: 8 },
     '6m': { number: 6, semitones: 8 }, '6': { number: 6, semitones: 9 },
     '7dism': { number: 7, semitones: 9 }, '7m': { number: 7, semitones: 10 }, '7': { number: 7, semitones: 11 },
     '8': { number: 8, semitones: 12 },
 };
+
+/** Inversion of an interval (3m ↔ 6, 2aum ↔ 7dism): going down by `i` = going up by its inversion. */
+export function invertInterval(i: IntervalCode): IntervalCode | null {
+    const { number, semitones } = INTERVAL_INFO[i];
+    return INTERVALS.find(c => INTERVAL_INFO[c].number === 9 - number && INTERVAL_INFO[c].semitones === 12 - semitones) ?? null;
+}
 
 /** The note an interval above `root` lands on, correctly spelled. */
 export function transpose(root: Note, interval: IntervalCode): Note | null {
@@ -167,6 +173,27 @@ export const SCALES = {
     pentatonicMinor: ['3m', '4', '5', '7m'],
     pentatonicMajor: ['2', '3', '5', '6'],
     hirajoshi: ['2', '3m', '5', '6m'],
+    blues: ['3m', '4', '5dism', '5', '7m'],
+    majorBlues: ['2', '3m', '3', '5', '6'],
+    // modes of the harmonic minor
+    locrianNat6: ['2m', '3m', '4', '5dism', '6', '7m'],
+    ionianAug: ['2', '3', '4', '5aum', '6', '7'],
+    dorianSharp4: ['2', '3m', '4aum', '5', '6', '7m'],
+    phrygianDominant: ['2m', '3', '4', '5', '6m', '7m'],
+    lydianSharp2: ['2aum', '3', '4aum', '5', '6', '7'],
+    superlocrianBb7: ['2m', '3m', '4dism', '5dism', '6m', '7dism'],
+    // modes of the melodic minor
+    dorianB2: ['2m', '3m', '4', '5', '6', '7m'],
+    lydianAug: ['2', '3', '4aum', '5aum', '6', '7'],
+    lydianDominant: ['2', '3', '4aum', '5', '6', '7m'],
+    mixolydianB6: ['2', '3', '4', '5', '6m', '7m'],
+    locrianNat2: ['2', '3m', '4', '5dism', '6m', '7m'],
+    altered: ['2m', '3m', '4dism', '5dism', '6m', '7m'],
+    // modes of the Hirajoshi
+    iwato: ['2m', '4', '5dism', '7m'],
+    hirajoshi3: ['3', '4', '6', '7'],
+    inScale: ['2m', '4', '5', '6m'],
+    hirajoshi5: ['3', '4aum', '5', '7'],
 } as const satisfies Record<string, readonly IntervalCode[]>;
 export type ScaleName = keyof typeof SCALES;
 
@@ -219,6 +246,36 @@ export function parseChordSymbol(input: string): { root: Note; type: ChordType }
     return type ? { root, type } : null;
 }
 
+/** Like parseChordSymbol, but ignores a slash bass and tensions in brackets: "C7(b9)", "Am/G" → C7, Am. */
+export function parseChordLoose(input: string): { root: Note; type: ChordType } | null {
+    const base = input.split('/')[0];
+    return parseChordSymbol(base) ?? parseChordSymbol(base.replace(/\(.*\)$|alt$|\(?#11\)?$/, ''));
+}
+
+/** Each mode, the scale it comes from and the degree (1-based) it starts on. */
+export const MODE_OF = {
+    major: ['major', 1], dorian: ['major', 2], phrygian: ['major', 3], lydian: ['major', 4],
+    mixolydian: ['major', 5], aeolian: ['major', 6], naturalMinor: ['major', 6], locrian: ['major', 7],
+    harmonicMinor: ['harmonicMinor', 1], locrianNat6: ['harmonicMinor', 2], ionianAug: ['harmonicMinor', 3], dorianSharp4: ['harmonicMinor', 4],
+    phrygianDominant: ['harmonicMinor', 5], lydianSharp2: ['harmonicMinor', 6], superlocrianBb7: ['harmonicMinor', 7],
+    melodicMinor: ['melodicMinor', 1], dorianB2: ['melodicMinor', 2], lydianAug: ['melodicMinor', 3], lydianDominant: ['melodicMinor', 4],
+    mixolydianB6: ['melodicMinor', 5], locrianNat2: ['melodicMinor', 6], altered: ['melodicMinor', 7],
+    hirajoshi: ['hirajoshi', 1], iwato: ['hirajoshi', 2], hirajoshi3: ['hirajoshi', 3], inScale: ['hirajoshi', 4], hirajoshi5: ['hirajoshi', 5],
+} as const satisfies Record<string, readonly [ScaleName, number]>;
+export type ModeName = keyof typeof MODE_OF;
+
+/** Scale a mode comes from and its tonic: D dorian → C major, B altered → C melodic minor. */
+export function parentOf(root: Note, mode: ModeName): { root: Note; scale: ScaleName } | null {
+    const [scale, degree] = MODE_OF[mode];
+    if (degree === 1) return { root, scale };
+    const up = invertInterval(SCALES[scale][degree - 2] as IntervalCode);
+    const parent = up ? transpose(root, up) : null;
+    return parent ? { root: parent, scale } : null;
+}
+
+/** Major scale a mode of the major scale comes from: D dorian → C, A phrygian → F. */
+export const parentMajor = (root: Note, mode: ModeName): Note | null => parentOf(root, mode)?.root ?? null;
+
 /** Pitches to play a chord: root in octave 3 and the other tones stacked above it. */
 export function chordPitches(root: Note, type: ChordType, octave = 3): string[] {
     const notes = chordNotes(root, type);
@@ -236,39 +293,109 @@ export function chordPitches(root: Note, type: ChordType, octave = 3): string[] 
 const ROMANS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 /** Triad/tetrad pairs that count as "the same" diatonic chord when analysing. */
 const SAME_FUNCTION: Partial<Record<ChordType, ChordType[]>> = {
-    maj: ['maj7', '7'], m: ['m7'], dim: ['m7b5'], maj7: ['maj'], m7: ['m'], m7b5: ['dim'], '7': ['maj'],
+    maj: ['maj7', '7', '6'], m: ['m7', 'm6'], dim: ['m7b5', 'dim7'], maj7: ['maj', '6'], m7: ['m', 'm6'], m7b5: ['dim'], '7': ['maj'],
+    mMaj7: ['m', 'm6'], dim7: ['dim'],
 };
+const sameChord = (field: ChordType | null, chord: ChordType) => field === chord || !!(field && SAME_FUNCTION[field]?.includes(chord));
 
-/**
- * Analysis of a chord in a major key: its degree when diatonic ("III"), or for
- * dominant 7ths that aren't, the degree they resolve to: a fifth down = "V/II"
- * (secondary dominant), a half step down = "susV/II" (tritone substitute).
- * Returns null for chords outside these cases.
- */
-export function analyzeChord(key: Note, symbol: string): string | null {
-    const chord = parseChordSymbol(symbol.split('/')[0]);
-    if (!chord) return null;
-    const field = harmonicField(key, 'major');
-    const degreeOf = (n: Note) => field.findIndex(c => pitchClass(c.root) === pitchClass(n));
+/** Modes a major key borrows from (modal interchange), most common first. */
+export const BORROW_FROM: ScaleName[] = ['aeolian', 'dorian', 'mixolydian', 'phrygian', 'lydian', 'locrian', 'harmonicMinor', 'melodicMinor'];
 
-    const d = degreeOf(chord.root);
-    if (d >= 0) {
-        const diatonic = field[d].type!;
-        if (diatonic === chord.type || SAME_FUNCTION[diatonic]?.includes(chord.type)) return ROMANS[d];
-    }
-    if (chord.type === '7') {
-        const fifthDown = degreeOf(transpose(chord.root, '4')!);
-        if (fifthDown >= 0) return fifthDown === 0 && d === 4 ? 'V' : `V/${ROMANS[fifthDown]}`;
-        const halfDown = degreeOf(transpose(chord.root, '7')!);
-        if (halfDown >= 0) return `susV/${ROMANS[halfDown]}`;
-    }
-    return null;
+/** Quality mark used to compare analyses: m (minor), ° (diminished), ø (half-diminished) or nothing. */
+function qualityOf(type: ChordType): string {
+    if (type === 'm7b5') return 'ø';
+    if (type === 'dim' || type === 'dim7') return '°';
+    return type === 'm' || type === 'm7' || type === 'm6' || type === 'mMaj7' ? 'm' : '';
 }
 
-/** "V7/IIm7", "v/ii", "IIIm7" → "V/II", "V/II", "III": degrees only, so either spelling is accepted. */
+export interface ChordAnalysis {
+    /** How it is written in the course: "IIIm7", "V/II", "bVIIMaj7", "bVII7 · susV/VI". */
+    display: string;
+    /** Normalized answers that count as right (see normalizeAnalysis). */
+    accept: string[];
+    /** Modes a borrowed chord can come from. */
+    from: ScaleName[];
+}
+
+/**
+ * Full analysis of a chord in a major key: diatonic degree, secondary
+ * dominant (V/x, also towards borrowed chords: V/bIII), tritone substitute
+ * (susV/x) or modal interchange (IVm7, bVIMaj7, bVII7…, with the modes it
+ * can come from). Ambiguous dominants accept every valid reading.
+ */
+export function analyzeChordFull(key: Note, symbol: string): ChordAnalysis | null {
+    const chord = parseChordLoose(symbol);
+    if (!chord) return null;
+    const scale = majorScale(key);
+    const field = harmonicField(key, 'major');
+    const stepOf = (n: Note) => (LETTERS.indexOf(n.letter) - LETTERS.indexOf(key.letter) + 7) % 7;
+    const romanOf = (n: Note) => {
+        const step = stepOf(n);
+        const acc = n.accidental - scale[step].accidental;
+        return acc === 0 ? ROMANS[step] : acc === -1 ? `b${ROMANS[step]}` : acc === 1 ? `#${ROMANS[step]}` : null;
+    };
+    const diatonicDegree = (n: Note) => field.findIndex(c => noteEquals(c.root, n));
+    // dominants only borrow (or point to borrowed chords) from the common minor modes: bVII7, IV7, V/bIII, V/bVI…
+    const DOMINANT_BORROW: ScaleName[] = ['aeolian', 'dorian'];
+    const borrowedRoot = (n: Note) => DOMINANT_BORROW.some(m => harmonicField(key, m).some(c => noteEquals(c.root, n)));
+
+    const roman = romanOf(chord.root);
+    if (!roman) return null;
+    const step = stepOf(chord.root);
+    const q = qualityOf(chord.type);
+    const d = diatonicDegree(chord.root);
+
+    if (d >= 0 && sameChord(field[d].type, chord.type) && !(chord.type === '7' && d !== 4)) {
+        const accept = [ROMANS[d], ROMANS[d] + q];
+        if (q === 'ø' || q === '°') accept.push(`${ROMANS[d]}m`);
+        return { display: `${ROMANS[d]}${CHORD_SUFFIX[chord.type]}`, accept, from: [] };
+    }
+
+    const readings: string[] = [];
+    const accept: string[] = [];
+    if (chord.type === '7' || chord.type === '7sus4') {
+        const target = transpose(chord.root, '4')!;
+        const td = diatonicDegree(target);
+        if (td >= 0 && td !== 6) { readings.push(`V/${ROMANS[td]}`); accept.push(`V/${ROMANS[td]}`); }
+        else if (borrowedRoot(target) && romanOf(target)) { readings.push(`V/${romanOf(target)}`); accept.push(`V/${romanOf(target)}`); }
+        const half = transpose(chord.root, '7')!;
+        const hd = diatonicDegree(half);
+        if (hd >= 0 && hd !== 6) { readings.push(`susV/${ROMANS[hd]}`); accept.push(`susV/${ROMANS[hd]}`); }
+    }
+    const hasSecondary = readings.some(r => /^V\/[IV]+$/.test(r));
+    const modes = chord.type === '7' || chord.type === '7sus4' ? DOMINANT_BORROW : BORROW_FROM;
+    const from = hasSecondary ? [] : modes.filter(m => {
+        const c = harmonicField(key, m)[step];
+        return noteEquals(c.root, chord.root) && sameChord(c.type, chord.type);
+    });
+    if (from.length) {
+        readings.unshift(`${roman}${CHORD_SUFFIX[chord.type]}`);
+        accept.push(roman + q);
+    }
+    return readings.length ? { display: readings.join(' · '), accept, from } : null;
+}
+
+/** Short analysis of a chord in a major key ("III", "V/II", "susV/I", "IVm7"), or null. */
+export function analyzeChord(key: Note, symbol: string): string | null {
+    const a = analyzeChordFull(key, symbol);
+    return a ? a.display : null;
+}
+
+/**
+ * Canonical form of a typed analysis. Secondary dominants keep degrees only
+ * ("V7/IIm7" → "V/II"); a single degree keeps its quality mark ("IVm7" →
+ * "IVm", "bVIMaj7" → "bVI", "IIm7(b5)" → "IIø", "vii°" → "VII°", "iv" → "IVm").
+ */
 export function normalizeAnalysis(input: string): string {
-    return input.split('/').map(part => {
-        const m = /^\s*(sus)?\s*([b#]?)\s*([ivIV]+)/i.exec(part.replace(/sub/i, 'sus'));
-        return m ? `${m[1] ? 'sus' : ''}${m[2]}${m[3].toUpperCase()}` : part.trim().toUpperCase();
+    const parts = input.replace(/♭/g, 'b').replace(/♯/g, '#').split('/');
+    return parts.map(part => {
+        const m = /^\s*(sus)?\s*([b#]?)\s*([ivIV]+)(.*)$/i.exec(part.replace(/sub/i, 'sus'));
+        if (!m) return part.trim().toUpperCase();
+        const head = `${m[1] ? 'sus' : ''}${m[2]}${m[3].toUpperCase()}`;
+        if (parts.length > 1) return head;
+        const rest = m[4].trim();
+        const q = /ø|b5/.test(rest) ? 'ø' : /^(°|o|dim)/.test(rest) ? '°' : /^(m(?!aj)|-|min)/.test(rest) ? 'm'
+            : !rest && m[3] === m[3].toLowerCase() ? 'm' : '';
+        return head + q;
     }).join('/');
 }

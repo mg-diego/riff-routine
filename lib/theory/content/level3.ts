@@ -384,6 +384,66 @@ export const level3: Level = {
             ],
         },
 
+
+        // ── + ────────────────────────────────────────────────────────────────
+        {
+            id: '3-guide-tones',
+            title: 'Notas guía y conducción de voces',
+            summary: 'Las 3ª y 7ª que definen cada acorde, y cómo enlazarlas en un II – V – I.',
+            minutes: 10,
+            blocks: [
+                {
+                    type: 'text',
+                    text: 'De las cuatro notas de una tétrada, las que dicen **qué tipo de acorde es** son la **3ª** (mayor o menor) y la **7ª** (mayor o menor). La tónica la suele tocar el bajo y la 5ª apenas cambia el color. Por eso la 3ª y la 7ª se llaman **notas guía**.',
+                },
+                {
+                    type: 'text',
+                    text: 'En una cadencia **IIm7 – V7 – I**, las notas guía se mueven **lo mínimo**: la 7ª de cada acorde baja medio tono o un tono y se convierte en la 3ª del siguiente, y la 3ª se queda quieta y pasa a ser la 7ª.',
+                },
+                {
+                    type: 'staff',
+                    groups: [
+                        { pitches: ['F4', 'C5'], label: 'Dm7: b3 · b7' },
+                        { pitches: ['F4', 'B4'], label: 'G7: b7 · 3', bar: true },
+                        { pitches: ['E4', 'B4'], label: 'CMaj7: 3 · 7', bar: true },
+                    ],
+                    caption: 'Fa se queda (b3 de Dm7 → b7 de G7) y baja a Mi; Do baja a Si (b7 de Dm7 → 3 de G7) y se queda.',
+                    playable: true,
+                },
+                {
+                    type: 'callout',
+                    tone: 'rule',
+                    title: 'La regla',
+                    text: 'En un movimiento por quintas (II – V – I, V/x – x…), **la 7ª baja a la 3ª del siguiente acorde y la 3ª pasa a ser su 7ª**. Con solo dos notas por acorde ya se oye toda la progresión.',
+                },
+                { type: 'heading', text: 'Voicings "shell"' },
+                {
+                    type: 'text',
+                    text: 'En la guitarra, la forma más directa de tocar las notas guía son los voicings **shell**: tónica en la 6ª o 5ª cuerda más la 3ª y la 7ª. Son la base del acompañamiento de jazz y suenan bien con cualquier bajista.',
+                },
+                {
+                    type: 'chords',
+                    caption: 'II – V – I en Do con shells: alternando tónica en 5ª y 6ª cuerda, la mano casi no se mueve.',
+                    items: [
+                        { name: 'Dm7', root: 'D', chord: 'm7', frets: [null, 5, 3, 5, null, null] },
+                        { name: 'G7', root: 'G', chord: '7', frets: [3, null, 3, 4, null, null] },
+                        { name: 'CMaj7', root: 'C', chord: 'maj7', frets: [null, 3, 2, 4, null, null] },
+                    ],
+                },
+                {
+                    type: 'progression',
+                    playable: true,
+                    sections: [{ label: 'II – V – I en Do', bars: [{ c: 'Dm7', d: 'IIm7' }, { c: 'G7', d: 'V7' }, { c: 'CMaj7', d: 'I' }, { c: 'CMaj7', d: 'I' }] }],
+                },
+                {
+                    type: 'callout',
+                    tone: 'guitar',
+                    title: 'Al improvisar',
+                    text: 'Apoya las notas largas de tus frases en las notas guía: termina una frase de Dm7 en Do (b7) y empieza la de G7 en Si (3). Aunque toques pocas notas, el oyente oirá el cambio de acorde.',
+                },
+            ],
+        },
+
         // ── 6 ────────────────────────────────────────────────────────────────
         {
             id: '3-tensions',
@@ -465,6 +525,29 @@ export const level3: Level = {
                     tone: 'guitar',
                     title: 'Con la guitarra',
                     text: 'Parte de las posiciones de tétradas del nivel II y cambia una nota: sustituye la tónica repetida o la 5ª por la **9ª** (un tono por encima de la tónica) o por la **13ª** (un tono por encima de la 5ª). Así salen las posiciones de 9ª y 13ª sin aprender dibujos nuevos.',
+                },
+            ],
+        },
+
+        // ── + ────────────────────────────────────────────────────────────────
+        {
+            id: '3-ear',
+            title: 'Entrena el oído: intervalos y cadencias',
+            summary: 'Todos los intervalos de la octava y los tipos de cadencia.',
+            minutes: 8,
+            blocks: [
+                { type: 'earQuiz', mode: 'interval', title: '¿Qué intervalo suena?', options: ['3m', '3', '4', '4aum', '5', '6m', '6', '7m', '7'], rounds: 10 },
+                {
+                    type: 'earQuiz',
+                    mode: 'progression',
+                    title: '¿Qué cadencia suena? (la primera nota del acorde es la tónica)',
+                    rounds: 8,
+                    options: [
+                        { label: 'Dominante auténtica (V7 – I)', chords: ['C', 'G7', 'C'] },
+                        { label: 'Dominante rota (V7 – VIm)', chords: ['C', 'G7', 'Am'] },
+                        { label: 'Subdominante (IV – I)', chords: ['C', 'F', 'C'] },
+                        { label: 'Compuesta (IV – V7 – I)', chords: ['F', 'G7', 'C'] },
+                    ],
                 },
             ],
         },
