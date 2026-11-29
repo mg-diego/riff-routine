@@ -79,9 +79,10 @@ export function TempoGoalModal({ exercise, excludeExerciseIds = [], onClose, onC
         (async () => {
             const { data: { user } } = await supabase.auth.getUser();
             if (!user) return;
-            const { data: exs } = await supabase.from('exercises')
-                .select('id, title, technique, bpm_goal, bpm_suggested, has_bpm')
-                .eq('user_id', user.id).order('created_at', { ascending: false });
+            // The library: own exercises and saved catalog scores (with the user's goal).
+            const { data: exs } = await supabase.from('library_exercises')
+                .select('id, user_id, title, technique, bpm_goal, bpm_suggested, has_bpm, translations')
+                .order('added_at', { ascending: false });
             const list = formatExerciseList((exs ?? []) as Exercise[]).filter(e => e.has_bpm !== false);
             const ids = list.map(e => e.id);
             const best: Record<string, number> = {};

@@ -3,12 +3,14 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { Exercise } from '@/lib/types';
+import { Exercise, LibraryExercise } from '@/lib/types';
 import { SUBSCRIPTION_TIERS, SubscriptionTier, DIFFICULTY_COLORS } from '@/lib/constants';
 import { AREAS, FORMATS, TECHNIQUE_GROUPS, getClassification, type Area, type Format, type Technique, type TechniqueGroup } from '@/lib/taxonomy';
 import { useTaxonomy } from '@/hooks/useTaxonomy';
+import { useCoverBackfill } from '@/hooks/useCoverBackfill';
 import { FREE_TIER_LIMITS, fetchSubscriptionTier, isFreeTier } from '@/lib/subscription';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
+import { ownsStorageFile, removeFromLibrary, storagePathOf } from '@/lib/library';
 import { ExerciseCard } from '@/components/library/ExerciseCard';
 import { ExerciseRow } from '@/components/library/ExerciseRow';
 import { DeleteConfirmModal } from '@/components/ui/DeleteConfirmModal';
@@ -21,7 +23,7 @@ import styles from './page.module.css';
 import ui from '@/components/ui/ui.module.css';
 import { cx } from '@/lib/cx';
 
-interface ExerciseWithProgress extends Exercise {
+interface ExerciseWithProgress extends LibraryExercise {
   max_bpm_achieved?: number;
 }
 
@@ -101,6 +103,8 @@ export default function LibraryPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [showProModal, setShowProModal] = useState(false);
 
+  useCoverBackfill(files, setFiles);
+
   // Close filter panel on outside click
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
@@ -125,8 +129,9 @@ export default function LibraryPage() {
 
     setUserTier(await fetchSubscriptionTier(user.id));
 
+    // Own exercises + saved catalog scores, newest in the library first.
     const { data: exercisesData, error: exercisesError } = await supabase
-      .from('exercises').select('*').eq('user_id', user.id).order('created_at', { ascending: false });
+      .from('library_exercises').select('*').order('added_at', { ascending: false });
 
     if (exercisesError || !exercisesData) {
       setError(exercisesError?.message || t('errors.load'));
@@ -134,8 +139,7 @@ export default function LibraryPage() {
       return;
     }
 
-    // 1. Traducimos todos los ejercicios de una vez usando la utilidad de lista
-    const translatedExercises = formatExerciseList(exercisesData);
+    const translatedExercises = formatExerciseList(exercisesData as LibraryExercise[]);
 
     const exerciseIds = translatedExercises.map(ex => ex.id);
     if (exerciseIds.length > 0) {
@@ -150,7 +154,6 @@ export default function LibraryPage() {
             maxBpms[log.exercise_id] = log.bpm_used;
         });
 
-        // 2. Mapeamos sobre la lista ya traducida
         setFiles(translatedExercises.map(ex => ({
           ...ex,
           max_bpm_achieved: maxBpms[ex.id] || undefined
@@ -164,8 +167,17 @@ export default function LibraryPage() {
     setLoading(false);
   };
 
-  const handleDeleteRequest = (exercise: Exercise) => setExerciseToDelete(exercise);
-
+  // A saved catalog score only leaves the library (history kept, can be saved again): no confirmation.
+  const handleDeleteRequest = async (exercise: ExerciseWithProgress) => {
+    if (!exercise.is_catalog) { setExerciseToDelete(exercise); return; }
+    setError(null);
+    try {
+      await removeFromLibrary(exercise.id);
+      setFiles(prev => prev.filter(f => f.id !== exercise.id));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
 
   const confirmDelete = async () => {
     if (!exerciseToDelete) return;
@@ -174,24 +186,19 @@ export default function LibraryPage() {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) throw new Error(t('errors.auth'));
 
-      if (exerciseToDelete.file_url?.startsWith('http')) {
-        try {
-          const url = new URL(exerciseToDelete.file_url);
-          const parts = url.pathname.split('/');
-          const bi = parts.indexOf('guitar_tabs');
-          if (bi !== -1) await supabase.storage.from('guitar_tabs').remove([parts.slice(bi + 1).join('/')]);
-        } catch (e) { console.warn(e); }
+      // Duplicates of catalog scores share the catalog file: only remove files this user uploaded.
+      const path = storagePathOf(exerciseToDelete.file_url);
+      if (ownsStorageFile(path, user.id)) {
+        try { await supabase.storage.from('guitar_tabs').remove([path!]); } catch (e) { console.warn(e); }
       }
 
-      await supabase.from('practice_logs').delete().eq('exercise_id', exerciseToDelete.id);
+      await supabase.from('practice_logs').delete().eq('exercise_id', exerciseToDelete.id).eq('user_id', user.id);
       const { error: re } = await supabase.from('routine_exercises').delete().eq('exercise_id', exerciseToDelete.id);
       if (re && re.code !== '42P01') throw new Error(`Error en routine_exercises: ${re.message}`);
 
-      const { data: rawData, error: dbError } = await supabase.from('exercises')
-        .delete().eq('id', exerciseToDelete.id).eq('user_id', user.id).select();
+      const { data, error: dbError } = await supabase.from('exercises')
+        .delete().eq('id', exerciseToDelete.id).eq('user_id', user.id).select('id');
       if (dbError) throw new Error(dbError.message);
-
-      const data: Exercise[] = rawData ? formatExerciseList(rawData) : [];
       if (!data || data.length === 0) throw new Error(t('errors.rls'));
 
       await fetchExercises();
@@ -261,7 +268,7 @@ export default function LibraryPage() {
       case 'difficulty_asc': return (a.difficulty || 0) - (b.difficulty || 0);
       case 'current_bpm_desc': return (b.max_bpm_achieved || 0) - (a.max_bpm_achieved || 0);
       case 'goal_bpm_desc': return (b.bpm_goal || 0) - (a.bpm_goal || 0);
-      default: return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+      default: return new Date(b.added_at).getTime() - new Date(a.added_at).getTime();
     }
   });
 
@@ -269,7 +276,9 @@ export default function LibraryPage() {
   const currentFiles = sortedFiles.slice(0, chunks * chunkSize);
   const remaining = sortedFiles.length - currentFiles.length;
 
-  const canCreateExercise = !isFreeTier(userTier) || files.length < FREE_TIER_LIMITS.exercises;
+  // The free-tier limit counts the user's own exercises; saved catalog scores are free.
+  const ownFiles = files.filter(f => !f.is_catalog);
+  const canCreateExercise = !isFreeTier(userTier) || ownFiles.length < FREE_TIER_LIMITS.exercises;
 
   const handleCreateClick = () => {
     if (canCreateExercise) {
@@ -572,7 +581,7 @@ export default function LibraryPage() {
         <>
           <div data-onboarding="library-09" className={cx(styles.block2, viewMode === 'rows' && styles.rowsList)} style={{ display: viewMode === 'cards' ? 'grid' : 'flex', gridTemplateColumns: viewMode === 'cards' ? 'repeat(auto-fill, minmax(320px, 1fr))' : 'none', flexDirection: viewMode === 'rows' ? 'column' : 'row' }}>
             {currentFiles.map((file) => {
-              const isReadonly = isFreeTier(userTier) && files.findIndex(f => f.id === file.id) >= FREE_TIER_LIMITS.exercises;
+              const isReadonly = isFreeTier(userTier) && !file.is_catalog && ownFiles.findIndex(f => f.id === file.id) >= FREE_TIER_LIMITS.exercises;
               return viewMode === 'cards' ? (
                 <ExerciseCard key={file.id} file={file} currentBpm={file.max_bpm_achieved} onEdit={handleEditNavigation} onHistory={handleHistoryNavigation} onDelete={() => handleDeleteRequest(file)} readonly={isReadonly} />
               ) : (

@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useTranslations } from 'next-intl';
 import { formatKpiTime } from '@/lib/utils';
+import { Exercise } from '@/lib/types';
+import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { useOnboarding } from '@/hooks/useOnboarding'; // Asegúrate de ajustar la ruta si es necesario
 
 const Icons = {
@@ -107,6 +109,7 @@ function InviteCard({ invite, onAccept, onDecline }: {
 export default function HomePage() {
   const router = useRouter();
   const t = useTranslations('HomePage');
+  const { formatExerciseList } = useTranslatedExercise();
   const {
     eligible: onboardingEligible,
     start: startOnboarding,
@@ -219,11 +222,12 @@ export default function HomePage() {
       .not('bpm_used', 'is', null)
       .order('created_at', { ascending: false });
 
-    const { data: exercises } = await supabase
-      .from('exercises')
-      .select('id, title, bpm_goal')
-      .eq('user_id', user.id)
+    // Own exercises and saved catalog scores that have a goal (the view carries the user's goal).
+    const { data: libraryRows } = await supabase
+      .from('library_exercises')
+      .select('id, user_id, title, bpm_goal, translations')
       .not('bpm_goal', 'is', null);
+    const exercises = libraryRows ? formatExerciseList(libraryRows as Exercise[]) : null;
 
     if (logs && exercises) {
       const latestData: Record<string, { bpm: number; date: string }> = {};

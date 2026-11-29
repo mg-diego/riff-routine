@@ -57,7 +57,7 @@ export function RoutineCard({ routine, onDelete, readonly = false }: RoutineCard
     setLoadingExercises(true);
     const { data } = await supabase
       .from('routine_exercises')
-      .select('exercises(id, user_id, title)')
+      .select('exercises(id, user_id, title, translations)')
       .eq('routine_id', routine.id)
       .order('order_index', { ascending: true });
 

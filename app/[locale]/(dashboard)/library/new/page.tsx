@@ -27,6 +27,7 @@ export default function NewExercisePage() {
   const [difficulty, setDifficulty] = useState(0);
   const [notes, setNotes] = useState('');
   const [fileType, setFileType] = useState('gp5');
+  const [cover, setCover] = useState<string | null>(null);
 
   const handleFileDrop = (e: React.DragEvent<HTMLDivElement> | React.ChangeEvent<HTMLInputElement>) => {
     e.preventDefault();
@@ -78,7 +79,8 @@ export default function NewExercisePage() {
       bpmGoal,
       notes,
       file,
-      fileType // Ahora sí enviará 'pdf' si el usuario subió un PDF
+      fileType, // Ahora sí enviará 'pdf' si el usuario subió un PDF
+      cover,
     });
 
     if (newExerciseId) {
@@ -140,7 +142,7 @@ export default function NewExercisePage() {
         </div>
 
         <div className={styles.stack}>
-          <ExerciseForm {...{ name, setName, classification, setClassification, bpmSuggested, setBpmSuggested, bpmGoal, setBpmGoal, difficulty, setDifficulty, notes, setNotes, isSystem: false }} />
+          <ExerciseForm {...{ name, setName, classification, setClassification, bpmSuggested, setBpmSuggested, bpmGoal, setBpmGoal, difficulty, setDifficulty, notes, setNotes, cover, setCover }} />
         </div>
 
         {error && (

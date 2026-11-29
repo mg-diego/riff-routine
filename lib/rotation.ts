@@ -43,7 +43,7 @@ export async function fetchRotation(): Promise<RotationEntry[]> {
     if (!user) return [];
 
     const { data: items, error } = await supabase.from('rotation_items')
-        .select('id, exercise_id, added_at, exercises(id, title, technique, has_bpm)')
+        .select('id, exercise_id, added_at, exercises(id, user_id, title, technique, has_bpm, translations)')
         .eq('user_id', user.id);
     if (error) throw error;
     if (!items?.length) return [];

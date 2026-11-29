@@ -362,7 +362,7 @@
     "viewGrid": "Vista de cuadrícula",
     "emptyState": {
       "title": "Tu biblioteca está vacía",
-      "subtitle": "Sube tu primer ejercicio para empezar"
+      "subtitle": "Sube tu primer ejercicio o guarda uno del catálogo en Explorar"
     },
     "noMatchState": {
       "title": "No hay coincidencias",
@@ -564,7 +564,8 @@
       "invalidLineDuration": "Línea {line}: Duración inválida ({duration})",
       "deleteConfirm": "¿Seguro que quieres eliminar este registro?",
       "deleteFailed": "Error al eliminar:",
-      "saveFailed": "Error al guardar:"
+      "saveFailed": "Error al guardar:",
+      "loadFailed": "No se pudo cargar el ejercicio."
     },
     "chart": {
       "targetBpm": "BPM Objetivo",
@@ -652,21 +653,47 @@
     }
   },
   "ExplorePage": {
-    "title": "Explorar Catálogo",
-    "subtitle": "Practica ejercicios base del sistema diseñados para mejorar tu técnica",
-    "emptyState": "No hay ejercicios en el sistema",
-    "exercise": {
-      "start": "Inicio",
-      "goal": "Meta",
-      "playButton": "▶ Tocar",
-      "alreadyAdded": "Ya añadido",
-      "addToLibrary": "Añadir a Biblioteca"
+    "title": "Explorar",
+    "subtitle": "Herramientas y ejercicios listos para practicar. Lo que practiques o guardes aparece en tu biblioteca.",
+    "emptyState": "Todavía no hay contenido en el catálogo",
+    "tools": {
+      "heading": "Herramientas",
+      "hint": "Escalas, ritmo, oído y más: módulos interactivos que puedes añadir a tus rutinas."
     },
-    "blocks": {
-      "tools": "Lenguaje Musical",
-      "exercises": "Biblioteca de Ejercicios",
-      "general": "Técnica General"
+    "catalog": {
+      "heading": "Ejercicios",
+      "hint": "Guardarlos no consume tu límite de ejercicios. Si quieres cambiar uno, duplícalo desde tu biblioteca.",
+      "searchPlaceholder": "Buscar por nombre o técnica",
+      "areaFilter": "Filtrar por área",
+      "all": "Todos",
+      "noResults": "Ningún ejercicio coincide con la búsqueda."
+    },
+    "actions": {
+      "practice": "Practicar",
+      "save": "Guardar",
+      "saved": "Guardado",
+      "saveHint": "Añadir a tu biblioteca",
+      "unsaveHint": "Quitar de tu biblioteca (tu historial se conserva)"
+    },
+    "stats": {
+      "best": "Mejor: {bpm} BPM",
+      "sessions": "{count, plural, one {# sesión} other {# sesiones}}",
+      "suggested": "{bpm} BPM sugerido"
     }
+  },
+  "CatalogItemPanel": {
+    "suggested": "{bpm} BPM sugerido",
+    "goalLabel": "Tu objetivo de BPM",
+    "goalPlaceholder": "Ej. 120",
+    "goalHint": "Solo lo ves tú. El resto del ejercicio pertenece al catálogo y recibe sus mejoras.",
+    "save": "Guardar objetivo",
+    "saving": "Guardando...",
+    "duplicateTitle": "¿Quieres cambiar el ejercicio?",
+    "duplicateHint": "Crea una copia tuya que puedes editar libremente. Cuenta como un ejercicio propio y empieza sin historial.",
+    "duplicate": "Duplicar para editar",
+    "removeTitle": "Quitar de la biblioteca",
+    "removeHint": "Tu historial de práctica se conserva y vuelve si lo guardas otra vez desde Explorar.",
+    "remove": "Quitar"
   },
   "Navbar": {
     "links": {
@@ -727,7 +754,18 @@
     "area": "Área *",
     "format": "Formato *",
     "techniques": "Técnicas",
-    "optional": "opcional"
+    "optional": "opcional",
+    "cover": {
+      "label": "Portada del disco",
+      "hint": "Se buscará a partir del nombre del ejercicio",
+      "searching": "Buscando portada…",
+      "found": "{track} · {artist}",
+      "current": "Portada guardada",
+      "none": "Sin portada",
+      "notFound": "No se ha encontrado ninguna portada para este nombre",
+      "remove": "Quitar",
+      "search": "Buscar portada"
+    }
   },
   "ExerciseHistory": {
     "title": "Historial de Práctica",
@@ -757,7 +795,7 @@
   "ExerciseRow": {
     "level": "Nv. {level}",
     "noFile": "Sin partitura asociada",
-    "systemBadge": "Ejercicio del Sistema",
+    "systemBadge": "Catálogo",
     "bpmStatus": {
       "current": "Act.",
       "suggested": "Sug.",
@@ -768,7 +806,6 @@
     "freePractice": "P. Libre",
     "lockedTooltip": "Este ejercicio requiere suscripción PRO",
     "lockedDescription": "Solo tus 10 ejercicios más recientes están disponibles en el plan gratuito.",
-    "cannotEditSystem": "Los ejercicios del sistema no se pueden editar.",
     "lockedBadge": "BLOQUEADO"
   },
   "AlphaTabContainer": {
@@ -903,10 +940,6 @@
     "errors": {
       "invalidBpm": "BPM inválido",
       "saveError": "Error al guardar"
-    },
-    "previewMode": {
-      "message": "Estás en modo previsualización.",
-      "button": "Añadir a mi biblioteca"
     },
     "metronome": {
       "settings": "Ajustes del metrónomo",
@@ -1799,44 +1832,6 @@
       }
     }
   },
-  "SystemExercises": {
-    "sys_composition_title": "Composición",
-    "sys_composition_technique": "Composición",
-    "sys_composition_notes": "Espacio dedicado a la creación de ideas originales. Utiliza este tiempo para desarrollar motivos melódicos, progresiones de acordes o riffs desde cero.",
-    "sys_improvisation_title": "Improvisación",
-    "sys_improvisation_technique": "Improvisación",
-    "sys_improvisation_notes": "Improvisación libre. Pon a prueba tus licks, fraseo y musicalidad sin depender de una partitura.",
-    "sys_scales_title": "Escalas",
-    "sys_scales_technique": "Escalas",
-    "sys_scales_notes": "Practica las escalas de arriba a abajo usando el metrónomo. Concéntrate en la precisión de ambas manos.",
-    "sys_chords_title": "Acordes",
-    "sys_chords_technique": "Acordes",
-    "sys_chords_notes": "Domina el mástil practicando acordes e inversiones en cualquier posición.",
-    "sys_rhythm_title": "Rítmica",
-    "sys_rhythm_technique": "Rítmica",
-    "sys_rhythm_notes": "Entrena tu reloj interno con la Pirámide de Subdivisión.",
-    "sys_ear_training_title": "Entramiento Auditivo",
-    "sys_ear_training_technique": "Entramiento Auditivo",
-    "sys_ear_training_notes": "Entrena tu oído para reconocer la cualidad y estructura de los acordes.",
-    "sys_harmonization_title": "Armonización",
-    "sys_harmonization_technique": "Armonización",
-    "sys_harmonization_notes": "Explora matrices de acordes diatónicos a través de múltiples modos. Encuentra acordes pivote al instante para modular o componer pistas desde una perspectiva global.",
-    "sys_speed_title": "Velocidad",
-    "sys_speed_technique": "Velocidad",
-    "sys_speed_notes": "Traduce el tempo del metrónomo entre subdivisiones y repite licks de 16 notas para subir tu velocidad limpia.",
-    "sys_3_notes_beat_title": "3 Notas por Beat",
-    "sys_3_notes_beat_notes": "Ejercicio rítmico basado en tresillos. Ideal para desarrollar el sentido del tiempo en compases compuestos o licks de blues y rock.",
-    "sys_4_notes_beat_title": "4 Notas por Beat",
-    "sys_4_notes_beat_notes": "Práctica de semicorcheas para mejorar la velocidad y la subdivisión binaria. Fundamental para pasajes rápidos y shred.",
-    "sys_3_strings_sweep_title": "Sweep Picking de 3 Cuerdas",
-    "sys_3_strings_sweep_notes": "Enfócate en el movimiento fluido de la púa como si fuera un solo trazo. Mantén la sincronización perfecta con la mano del mástil para evitar que las notas se mezclen.",
-    "sys_5_strings_sweep_title": "Sweep Picking de 5 Cuerdas",
-    "sys_5_strings_sweep_notes": "Controla el balanceo de la mano derecha a través de las 5 cuerdas. Es vital el uso del 'palm muting' sutil y el 'fret-hand muting' para mantener la claridad de cada arpegio.",
-    "sys_tapping_ex01_title": "Tapping Básico: Tríadas y Arpegios",
-    "sys_tapping_ex01_notes": "Enfócate en la fuerza del impacto del dedo de la mano derecha. La nota debe sonar con la misma intensidad que si fuera pulsada por la mano izquierda.",
-    "sys_tapping_ex02_title": "Tapping Multicuerda: Fluidal Lineal",
-    "sys_tapping_ex02_notes": "Ejercicio avanzado que recorre todas las cuerdas. Mantén la mano derecha relajada y asegúrate de mutear las cuerdas adyacentes para evitar ruidos indeseados."
-  },
   "CompositionPanel": {
     "title": "Centro de Composición",
     "keySelector": "Tonalidad Base",
@@ -2371,42 +2366,38 @@
     "buttonTitle": "Entrada de audio: guitarra por línea o micrófono",
     "needsCalibration": "Calibrar",
     "title": "Entrada de audio",
-    "intro": "Conecta la guitarra a tu interfaz de audio (o usa el micrófono) y la app evaluará tu ritmo cada vez que toques con el metrónomo.",
+    "intro": "Conecta la guitarra (interfaz de audio o micrófono) y la app evaluará cómo tocas.",
     "connect": "Activar entrada",
     "connecting": "Conectando…",
     "disconnect": "Desconectar",
     "device": "Dispositivo",
     "unnamedDevice": "Entrada de audio",
-    "channel": "Canal",
     "channelAuto": "Auto",
-    "level": "Nivel",
-    "levelHint": "El punto se enciende con cada nota detectada. Si no se enciende, sube la ganancia de la interfaz o la sensibilidad; si se enciende sin tocar, bájala.",
+    "levelHint": "El punto debe encenderse con cada nota, y no sin tocar.",
     "sensitivity": "Sensibilidad",
     "sens": {
       "low": "Baja",
       "medium": "Media",
       "high": "Alta"
     },
-    "calibration": "Calibración de latencia",
-    "calibrated": "{ms} ms de latencia (±{spread} ms)",
-    "notCalibrated": "Sin calibrar. Hace falta una vez por dispositivo.",
-    "calibrationHint": "Sonarán 4 clics de entrada y {clicks} más: toca una nota apagada justo en cada uno.",
+    "calibrated": "Hecha · {ms} ms de latencia",
+    "calibrationHint": "Toca una nota apagada en cada clic (~{secs} s).",
     "calibrate": "Calibrar",
     "recalibrate": "Repetir calibración",
     "calibrationCountIn": "Prepárate…",
     "calibrating": "Toca una nota apagada en cada clic",
     "cancel": "Cancelar",
-    "calFailedFew": "Solo se detectó nota en {hits} de {total} clics. Sube la ganancia de la interfaz o la sensibilidad y repite.",
-    "calFailedIrregular": "Solo {hits} de {total} notas cayeron a un ritmo constante respecto al clic. Repite tocando una nota corta y seca en cada clic.",
+    "calFailedFew": "Solo se oyó nota en {hits} de {total} clics. Sube la ganancia o la sensibilidad y repite.",
+    "calFailedIrregular": "Solo {hits} de {total} notas cayeron a ritmo con el clic. Repite con notas cortas y secas.",
     "strictness": "Exigencia",
     "strict": {
       "relaxed": "Relajada",
       "standard": "Estándar",
       "strict": "Estricta"
     },
-    "strictHint": "Margen: ±{fast} ms en semicorcheas y ±{slow} ms en negras a 120 BPM. Crece con el hueco entre notas (hasta ±{max} ms en notas largas) y se estrecha en pasajes rápidos. Pasada limpia desde el {pct} %.",
-    "gridHint": "Se evalúa contra la subdivisión del metrónomo: elige la figura más rápida del ejercicio. Los silencios no cuentan como fallo.",
-    "micHint": "Con micrófono usa auriculares: si no, oirá el metrónomo.",
+    "strictHint": "±{fast} ms en notas rápidas, ±{slow} ms en lentas. Pasada limpia desde el {pct} %.",
+    "gridHint": "Contra la subdivisión del metrónomo (elige la figura más rápida). Los silencios no cuentan como fallo.",
+    "micHint": "Con micrófono, usa auriculares.",
     "errors": {
       "denied": "Permiso de audio denegado. Actívalo desde el candado de la barra de direcciones.",
       "notFound": "No se encontró ningún dispositivo de entrada.",
@@ -2507,23 +2498,33 @@
       "tipLateFar": "Muy tarde · {ms}",
       "spreadSteady": "muy constante (±{ms} ms)",
       "spreadFair": "bastante constante (±{ms} ms)",
-      "spreadUneven": "irregular (±{ms} ms)"
+      "spreadUneven": "irregular (±{ms} ms)",
+      "syncManual": "Manual"
     },
-    "calFailedHearsClick": "La entrada está recibiendo el sonido del metrónomo (micrófono sin auriculares o loopback/monitor de la interfaz enviando la salida a la entrada). Usa auriculares o desactiva el loopback.",
-    "calExtraHint": "Además hubo {extra} detecciones de más: si se encienden sin tocar o varias por nota, baja la sensibilidad.",
+    "calFailedHearsClick": "La entrada oye el metrónomo. Usa auriculares o desactiva el loopback de la interfaz.",
+    "calExtraHint": "Si el punto se enciende sin tocar, baja la sensibilidad.",
     "channelN": "Entrada {n}",
-    "channelAutoHint": "Auto usa la entrada que suene más fuerte. Si tu pedalera manda una señal limpia por otra salida, elige esa entrada: se detecta mucho mejor que la distorsionada.",
-    "channelHint": "Solo se escucha esta entrada. La barra de cada botón muestra lo que llega por ella.",
-    "monoHint": "Este dispositivo llega con un solo canal. Si tu interfaz tiene más entradas, pueden aparecer como otro dispositivo (p. ej. «Entrada 3/4»).",
-    "patternHint": "Se evalúa el patrón de la tab de velocidad: tantas notas por pulso como hayas elegido en «Toco en…», sin silencios. Las que te saltes cuentan como falladas.",
-    "scoreHint": "Se evalúa contra las notas de la partitura (la primera pista de guitarra visible) cada vez que la reproduces y la paras. Los ligados, slides, notas de adorno y notas fantasma no cuentan como falladas si no se oyen. En las notas sueltas también se comprueba que suene la nota correcta (no en acordes); con una señal limpia (DI) se distingue mejor.",
+    "channelAutoHint": "Auto usa la entrada que suene más fuerte. Si tienes una señal limpia (DI), elígela.",
+    "channelHint": "Solo se escucha esta entrada.",
+    "patternHint": "Contra el patrón de «Toco en…»: las notas que te saltes cuentan como falladas.",
+    "scoreHint": "Contra la primera pista de guitarra, cada vez que reproduces y paras. Ligados y adornos no cuentan si no se oyen; en notas sueltas también se comprueba la nota.",
     "scoreOffset": "Sincronía con Guitar Pro",
     "scoreOffsetValue": "{ms} ms",
     "scoreOffsetLess": "Restar 5 ms",
     "scoreOffsetMore": "Sumar 5 ms",
     "scoreOffsetReset": "Volver a 0",
-    "scoreOffsetHint": "La partitura suena por otra salida de audio. Si con las partituras siempre sales retrasado (y con el metrónomo no), súbelo; si sales adelantado, bájalo.",
-    "scoreOffsetAuto": "Auto",
-    "scoreOffsetAutoBest": "Automática: en cada pasada se aplica la sincronía (hasta ±{ms} ms) que deja más notas a tiempo, así no influye el retardo del audio de la partitura. Si siempre vas un poco tarde o adelantado, también lo compensa: lo que mide es lo regular que tocas. Desactívala para fijarla a mano."
+    "scoreOffsetHint": "Si con partitura siempre sales tarde, súbela; si sales pronto, bájala.",
+    "scoreOffsetAuto": "Automática",
+    "scoreOffsetAutoBest": "Se ajusta sola en cada pasada para compensar el retardo del audio de la partitura.",
+    "stepInput": "Entrada",
+    "stepLevel": "Nivel",
+    "stepCalibrate": "Calibrar",
+    "statusLevel": "Toca una nota para comprobar que se oye.",
+    "statusCalibrate": "Falta calibrar (una vez por dispositivo).",
+    "statusReadyGrid": "Listo. Toca con el metrónomo; al pararlo verás tu resultado.",
+    "statusReadyScore": "Listo. Reproduce la partitura y toca; al parar verás tu resultado.",
+    "moreOptions": "Más opciones",
+    "howItWorks": "Cómo se evalúa",
+    "scoreOffsetManual": "Manual"
   }
 }

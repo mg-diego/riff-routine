@@ -362,7 +362,7 @@
     "viewGrid": "Grid view",
     "emptyState": {
       "title": "Your library is empty",
-      "subtitle": "Upload your first exercise to get started"
+      "subtitle": "Upload your first exercise or save one from the catalog in Explore"
     },
     "noMatchState": {
       "title": "No matches found",
@@ -564,7 +564,8 @@
       "invalidLineDuration": "Line {line}: Invalid duration ({duration})",
       "deleteConfirm": "Are you sure you want to delete this log?",
       "deleteFailed": "Error deleting:",
-      "saveFailed": "Error saving:"
+      "saveFailed": "Error saving:",
+      "loadFailed": "Could not load the exercise."
     },
     "chart": {
       "targetBpm": "Target BPM",
@@ -652,21 +653,47 @@
     }
   },
   "ExplorePage": {
-    "title": "Explore Catalog",
-    "subtitle": "Practice base system exercises designed to improve your technique",
-    "emptyState": "No exercises in the system",
-    "exercise": {
-      "start": "Start",
-      "goal": "Goal",
-      "playButton": "▶ Play",
-      "alreadyAdded": "Already added",
-      "addToLibrary": "Add to Library"
+    "title": "Explore",
+    "subtitle": "Tools and exercises ready to practise. Whatever you practise or save shows up in your library.",
+    "emptyState": "There is nothing in the catalog yet",
+    "tools": {
+      "heading": "Tools",
+      "hint": "Scales, rhythm, ear training and more: interactive modules you can add to your routines."
     },
-    "blocks": {
-      "tools": "Musical Language",
-      "exercises": "Exercise Library",
-      "general": "General Technique"
+    "catalog": {
+      "heading": "Exercises",
+      "hint": "Saving them does not use up your exercise limit. To change one, duplicate it from your library.",
+      "searchPlaceholder": "Search by name or technique",
+      "areaFilter": "Filter by area",
+      "all": "All",
+      "noResults": "No exercise matches your search."
+    },
+    "actions": {
+      "practice": "Practise",
+      "save": "Save",
+      "saved": "Saved",
+      "saveHint": "Add to your library",
+      "unsaveHint": "Remove from your library (your history is kept)"
+    },
+    "stats": {
+      "best": "Best: {bpm} BPM",
+      "sessions": "{count, plural, one {# session} other {# sessions}}",
+      "suggested": "{bpm} BPM suggested"
     }
+  },
+  "CatalogItemPanel": {
+    "suggested": "{bpm} BPM suggested",
+    "goalLabel": "Your BPM goal",
+    "goalPlaceholder": "e.g. 120",
+    "goalHint": "Only you see it. The rest of the exercise belongs to the catalog and gets its improvements.",
+    "save": "Save goal",
+    "saving": "Saving...",
+    "duplicateTitle": "Want to change the exercise?",
+    "duplicateHint": "Creates your own copy that you can edit freely. It counts as one of your exercises and starts with no history.",
+    "duplicate": "Duplicate to edit",
+    "removeTitle": "Remove from library",
+    "removeHint": "Your practice history is kept and comes back if you save it again from Explore.",
+    "remove": "Remove"
   },
   "Navbar": {
     "links": {
@@ -727,7 +754,18 @@
     "area": "Area *",
     "format": "Format *",
     "techniques": "Techniques",
-    "optional": "optional"
+    "optional": "optional",
+    "cover": {
+      "label": "Album cover",
+      "hint": "It will be looked up from the exercise name",
+      "searching": "Looking for a cover…",
+      "found": "{track} · {artist}",
+      "current": "Cover saved",
+      "none": "No cover",
+      "notFound": "No cover found for this name",
+      "remove": "Remove",
+      "search": "Find cover"
+    }
   },
   "ExerciseHistory": {
     "title": "Practice History",
@@ -757,7 +795,7 @@
   "ExerciseRow": {
     "level": "Lv. {level}",
     "noFile": "No associated sheet music",
-    "systemBadge": "System Exercise",
+    "systemBadge": "Catalog",
     "bpmStatus": {
       "current": "Cur.",
       "suggested": "Sug.",
@@ -768,7 +806,6 @@
     "freePractice": "Free P.",
     "lockedTooltip": "This exercise requires a PRO subscription",
     "lockedDescription": "Only your 10 most recent exercises are available on the free plan.",
-    "cannotEditSystem": "System Exercises cannot be edited.",
     "lockedBadge": "LOCKED"
   },
   "AlphaTabContainer": {
@@ -903,10 +940,6 @@
     "errors": {
       "invalidBpm": "Invalid BPM",
       "saveError": "Error saving"
-    },
-    "previewMode": {
-      "message": "You are in preview mode.",
-      "button": "Add to my library"
     },
     "metronome": {
       "settings": "Metronome settings",
@@ -1799,44 +1832,6 @@
       }
     }
   },
-  "SystemExercises": {
-    "sys_composition_title": "Composition",
-    "sys_composition_technique": "Composition",
-    "sys_composition_notes": "Dedicated space for creating original ideas. Use this time to develop melodic motifs, chord progressions, or riffs from scratch.",
-    "sys_improvisation_title": "Improvisation",
-    "sys_improvisation_technique": "Improvisation",
-    "sys_improvisation_notes": "Free improvisation. Test your licks, phrasing, and musicality without relying on a score.",
-    "sys_scales_title": "Scales",
-    "sys_scales_technique": "Scales",
-    "sys_scales_notes": "Practice scales up and down using the metronome. Focus on the precision of both hands.",
-    "sys_chords_title": "Chords",
-    "sys_chords_technique": "Chords",
-    "sys_chords_notes": "Master the fretboard by practicing chords and inversions in any position.",
-    "sys_rhythm_title": "Rhythm",
-    "sys_rhythm_technique": "Rhythm",
-    "sys_rhythm_notes": "Master your internal clock with the Subdivision Pyramid.",
-    "sys_ear_training_title": "Ear Training",
-    "sys_ear_training_technique": "Ear Training",
-    "sys_ear_training_notes": "Train your ears to recognize chord qualities and structures.",
-    "sys_harmonization_title": "Harmonization",
-    "sys_harmonization_technique": "Harmonization",
-    "sys_harmonization_notes": "Explore diatonic chord matrices across multiple modes. Find pivot chords instantly to modulate or compose backing tracks from a bird's-eye view.",
-    "sys_speed_title": "Speed",
-    "sys_speed_technique": "Speed",
-    "sys_speed_notes": "Translate your metronome tempo across subdivisions and loop 16-note licks to push your clean top speed.",
-    "sys_3_notes_beat_title": "3 Notes per Beat",
-    "sys_3_notes_beat_notes": "Rhythmic exercise based on triplets. Perfect for developing timing in compound meters or blues and rock licks.",
-    "sys_4_notes_beat_title": "4 Notes per Beat",
-    "sys_4_notes_beat_notes": "Sixteenth note practice to improve speed and binary subdivision. Essential for fast passages and shredding.",
-    "sys_3_strings_sweep_title": "3-String Sweep Picking",
-    "sys_3_strings_sweep_notes": "Focus on a fluid, single-stroke picking motion. Ensure perfect synchronization with your fretting hand to prevent notes from bleeding into each other.",
-    "sys_5_strings_sweep_title": "5-String Sweep Picking",
-    "sys_5_strings_sweep_notes": "Control the pick hand's follow-through across all 5 strings. Subtle palm muting and fret-hand muting are vital to maintain clarity in each arpeggio shape.",
-    "sys_tapping_ex01_title": "Basic Tapping: Triads and Arpeggios",
-    "sys_tapping_ex01_notes": "Focus on the impact strength of your tapping finger. The note should sound with the same intensity as a hammer-on from the fretting hand.",
-    "sys_tapping_ex02_title": "Multi-String Tapping: Linear Flow",
-    "sys_tapping_ex02_notes": "Advanced exercise traversing all strings. Keep your tapping hand relaxed and ensure adjacent strings are muted to avoid unwanted noise."
-  },
   "CompositionPanel": {
     "title": "Composition Center",
     "keySelector": "Base Key",
@@ -2371,42 +2366,38 @@
     "buttonTitle": "Audio input: guitar via line in or microphone",
     "needsCalibration": "Calibrate",
     "title": "Audio input",
-    "intro": "Plug your guitar into your audio interface (or use the microphone) and the app will score your timing every time you play with the metronome.",
+    "intro": "Connect your guitar (audio interface or mic) and the app will score how you play.",
     "connect": "Turn on input",
     "connecting": "Connecting…",
     "disconnect": "Disconnect",
     "device": "Device",
     "unnamedDevice": "Audio input",
-    "channel": "Channel",
     "channelAuto": "Auto",
-    "level": "Level",
-    "levelHint": "The dot lights up on every detected note. If it doesn’t, raise the interface gain or the sensitivity; if it lights up while you’re silent, lower it.",
+    "levelHint": "The dot should light on every note, and not when you’re not playing.",
     "sensitivity": "Sensitivity",
     "sens": {
       "low": "Low",
       "medium": "Medium",
       "high": "High"
     },
-    "calibration": "Latency calibration",
-    "calibrated": "{ms} ms latency (±{spread} ms)",
-    "notCalibrated": "Not calibrated. Needed once per device.",
-    "calibrationHint": "You’ll hear 4 count-in clicks and {clicks} more: play one muted note right on each.",
+    "calibrated": "Done · {ms} ms latency",
+    "calibrationHint": "Play a muted note on each click (~{secs} s).",
     "calibrate": "Calibrate",
     "recalibrate": "Calibrate again",
     "calibrationCountIn": "Get ready…",
     "calibrating": "Play a muted note on every click",
     "cancel": "Cancel",
-    "calFailedFew": "A note was detected on only {hits} of {total} clicks. Raise the interface gain or the sensitivity and try again.",
-    "calFailedIrregular": "Only {hits} of {total} notes landed at a steady distance from the click. Try again with one short, dry note on each click.",
+    "calFailedFew": "A note was heard on only {hits} of {total} clicks. Raise the gain or sensitivity and retry.",
+    "calFailedIrregular": "Only {hits} of {total} notes were in time with the click. Retry with short, dry notes.",
     "strictness": "Strictness",
     "strict": {
       "relaxed": "Relaxed",
       "standard": "Standard",
       "strict": "Strict"
     },
-    "strictHint": "Margin: ±{fast} ms on 16ths and ±{slow} ms on quarters at 120 BPM. It grows with the gap between notes (up to ±{max} ms on long notes) and narrows on fast runs. A run is clean from {pct}%.",
-    "gridHint": "Timing is checked against the metronome subdivision: pick the fastest note value in the exercise. Rests don’t count as misses.",
-    "micHint": "With a microphone, wear headphones or it will hear the metronome.",
+    "strictHint": "±{fast} ms on fast notes, ±{slow} ms on slow ones. Clean run from {pct}%.",
+    "gridHint": "Against the metronome subdivision (pick the fastest note value). Rests don’t count as misses.",
+    "micHint": "With a mic, use headphones.",
     "errors": {
       "denied": "Audio permission denied. Allow it from the padlock in the address bar.",
       "notFound": "No input device was found.",
@@ -2507,23 +2498,33 @@
       "tipLateFar": "Very late · {ms}",
       "spreadSteady": "very steady (±{ms} ms)",
       "spreadFair": "fairly steady (±{ms} ms)",
-      "spreadUneven": "uneven (±{ms} ms)"
+      "spreadUneven": "uneven (±{ms} ms)",
+      "syncManual": "Manual"
     },
-    "calFailedHearsClick": "The input is picking up the metronome (a microphone without headphones, or the interface’s loopback/monitor sending the output back in). Use headphones or turn loopback off.",
-    "calExtraHint": "There were also {extra} extra detections: if the dot lights up while silent or several times per note, lower the sensitivity.",
+    "calFailedHearsClick": "The input hears the metronome. Use headphones or turn off the interface loopback.",
+    "calExtraHint": "If the dot lights without playing, lower the sensitivity.",
     "channelN": "Input {n}",
-    "channelAutoHint": "Auto uses whichever input is loudest. If your pedalboard sends a clean signal from another output, pick that input: it’s detected far better than the distorted one.",
-    "channelHint": "Only this input is listened to. Each button’s bar shows what’s coming in on it.",
-    "monoHint": "This device arrives as a single channel. If your interface has more inputs, they may show up as another device (e.g. “Input 3/4”).",
-    "patternHint": "The speed tab pattern is scored: as many notes per beat as you picked in “Playing in…”, no rests. Notes you skip count as missed.",
-    "scoreHint": "Each time you play and stop the score, it is scored against its notes (the first guitar track on screen). Hammer-ons, slides, grace and ghost notes don’t count as missed if they aren’t heard. Single notes are also checked for the right pitch (not chords); a clean signal (DI) makes that more reliable.",
+    "channelAutoHint": "Auto uses the loudest input. If you have a clean (DI) signal, pick it.",
+    "channelHint": "Only this input is heard.",
+    "patternHint": "Against the “I play…” pattern: notes you skip count as missed.",
+    "scoreHint": "Against the first guitar track, each time you play and stop. Hammer-ons and grace notes don’t count if unheard; single notes are also checked for pitch.",
     "scoreOffset": "Guitar Pro sync",
     "scoreOffsetValue": "{ms} ms",
     "scoreOffsetLess": "Subtract 5 ms",
     "scoreOffsetMore": "Add 5 ms",
     "scoreOffsetReset": "Back to 0",
-    "scoreOffsetHint": "The score plays through a different audio path. If scores always show you late (and the metronome doesn’t), raise it; if early, lower it.",
-    "scoreOffsetAuto": "Auto",
-    "scoreOffsetAutoBest": "Automatic: each pass gets the sync (up to ±{ms} ms) that puts the most notes on time, so the score’s audio delay doesn’t matter. If you always lean a little late or early it absorbs that too: what it measures is how even you play. Turn it off to set it by hand."
+    "scoreOffsetHint": "If you always come out late on scores, raise it; if early, lower it.",
+    "scoreOffsetAuto": "Automatic",
+    "scoreOffsetAutoBest": "Adjusts itself on every pass to make up for the score’s audio delay.",
+    "stepInput": "Input",
+    "stepLevel": "Level",
+    "stepCalibrate": "Calibrate",
+    "statusLevel": "Play a note to check it’s heard.",
+    "statusCalibrate": "Calibration needed (once per device).",
+    "statusReadyGrid": "Ready. Play along with the metronome; stop it to see your result.",
+    "statusReadyScore": "Ready. Play the score and play along; stop to see your result.",
+    "moreOptions": "More options",
+    "howItWorks": "How it’s scored",
+    "scoreOffsetManual": "Manual"
   }
 }

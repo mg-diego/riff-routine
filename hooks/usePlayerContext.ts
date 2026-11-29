@@ -1,15 +1,20 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Exercise } from '@/lib/types';
-import { PracticeMode, SYSTEM_EXERCISE_TITLES, isSpecialMode } from '@/lib/practiceModes';
+import { PracticeMode, isSpecialMode } from '@/lib/practiceModes';
+import { fetchExerciseForUser } from '@/lib/library';
 
 export interface RoutineListItem {
     id: string;
     routine_id: string;
+    exercise_id: string;
     target_bpm: number | null;
     target_duration_seconds: number | null;
     exercises: Exercise;
 }
+
+const ROUTINE_EXERCISE_COLUMNS =
+    'id, user_id, title, technique, file_url, file_type, created_at, bpm_goal, difficulty, notes, bpm_suggested, has_bpm, is_system, slug, kind, translations';
 
 export function usePlayerContext() {
     const [isReady, setIsReady] = useState(false);
@@ -24,7 +29,6 @@ export function usePlayerContext() {
         const loadData = async () => {
             const params = new URLSearchParams(window.location.search);
             const routineId = params.get('routine');
-            const fileUrl = params.get('file');
             const idParam = params.get('id');
             const modeParam = params.get('mode');
 
@@ -32,7 +36,7 @@ export function usePlayerContext() {
                 setMode('routine');
                 const { data } = await supabase
                     .from('routine_exercises')
-                    .select('*, exercises(id, title, technique, file_url, created_at, bpm_goal, difficulty, notes, bpm_suggested, has_bpm, user_id)')
+                    .select(`*, exercises(${ROUTINE_EXERCISE_COLUMNS})`)
                     .eq('routine_id', routineId)
                     .order('order_index', { ascending: true });
 
@@ -42,54 +46,27 @@ export function usePlayerContext() {
                     setFileName(data[0].exercises.title);
                     setInitialUrlToLoad(data[0].exercises.file_url || null);
                 }
-            } else if (fileUrl) {
-                const decodedUrl = decodeURIComponent(fileUrl);
-                setFileName(decodedUrl.split('/').pop()?.split('?')[0] || '');
-
-                const { data: { user } } = await supabase.auth.getUser();
-
-                const { data: exercises } = await supabase
-                    .from('exercises')
-                    .select('*')
-                    .eq('file_url', decodedUrl);
-
-                let exercise = null;
-                if (exercises && exercises.length > 0) {
-                    exercise = exercises.find(e => e.user_id === user?.id)
-                        ?? exercises.find(e => e.is_system === true)
-                        ?? exercises[0];
-                }
-
-                if (exercise) {
-                    const isSystemPure = exercise.is_system === true && !exercise.forked_from;
-                    setMode(isSystemPure ? 'free' : 'library');
-                    setActiveExercise(exercise);
-                } else {
-                    setMode('free');
-                }
-                setInitialUrlToLoad(decodedUrl);
             } else if (idParam) {
-                // Opened by id: exercises without a file (metronome-only) and freshly forked copies
-                const { data } = await supabase.from('exercises').select('*').eq('id', idParam).single();
-
-                if (data) {
+                // Own exercises and catalog scores alike: practice is always logged.
+                const exercise = await fetchExerciseForUser(idParam);
+                if (exercise) {
                     setMode('library');
-                    setActiveExercise(data);
-                    setFileName(data.title);
-                } else {
-                    setMode('free');
+                    setActiveExercise(exercise);
+                    setFileName(exercise.title);
+                    setInitialUrlToLoad(exercise.file_url || null);
                 }
-                setInitialUrlToLoad(data?.file_url || null);
             } else if (modeParam) {
                 setMode(modeParam as PracticeMode);
-
-                setActiveExercise({
-                    title: isSpecialMode(modeParam) ? SYSTEM_EXERCISE_TITLES[modeParam] : modeParam,
-                    user_id: null,
-                    has_bpm: false,
-                } as unknown as Exercise);
-            } else {
-                setMode('free');
+                if (isSpecialMode(modeParam)) {
+                    // The tool's catalog row: gives the title and the id practice is logged against.
+                    const { data: tool } = await supabase.from('exercises').select('*')
+                        .eq('slug', modeParam).eq('kind', 'tool').maybeSingle();
+                    setActiveExercise({
+                        ...(tool ?? { title: modeParam, slug: modeParam, kind: 'tool', user_id: null }),
+                        // Tools have their own tempo controls; the logged-BPM inputs stay hidden.
+                        has_bpm: false,
+                    } as Exercise);
+                }
             }
 
             setIsReady(true);

@@ -8,8 +8,10 @@ import { EditButton } from '@/components/ui/EditButton';
 import { HistoryButton } from '@/components/ui/HistoryButton';
 import { useTranslations } from 'next-intl';
 import { useTaxonomy } from '@/hooks/useTaxonomy';
+import { isCatalog, practiceHref } from '@/lib/library';
 import styles from './ExerciseCard.module.css';
 import { cx } from '@/lib/cx';
+import { ExerciseThumb } from './ExerciseThumb';
 
 interface ExerciseCardProps {
   file: Exercise;
@@ -28,7 +30,7 @@ export function ExerciseCard({ file, currentBpm, onEdit, onHistory, onDelete, re
   const d = describe(file);
   const cats = [d.areaLabel, ...(d.format !== 'exercise' ? [d.formatLabel] : []), ...d.techniqueLabels];
   const diff = file.difficulty || 1;
-  const isFromSystem = !!file.forked_from;
+  const isFromSystem = isCatalog(file);
 
   const activeBpm = currentBpm || file.bpm_suggested;
   const isCurrent = !!currentBpm;
@@ -42,27 +44,30 @@ export function ExerciseCard({ file, currentBpm, onEdit, onHistory, onDelete, re
   return (
     <div className={cx(styles.card, missingFile && styles.missing, readonly && styles.readonly)}>
 
-      {/* Title, then level · techniques on one grey line */}
-      <div>
-        <h3 className={styles.title} title={file.title}>
-          {missingFile && (
-            <span title={t('noFile')} className={styles.missingIcon}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                <path d="M14 2v6h6" />
-                <line x1="9" y1="15" x2="15" y2="15" />
-              </svg>
-            </span>
-          )}
-          <span className={styles.titleText}>{file.title}</span>
-        </h3>
-        <div className={styles.meta}>
-          <span className={styles.level} style={{ color: DIFFICULTY_COLORS[diff] }}>{t('level', { level: diff })}</span>
-          {cats.slice(0, 3).map(cat => (
-            <span key={cat} className={styles.tag}>{cat}</span>
-          ))}
-          {cats.length > 3 && <span className={styles.tag}>+{cats.length - 3}</span>}
-          {isFromSystem && <span className={styles.systemBadge}>{t('systemBadge')}</span>}
+      {/* Area glyph + title, then level · techniques on one grey line */}
+      <div className={styles.header}>
+        <ExerciseThumb area={d.area} coverUrl={file.cover_url} label={d.areaLabel} size="lg" />
+        <div className={styles.identity}>
+          <h3 className={styles.title} title={file.title}>
+            {missingFile && (
+              <span title={t('noFile')} className={styles.missingIcon}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <path d="M14 2v6h6" />
+                  <line x1="9" y1="15" x2="15" y2="15" />
+                </svg>
+              </span>
+            )}
+            <span className={styles.titleText}>{file.title}</span>
+          </h3>
+          <div className={styles.meta}>
+            <span className={styles.level} style={{ color: DIFFICULTY_COLORS[diff] }}>{t('level', { level: diff })}</span>
+            {cats.slice(0, 3).map(cat => (
+              <span key={cat} className={styles.tag}>{cat}</span>
+            ))}
+            {cats.length > 3 && <span className={styles.tag}>+{cats.length - 3}</span>}
+            {isFromSystem && <span className={styles.systemBadge}>{t('systemBadge')}</span>}
+          </div>
         </div>
       </div>
 
@@ -112,11 +117,7 @@ export function ExerciseCard({ file, currentBpm, onEdit, onHistory, onDelete, re
               e.preventDefault();
               return;
             }
-            if (file.file_url) {
-              window.location.href = `/practice?file=${encodeURIComponent(file.file_url)}`;
-            } else {
-              window.location.href = `/practice?id=${file.id}`;
-            }
+            window.location.href = practiceHref(file);
           }}
           className={cx(styles.playButton, readonly && styles.playReadonly)}
         >

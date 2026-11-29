@@ -43,7 +43,15 @@
   margin-top: auto;
 }
 
+.header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
 .identity {
+  flex: 1;
   min-width: 0;
 }
 

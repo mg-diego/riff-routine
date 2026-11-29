@@ -163,6 +163,8 @@ button:disabled {
   background-color: #fff;
   border-radius: var(--radius-inner);
   overflow: hidden;
+  /* Own stacking context: alphaTab gives its cursors z-index 1000, which must not cover popovers outside the score */
+  isolation: isolate;
   flex: 1; /* Para que ocupe el alto disponible */
 }
 

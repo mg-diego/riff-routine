@@ -7,6 +7,7 @@ import { AREAS, FORMATS, TECHNIQUE_GROUPS, type Classification, type TechniqueGr
 import { useTaxonomy } from '@/hooks/useTaxonomy';
 import styles from './ExerciseForm.module.css';
 import { cx } from '@/lib/cx';
+import { CoverPicker } from './CoverPicker';
 
 interface ExerciseFormProps {
     name: string;
@@ -21,7 +22,9 @@ interface ExerciseFormProps {
     setDifficulty: React.Dispatch<React.SetStateAction<number>>;
     notes: string;
     setNotes: React.Dispatch<React.SetStateAction<string>>;
-    isSystem: boolean;
+    /** Album cover (songs, solos, riffs). Omit both to hide the picker. */
+    cover?: string | null;
+    setCover?: (value: string | null) => void;
 }
 
 const labelStyle: React.CSSProperties = {
@@ -31,7 +34,7 @@ const labelStyle: React.CSSProperties = {
 };
 
 export function ExerciseForm({
-    name, setName, classification, setClassification, bpmSuggested, setBpmSuggested, bpmGoal, setBpmGoal, difficulty, setDifficulty, notes, setNotes, isSystem
+    name, setName, classification, setClassification, bpmSuggested, setBpmSuggested, bpmGoal, setBpmGoal, difficulty, setDifficulty, notes, setNotes, cover = null, setCover
 }: ExerciseFormProps) {
     const t = useTranslations('ExerciseForm');
     const tConstants = useTranslations('MusicConstants');
@@ -47,19 +50,15 @@ export function ExerciseForm({
         borderColor: active ? 'var(--primary)' : 'rgba(255,255,255,0.05)',
         background: active ? 'var(--primary)' : 'rgba(255,255,255,0.04)',
         color: active ? 'var(--on-primary)' : 'var(--muted)',
-        opacity: isSystem ? 0.5 : 1,
-        cursor: isSystem ? 'not-allowed' : 'pointer',
-        pointerEvents: isSystem ? 'none' : 'auto',
     });
 
     return (
         <>
             <div data-onboarding="library-03">
                 <label style={labelStyle}>{t('name')}</label>
-                <input type="text" value={name} onChange={e => !isSystem && setName(e.target.value)}
+                <input type="text" value={name} onChange={e => setName(e.target.value)}
                     placeholder={t('namePlaceholder')}
-                    readOnly={isSystem}
-                    className={cx(styles.input, styles.nameInput)} style={{ opacity: isSystem ? 0.5 : 1, cursor: isSystem ? 'not-allowed' : 'text' }} />
+                    className={cx(styles.input, styles.nameInput)} />
             </div>
 
             <div data-onboarding="library-04" className={styles.taxonomy}>
@@ -93,6 +92,9 @@ export function ExerciseForm({
                             </button>
                         ))}
                     </div>
+                    {setCover && (
+                        <CoverPicker title={name} area={classification.area} value={cover} onChange={setCover} />
+                    )}
                 </div>
 
                 {/* Techniques: which mechanics it drills (optional, several) */}
@@ -145,7 +147,7 @@ export function ExerciseForm({
                 </label>
                 <div className={styles.row}>
                     {[1, 2, 3, 4, 5].map(n => (
-                        <button key={n} onClick={() => setDifficulty(n)} className={styles.button2} style={{ background: difficulty >= n ? DIFFICULTY_COLORS[n] : 'rgba(255,255,255,0.05)', color: difficulty >= n ? 'var(--on-primary)' : 'var(--muted)', transform: difficulty === n ? 'scale(1.08)' : 'scale(1)', cursor: isSystem ? 'not-allowed' : 'pointer', pointerEvents: isSystem ? 'none' : 'auto' }}>{n}</button>
+                        <button key={n} onClick={() => setDifficulty(n)} className={styles.button2} style={{ background: difficulty >= n ? DIFFICULTY_COLORS[n] : 'rgba(255,255,255,0.05)', color: difficulty >= n ? 'var(--on-primary)' : 'var(--muted)', transform: difficulty === n ? 'scale(1.08)' : 'scale(1)' }}>{n}</button>
                     ))}
                 </div>
             </div>

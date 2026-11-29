@@ -16,8 +16,27 @@ export interface Exercise {
   notes: string | null;
   created_at: string;
   has_bpm?: boolean;
+  /** Catalog row (user_id is null). Kept for older queries; prefer isCatalog() from lib/library.ts. */
   is_system: boolean;
-  forked_from: string | null;
+  /** Catalog rows: stable id. Tools use the player mode name ("scales"), see lib/practiceModes.ts. */
+  slug?: string | null;
+  /** 'score' is practised with a score or metronome; 'tool' opens a player mode. */
+  kind?: ExerciseKind;
+  /** Catalog rows: text per locale. Read through useTranslatedExercise(). */
+  translations?: ExerciseTranslations | null;
+  /** Own exercise duplicated from another one (usually a catalog score). */
+  source_id?: string | null;
+  /** Album cover (lib/covers.ts): null = not looked up, '' = none. Undefined before the migration. */
+  cover_url?: string | null;
+}
+
+export type ExerciseKind = 'score' | 'tool';
+export type ExerciseTranslations = Record<string, { title?: string; notes?: string }>;
+
+/** A row of the `library_exercises` view: own exercises and saved catalog scores. */
+export interface LibraryExercise extends Exercise {
+  is_catalog: boolean;
+  added_at: string;
 }
 
 export interface Routine {

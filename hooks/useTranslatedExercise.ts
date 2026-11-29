@@ -1,31 +1,25 @@
-import { useTranslations } from 'next-intl';
+import { useLocale } from 'next-intl';
 import { Exercise } from '@/lib/types';
 
-const SYSTEM_KEY_PREFIX = 'sys_';
-
+/**
+ * Catalog exercises carry their text per locale in `translations`; the `title`
+ * and `notes` columns hold the default-locale text. Own exercises pass through.
+ * Queries that select explicit columns must include `translations` for this to apply.
+ */
 export function useTranslatedExercise() {
-  const st = useTranslations('SystemExercises');
+  const locale = useLocale();
 
-  // System exercises store i18n keys (e.g. "sys_scales_title") instead of text
-  const translate = (key: string): string => {
-    if (!key || !key.startsWith(SYSTEM_KEY_PREFIX) || !st.has(key)) return key;
-    return st(key);
-  };
-
-  const formatExercise = (exercise: Exercise): Exercise => {
-    if (!exercise.title?.startsWith(SYSTEM_KEY_PREFIX)) return exercise;
-
+  const formatExercise = <T extends Exercise>(exercise: T): T => {
+    const text = exercise?.translations?.[locale];
+    if (!text) return exercise;
     return {
       ...exercise,
-      title:     translate(exercise.title),
-      technique: translate(exercise.technique ?? ''),
-      notes:     translate(exercise.notes ?? ''),
+      title: text.title || exercise.title,
+      notes: text.notes ?? exercise.notes,
     };
   };
 
-  const formatExerciseList = (exercises: Exercise[]): Exercise[] => {
-    return exercises.map(formatExercise);
-  };
+  const formatExerciseList = <T extends Exercise>(exercises: T[]): T[] => exercises.map(formatExercise);
 
   return { formatExercise, formatExerciseList };
 }

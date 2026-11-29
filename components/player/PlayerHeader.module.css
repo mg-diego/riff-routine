@@ -115,38 +115,8 @@
   color: rgba(255,255,255,0.5);
 }
 
-.messageRow {
-  position: absolute;
-  top: 100%;
-  left: 1.75rem;
-  margin-top: 0.5rem;
-  background: rgba(var(--gold-rgb), 0.1);
-  border: 1px solid rgba(var(--gold-rgb), 0.3);
-  padding: 0.5rem 0.8rem;
-  border-radius: 8px;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  white-space: nowrap;
-}
 
-.messageLabel {
-  font-size: 0.75rem;
-  color: var(--gold);
-}
 
-.buttonButton {
-  background: var(--primary);
-  color: var(--on-primary);
-  border: none;
-  padding: 0.3rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  cursor: pointer;
-  font-family: var(--font-body), sans-serif;
-}
 
 .metronome {
   border-right: none;

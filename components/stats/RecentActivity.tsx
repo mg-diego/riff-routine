@@ -64,7 +64,7 @@ export function RecentActivity({ dateFilter }: Props) {
 
     let query = supabase
       .from('practice_logs')
-      .select('id, created_at, bpm_used, duration_seconds, exercises(id, user_id, title, technique, area, techniques, format)', { count: 'exact' })
+      .select('id, created_at, bpm_used, duration_seconds, exercises(id, user_id, title, technique, area, techniques, format, translations)', { count: 'exact' })
       .eq('user_id', user.id)
       .order('created_at', { ascending: false });
 

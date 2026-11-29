@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { Exercise } from '@/lib/types';
 import { canAddExercises } from '@/lib/subscription';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
+import { removeFromLibrary, saveToLibrary } from '@/lib/library';
 import { classificationColumns, classifyLegacy, getClassification, type Classification } from '@/lib/taxonomy';
 
 interface BulkExerciseInput {
@@ -20,6 +21,8 @@ interface CreateExerciseParams {
     notes: string;
     file: File | null;
     fileType: string | null;
+    /** Album cover (lib/covers.ts); null leaves it for the library's lazy lookup. */
+    cover?: string | null;
 }
 
 export function useExerciseActions() {
@@ -108,6 +111,7 @@ export function useExerciseActions() {
                 notes: params.notes.trim() || null,
                 file_type: params.fileType,
                 is_system: false,
+                ...(params.cover != null ? { cover_url: params.cover } : {}),
             }).select().single();
 
             if (dbError) throw dbError;
@@ -122,51 +126,64 @@ export function useExerciseActions() {
         }
     };
 
-    const checkLimitAndFork = async (systemExercise: Exercise): Promise<string | null> => {
-        setSaving(true);
-        setError(null);
+    /** Saves a catalog score to the library. Saving never counts towards the free-tier limit. */
+    const saveCatalogExercise = async (exerciseId: string): Promise<boolean> => {
+        setSaving(true); setError(null);
+        try {
+            await saveToLibrary(exerciseId);
+            emitAppEvent(APP_EVENTS.EXERCISE_CREATED);
+            return true;
+        } catch (err) {
+            setError(err instanceof Error ? err.message : String(err));
+            return false;
+        } finally {
+            setSaving(false);
+        }
+    };
 
+    const unsaveCatalogExercise = async (exerciseId: string): Promise<boolean> => {
+        setSaving(true); setError(null);
+        try {
+            await removeFromLibrary(exerciseId);
+            return true;
+        } catch (err) {
+            setError(err instanceof Error ? err.message : String(err));
+            return false;
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    /**
+     * Own, editable copy of an exercise (usually a catalog score), linked back with source_id.
+     * It shares the original file and starts with no history. Counts as a new exercise.
+     */
+    const duplicateExercise = async (source: Exercise): Promise<string | null> => {
+        setSaving(true); setError(null);
         try {
             const { data: { user }, error: authError } = await supabase.auth.getUser();
             if (authError || !user) throw new Error('Auth required');
-
-            const { data: existingCopy } = await supabase
-                .from('exercises')
-                .select('id')
-                .eq('forked_from', systemExercise.id)
-                .eq('user_id', user.id)
-                .maybeSingle();
-
-            if (existingCopy) {
-                return existingCopy.id;
-            }
-
             if (!(await ensureWithinLimit(user.id))) return null;
 
-            const { data: newExercise, error: dbError } = await supabase
-                .from('exercises')
-                .insert({
-                    user_id: user.id,
-                    title: systemExercise.title,
-                    ...classificationColumns(getClassification(systemExercise)),
-                    file_url: systemExercise.file_url,
-                    is_system: false,
-                    bpm_suggested: systemExercise.bpm_suggested,
-                    bpm_goal: null,
-                    difficulty: systemExercise.difficulty,
-                    notes: null,
-                    forked_from: systemExercise.id,
-                    has_bpm: systemExercise.has_bpm,
-                    file_type: systemExercise.file_type
-                })
-                .select()
-                .single();
-
+            const { data: copy, error: dbError } = await supabase.from('exercises').insert({
+                user_id: user.id,
+                title: source.title,
+                ...classificationColumns(getClassification(source)),
+                file_url: source.file_url,
+                file_type: source.file_type,
+                bpm_suggested: source.bpm_suggested,
+                bpm_goal: source.bpm_goal,
+                difficulty: source.difficulty,
+                notes: source.notes,
+                has_bpm: source.has_bpm,
+                cover_url: source.cover_url ?? null,
+                is_system: false,
+                source_id: source.id,
+            }).select('id').single();
             if (dbError) throw dbError;
 
             emitAppEvent(APP_EVENTS.EXERCISE_CREATED);
-            return newExercise.id;
-
+            return copy.id;
         } catch (err) {
             setError(err instanceof Error ? err.message : String(err));
             return null;
@@ -175,5 +192,9 @@ export function useExerciseActions() {
         }
     };
 
-    return { saving, error, setError, createCustomExercise, checkLimitAndFork, validateLimit, importBulkExercises };
+    return {
+        saving, error, setError,
+        createCustomExercise, importBulkExercises, validateLimit,
+        saveCatalogExercise, unsaveCatalogExercise, duplicateExercise,
+    };
 }

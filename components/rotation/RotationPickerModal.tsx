@@ -33,9 +33,10 @@ export function RotationPickerModal({ excludeExerciseIds, onClose, onAdded }: Ro
         (async () => {
             const { data: { user } } = await supabase.auth.getUser();
             if (!user) return;
-            const { data } = await supabase.from('exercises')
-                .select('id, title, technique, has_bpm, created_at')
-                .eq('user_id', user.id).order('created_at', { ascending: false });
+            // The library: own exercises and saved catalog scores.
+            const { data } = await supabase.from('library_exercises')
+                .select('id, user_id, title, technique, has_bpm, created_at, translations')
+                .order('added_at', { ascending: false });
             if (alive) setExercises(formatExerciseList((data ?? []) as Exercise[]));
         })();
         return () => { alive = false; };

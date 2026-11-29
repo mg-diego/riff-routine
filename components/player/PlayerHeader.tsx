@@ -119,8 +119,8 @@ function RoutineNavigation({ currentIndex, routineLength, onPrev, onNext }: any)
     );
 }
 
-function BpmInputs({ isPreviewMode, disableBpmInputs, bpmCurrent, bpmGoal, setBpmCurrent, setBpmGoal, onBpmChange, isRoutine, bpmSuggested, handleSaveToLibrary, t }: any) {
-    const disabled = isPreviewMode || disableBpmInputs;
+function BpmInputs({ disableBpmInputs, bpmCurrent, bpmGoal, setBpmCurrent, setBpmGoal, onBpmChange, isRoutine, bpmSuggested, t }: any) {
+    const disabled = disableBpmInputs;
     return (
         <div className={cx(styles['ph-bpm-section'], styles.currentBpm)}>
             <div className={styles['ph-bpm-block']}>
@@ -148,14 +148,6 @@ function BpmInputs({ isPreviewMode, disableBpmInputs, bpmCurrent, bpmGoal, setBp
                 <div className={styles.suggestedBpm}>
                     {t('labels.suggestedBpm')}<br />
                     <strong className={styles.strong}>{bpmSuggested} BPM</strong>
-                </div>
-            )}
-            {isPreviewMode && (
-                <div className={styles.messageRow}>
-                    <span className={styles.messageLabel}>{t('previewMode.message')}</span>
-                    <button onClick={handleSaveToLibrary} className={styles.buttonButton}>
-                        {t('previewMode.button')}
-                    </button>
                 </div>
             )}
         </div>
@@ -200,11 +192,11 @@ export function PlayerHeader({
         timerDone, showEndModal, setShowEndModal,
         displaySeconds, timerPct, showTimerTooltip,
         metronomeBpm, setMetronomeBpm,
-        isPreviewMode, isRoutine, isFree,
+        isRoutine, isFree,
         showBpmInputs, showMetronome, bpmSuggested,
         metronome, nudgeMetronomeBpm, resetMetronomeTempo,
         tempoGoal, goalEnabled, goToGoalTempo,
-        handleNext, handlePrev, handleCloseClick, handleSave, handleSaveToLibrary,
+        handleNext, handlePrev, handleCloseClick, handleSave,
     } = usePlayerHeader({
         mode, exercise, routineTargetBpm, routineTargetDuration,
         elapsedSeconds, isTimerRunning, onToggleTimer,
@@ -263,12 +255,11 @@ export function PlayerHeader({
                     <div className={styles['ph-row2']}>
                         {showBpmInputs && (
                             <BpmInputs
-                                isPreviewMode={isPreviewMode} disableBpmInputs={disableBpmInputs}
+                                disableBpmInputs={disableBpmInputs}
                                 bpmCurrent={bpmCurrent} bpmGoal={bpmGoal}
                                 setBpmCurrent={setBpmCurrent} setBpmGoal={setBpmGoal}
                                 onBpmChange={onBpmChange} isRoutine={isRoutine}
                                 bpmSuggested={bpmSuggested} t={t}
-                                handleSaveToLibrary={handleSaveToLibrary}
                             />
                         )}
 
@@ -379,7 +370,7 @@ export function PlayerHeader({
                                 <div className={styles.metronomeRow}>
                                     {errorMsg && <span className={styles.errorMsgLabel}>{errorMsg}</span>}
                                     <button className={`${styles['ph-save-btn']} ${saved ? styles.saved : styles.normal}`}
-                                        onClick={handleSave} disabled={isSaving || saved || isPreviewMode}>
+                                        onClick={handleSave} disabled={isSaving || saved}>
                                         {isSaving ? t('labels.saving') : saved ? t('labels.saved') : t('labels.saveProgress')}
                                     </button>
                                 </div>

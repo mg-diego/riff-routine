@@ -86,6 +86,17 @@ function ChannelPicker({ input, autoLabel, channelLabel }: { input: LineInputSta
     );
 }
 
+/** Step number, or a check once done. */
+function TaskMark({ n, done = false }: { n: number; done?: boolean }) {
+    return (
+        <span className={cx(styles.taskMark, done && styles.taskMarkDone)} aria-hidden="true">
+            {done ? (
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="5 12.5 10 17 19 7" /></svg>
+            ) : n}
+        </span>
+    );
+}
+
 function JackIcon() {
     return (
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -113,6 +124,14 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
     } = input;
     const { isMetronomePlaying, setIsMetronomePlaying } = metronome;
     const calibrating = calibrationState.phase === 'running';
+
+    // Step 2 is done once a note was heard on the device in use.
+    const [heardOn, setHeardOn] = useState<string | null>(null);
+    const { subscribe } = input;
+    useEffect(() => {
+        if (status !== 'on') return;
+        return subscribe(m => { if (m.type === 'onset') setHeardOn(activeDeviceId); });
+    }, [status, subscribe, activeDeviceId]);
 
     // Starting the metronome mid-calibration would mix two click tracks.
     const cancelCalibration = input.cancelCalibration;
@@ -143,6 +162,9 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
         input.startCalibration();
     };
     const totalSteps = CALIBRATION.countIn + CALIBRATION.clicks;
+    const calibrationSecs = Math.round((totalSteps * 60) / CALIBRATION.bpm);
+    const heard = on && heardOn === activeDeviceId;
+    const ready = heard && !!calibration && !calibrating;
     const outcome = calibrationState.phase === 'done' ? calibrationState.outcome : null;
     const strict = STRICTNESS[strictness];
 
@@ -175,72 +197,86 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
                     )}
 
                     {on && (<>
-                        <div className={styles.group}>
-                            <span className={styles.groupLabel}>{t('device')}</span>
-                            {devices.length > 0 ? (
-                                <select className={styles.select} value={activeDeviceId ?? ''} onChange={e => input.selectDevice(e.target.value)}>
-                                    {devices.map(d => (
-                                        <option key={d.deviceId} value={d.deviceId}>{d.label || t('unnamedDevice')}</option>
-                                    ))}
-                                </select>
-                            ) : (
-                                <span className={styles.deviceName}>{activeLabel || t('unnamedDevice')}</span>
-                            )}
-                            {channelCount > 1 ? (<>
-                                <span className={styles.rowLabel}>{t('channel')}</span>
-                                <ChannelPicker input={input} autoLabel={t('channelAuto')} channelLabel={n => t('channelN', { n })} />
-                                <span className={styles.hint}>{channel === -1 ? t('channelAutoHint') : t('channelHint')}</span>
-                            </>) : (
-                                <span className={styles.hint}>{t('monoHint')}</span>
-                            )}
-                        </div>
+                        <p className={cx(styles.status, ready && styles.statusReady)} aria-live="polite">
+                            {ready ? t(context === 'score' ? 'statusReadyScore' : 'statusReadyGrid')
+                                : !heard ? t('statusLevel') : t('statusCalibrate')}
+                        </p>
 
-                        <div className={styles.group}>
-                            <span className={styles.groupLabel}>{t('level')}</span>
-                            <InputMeter input={input} />
-                            <div className={styles.row}>
-                                <span className={styles.rowLabel}>{t('sensitivity')}</span>
-                                <div className={cx(styles.segmented, styles.segmentedSm)}>
-                                    {SENSITIVITY_LEVELS.map(s => (
-                                        <button key={s} type="button" className={cx(styles.seg, sensitivity === s && styles.segOn)}
-                                            onClick={() => input.setSensitivity(s)}>{t(`sens.${s}`)}</button>
-                                    ))}
+                        <ol className={styles.tasks}>
+                            <li className={cx(styles.task, styles.taskDone)}>
+                                <TaskMark n={1} done />
+                                <div className={styles.taskBody}>
+                                    <span className={styles.taskTitle}>{t('stepInput')}</span>
+                                    {devices.length > 0 ? (
+                                        <select className={styles.select} value={activeDeviceId ?? ''} onChange={e => input.selectDevice(e.target.value)}
+                                            aria-label={t('device')}>
+                                            {devices.map(d => (
+                                                <option key={d.deviceId} value={d.deviceId}>{d.label || t('unnamedDevice')}</option>
+                                            ))}
+                                        </select>
+                                    ) : (
+                                        <span className={styles.deviceName}>{activeLabel || t('unnamedDevice')}</span>
+                                    )}
+                                    {channelCount > 1 && (<>
+                                        <ChannelPicker input={input} autoLabel={t('channelAuto')} channelLabel={n => t('channelN', { n })} />
+                                        <span className={styles.hint}>{channel === -1 ? t('channelAutoHint') : t('channelHint')}</span>
+                                    </>)}
                                 </div>
-                            </div>
-                            <span className={styles.hint}>{t('levelHint')}</span>
-                        </div>
+                            </li>
 
-                        <div className={styles.group}>
-                            <span className={styles.groupLabel}>{t('calibration')}</span>
-                            {calibrating ? (<>
-                                <div className={styles.calDots} aria-hidden="true">
-                                    {Array.from({ length: totalSteps }).map((_, i) => (
-                                        <span key={i} className={cx(styles.calDot, i < CALIBRATION.countIn && styles.calDotCount,
-                                            calibrationState.phase === 'running' && i < calibrationState.step && styles.calDotOn)} />
-                                    ))}
+                            <li className={cx(styles.task, heard && styles.taskDone)}>
+                                <TaskMark n={2} done={heard} />
+                                <div className={styles.taskBody}>
+                                    <span className={styles.taskTitle}>{t('stepLevel')}</span>
+                                    <InputMeter input={input} />
+                                    <div className={styles.row}>
+                                        <span className={styles.rowLabel}>{t('sensitivity')}</span>
+                                        <div className={cx(styles.segmented, styles.segmentedSm)}>
+                                            {SENSITIVITY_LEVELS.map(s => (
+                                                <button key={s} type="button" className={cx(styles.seg, sensitivity === s && styles.segOn)}
+                                                    onClick={() => input.setSensitivity(s)}>{t(`sens.${s}`)}</button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <span className={styles.hint}>{t('levelHint')}</span>
                                 </div>
-                                <span className={styles.calPrompt} aria-live="polite">
-                                    {calibrationState.phase === 'running' && calibrationState.step <= CALIBRATION.countIn ? t('calibrationCountIn') : t('calibrating')}
-                                </span>
-                                <button type="button" className={styles.secondary} onClick={input.cancelCalibration}>{t('cancel')}</button>
-                            </>) : (<>
-                                <span className={cx(styles.calStatus, !!calibration && styles.calStatusOk)}>
-                                    {calibration ? t('calibrated', { ms: calibration.latencyMs, spread: calibration.spreadMs }) : t('notCalibrated')}
-                                </span>
-                                {outcome && !outcome.ok && (
-                                    <p className={styles.error} role="alert">
-                                        {outcome.reason === 'tooFew' ? t('calFailedFew', { hits: outcome.hits, total: CALIBRATION.clicks })
-                                            : outcome.reason === 'hearsClick' ? t('calFailedHearsClick')
-                                            : t('calFailedIrregular', { hits: outcome.hits, total: CALIBRATION.clicks })}
-                                        {outcome.reason !== 'hearsClick' && outcome.extra >= CALIBRATION.clicks / 3 && (<> {t('calExtraHint', { extra: outcome.extra })}</>)}
-                                    </p>
-                                )}
-                                <span className={styles.hint}>{t('calibrationHint', { clicks: CALIBRATION.clicks })}</span>
-                                <button type="button" className={styles.secondary} onClick={calibrate}>
-                                    {calibration ? t('recalibrate') : t('calibrate')}
-                                </button>
-                            </>)}
-                        </div>
+                            </li>
+
+                            <li className={cx(styles.task, !!calibration && !calibrating && styles.taskDone)}>
+                                <TaskMark n={3} done={!!calibration && !calibrating} />
+                                <div className={styles.taskBody}>
+                                    <span className={styles.taskTitle}>{t('stepCalibrate')}</span>
+                                    {calibrating ? (<>
+                                        <div className={styles.calDots} aria-hidden="true">
+                                            {Array.from({ length: totalSteps }).map((_, i) => (
+                                                <span key={i} className={cx(styles.calDot, i < CALIBRATION.countIn && styles.calDotCount,
+                                                    calibrationState.phase === 'running' && i < calibrationState.step && styles.calDotOn)} />
+                                            ))}
+                                        </div>
+                                        <span className={styles.calPrompt} aria-live="polite">
+                                            {calibrationState.phase === 'running' && calibrationState.step <= CALIBRATION.countIn ? t('calibrationCountIn') : t('calibrating')}
+                                        </span>
+                                        <button type="button" className={styles.secondary} onClick={input.cancelCalibration}>{t('cancel')}</button>
+                                    </>) : (<>
+                                        {calibration && (
+                                            <span className={cx(styles.calStatus, styles.calStatusOk)}>{t('calibrated', { ms: calibration.latencyMs })}</span>
+                                        )}
+                                        {outcome && !outcome.ok && (
+                                            <p className={styles.error} role="alert">
+                                                {outcome.reason === 'tooFew' ? t('calFailedFew', { hits: outcome.hits, total: CALIBRATION.clicks })
+                                                    : outcome.reason === 'hearsClick' ? t('calFailedHearsClick')
+                                                    : t('calFailedIrregular', { hits: outcome.hits, total: CALIBRATION.clicks })}
+                                                {outcome.reason !== 'hearsClick' && outcome.extra >= CALIBRATION.clicks / 3 && (<> {t('calExtraHint')}</>)}
+                                            </p>
+                                        )}
+                                        {!calibration && <span className={styles.hint}>{t('calibrationHint', { secs: calibrationSecs })}</span>}
+                                        <button type="button" className={calibration ? styles.secondary : styles.action} onClick={calibrate}>
+                                            {calibration ? t('recalibrate') : t('calibrate')}
+                                        </button>
+                                    </>)}
+                                </div>
+                            </li>
+                        </ol>
 
                         <div className={styles.group}>
                             <span className={styles.groupLabel}>{t('strictness')}</span>
@@ -251,46 +287,51 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
                                 ))}
                             </div>
                             <span className={styles.hint}>{t('strictHint', {
-                                fast: Math.round(toleranceFor(strict, 0.125)), slow: Math.round(toleranceFor(strict, 0.5)),
-                                max: strict.maxMs, pct: strict.cleanPct,
+                                fast: Math.round(toleranceFor(strict, 0.125)), slow: Math.round(toleranceFor(strict, 0.5)), pct: strict.cleanPct,
                             })}</span>
                         </div>
 
-                        {context === 'score' && (
-                            <div className={styles.group}>
-                                <span className={styles.groupLabel}>{t('scoreOffset')}</span>
-                                <div className={styles.row}>
-                                    <button type="button" className={cx(styles.seg, input.scoreSyncAuto && styles.segOn)}
-                                        aria-pressed={input.scoreSyncAuto}
-                                        onClick={() => input.setScoreSyncAuto(!input.scoreSyncAuto)}>{t('scoreOffsetAuto')}</button>
+                        <details className={styles.more}>
+                            <summary>{t('moreOptions')}</summary>
+                            {context === 'score' && (
+                                <div className={styles.group}>
+                                    <span className={styles.groupLabel}>{t('scoreOffset')}</span>
+                                    <div className={styles.segmented} role="radiogroup" aria-label={t('scoreOffset')}>
+                                        <button type="button" role="radio" aria-checked={input.scoreSyncAuto}
+                                            className={cx(styles.seg, input.scoreSyncAuto && styles.segOn)}
+                                            onClick={() => input.setScoreSyncAuto(true)}>{t('scoreOffsetAuto')}</button>
+                                        <button type="button" role="radio" aria-checked={!input.scoreSyncAuto}
+                                            className={cx(styles.seg, !input.scoreSyncAuto && styles.segOn)}
+                                            onClick={() => input.setScoreSyncAuto(false)}>{t('scoreOffsetManual')}</button>
+                                    </div>
                                     {/* On auto each pass gets its own best value (shown and adjustable in the result bar). */}
-                                    {!input.scoreSyncAuto && (<>
-                                        <div className={styles.stepper}>
-                                            <button type="button" className={styles.step} aria-label={t('scoreOffsetLess')}
-                                                disabled={input.scoreOffsetMs <= -SCORE_OFFSET_MAX_MS}
-                                                onClick={() => input.setScoreOffset(input.scoreOffsetMs - SCORE_OFFSET_STEP)}>−</button>
-                                            <span className={styles.stepValue} aria-live="polite">
-                                                {t('scoreOffsetValue', { ms: input.scoreOffsetMs > 0 ? `+${input.scoreOffsetMs}` : String(input.scoreOffsetMs) })}
-                                            </span>
-                                            <button type="button" className={styles.step} aria-label={t('scoreOffsetMore')}
-                                                disabled={input.scoreOffsetMs >= SCORE_OFFSET_MAX_MS}
-                                                onClick={() => input.setScoreOffset(input.scoreOffsetMs + SCORE_OFFSET_STEP)}>+</button>
-                                        </div>
-                                        {input.scoreOffsetMs !== 0 && (
-                                            <button type="button" className={styles.link} onClick={() => input.setScoreOffset(0)}>{t('scoreOffsetReset')}</button>
-                                        )}
-                                    </>)}
+                                    {!input.scoreSyncAuto && (
+                                    <div className={styles.row}>
+                                            <div className={styles.stepper}>
+                                                <button type="button" className={styles.step} aria-label={t('scoreOffsetLess')}
+                                                    disabled={input.scoreOffsetMs <= -SCORE_OFFSET_MAX_MS}
+                                                    onClick={() => input.setScoreOffset(input.scoreOffsetMs - SCORE_OFFSET_STEP)}>−</button>
+                                                <span className={styles.stepValue} aria-live="polite">
+                                                    {t('scoreOffsetValue', { ms: input.scoreOffsetMs > 0 ? `+${input.scoreOffsetMs}` : String(input.scoreOffsetMs) })}
+                                                </span>
+                                                <button type="button" className={styles.step} aria-label={t('scoreOffsetMore')}
+                                                    disabled={input.scoreOffsetMs >= SCORE_OFFSET_MAX_MS}
+                                                    onClick={() => input.setScoreOffset(input.scoreOffsetMs + SCORE_OFFSET_STEP)}>+</button>
+                                            </div>
+                                            {input.scoreOffsetMs !== 0 && (
+                                                <button type="button" className={styles.link} onClick={() => input.setScoreOffset(0)}>{t('scoreOffsetReset')}</button>
+                                            )}
+                                    </div>
+                                    )}
+                                    <span className={styles.hint}>{input.scoreSyncAuto ? t('scoreOffsetAutoBest') : t('scoreOffsetHint')}</span>
                                 </div>
-                                <span className={styles.hint}>
-                                    {input.scoreSyncAuto ? t('scoreOffsetAutoBest', { ms: SCORE_OFFSET_MAX_MS }) : t('scoreOffsetHint')}
-                                </span>
+                            )}
+                            <div className={styles.group}>
+                                <span className={styles.groupLabel}>{t('howItWorks')}</span>
+                                <span className={styles.hint}>{t(context === 'score' ? 'scoreHint' : context === 'pattern' ? 'patternHint' : 'gridHint')}</span>
+                                <span className={styles.hint}>{t('micHint')}</span>
                             </div>
-                        )}
-
-                        <div className={styles.notes}>
-                            <span className={styles.hint}>{t(context === 'score' ? 'scoreHint' : context === 'pattern' ? 'patternHint' : 'gridHint')}</span>
-                            <span className={styles.hint}>{t('micHint')}</span>
-                        </div>
+                        </details>
                     </>)}
                 </div>
             )}

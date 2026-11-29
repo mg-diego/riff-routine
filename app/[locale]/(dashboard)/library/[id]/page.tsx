@@ -9,6 +9,9 @@ import { ExerciseForm } from '@/components/library/ExerciseForm';
 import { useTranslations } from 'next-intl';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { VALID_FILE_TYPES } from '@/lib/constants';
+import { isCatalog, ownsStorageFile, setBpmGoal as saveBpmGoal, storagePathOf } from '@/lib/library';
+import { useExerciseActions } from '@/hooks/useExerciseActions';
+import { CatalogItemPanel } from '@/components/library/CatalogItemPanel';
 import styles from './page.module.css';
 import ui from '@/components/ui/ui.module.css';
 
@@ -20,7 +23,9 @@ export default function ExerciseDetailsPage() {
     const inputRef = useRef<HTMLInputElement>(null);
 
     const [exercise, setExercise] = useState<Exercise | null>(null);
-    const isSystem = !!exercise?.forked_from;
+    // Saved catalog scores: only the user's own goal is editable here (or duplicate to edit the rest).
+    const isCatalogItem = !!exercise && isCatalog(exercise);
+    const { duplicateExercise, unsaveCatalogExercise, error: actionError } = useExerciseActions();
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -37,6 +42,7 @@ export default function ExerciseDetailsPage() {
     
     // Añadimos el estado para controlar el tipo de archivo en la UI
     const [fileType, setFileType] = useState('gp5');
+    const [cover, setCover] = useState<string | null>(null);
 
     useEffect(() => {
         fetchExercise();
@@ -53,11 +59,10 @@ export default function ExerciseDetailsPage() {
             }
 
             const { data, error: dbError } = await supabase
-                .from('exercises')
+                .from('library_exercises')
                 .select('*')
                 .eq('id', params.id)
-                .eq('user_id', user.id)
-                .single();
+                .maybeSingle();
 
             if (dbError || !data) throw new Error(t('errors.loadFailed'));
 
@@ -71,6 +76,7 @@ export default function ExerciseDetailsPage() {
             
             // Inicializamos el fileType con lo que venga de BD
             setFileType(data.file_type || 'gp5');
+            setCover(data.cover_url ?? null);
         } catch (err) {
             setError(err instanceof Error ? err.message : String(err));
         } finally {
@@ -136,11 +142,10 @@ export default function ExerciseDetailsPage() {
                 const { data: { publicUrl } } = supabase.storage.from('guitar_tabs').getPublicUrl(filePath);
                 currentFileUrl = publicUrl;
 
-                if (exercise.file_url) {
-                    const oldPath = exercise.file_url.split('/guitar_tabs/')[1];
-                    if (oldPath) {
-                        await supabase.storage.from('guitar_tabs').remove([oldPath]);
-                    }
+                // A duplicate may still point at the catalog file: only remove files this user uploaded.
+                const oldPath = storagePathOf(exercise.file_url);
+                if (ownsStorageFile(oldPath, user.id)) {
+                    await supabase.storage.from('guitar_tabs').remove([oldPath!]);
                 }
             }
 
@@ -154,6 +159,8 @@ export default function ExerciseDetailsPage() {
                     bpm_goal: bpmGoal ? parseInt(String(bpmGoal)) : null,
                     difficulty,
                     notes: notes.trim() || null,
+                    // Only once the column exists (undefined before the migration) and something was decided.
+                    ...(cover !== null && exercise.cover_url !== undefined ? { cover_url: cover } : {}),
                 })
                 .eq('id', exercise.id)
                 .eq('user_id', user.id)
@@ -175,6 +182,32 @@ export default function ExerciseDetailsPage() {
         } finally {
             setSaving(false);
         }
+    };
+
+    const saveCatalogGoal = async () => {
+        if (!exercise) return;
+        try {
+            setSaving(true);
+            setError(null);
+            const goal = parseInt(String(bpmGoal));
+            await saveBpmGoal(exercise.id, isNaN(goal) ? null : goal);
+            router.push('/library');
+        } catch (err) {
+            setError(err instanceof Error ? err.message : String(err));
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleDuplicate = async () => {
+        if (!exercise) return;
+        const newId = await duplicateExercise(formatExercise(exercise));
+        if (newId) router.push(`/library/${newId}`);
+    };
+
+    const handleRemove = async () => {
+        if (!exercise) return;
+        if (await unsaveCatalogExercise(exercise.id)) router.push('/library');
     };
 
     if (loading) {
@@ -199,6 +232,14 @@ export default function ExerciseDetailsPage() {
                 {t('back')}
             </button>
 
+            {isCatalogItem ? (
+                <CatalogItemPanel
+                    exercise={formatExercise(exercise)}
+                    bpmGoal={bpmGoal} setBpmGoal={setBpmGoal}
+                    saving={saving} error={error || actionError}
+                    onSave={saveCatalogGoal} onDuplicate={handleDuplicate} onRemove={handleRemove}
+                />
+            ) : (
             <div className="surface-card">
                 <h1 className={ui.formTitle}>
                     {t('title')}
@@ -210,23 +251,11 @@ export default function ExerciseDetailsPage() {
                         onDragOver={e => { e.preventDefault(); setDragOver(true); }}
                         onDragLeave={() => setDragOver(false)}
                         onClick={() => inputRef.current?.click()}
-                        className={styles.systemFileStack} style={{ border: `2px dashed ${dragOver ? 'var(--gold)' : file ? 'rgba(74,222,128,0.5)' : 'rgba(220,185,138,0.3)'}`, cursor: isSystem ? 'not-allowed' : 'pointer', pointerEvents: isSystem ? 'none' : 'auto', background: dragOver ? 'rgba(220,185,138,0.05)' : file ? 'rgba(74,222,128,0.04)' : 'rgba(255,255,255,0.02)' }}
+                        className={styles.systemFileStack} style={{ border: `2px dashed ${dragOver ? 'var(--gold)' : file ? 'rgba(74,222,128,0.5)' : 'rgba(220,185,138,0.3)'}`, cursor: 'pointer', background: dragOver ? 'rgba(220,185,138,0.05)' : file ? 'rgba(74,222,128,0.04)' : 'rgba(255,255,255,0.02)' }}
                     >
                         <input ref={inputRef} type="file" accept={VALID_FILE_TYPES} onChange={handleFileDrop} hidden />
 
-                        {isSystem ? (
-                            <div className={styles.systemFileRow}>
-                                <div className={styles.block}>🔒</div>
-                                <div className={styles.systemFile}>
-                                    <p className={styles.systemFileText}>
-                                        {t('fileDrop.systemFile')}
-                                    </p>
-                                    <p className={styles.systemFileDescText}>
-                                        {t('fileDrop.systemFileDesc')}
-                                    </p>
-                                </div>
-                            </div>
-                        ) : file ? (
+                        {file ? (
                             <div className={styles.readyToUploadRow}>
                                 {/* Emoji condicional basado en el nuevo estado */}
                                 <div className={styles.block}>{fileType === 'pdf' ? '📄' : '🎵'}</div>
@@ -259,7 +288,7 @@ export default function ExerciseDetailsPage() {
                     </div>
 
                     <div className={styles.stack}>
-                        <ExerciseForm {...{ name, setName, classification, setClassification, bpmSuggested, setBpmSuggested, bpmGoal, setBpmGoal, difficulty, setDifficulty, notes, setNotes, isSystem: isSystem || false }} />
+                        <ExerciseForm {...{ name, setName, classification, setClassification, bpmSuggested, setBpmSuggested, bpmGoal, setBpmGoal, difficulty, setDifficulty, notes, setNotes, cover, setCover }} />
                     </div>
 
                     {error && (
@@ -279,6 +308,7 @@ export default function ExerciseDetailsPage() {
                     </div>
                 </>
             </div>
+            )}
         </div>
     );
 }

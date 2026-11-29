@@ -18,6 +18,7 @@ import { SortableHeader } from '@/components/ui/SortableHeader';
 import { TablePagination } from '@/components/ui/TablePagination';
 import { formatClock, formatKpiTime } from '@/lib/utils';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
+import { fetchExerciseForUser } from '@/lib/library';
 import styles from './page.module.css';
 import ui from '@/components/ui/ui.module.css';
 
@@ -78,24 +79,21 @@ export default function ExerciseHistoryPage() {
       setLoading(true);
       setError(null);
 
-      const { data: exerciseData, error: exerciseError } = await supabase
-        .from('exercises')
-        .select('*')
-        .eq('id', exerciseId)
-        .single();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error(t('errors.auth'));
 
-      if (exerciseError) throw exerciseError;
-      if (exerciseData) {
-        const formattedExercise = formatExercise(exerciseData as any);
-        setExerciseName(formattedExercise?.title || exerciseData.title);
-        setTargetBpm(exerciseData.bpm_goal);
-        setHasBpm(exerciseData.has_bpm !== false);
-      }
+      // Own exercise, saved catalog score (with the user's goal) or a catalog row/tool.
+      const exerciseData = await fetchExerciseForUser(exerciseId);
+      if (!exerciseData) throw new Error(t('errors.loadFailed'));
+      setExerciseName(formatExercise(exerciseData).title);
+      setTargetBpm(exerciseData.bpm_goal);
+      setHasBpm(exerciseData.has_bpm !== false);
 
       const { data: logsData, error: logsError } = await supabase
         .from('practice_logs')
         .select('id, created_at, bpm_used, duration_seconds')
         .eq('exercise_id', exerciseId)
+        .eq('user_id', user.id)
         .order('created_at', { ascending: false });
 
       if (logsError) throw logsError;

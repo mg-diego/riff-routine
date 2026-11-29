@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
-import { PracticeMode, SYSTEM_EXERCISE_TITLES, isSpecialMode } from '@/lib/practiceModes';
+import { PracticeMode, isSpecialMode } from '@/lib/practiceModes';
+import { setBpmGoal } from '@/lib/library';
 
 export function usePracticeSession(mode: PracticeMode, routineId: string | null, activeExerciseId: string | null = null) {
   const [exerciseTimes, setExerciseTimes] = useState<Record<string, number>>({});
@@ -102,8 +103,8 @@ export function usePracticeSession(mode: PracticeMode, routineId: string | null,
       const { data } = await supabase
         .from('exercises')
         .select('id')
-        .eq('is_system', true)
-        .eq('title', SYSTEM_EXERCISE_TITLES[mode])
+        .eq('kind', 'tool')
+        .eq('slug', mode)
         .maybeSingle();
 
       if (data) finalExerciseId = data.id;
@@ -156,10 +157,8 @@ export function usePracticeSession(mode: PracticeMode, routineId: string | null,
           .update({ target_bpm: bpmGoal })
           .eq('id', routineExerciseId);
       } else {
-        await supabase.from('exercises')
-          .update({ bpm_goal: bpmGoal })
-          .eq('id', finalExerciseId)
-          .eq('user_id', user.id);
+        // Own exercise → its row; catalog score → the user's library item.
+        await setBpmGoal(finalExerciseId, bpmGoal);
       }
     }
   };

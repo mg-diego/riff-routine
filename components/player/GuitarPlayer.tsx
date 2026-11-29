@@ -81,7 +81,7 @@ export default function GuitarPlayer() {
 
     useEffect(() => {
         const fetchTrack = async () => {
-            if (!matchesSpecialMode('improvisation', mode, activeExercise?.title)) return;
+            if (!matchesSpecialMode('improvisation', mode, activeExercise?.slug)) return;
 
             if (trackIdFromUrl && trackIdFromUrl !== 'new') {
                 setIsLoadingTrack(true);
@@ -118,9 +118,9 @@ export default function GuitarPlayer() {
     const { formatExercise } = useTranslatedExercise();
     const translatedExercise = activeExercise ? formatExercise(activeExercise) : null;
 
-    const specialMode = resolveSpecialMode(mode, activeExercise?.title);
+    const specialMode = resolveSpecialMode(mode, activeExercise?.slug);
     const isSpecialMode = specialMode !== null;
-    const isRhythmMode = matchesSpecialMode('rhythm', mode, activeExercise?.title);
+    const isRhythmMode = matchesSpecialMode('rhythm', mode, activeExercise?.slug);
 
     const renderImprovPanel = () => {
         if (isLoadingTrack) {

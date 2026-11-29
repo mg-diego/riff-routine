@@ -407,15 +407,24 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars }: 
                             <span className={styles.sync}
                                 title={sync.auto ? t('syncAutoHint') : t('syncHint')}>
                                 <span className={styles.syncLabel}>{t('sync')}</span>
-                                <button type="button" className={cx(styles.chip, sync.auto && styles.chipOn)} aria-pressed={sync.auto}
-                                    onClick={() => sync.onAuto(!sync.auto)}>{t('syncAuto')}</button>
-                                <button type="button" className={styles.step} aria-label={tl('scoreOffsetLess')}
-                                    disabled={sync.ms <= -SCORE_OFFSET_MAX_MS}
-                                    onClick={() => sync.onChange(sync.ms - SCORE_OFFSET_STEP)}>−</button>
-                                <span className={styles.syncValue}>{sync.ms === 0 ? '0 ms' : signed(sync.ms)}</span>
-                                <button type="button" className={styles.step} aria-label={tl('scoreOffsetMore')}
-                                    disabled={sync.ms >= SCORE_OFFSET_MAX_MS}
-                                    onClick={() => sync.onChange(sync.ms + SCORE_OFFSET_STEP)}>+</button>
+                                <span className={styles.syncSeg} role="radiogroup" aria-label={t('sync')}>
+                                    <button type="button" role="radio" aria-checked={sync.auto} className={cx(styles.chip, sync.auto && styles.chipOn)}
+                                        onClick={() => sync.onAuto(true)}>{t('syncAuto')}</button>
+                                    <button type="button" role="radio" aria-checked={!sync.auto} className={cx(styles.chip, !sync.auto && styles.chipOn)}
+                                        onClick={() => sync.onAuto(false)}>{t('syncManual')}</button>
+                                </span>
+                                {sync.auto ? (
+                                    // What auto used on this pass, for reference.
+                                    <span className={styles.syncLabel}>{sync.ms === 0 ? '0 ms' : signed(sync.ms)}</span>
+                                ) : (<>
+                                    <button type="button" className={styles.step} aria-label={tl('scoreOffsetLess')}
+                                        disabled={sync.ms <= -SCORE_OFFSET_MAX_MS}
+                                        onClick={() => sync.onChange(sync.ms - SCORE_OFFSET_STEP)}>−</button>
+                                    <span className={styles.syncValue}>{sync.ms === 0 ? '0 ms' : signed(sync.ms)}</span>
+                                    <button type="button" className={styles.step} aria-label={tl('scoreOffsetMore')}
+                                        disabled={sync.ms >= SCORE_OFFSET_MAX_MS}
+                                        onClick={() => sync.onChange(sync.ms + SCORE_OFFSET_STEP)}>+</button>
+                                </>)}
                             </span>
                         )}
                     </div>

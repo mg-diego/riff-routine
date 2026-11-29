@@ -98,7 +98,7 @@ export default function RoutineHistoryPage({ params }: RoutineHistoryProps) {
 
       const { data: rawExercisesData, error: exercisesError } = await supabase
         .from('routine_exercises')
-        .select('exercise_id, target_bpm, target_duration_seconds, order_index, exercises (id, user_id, title)')
+        .select('exercise_id, target_bpm, target_duration_seconds, order_index, exercises (id, user_id, title, translations)')
         .eq('routine_id', id).order('order_index', { ascending: true });
 
       if (exercisesError) throw exercisesError;

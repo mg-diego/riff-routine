@@ -593,7 +593,24 @@ button.cell:hover {
   color: var(--text);
 }
 
-/* Auto (learned) sync on/off */
+/* Auto | Manual, joined like a segmented control */
+.syncSeg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--surface2);
+}
+
+.syncSeg .chip {
+  border-color: transparent;
+}
+
+.syncSeg .chipOn {
+  border-color: rgba(var(--gold-rgb), 0.5);
+}
+
+/* Sync mode chips */
 .chip {
   width: auto; /* globals.css gives every button width: 100% */
   padding: 0.15rem 0.6rem;

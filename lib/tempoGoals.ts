@@ -110,7 +110,7 @@ export async function fetchGoals(): Promise<TempoGoalWithExercise[]> {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return [];
     const { data, error } = await supabase.from('tempo_goals')
-        .select('*, exercises(id, title, technique)')
+        .select('*, exercises(id, user_id, title, technique, translations)')
         .eq('user_id', user.id)
         .order('completed_at', { ascending: false, nullsFirst: true })
         .order('updated_at', { ascending: false });

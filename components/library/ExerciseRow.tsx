@@ -8,9 +8,11 @@ import { HistoryButton } from '@/components/ui/HistoryButton';
 import { EditButton } from '@/components/ui/EditButton';
 import { useTranslations } from 'next-intl';
 import { useTaxonomy } from '@/hooks/useTaxonomy';
+import { isCatalog, practiceHref } from '@/lib/library';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
 import styles from './ExerciseRow.module.css';
 import { cx } from '@/lib/cx';
+import { ExerciseThumb } from './ExerciseThumb';
 
 interface ExerciseRowProps {
   file: Exercise;
@@ -24,7 +26,7 @@ interface ExerciseRowProps {
 export function ExerciseRow({ file, currentBpm, onEdit, onHistory, onDelete, readonly = false }: ExerciseRowProps) {
   const t = useTranslations('ExerciseRow');
 
-  const isFromSystem = !!file.forked_from;
+  const isFromSystem = isCatalog(file);
   const { describe } = useTaxonomy();
   // Area first, then the format when it isn't a plain exercise, then techniques.
   const d = describe(file);
@@ -42,6 +44,8 @@ export function ExerciseRow({ file, currentBpm, onEdit, onHistory, onDelete, rea
 
   return (
     <div className={cx(styles.row, missingFile && styles.missing, readonly && styles.readonly)}>
+
+      <ExerciseThumb area={d.area} coverUrl={file.cover_url} label={d.areaLabel} />
 
       {/* Identity: title, then level · techniques · badges on one grey line */}
       <div className={styles.identity}>
@@ -116,11 +120,7 @@ export function ExerciseRow({ file, currentBpm, onEdit, onHistory, onDelete, rea
               return;
             }
             emitAppEvent(APP_EVENTS.PLAY_EXERCISE);
-            if (file.file_url) {
-              window.location.href = `/practice?file=${encodeURIComponent(file.file_url)}`;
-            } else {
-              window.location.href = `/practice?id=${file.id}`;
-            }
+            window.location.href = practiceHref(file);
           }}
           className={cx(styles.playButton, readonly && styles.playReadonly)}
         >

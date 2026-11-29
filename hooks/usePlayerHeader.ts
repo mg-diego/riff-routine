@@ -1,11 +1,9 @@
 "use client";
 
 import { useState, useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useMetronome, clampBpm, isValidBpm } from './useMetronome';
 import { useTempoGoal } from './useTempoGoal';
-import { useExerciseActions } from './useExerciseActions';
 import { Exercise } from '@/lib/types';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
 import { PracticeMode } from '@/lib/practiceModes';
@@ -50,13 +48,10 @@ export function usePlayerHeader({
     onSaveExerciseLog, onBpmChange, originalBpm, sessionId, disableBpmInputs,
     initialSessionBpm
 }: UsePlayerHeaderOptions) {
-    const router = useRouter();
     const t = useTranslations('PlayerHeader');
-    const { checkLimitAndFork } = useExerciseActions();
 
     const isRoutine = mode === 'routine';
     const isFree = mode === 'free';
-    const isPreviewMode = exercise?.is_system === true && exercise?.file_url != null;
 
     const [bpmCurrent, setBpmCurrent] = useState('');
     const [bpmGoal, setBpmGoal] = useState('');
@@ -84,7 +79,7 @@ export function usePlayerHeader({
         : metronomeBpm;
     const metronome = useMetronome(activeMetronomeBpm);
     const { setIsMetronomePlaying, updateSettings: updateMetronomeSettings, updateTrainer } = metronome;
-    const bpmEditable = showBpmInputs && !disableBpmInputs && !isPreviewMode;
+    const bpmEditable = showBpmInputs && !disableBpmInputs;
 
     // Tempo goal of this exercise: while one is active, the player sits on its milestone tempo.
     const goalEnabled = bpmEditable && !!exercise?.id && !isFree;
@@ -99,10 +94,10 @@ export function usePlayerHeader({
     const timerPct = routineTargetDuration ? Math.min(100, (displaySeconds / routineTargetDuration) * 100) : null;
     const bpmSuggested = exercise?.bpm_suggested || (exercise as any)?.bpm_initial || null;
 
-    const latestRef = useRef({ displaySeconds, bpmCurrent, bpmGoal, exercise, saved, isPreviewMode });
+    const latestRef = useRef({ displaySeconds, bpmCurrent, bpmGoal, exercise, saved });
     useEffect(() => {
-        latestRef.current = { displaySeconds, bpmCurrent, bpmGoal, exercise, saved, isPreviewMode };
-    }, [displaySeconds, bpmCurrent, bpmGoal, exercise, saved, isPreviewMode]);
+        latestRef.current = { displaySeconds, bpmCurrent, bpmGoal, exercise, saved };
+    }, [displaySeconds, bpmCurrent, bpmGoal, exercise, saved]);
 
     useEffect(() => { isTimerRunningRef.current = isTimerRunning; }, [isTimerRunning]);
 
@@ -152,14 +147,14 @@ export function usePlayerHeader({
     }, [propElapsedSeconds, isTimerRunning, currentExerciseKey]);
 
     useEffect(() => {
-        if (disableBpmInputs || !showBpmInputs || isPreviewMode) { setBpmGoal(''); return; }
+        if (disableBpmInputs || !showBpmInputs) { setBpmGoal(''); return; }
         const goal = isRoutine && routineTargetBpm != null ? routineTargetBpm : exercise?.bpm_goal;
         setBpmGoal(goal?.toString() || '');
-    }, [exercise?.id, routineTargetBpm, mode, disableBpmInputs, showBpmInputs, isPreviewMode]);
+    }, [exercise?.id, routineTargetBpm, mode, disableBpmInputs, showBpmInputs]);
 
     useEffect(() => {
         let mounted = true;
-        if (disableBpmInputs || !exercise?.id || !showBpmInputs || isPreviewMode) {
+        if (disableBpmInputs || !exercise?.id || !showBpmInputs) {
             setBpmCurrent(''); onBpmChange(null); return;
         }
 
@@ -182,7 +177,7 @@ export function usePlayerHeader({
             else setBpmCurrent('');
         })();
         return () => { mounted = false; };
-    }, [exercise?.id, disableBpmInputs, showBpmInputs, isPreviewMode, initialSessionBpm]);
+    }, [exercise?.id, disableBpmInputs, showBpmInputs, initialSessionBpm]);
 
     // Follow the goal: on load and every time a milestone is cleared.
     useEffect(() => {
@@ -195,22 +190,22 @@ export function usePlayerHeader({
     }, [goalId, goalBpm]);
 
     useEffect(() => {
-        if (originalBpm && !bpmCurrent && !disableBpmInputs && showBpmInputs && !isPreviewMode) {
+        if (originalBpm && !bpmCurrent && !disableBpmInputs && showBpmInputs) {
             setBpmCurrent(originalBpm.toString());
             onBpmChange(originalBpm);
         }
-    }, [originalBpm, disableBpmInputs, showBpmInputs, isPreviewMode]);
+    }, [originalBpm, disableBpmInputs, showBpmInputs]);
 
     useEffect(() => {
         const onBeforeUnload = (e: BeforeUnloadEvent) => {
-            const { displaySeconds, saved, isPreviewMode } = latestRef.current;
-            if (displaySeconds >= 5 && !saved && !isPreviewMode) { e.preventDefault(); e.returnValue = ''; }
+            const { displaySeconds, saved } = latestRef.current;
+            if (displaySeconds >= 5 && !saved) { e.preventDefault(); e.returnValue = ''; }
         };
         const onLinkClick = (e: MouseEvent) => {
             const anchor = (e.target as HTMLElement).closest('a');
             if (!anchor || anchor.target === '_blank' || anchor.href === window.location.href) return;
-            const { displaySeconds, saved, isPreviewMode } = latestRef.current;
-            if (displaySeconds >= 5 && !saved && !isPreviewMode) {
+            const { displaySeconds, saved } = latestRef.current;
+            if (displaySeconds >= 5 && !saved) {
                 if (!window.confirm(t('alerts.unsavedTime'))) { e.preventDefault(); e.stopPropagation(); }
             }
         };
@@ -223,7 +218,7 @@ export function usePlayerHeader({
     }, [t]);
 
     const _autoSave = async (secs: number, cur: string, goal: string) => {
-        if (!exercise || secs < 5 || isPreviewMode) return;
+        if (!exercise || secs < 5) return;
         const parsedCur = parseInt(cur);
         const bpmUsed = !isNaN(parsedCur) && parsedCur > 0 ? parsedCur : (originalBpm || exercise.bpm_goal || null);
         const bpmGoalVal = goal ? parseInt(goal) : null;
@@ -247,19 +242,19 @@ export function usePlayerHeader({
     const handleCloseClick = async (onEndSession: (secs?: number) => void) => {
         if (isFree) { onEndSession(); return; }
         if (!isRoutine) {
-            if (displaySeconds >= 5 && !saved && !isPreviewMode)
+            if (displaySeconds >= 5 && !saved)
                 await _autoSave(displaySeconds, bpmCurrent, bpmGoal);
             onEndSession(); return;
         }
         if (isTimerRunning) onToggleTimer();
-        if (!isPreviewMode) await _autoSave(displaySeconds, bpmCurrent, bpmGoal);
+        await _autoSave(displaySeconds, bpmCurrent, bpmGoal);
         if (!sessionId) { onEndSession(); return; }
         emitAppEvent(APP_EVENTS.OPEN_END_ROUTINE_MODAL);
         setShowEndModal(true);
     };
 
     const handleSave = async () => {
-        if (!exercise || isRoutine || isPreviewMode) return;
+        if (!exercise || isRoutine) return;
         setErrorMsg(''); setIsSaving(true);
         try {
             let cur: number | null = null, goal: number | null = null;
@@ -316,12 +311,6 @@ export function usePlayerHeader({
         onBpmChange(bpm);
     };
 
-    const handleSaveToLibrary = async () => {
-        if (!exercise) return;
-        // Reuses the library fork flow: tier limits, pro modal and de-duplication of existing copies
-        const newId = await checkLimitAndFork(exercise);
-        if (newId) router.push(`/practice?id=${newId}`);
-    };
 
     return {
         bpmCurrent, setBpmCurrent,
@@ -330,11 +319,11 @@ export function usePlayerHeader({
         timerDone, showEndModal, setShowEndModal,
         displaySeconds, timerPct, showTimerTooltip,
         metronomeBpm, setMetronomeBpm,
-        isPreviewMode, isRoutine, isFree,
+        isRoutine, isFree,
         showBpmInputs, showMetronome, bpmSuggested,
         metronome, nudgeMetronomeBpm, resetMetronomeTempo,
         tempoGoal, goalEnabled, goToGoalTempo,
         handleNext, handlePrev,
-        handleCloseClick, handleSave, handleSaveToLibrary,
+        handleCloseClick, handleSave,
     };
 }
