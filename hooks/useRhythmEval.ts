@@ -54,6 +54,8 @@ export interface RhythmPass {
     id: number;
     source: RhythmSource;
     onsets: number[];
+    /** Pitch heard at each onset (score passes), null when unclear. */
+    pitches?: (number | null)[];
     expected: ExpectedNote[];
     bpm: number;
     speedPct: number;
@@ -67,10 +69,11 @@ export interface RhythmPass {
 export function scorePass(pass: RhythmPass, latencyMs: number | null, strictness: Strictness, sync: number | 'auto' = 0): RhythmRun {
     const { id, source } = pass;
     if (latencyMs === null) return { id, kind: 'uncalibrated', source };
-    const toleranceMs = STRICTNESS[strictness].toleranceMs;
+    const tolerance = STRICTNESS[strictness];
+    const options = { pitches: pass.pitches };
     const { syncMs, result } = sync === 'auto'
-        ? bestSync(pass.onsets, pass.expected, latencyMs, toleranceMs)
-        : { syncMs: sync, result: evaluateRhythm(pass.onsets, pass.expected, (latencyMs + sync) / 1000, toleranceMs) };
+        ? bestSync(pass.onsets, pass.expected, latencyMs, tolerance, options)
+        : { syncMs: sync, result: evaluateRhythm(pass.onsets, pass.expected, (latencyMs + sync) / 1000, tolerance, options) };
     if (result.matched < MIN_NOTES) return { id, kind: 'tooFew', source };
     return {
         id, kind: 'result', source, result, strictness, syncMs,

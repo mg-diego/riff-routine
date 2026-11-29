@@ -22,6 +22,12 @@ export interface OnsetParams {
 
 export type OnsetMessage =
     | { type: 'onset'; time: number }
+    /**
+     * The pitch of the attack at `time` (same number as its onset), a little
+     * later: MIDI note as a float (69 = A4), null when it isn't clear (chords,
+     * noise, cut short by the next note).
+     */
+    | { type: 'pitch'; time: number; midi: number | null }
     /** peak: of the channel(s) in use; peaks: every channel arriving, to tell them apart. */
     | { type: 'level'; peak: number; peaks: number[] };
 
@@ -44,6 +50,11 @@ export type OnsetMessage =
  *     the attack itself. The onset is posted when that window closes.
  * The onset time is the first sample in the block reaching half the block's
  * peak in the upper bands, on the clock the metronome schedules its clicks with.
+ *
+ * Pitch: the channel in use is also kept decimated to ~12 kHz (plenty for a
+ * guitar's fundamental, 60–1400 Hz). For each onset, PITCH_LEN_S starting
+ * PITCH_SKIP_S after it (past the pick click) go through YIN; the window stops
+ * short of the next attack. Posted as a separate message once analysed.
  */
 const SOURCE = `
 const BANDS_HZ = [200, 400, 800, 1600, 3200, 6400];
@@ -61,6 +72,68 @@ const MIN_DB = -100;
 const LEVEL_EVERY = 16;
 /** Bands used to place the attack inside the block (the pick lives up there). */
 const TIMING_FROM_BAND = 3;
+/** Pitch analysis: decimation, window after the attack, range and YIN threshold. */
+const PITCH_DECIM = Math.max(1, Math.round(sampleRate / 12000));
+const PITCH_RATE = sampleRate / PITCH_DECIM;
+const PITCH_RING_S = 0.5;
+const PITCH_SKIP_S = 0.012;
+const PITCH_LEN_S = 0.045;
+const PITCH_MIN_LEN_S = 0.02;
+const PITCH_MIN_HZ = 60;
+const PITCH_MAX_HZ = 1400;
+const YIN_THRESHOLD = 0.15;
+const YIN_CLEAR = 0.3;
+
+// Scratch buffers, allocated once (no garbage on the audio thread).
+const YIN_D = new Float64Array(Math.ceil(PITCH_RATE / PITCH_MIN_HZ) + 3);
+const YIN_C = new Float64Array(Math.ceil(PITCH_RATE / PITCH_MIN_HZ) + 3);
+const PITCH_BUF = new Float32Array(Math.ceil(PITCH_LEN_S * PITCH_RATE) + 2);
+
+/** YIN on x[0..n): fundamental (Hz) or null when no clear period. */
+function yin(x, n, rate) {
+  const tauMin = Math.max(2, Math.floor(rate / PITCH_MAX_HZ));
+  const tauMax = Math.min(Math.floor(rate / PITCH_MIN_HZ), Math.floor(n / 2));
+  if (tauMax <= tauMin + 2) return null;
+  const w = n - tauMax;
+  const d = YIN_D;
+  d.fill(0, 0, tauMax + 2);
+  for (let tau = 1; tau <= tauMax + 1 && tau < n - w + 1; tau++) {
+    let s = 0;
+    for (let j = 0; j < w; j++) { const v = x[j] - x[j + tau]; s += v * v; }
+    d[tau] = s;
+  }
+  // Cumulative mean normalised difference.
+  let run = 0;
+  const c = YIN_C;
+  c[0] = 1;
+  for (let tau = 1; tau <= tauMax; tau++) { run += d[tau]; c[tau] = run > 0 ? d[tau] * tau / run : 1; }
+  let tau = -1;
+  for (let t = tauMin; t <= tauMax; t++) {
+    if (c[t] < YIN_THRESHOLD) { while (t + 1 <= tauMax && c[t + 1] < c[t]) t++; tau = t; break; }
+  }
+  if (tau < 0) {
+    let best = tauMin;
+    for (let t = tauMin + 1; t <= tauMax; t++) if (c[t] < c[best]) best = t;
+    if (c[best] > YIN_CLEAR) return null;
+    tau = best;
+  }
+  // A dip at 2-6 periods (ringing strings, a weak fundamental) hides the real one: take the shortest clear dip.
+  for (let k = 6; k >= 2; k--) {
+    const sub = Math.round(tau / k);
+    if (sub < tauMin) continue;
+    let m = sub;
+    for (let j = Math.max(tauMin, sub - 1); j <= Math.min(tauMax, sub + 1); j++) if (c[j] < c[m]) m = j;
+    if (c[m] < YIN_CLEAR) { tau = m; break; }
+  }
+  // Parabolic interpolation around the dip.
+  let t = tau;
+  if (tau > 1 && tau < tauMax) {
+    const a = c[tau - 1], b = c[tau], e = c[tau + 1];
+    const den = a - 2 * b + e;
+    if (den !== 0) t = tau + 0.5 * (a - e) / den;
+  }
+  return rate / t;
+}
 
 class OnsetDetector extends AudioWorkletProcessor {
   constructor() {
@@ -94,6 +167,12 @@ class OnsetDetector extends AudioWorkletProcessor {
     this.peak = 0;
     this.peaks = [];
     this.blocks = 0;
+    // Decimated signal of the channel in use, for pitch.
+    this.ring = new Float32Array(Math.ceil(PITCH_RING_S * PITCH_RATE));
+    this.ringCount = 0; // decimated samples written so far
+    this.decAcc = 0;
+    this.decN = 0;
+    this.pitchQueue = []; // onset times waiting for their window
     this.port.onmessage = (e) => {
       const d = e.data || {};
       if (typeof d.channel === 'number') this.channel = d.channel;
@@ -133,6 +212,35 @@ class OnsetDetector extends AudioWorkletProcessor {
     return total;
   }
 
+  /** Decimated sample index of a context time (the ring ends at now). */
+  ringIndex(t, now) {
+    return this.ringCount - Math.round((now - t) * PITCH_RATE);
+  }
+
+  /** Analyse queued onsets whose window has passed (or is cut short by the next attack). */
+  analysePitches(now) {
+    while (this.pitchQueue.length) {
+      const t = this.pitchQueue[0];
+      const start = t + PITCH_SKIP_S;
+      let end = start + PITCH_LEN_S;
+      const next = this.pitchQueue.length > 1 ? this.pitchQueue[1] : this.pending ? this.pending.time : null;
+      if (next !== null && next - 0.003 < end) end = next - 0.003;
+      if (end > now) return; // window not complete yet
+      this.pitchQueue.shift();
+      let midi = null;
+      const i0 = this.ringIndex(start, now);
+      const i1 = this.ringIndex(end, now);
+      const len = i1 - i0;
+      if (len >= PITCH_MIN_LEN_S * PITCH_RATE && i0 >= this.ringCount - this.ring.length && i0 >= 0) {
+        const x = PITCH_BUF;
+        for (let k = 0; k < len; k++) x[k] = this.ring[(i0 + k) % this.ring.length];
+        const hz = yin(x, len, PITCH_RATE);
+        if (hz) midi = 69 + 12 * Math.log2(hz / 440);
+      }
+      this.port.postMessage({ type: 'pitch', time: t, midi });
+    }
+  }
+
   process(inputs) {
     const input = inputs[0];
     if (!input || input.length === 0) return true;
@@ -152,6 +260,18 @@ class OnsetDetector extends AudioWorkletProcessor {
       if (pk > this.peak) this.peak = pk;
       const total = this.filterChannel(ch, x, n);
       if (total > best) { best = total; bestCh = ch; }
+    }
+
+    // Decimated copy for pitch (boxcar average: enough to keep the fundamental).
+    const src = input[bestCh];
+    for (let i = 0; i < n; i++) {
+      this.decAcc += src[i];
+      if (++this.decN >= PITCH_DECIM) {
+        this.ring[this.ringCount % this.ring.length] = this.decAcc / PITCH_DECIM;
+        this.ringCount++;
+        this.decAcc = 0;
+        this.decN = 0;
+      }
     }
 
     const en = this.energy[bestCh];
@@ -195,8 +315,10 @@ class OnsetDetector extends AudioWorkletProcessor {
     if (this.pending && currentTime + blockS - this.pending.time >= WINDOW_S) {
       this.lastOnset = this.pending.time;
       this.port.postMessage({ type: 'onset', time: this.pending.time });
+      this.pitchQueue.push(this.pending.time);
       this.pending = null;
     }
+    this.analysePitches(currentTime + blockS);
 
     this.floorDb = db < this.floorDb ? db : Math.min(this.floorDb + FLOOR_RISE_DB_PER_S * blockS, db);
     if (this.floorDb < -90) this.floorDb = -90;

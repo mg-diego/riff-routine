@@ -34,6 +34,7 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
     const ctxRef = useRef<AudioContext | null>(null);
     const startedRef = useRef(0);
     const onsetsRef = useRef<number[]>([]);
+    const pitchRef = useRef(new Map<number, number | null>());
 
     const { status, subscribe, strictness, scoreOffsetMs, scoreSyncAuto } = input;
     const listening = status === 'on';
@@ -59,7 +60,9 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
     useEffect(() => {
         if (!listening) return;
         return subscribe(m => {
-            if (m.type === 'onset' && clockRef.current) onsetsRef.current.push(m.time);
+            if (!clockRef.current) return;
+            if (m.type === 'onset') onsetsRef.current.push(m.time);
+            else if (m.type === 'pitch') pitchRef.current.set(m.time, m.midi);
         });
     }, [listening, subscribe]);
 
@@ -74,6 +77,7 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
             ctxRef.current = ctx;
             clockRef.current = new ScoreClock();
             onsetsRef.current = [];
+            pitchRef.current = new Map();
             startedRef.current = ctx.currentTime;
             setPass(null);
         };
@@ -83,7 +87,9 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
             const ctx = ctxRef.current;
             clockRef.current = null;
             const onsets = onsetsRef.current;
+            const heard = pitchRef.current;
             onsetsRef.current = [];
+            pitchRef.current = new Map();
             if (!clock || !ctx || ctx.currentTime - startedRef.current < MIN_RUN_S || !clock.hasData) return;
 
             const track = pickTrack(api.tracks);
@@ -95,6 +101,8 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
                 id: nextRunId(),
                 source: { kind: 'score', trackName: track.name || undefined },
                 onsets, expected, attacks,
+                // The last attack's pitch may still be on its way: unclear then.
+                pitches: onsets.map(t => heard.get(t) ?? null),
                 // Tempo actually played: the header BPM drives alphaTab's speed (with the sidebar %).
                 bpm: Math.round(api.playbackSpeed * (api.score?.tempo ?? 0)),
                 speedPct: 100, trainerOn: false,

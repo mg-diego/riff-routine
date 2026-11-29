@@ -64,6 +64,12 @@
   background: var(--mark-off);
 }
 
+/* Played, but another note: a red dot where it landed */
+.wrong .dot {
+  background: var(--mark-missed);
+  box-shadow: 0 0 0 1.5px #fff;
+}
+
 /* Nothing was heard: a ring on the note's time */
 .missed .dot {
   top: 0;

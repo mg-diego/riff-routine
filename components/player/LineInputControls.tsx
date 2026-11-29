@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { cx } from '@/lib/cx';
 import { SENSITIVITY_LEVELS } from '@/lib/onsetWorklet';
-import { CALIBRATION, STRICTNESS, STRICTNESS_LEVELS } from '@/lib/rhythm';
+import { CALIBRATION, STRICTNESS, STRICTNESS_LEVELS, toleranceFor } from '@/lib/rhythm';
 import { isAudioInputSupported, SCORE_OFFSET_MAX_MS, SCORE_OFFSET_STEP, type LineInputState } from '@/hooks/useLineInput';
 import type { MetronomeState } from '@/hooks/useMetronome';
 import styles from './LineInputControls.module.css';
@@ -250,7 +250,10 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
                                         onClick={() => input.setStrictness(s)}>{t(`strict.${s}`)}</button>
                                 ))}
                             </div>
-                            <span className={styles.hint}>{t('strictHint', { ms: strict.toleranceMs, pct: strict.cleanPct })}</span>
+                            <span className={styles.hint}>{t('strictHint', {
+                                fast: Math.round(toleranceFor(strict, 0.125)), slow: Math.round(toleranceFor(strict, 0.5)),
+                                max: strict.maxMs, pct: strict.cleanPct,
+                            })}</span>
                         </div>
 
                         {context === 'score' && (

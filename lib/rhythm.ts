@@ -7,16 +7,31 @@
 //    so rests are fine and the score is "how well you sit on the grid";
 //  - known pattern (speed tab): N notes per beat, all required, so skipping a
 //    note counts as missed;
-//  - Guitar Pro score: one note per beat of the score, legato notes optional.
+//  - Guitar Pro score: one note per beat of the score, legato notes optional;
+//    single notes also carry their pitch, checked against what was heard.
 
 export type Strictness = 'relaxed' | 'standard' | 'strict';
 export const STRICTNESS_LEVELS: Strictness[] = ['relaxed', 'standard', 'strict'];
 
-/** How close to the click a note must land, and the score a clean run needs. */
-export const STRICTNESS: Record<Strictness, { toleranceMs: number; cleanPct: number }> = {
-    relaxed: { toleranceMs: 45, cleanPct: 80 },
-    standard: { toleranceMs: 35, cleanPct: 90 },
-    strict: { toleranceMs: 25, cleanPct: 95 },
+/**
+ * How close to its time a note must land. The margin grows with the gap to
+ * the neighbouring note (the longer the interval a player measures, the wider
+ * their timing spreads, and landing exactly after a long note is harder):
+ * baseMs + TOLERANCE_GAP_SHARE of the gap, up to maxMs, and never more than
+ * FAST_SHARE of the gap (on fast runs it can't swallow the next note).
+ */
+export interface Tolerance {
+    baseMs: number;
+    maxMs: number;
+}
+export const TOLERANCE_GAP_SHARE = 0.05;
+const FAST_SHARE = 0.3;
+
+/** Margin per strictness level, and the score a clean run needs. */
+export const STRICTNESS: Record<Strictness, Tolerance & { cleanPct: number }> = {
+    relaxed: { baseMs: 40, maxMs: 80, cleanPct: 80 },
+    standard: { baseMs: 30, maxMs: 60, cleanPct: 90 },
+    strict: { baseMs: 20, maxMs: 45, cleanPct: 95 },
 };
 
 /** Fewer matched notes than this and a run says nothing useful. */
@@ -48,9 +63,12 @@ export interface ExpectedNote {
     required: boolean;
     /** Caller's id to map results back (e.g. a score beat). */
     key?: number;
+    /** MIDI note it should sound (single notes of a score); absent = pitch not judged. */
+    pitch?: number;
 }
 
-export type NoteStatus = 'hit' | 'early' | 'late' | 'missed';
+/** 'wrong': played on time or not, but a different note (pitch checked). */
+export type NoteStatus = 'hit' | 'early' | 'late' | 'missed' | 'wrong';
 
 export interface NoteResult {
     /** Expected time. */
@@ -62,6 +80,8 @@ export interface NoteResult {
     offsetMs: number | null;
     /** Tolerance this note was judged with (narrower on fast passages). */
     toleranceMs: number;
+    /** Pitch checked: the note expected and the one heard (MIDI, tuning offset removed, nearest semitone). */
+    pitch?: { expected: number; heard: number; ok: boolean };
 }
 
 export interface RhythmResult {
@@ -82,6 +102,14 @@ export interface RhythmResult {
     extras: number[];
     /** Attacks taken as the same note heard twice (not counted as extra). */
     doubles: number;
+    /** Notes played but with the wrong pitch (status 'wrong'). */
+    wrong: number;
+    /** Notes whose pitch could be checked (expected pitch known and heard clearly). */
+    pitchChecked: number;
+    /** Played notes with an expected pitch (checked or not: a pitch the detector didn't make out). */
+    pitchExpected: number;
+    /** Whole semitones the guitar sounds away from the score (tuned down: −1), compensated. */
+    transpose: number;
     /** pct denominator: scored notes + extra attacks. */
     total: number;
     /** hit / total, 0–100. */
@@ -90,13 +118,17 @@ export interface RhythmResult {
     meanOffsetMs: number;
     /** Standard deviation of the offsets. */
     spreadMs: number;
-    /** Tolerance actually used (capped on very fast passages). */
+    /** Tolerance on the tightest passage (each note has its own, see NoteResult). */
     toleranceMs: number;
 }
 
-/** On a fast passage the tolerance can't swallow the gap between notes. */
-export const toleranceFor = (toleranceMs: number, spacingS: number) =>
-    Math.min(toleranceMs, spacingS * 1000 * 0.3);
+/** Margin (ms) of a note `spacingS` from its nearest neighbour; a plain number is a fixed margin (still capped on fast runs). */
+export function toleranceFor(tolerance: number | Tolerance, spacingS: number): number {
+    const gapMs = spacingS * 1000;
+    const own = typeof tolerance === 'number' ? tolerance
+        : Math.min(tolerance.maxMs, tolerance.baseMs + TOLERANCE_GAP_SHARE * gapMs);
+    return Math.min(own, gapMs * FAST_SHARE);
+}
 
 function nearestIndex(times: number[], t: number): number {
     let lo = 0;
@@ -110,19 +142,62 @@ function nearestIndex(times: number[], t: number): number {
     return lo;
 }
 
-/** Sorted, with near-simultaneous notes merged (required wins). */
+/** Sorted, with near-simultaneous notes merged (required wins; two different pitches: not judged). */
 function normalize(expected: ExpectedNote[]): ExpectedNote[] {
     const sorted = [...expected].sort((a, b) => a.time - b.time);
     const out: ExpectedNote[] = [];
     for (const e of sorted) {
         const prev = out[out.length - 1];
         if (prev && e.time - prev.time < SAME_NOTE_S) {
-            if (e.required && !prev.required) out[out.length - 1] = { ...e, time: prev.time };
+            const samePitch = prev.pitch !== undefined && e.pitch !== undefined && (prev.pitch - e.pitch) % 12 === 0;
+            const merged = e.required && !prev.required ? { ...e, time: prev.time } : prev;
+            out[out.length - 1] = samePitch ? merged : { ...merged, pitch: undefined };
         } else {
             out.push(e);
         }
     }
     return out;
+}
+
+// ── Pitch ───────────────────────────────────────────────────────────────────
+
+/**
+ * Pitch check. A heard note is right within half a semitone of the expected
+ * one, once the whole pass's tuning offset is removed (a guitar a few cents
+ * off, or tuned down whole semitones). Octaves are folded: the detector can
+ * jump an octave on a weak fundamental, and the player's mistakes are almost
+ * never "same note, other octave".
+ */
+const PITCH = {
+    toleranceSemis: 0.5,
+    /** A whole-semitone tuning offset needs this many checked notes agreeing on it... */
+    transposeMinNotes: 8,
+    /** ...and this share of them. */
+    transposeShare: 0.6,
+    transposeMax: 3,
+};
+
+/** Interval folded into one octave, −6 ≤ d < 6. */
+const foldOctave = (d: number) => d - 12 * Math.round(d / 12);
+
+/** Verdict per candidate (heard vs expected MIDI) and the tuning offset found. */
+function judgePitches(cands: { heard: number; expected: number }[]): { ok: boolean[]; heard: number[]; transpose: number } {
+    const d = cands.map(c => foldOctave(c.heard - c.expected));
+    const counts = new Map<number, number>();
+    for (const v of d) counts.set(Math.round(v), (counts.get(Math.round(v)) ?? 0) + 1);
+    let mode = 0;
+    let modeCount = counts.get(0) ?? 0;
+    for (const [k, n] of counts) if (n > modeCount) { mode = k; modeCount = n; }
+    const transpose = mode !== 0 && Math.abs(mode) <= PITCH.transposeMax && modeCount >= PITCH.transposeMinNotes
+        && modeCount >= PITCH.transposeShare * d.length ? mode : 0;
+    // Fine offset (cents off) from the notes on the right semitone.
+    const near = d.filter(v => Math.round(v) === transpose).map(v => v - transpose);
+    const fine = near.length >= 3 ? Math.max(-PITCH.toleranceSemis, Math.min(PITCH.toleranceSemis, median(near))) : 0;
+    return {
+        ok: d.map(v => Math.abs(v - transpose - fine) <= PITCH.toleranceSemis),
+        heard: cands.map(c => Math.round(c.heard - transpose - fine)),
+        transpose,
+    };
 }
 
 export interface EvaluateOptions {
@@ -132,6 +207,8 @@ export interface EvaluateOptions {
      * or stopping early is fine; gaps in the middle are not).
      */
     trimEdges?: boolean;
+    /** Pitch heard at each onset (same order as `onsets`; MIDI float, null = unclear). */
+    pitches?: (number | null)[];
 }
 
 /**
@@ -141,8 +218,8 @@ export interface EvaluateOptions {
  * attacks between notes are extra; required notes nobody played are missed.
  */
 export function evaluateRhythm(
-    onsets: number[], expectedNotes: ExpectedNote[], latencyS: number, toleranceMs: number,
-    { trimEdges = true }: EvaluateOptions = {},
+    onsets: number[], expectedNotes: ExpectedNote[], latencyS: number, tolerance: number | Tolerance,
+    { trimEdges = true, pitches }: EvaluateOptions = {},
 ): RhythmResult {
     const exp = normalize(expectedNotes);
     const n = exp.length;
@@ -157,25 +234,26 @@ export function evaluateRhythm(
     });
     const left = gaps.map(g => Math.min(MATCH_MAX_S, g.prev / 2));
     const right = gaps.map(g => Math.min(MATCH_MAX_S, g.next / 2));
-    const tol = gaps.map(g => toleranceFor(toleranceMs, g.own));
+    const tol = gaps.map(g => toleranceFor(tolerance, g.own));
 
     const best = new Array<number | null>(n).fill(null); // offset (s) of the attack kept for each note
+    const bestOnset = new Array<number>(n).fill(-1); // index in `onsets` of that attack
     const strays: number[] = []; // times of attacks that are no note
     if (n > 0) {
         const spanStart = times[0] - left[0];
         const spanEnd = times[n - 1] + right[n - 1];
-        for (const onset of onsets) {
+        onsets.forEach((onset, j) => {
             const t = onset - latencyS;
-            if (t < spanStart || t > spanEnd) continue;
+            if (t < spanStart || t > spanEnd) return;
             const i = nearestIndex(times, t);
             const off = t - times[i];
-            if (off < -left[i] || off > right[i]) { strays.push(t); continue; }
+            if (off < -left[i] || off > right[i]) { strays.push(t); return; }
             const prev = best[i];
-            if (prev === null) { best[i] = off; continue; }
+            if (prev === null) { best[i] = off; bestOnset[i] = j; return; }
             // The farther of the two attacks is the extra one.
-            if (Math.abs(off) < Math.abs(prev)) { best[i] = off; strays.push(times[i] + prev); }
+            if (Math.abs(off) < Math.abs(prev)) { best[i] = off; bestOnset[i] = j; strays.push(times[i] + prev); }
             else strays.push(t);
-        }
+        });
     }
 
     let from = 0;
@@ -202,6 +280,7 @@ export function evaluateRhythm(
     const extra = extras.length;
 
     const notes: NoteResult[] = [];
+    const noteIndex: number[] = []; // exp index of each note
     let expected = 0;
     let minSpacing = Infinity;
     for (let i = from; i <= to; i++) {
@@ -213,7 +292,32 @@ export function evaluateRhythm(
         const status: NoteStatus = offsetMs === null ? 'missed'
             : Math.abs(offsetMs) <= tol[i] ? 'hit' : offsetMs < 0 ? 'early' : 'late';
         notes.push({ time: e.time, key: e.key, required: e.required, status, offsetMs, toleranceMs: tol[i] });
+        noteIndex.push(i);
         minSpacing = Math.min(minSpacing, gaps[i].own);
+    }
+
+    // Pitch: played notes with a known expected pitch and a clear heard one.
+    let transpose = 0;
+    let pitchChecked = 0;
+    let pitchExpected = 0;
+    if (pitches) {
+        const cands: { note: NoteResult; heard: number; expected: number }[] = [];
+        notes.forEach((nt, k) => {
+            const i = noteIndex[k];
+            const heard = bestOnset[i] >= 0 ? pitches[bestOnset[i]] : null;
+            const exp_ = exp[i].pitch;
+            if (nt.offsetMs !== null && exp_ !== undefined) pitchExpected++;
+            if (nt.offsetMs !== null && exp_ !== undefined && heard != null && Number.isFinite(heard)) cands.push({ note: nt, heard, expected: exp_ });
+        });
+        if (cands.length) {
+            const j = judgePitches(cands);
+            transpose = j.transpose;
+            pitchChecked = cands.length;
+            cands.forEach((c, k) => {
+                c.note.pitch = { expected: c.expected, heard: j.heard[k], ok: j.ok[k] };
+                if (!j.ok[k]) c.note.status = 'wrong';
+            });
+        }
     }
 
     const offsets = notes.flatMap(nt => (nt.offsetMs === null ? [] : [nt.offsetMs]));
@@ -235,11 +339,15 @@ export function evaluateRhythm(
         extra,
         extras,
         doubles,
+        wrong: count('wrong'),
+        pitchChecked,
+        pitchExpected,
+        transpose,
         total,
         pct: total ? Math.round((hit / total) * 100) : 0,
         meanOffsetMs: Math.round(mean),
         spreadMs: Math.round(Math.sqrt(variance)),
-        toleranceMs: Math.round(Number.isFinite(minSpacing) ? toleranceFor(toleranceMs, minSpacing) : toleranceMs),
+        toleranceMs: Math.round(toleranceFor(tolerance, Number.isFinite(minSpacing) ? minSpacing : MATCH_MAX_S * 2)),
     };
 }
 
@@ -297,13 +405,15 @@ const AUTO_SYNC_GAP_SHARE = 0.4;
  * and so is a lean the player keeps the whole pass: what's left is how even
  * the playing was.
  */
-export function bestSync(onsets: number[], expectedNotes: ExpectedNote[], latencyMs: number, toleranceMs: number): { syncMs: number; result: RhythmResult } {
+export function bestSync(
+    onsets: number[], expectedNotes: ExpectedNote[], latencyMs: number, tolerance: number | Tolerance, options: EvaluateOptions = {},
+): { syncMs: number; result: RhythmResult } {
     const times = normalize(expectedNotes).map(e => e.time);
     const gaps = times.slice(1).map((t, i) => (t - times[i]) * 1000).filter(g => g > SAME_NOTE_S * 1000);
     const range = Math.floor(Math.min(AUTO_SYNC_MAX_MS, gaps.length ? median(gaps) * AUTO_SYNC_GAP_SHARE : AUTO_SYNC_MAX_MS));
     let best: { syncMs: number; result: RhythmResult; score: number; spread: number } | null = null;
     for (let s = -range; s <= range; s++) {
-        const result = evaluateRhythm(onsets, expectedNotes, (latencyMs + s) / 1000, toleranceMs);
+        const result = evaluateRhythm(onsets, expectedNotes, (latencyMs + s) / 1000, tolerance, options);
         const score = result.total ? result.hit / result.total : 0;
         const spread = result.notes.reduce((sum, n) => (n.status === 'hit' ? sum + n.offsetMs! ** 2 : sum), 0) / Math.max(1, result.hit);
         const better = !best || score > best.score + 1e-9

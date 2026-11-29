@@ -38,7 +38,7 @@ interface Spot {
 }
 
 export type ScoreMark =
-    | { kind: 'note'; x: number; y: number; w: number; dx: number; status: NoteStatus; offsetMs: number | null; required: boolean; row: number; pass: number }
+    | { kind: 'note'; x: number; y: number; w: number; dx: number; status: NoteStatus; offsetMs: number | null; toleranceMs: number; required: boolean; row: number; pass: number; pitch?: NoteResult['pitch'] }
     | { kind: 'extra'; x: number; y: number }
     /** A bar's summary under its marks (x/w: its span; y: below its last row); `top`: where its staff starts, for a wash. */
     | { kind: 'bar'; x: number; y: number; w: number; top: number; stat: BarStat };
@@ -112,7 +112,7 @@ function layoutMarks(view: ScoreRhythmView, spots: (Spot | null)[]): ScoreMark[]
         const s = spots[i];
         if (!s) return;
         const dx = n.offsetMs === null ? 0 : clamp(n.offsetMs / n.toleranceMs, -OFF_CLAMP, OFF_CLAMP) * s.w;
-        marks.push({ kind: 'note', x: s.x, y: s.y, w: s.w, dx, status: n.status, offsetMs: n.offsetMs, required: n.required, row: s.row, pass: s.pass });
+        marks.push({ kind: 'note', x: s.x, y: s.y, w: s.w, dx, status: n.status, offsetMs: n.offsetMs, toleranceMs: n.toleranceMs, required: n.required, row: s.row, pass: s.pass, pitch: n.pitch });
     });
 
     // Extra attacks where they fell: between the two notes around them, or just outside the nearer note's window.

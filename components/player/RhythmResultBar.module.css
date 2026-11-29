@@ -1,15 +1,134 @@
-/* Headline | strip | close on top; stats, the tab legend and the sync underneath */
+/* Score + what happened to the notes | the one thing to work on | details (folded) */
 .bar {
   --bar-fair: #e8963a;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 1.75rem 12px;
+  border-top: 1px solid var(--line);
+}
+
+.top {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    "info chart close"
-    "foot foot foot";
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 8px 24px;
-  padding: 12px 1.75rem 10px;
-  border-top: 1px solid var(--line);
+}
+
+.score {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Notes split by what happened: one stacked bar, its counts underneath */
+.breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.meter {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+}
+
+.seg {
+  flex-basis: 0;
+  min-width: 4px;
+  border-radius: 3px;
+}
+
+.gHit {
+  background: var(--gold);
+}
+
+.gOff {
+  background: var(--muted);
+}
+
+.gWrong {
+  background: var(--danger);
+}
+
+/* Not heard at all: an empty, hatched slot */
+.gMissed {
+  background: repeating-linear-gradient(135deg, rgba(var(--danger-rgb), 0.55) 0 2px, transparent 2px 5px);
+  box-shadow: inset 0 0 0 1px rgba(var(--danger-rgb), 0.55);
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 0.78rem;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.swatch {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+}
+
+/* The one thing to work on, then the bars to go back to */
+.focusRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  font-size: 0.8rem;
+}
+
+.focus {
+  color: var(--text);
+}
+
+.detailsBtn {
+  width: auto; /* globals.css gives every button width: 100% */
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.72rem var(--font-body), sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.detailsBtn:hover {
+  color: var(--text);
+}
+
+.chev {
+  transition: transform 0.15s ease;
+}
+
+.chevOpen {
+  transform: rotate(180deg);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
 }
 
 .slim {
@@ -17,14 +136,6 @@
   flex-wrap: wrap;
   gap: 8px 14px;
   padding: 9px 1.75rem;
-}
-
-.info {
-  grid-area: info;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
 }
 
 .kicker {
@@ -35,20 +146,11 @@
   color: var(--faint);
 }
 
-.headline {
-  font-size: 0.82rem;
-  color: var(--text);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
 .pct {
-  font-size: 1.1rem;
+  font-size: 1.6rem;
+  line-height: 1.1;
   color: var(--gold);
-}
-
-.muted {
-  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .faint {
@@ -114,6 +216,10 @@
   background: var(--muted);
 }
 
+.lgWrong::after {
+  background: var(--danger);
+}
+
 .lgMissed::after {
   left: 6px;
   top: 0;
@@ -150,12 +256,11 @@
 
 /* Offset strip: one mark per note / extra attack, in playing order, around the on-time line */
 .chart {
-  grid-area: chart;
   display: flex;
   align-items: stretch;
   gap: 8px;
   min-width: 0;
-  height: 52px;
+  height: 68px;
 }
 
 .axis {
@@ -169,9 +274,63 @@
   text-align: right;
 }
 
+/* Line the axis up with the strip under the bar numbers */
+.chart .axis {
+  padding-bottom: 4px;
+}
+
+.chartBars .axis {
+  position: relative;
+  padding-top: 12px;
+}
+
+/* "bar" in front of the bar numbers row */
+.axisBars {
+  position: absolute;
+  top: 0;
+  right: 0;
+  line-height: 12px;
+}
+
 .axisBand {
   color: var(--gold-dark);
   font-variant-numeric: tabular-nums;
+}
+
+/* A long pass scrolls sideways; bar numbers ride above their bar lines */
+.stripScroll {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.stripInner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0 4px;
+  box-sizing: border-box;
+}
+
+.barNums {
+  position: relative;
+  flex: none;
+  height: 12px;
+  margin: 0 4px;
+}
+
+.barNum {
+  position: absolute;
+  top: 0;
+  padding-left: 3px;
+  font-size: 0.58rem;
+  line-height: 12px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .strip {
@@ -179,7 +338,80 @@
   display: block;
   flex: 1;
   min-width: 0;
-  margin: 0 4px;
+  margin: 0 4px 4px;
+}
+
+/* Bar by bar: one cell per bar, wrapping (a whole song fits) */
+.map {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mapHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  font-size: 0.7rem;
+  color: var(--faint);
+}
+
+.mapTitle {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.cell {
+  width: 30px; /* globals.css gives every button width: 100% */
+  height: 22px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 4px;
+  color: var(--text);
+  font: 600 0.62rem var(--font-body), sans-serif;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+button.cell:hover {
+  outline: 1px solid var(--line-strong);
+  outline-offset: 1px;
+}
+
+.cellSwatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.cellGood {
+  background: color-mix(in srgb, var(--success) 38%, transparent);
+}
+
+.cellFair {
+  background: color-mix(in srgb, var(--bar-fair) 45%, transparent);
+}
+
+.cellWeak {
+  background: color-mix(in srgb, var(--danger) 50%, transparent);
+}
+
+/* Nothing to play in that bar (rests): kept so the numbering has no gaps */
+.cellEmpty {
+  background: var(--surface2);
+  color: var(--faint);
+  cursor: default;
 }
 
 .band {
@@ -199,11 +431,13 @@
 }
 
 /* Score runs: bar lines, and the bars that went wrong shaded */
+/* Bar line: through the strip and up into the numbers row */
 .barLine {
   position: absolute;
   top: 0;
   bottom: 0;
-  border-left: 1px solid var(--line-strong);
+  margin-left: -0.5px;
+  border-left: 1px solid color-mix(in srgb, var(--text) 32%, transparent);
 }
 
 .barSpan {
@@ -247,6 +481,11 @@
   background: var(--muted);
 }
 
+/* Played, but another note */
+.dotWrong {
+  background: var(--danger);
+}
+
 /* A note that should have been played and wasn't: a ring on the click line */
 .dotMissed {
   width: 8px;
@@ -284,7 +523,6 @@
 }
 
 .foot {
-  grid-area: foot;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -423,7 +661,6 @@
 }
 
 .close {
-  grid-area: close;
   width: 26px;
   height: 26px;
   padding: 0;
@@ -450,20 +687,26 @@
 .secondary:focus-visible,
 .step:focus-visible,
 .chip:focus-visible,
-.section:focus-visible {
+.section:focus-visible,
+.detailsBtn:focus-visible,
+.cell:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 
 @media (max-width: 760px) {
   .bar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "info close"
-      "chart chart"
-      "foot foot";
-    gap: 10px 16px;
     padding: 12px 1rem;
+  }
+
+  .top {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 10px 12px;
+  }
+
+  .breakdown {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 
   .sync {

@@ -6,6 +6,7 @@ import type { ExpectedNote, NoteResult } from '@/lib/rhythm';
 // alphaTab enum values (the runtime enums live on the CDN global).
 const GRACE_NONE = 0;
 const SLIDE_OUT_LEGATO = 2;
+const SLIDE_IN_NONE = 0;
 const SIMILE_SIMPLE = 1;
 const SIMILE_FIRST_OF_DOUBLE = 2;
 const SIMILE_SECOND_OF_DOUBLE = 3;
@@ -73,6 +74,8 @@ export interface ScoreAttack {
     frac: number;
     /** Master bar index (0-based); repeats of a bar share it. */
     bar: number;
+    /** MIDI note it should sound, null when the pitch can't be checked (chords, dead notes, harmonics, pre-bends, slides in). */
+    pitch: number | null;
 }
 
 /** A scored playback, as the tab overlay draws it: note keys are indexes into `attacks`. */
@@ -87,8 +90,8 @@ export interface ScoreRhythmView {
 
 // ── Bar by bar ──────────────────────────────────────────────────────────────
 
-/** Below `fair` a bar had slips; below `weak` (with at least WEAK_MIN_FAULTS) it's a spot to practise. */
-export const BAR_PCT = { fair: 90, weak: 70 };
+/** Below `fair` a bar had slips; below `weak` (with at least WEAK_MIN_FAULTS) it's a spot to practise. A bar has few notes: one slip in 8 (87 %) still reads as good. */
+export const BAR_PCT = { fair: 80, weak: 60 };
 const WEAK_MIN_FAULTS = 2;
 
 export type BarLevel = 'good' | 'fair' | 'weak';
@@ -100,6 +103,8 @@ export interface BarStat {
     notes: number;
     hit: number;
     missed: number;
+    /** Played with the wrong pitch. */
+    wrong: number;
     extra: number;
     /** hit / (notes + extra), 0–100. */
     pct: number;
@@ -135,10 +140,10 @@ function nearestNote(notes: NoteResult[], t: number): number {
 /** The pass split by bar (notes = scored notes of a result, in time order). */
 export function barStats(notes: NoteResult[], extras: number[], attacks: ScoreAttack[]): BarStat[] {
     const barOf = (n: NoteResult) => (n.key === undefined ? undefined : attacks[n.key]?.bar);
-    const acc = new Map<number, { notes: number; hit: number; missed: number; extra: number; offsets: number[]; plays: number }>();
+    const acc = new Map<number, { notes: number; hit: number; missed: number; wrong: number; extra: number; offsets: number[]; plays: number }>();
     const get = (bar: number) => {
         let a = acc.get(bar);
-        if (!a) acc.set(bar, (a = { notes: 0, hit: 0, missed: 0, extra: 0, offsets: [], plays: 0 }));
+        if (!a) acc.set(bar, (a = { notes: 0, hit: 0, missed: 0, wrong: 0, extra: 0, offsets: [], plays: 0 }));
         return a;
     };
     let prev: number | undefined;
@@ -151,6 +156,7 @@ export function barStats(notes: NoteResult[], extras: number[], attacks: ScoreAt
         a.notes++;
         if (n.status === 'hit') a.hit++;
         if (n.status === 'missed') a.missed++;
+        if (n.status === 'wrong') a.wrong++;
         if (n.offsetMs !== null) a.offsets.push(n.offsetMs);
     }
     if (notes.length) {
@@ -164,7 +170,7 @@ export function barStats(notes: NoteResult[], extras: number[], attacks: ScoreAt
         const pct = total ? Math.round((a.hit / total) * 100) : 0;
         const mean = a.offsets.length ? a.offsets.reduce((s, o) => s + o, 0) / a.offsets.length : 0;
         return {
-            bar, notes: a.notes, hit: a.hit, missed: a.missed, extra: a.extra, pct,
+            bar, notes: a.notes, hit: a.hit, missed: a.missed, wrong: a.wrong, extra: a.extra, pct,
             meanOffsetMs: Math.round(mean), plays: a.plays, level: barLevel(pct, total - a.hit),
         };
     });
@@ -213,8 +219,20 @@ export function pickTrack(tracks: model.Track[]): model.Track | null {
     return tracks.find(t => !t.isPercussion) ?? null;
 }
 
+/** The one pitch a beat's attack sounds, or null when it can't be checked against a single heard pitch. */
+function attackPitch(attacking: model.Note[]): number | null {
+    let low: number | null = null;
+    for (const n of attacking) {
+        if (n.isDead || n.isHarmonic || n.isPercussion || n.initialBendValue > 0 || n.slideInType !== SLIDE_IN_NONE) return null;
+        const v = n.realValue;
+        if (low !== null && (v - low) % 12 !== 0) return null; // a chord: several pitches at once
+        if (low === null || v < low) low = v;
+    }
+    return low;
+}
+
 /** null: no new attack (rest, or every note tied from the previous beat). */
-function beatAttack(beat: model.Beat): { required: boolean; repeatTicks: number } | null {
+function beatAttack(beat: model.Beat): { required: boolean; repeatTicks: number; pitch: number | null } | null {
     if (beat.isEmpty || beat.isRest) return null;
     const attacking = beat.notes.filter(n => !n.isTieDestination);
     if (attacking.length === 0) return null;
@@ -229,7 +247,7 @@ function beatAttack(beat: model.Beat): { required: boolean; repeatTicks: number 
     } catch {
         repeatTicks = 0;
     }
-    return { required: !legato && !ghost && !grace, repeatTicks };
+    return { required: !legato && !ghost && !grace, repeatTicks, pitch: attackPitch(attacking) };
 }
 
 /** Every attack of `track` in playback order, from alphaTab's tick lookup (one entry per bar as played). */
@@ -251,7 +269,7 @@ export function scoreAttacks(lookup: midi.MidiTickLookup, track: model.Track): S
                     if (start >= mb.end) return;
                     const count = a.repeatTicks > 0 ? Math.max(1, Math.round(beat.playbackDuration / a.repeatTicks)) : 1;
                     for (let k = 0; k < count; k++) {
-                        out.push({ tick: start + k * a.repeatTicks, required: a.required, beatId: beat.id, frac: k / count, bar: index });
+                        out.push({ tick: start + k * a.repeatTicks, required: a.required, beatId: beat.id, frac: k / count, bar: index, pitch: a.pitch });
                     }
                 });
             }
@@ -373,7 +391,7 @@ export class ScoreClock {
                 }
                 const anchor = anchorAt(seg, ms, settleUntil);
                 if (anchor === null) continue;
-                out.push({ time: (anchor + ms) / 1000 + this.ctxOffset, required: a.required, key });
+                out.push({ time: (anchor + ms) / 1000 + this.ctxOffset, required: a.required, key, ...(a.pitch !== null && { pitch: a.pitch }) });
             }
         }
         return out;
