@@ -1,6 +1,6 @@
 "use client";
 
-import React, { RefObject, useEffect, useRef } from 'react';
+import React, { ReactNode, RefObject, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import styles from './AlphaTabContainer.module.css';
 
@@ -8,9 +8,11 @@ interface AlphaTabContainerProps {
     wrapperRef: RefObject<HTMLDivElement | null>;
     hasNoScore: boolean;
     isLoaded: boolean;
+    /** Layers drawn over the score (same origin as alphaTab's bounds). */
+    children?: ReactNode;
 }
 
-export function AlphaTabContainer({ wrapperRef, hasNoScore, isLoaded }: AlphaTabContainerProps) {
+export function AlphaTabContainer({ wrapperRef, hasNoScore, isLoaded, children }: AlphaTabContainerProps) {
     const t = useTranslations('AlphaTabContainer');
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -56,6 +58,7 @@ export function AlphaTabContainer({ wrapperRef, hasNoScore, isLoaded }: AlphaTab
                     style={{ minHeight: isLoaded ? 0 : '300px' }}
                 >
                     <div ref={wrapperRef} className={styles.block3} />
+                    {children}
                 </div>
             </div>
 

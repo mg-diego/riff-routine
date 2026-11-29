@@ -159,6 +159,19 @@
   border-color: var(--line-strong);
 }
 
+/* Verdict measured by the audio input: the matching button gets a ring, the player still decides */
+.suggestion {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.suggested {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
 .offTempo {
   font-size: 0.78rem;
   color: var(--muted);

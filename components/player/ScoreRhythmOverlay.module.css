@@ -1,0 +1,153 @@
+/* Sits over the alphaTab render (same origin as its bounds); only the marks take the pointer (for their tooltip) */
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  /* The score is drawn on a white sheet: darker variants of the data colours */
+  --mark-hit: var(--gold-dark);
+  --mark-window: color-mix(in srgb, var(--gold-dark) 40%, transparent);
+  --mark-tick: #b9b1a6;
+  --mark-off: #6f675e;
+  --mark-missed: var(--danger);
+  /* Bar summaries: green went well, orange had slips, red to practise (darkened to read on white) */
+  --bar-good: color-mix(in srgb, var(--success) 72%, #000);
+  --bar-fair: #c97a1e;
+  --bar-weak: color-mix(in srgb, var(--danger) 88%, #000);
+}
+
+/* One note: its tolerance window (::before), the exact time (::after) and where the attack landed (.dot) */
+.note {
+  position: absolute;
+  width: calc(var(--w) * 2);
+  height: 8px;
+  margin-left: calc(var(--w) * -1);
+  pointer-events: auto;
+}
+
+.note::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 3px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--mark-window);
+}
+
+.note::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: 8px;
+  margin-left: -0.5px;
+  background: var(--mark-tick);
+}
+
+.dot {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 1px;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  border-radius: 50%;
+  background: var(--mark-hit);
+}
+
+.early .dot,
+.late .dot {
+  background: var(--mark-off);
+}
+
+/* Nothing was heard: a ring on the note's time */
+.missed .dot {
+  top: 0;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  background: #fff;
+  border: 2px solid var(--mark-missed);
+}
+
+/* An attack that was no note: a cross where it fell */
+.extra {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  pointer-events: auto;
+}
+
+.extra::before,
+.extra::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: -1px;
+  width: 2px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--mark-missed);
+  transform: rotate(45deg);
+}
+
+.extra::after {
+  transform: rotate(-45deg);
+}
+
+/* A bar's own score, under its marks: a rule across the bar and its % (click: select the bar) */
+.bar {
+  position: absolute;
+  height: 13px;
+  padding: 2px 0 0;
+  border: none;
+  border-top: 2px solid var(--bar-good);
+  border-radius: 0;
+  background: transparent;
+  color: var(--bar-good);
+  font: 600 9px/1 var(--font-body), sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.fair {
+  color: var(--bar-fair);
+  border-top-color: var(--bar-fair);
+}
+
+.weak {
+  color: var(--bar-weak);
+  border-top-color: var(--bar-weak);
+}
+
+.bar:hover,
+.bar:focus-visible {
+  text-decoration: underline;
+  outline: none;
+}
+
+/* Each bar tinted by how it went, from its staff down to its score */
+.wash {
+  position: absolute;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.washGood {
+  background: color-mix(in srgb, var(--success) 9%, transparent);
+}
+
+.washFair {
+  background: color-mix(in srgb, var(--bar-fair) 10%, transparent);
+}
+
+.washWeak {
+  background: color-mix(in srgb, var(--danger) 9%, transparent);
+}

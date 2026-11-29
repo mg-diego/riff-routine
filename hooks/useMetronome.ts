@@ -83,7 +83,24 @@ function startTicker(onTick: () => void): () => void {
     return () => clearInterval(id);
 }
 
-type ClickKind = 'accent' | 'beat' | 'sub' | 'count';
+export type ClickKind = 'accent' | 'beat' | 'sub' | 'count';
+
+/** A click as scheduled on the AudioContext clock (what rhythm evaluation compares against). */
+export interface ScheduledClick {
+    time: number;
+    /** Seconds to the next grid point (one subdivision at the tempo of this click). */
+    spacing: number;
+    countIn: boolean;
+    /** First click of a beat (not a subdivision), and the length of that beat. */
+    onBeat: boolean;
+    beatDur: number;
+}
+
+/** Start/stop of a run, on the AudioContext clock. */
+export type MetronomeRunEvent = { type: 'start' | 'stop'; time: number };
+
+/** Cap so a metronome left running for hours can't grow the log without bound. */
+const CLICK_LOG_MAX = 50000;
 
 const CLICKS: Record<ClickKind, { freq: number; type: OscillatorType; peak: number; decay: number }> = {
     // Downbeat and beats an octave apart so the "one" is unmistakable.
@@ -95,7 +112,7 @@ const CLICKS: Record<ClickKind, { freq: number; type: OscillatorType; peak: numb
     count: { freq: 1175, type: 'sine', peak: 0.85, decay: 0.09 },
 };
 
-function scheduleClick(
+export function scheduleClick(
     ctx: AudioContext, out: AudioNode, kind: ClickKind, time: number,
     /** Tempo-change countdown: same click shape, different pitch/level (see cueClickFor). */
     override?: { freq: number; peak: number },
@@ -138,6 +155,9 @@ export function useMetronome(bpm: number) {
     const [settings, setSettings] = useState<MetronomeSettings>(loadSettings);
 
     const audioCtxRef = useRef<AudioContext | null>(null);
+    /** Every click of the current (or last) run, reset when the pulse starts. */
+    const clickLogRef = useRef<ScheduledClick[]>([]);
+    const runListenersRef = useRef(new Set<(e: MetronomeRunEvent) => void>());
     const bpmRef = useRef(isValidBpm(bpm) ? bpm : 100);
     const settingsRef = useRef(settings);
 
@@ -191,6 +211,11 @@ export function useMetronome(bpm: number) {
         let countInLeft = settingsRef.current.countIn ? settingsRef.current.beatsPerMeasure : 0;
         const countInLength = countInLeft;
         const visualQueue: { beat: number; time: number; countIn: boolean; bpm: number; upcoming: number | null }[] = [];
+        const clickLog: ScheduledClick[] = [];
+        clickLogRef.current = clickLog;
+        const logClick = (click: ScheduledClick) => {
+            if (clickLog.length < CLICK_LOG_MAX) clickLog.push(click);
+        };
 
         // Trainer state: bars played since the pulse (or the trainer settings) started.
         let bar = 0;
@@ -215,6 +240,7 @@ export function useMetronome(bpm: number) {
                     if (s.trainer !== barTrainer) { barTrainer = s.trainer; barBpm = trainerBpmForBar(bpmRef.current, barTrainer, 0); }
                     const bpmNow = tempoNow(s);
                     scheduleClick(ctx, out, 'count', nextTime);
+                    logClick({ time: nextTime, spacing: 60 / bpmNow, countIn: true, onBeat: true, beatDur: 60 / bpmNow });
                     visualQueue.push({ beat: countInLength - countInLeft, time: nextTime, countIn: true, bpm: bpmNow, upcoming: null });
                     countInLeft -= 1;
                     nextTime += 60 / bpmNow;
@@ -240,6 +266,7 @@ export function useMetronome(bpm: number) {
                 const cue = sub === 0 && beat > 0 && upcoming != null && s.trainer.cueSound
                     ? cueClickFor(beat, s.beatsPerMeasure) : undefined;
                 scheduleClick(ctx, out, sub > 0 ? 'sub' : beat === 0 ? 'accent' : 'beat', nextTime, cue);
+                logClick({ time: nextTime, spacing: beatDur / s.subdivision, countIn: false, onBeat: sub === 0, beatDur });
                 if (sub === 0) visualQueue.push({ beat, time: nextTime, countIn: false, bpm: bpmNow, upcoming: s.trainer.mode === 'off' ? null : upcoming });
 
                 nextTime += beatDur / s.subdivision;
@@ -253,6 +280,8 @@ export function useMetronome(bpm: number) {
 
         schedule();
         const stopTicker = startTicker(schedule);
+        const runListeners = runListenersRef.current;
+        runListeners.forEach(fn => fn({ type: 'start', time: ctx.currentTime }));
 
         // Light the beat indicator when the click actually reaches the speakers.
         let raf = 0;
@@ -291,6 +320,7 @@ export function useMetronome(bpm: number) {
             stopTicker();
             cancelAnimationFrame(raf);
             out.disconnect();
+            runListeners.forEach(fn => fn({ type: 'stop', time: ctx.currentTime }));
             setCurrentBeat(-1);
             setIsCountingIn(false);
             setLiveBpm(null);
@@ -309,6 +339,14 @@ export function useMetronome(bpm: number) {
         setIsMetronomePlaying(prev => !prev);
     }, [getAudioContext]);
 
+    /** Clicks of the current or last run (count-in included, flagged). */
+    const getClickLog = useCallback(() => clickLogRef.current, []);
+    /** Notified when the pulse starts and stops. */
+    const subscribeRuns = useCallback((fn: (e: MetronomeRunEvent) => void) => {
+        runListenersRef.current.add(fn);
+        return () => { runListenersRef.current.delete(fn); };
+    }, []);
+
     const baseBpm = isValidBpm(bpm) ? bpm : clampBpm(bpm || 100);
     const trainerOn = settings.trainer.mode !== 'off';
     /** What the click plays (or will start at): the trainer's tempo when it is on, else the slowed-down tempo. */
@@ -320,6 +358,7 @@ export function useMetronome(bpm: number) {
         isMetronomePlaying, setIsMetronomePlaying, handleToggleMetronome,
         currentBeat, isCountingIn, settings, updateSettings, updateTrainer, effectiveBpm, baseBpm, trainerOn, liveBpm,
         upcomingBpm: trainerOn ? upcomingBpm : null,
+        getAudioContext, getClickLog, subscribeRuns,
     };
 }
 

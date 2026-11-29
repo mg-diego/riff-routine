@@ -173,6 +173,14 @@
   line-height: 1.8;
 }
 
+/* What the line input checks on this tab */
+.evalHint {
+  margin: 1rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--faint);
+}
+
 .generateBtnButton:hover {
   opacity: 0.85;
 }

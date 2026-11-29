@@ -1,0 +1,296 @@
+"use client";
+
+import { useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { cx } from '@/lib/cx';
+import { SENSITIVITY_LEVELS } from '@/lib/onsetWorklet';
+import { CALIBRATION, STRICTNESS, STRICTNESS_LEVELS } from '@/lib/rhythm';
+import { isAudioInputSupported, SCORE_OFFSET_MAX_MS, SCORE_OFFSET_STEP, type LineInputState } from '@/hooks/useLineInput';
+import type { MetronomeState } from '@/hooks/useMetronome';
+import styles from './LineInputControls.module.css';
+
+/** Peak (0–1) → meter width; -60 dBFS is empty. */
+const meterPct = (peak: number) => {
+    if (peak <= 0) return 0;
+    const db = 20 * Math.log10(peak);
+    return Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
+};
+
+/** Level bar + a dot that flashes on every detected note. Updates the DOM directly (~20 fps). */
+function InputMeter({ input, compact = false }: { input: LineInputState; compact?: boolean }) {
+    const fillRef = useRef<HTMLSpanElement>(null);
+    const dotRef = useRef<HTMLSpanElement>(null);
+    const { subscribe, status } = input;
+
+    useEffect(() => {
+        if (status !== 'on') return;
+        let flashTimer = 0;
+        const unsubscribe = subscribe(m => {
+            if (m.type === 'level' && fillRef.current) {
+                fillRef.current.style.width = `${meterPct(m.peak)}%`;
+                fillRef.current.classList.toggle(styles.clip, m.peak >= 0.98);
+            } else if (m.type === 'onset' && dotRef.current) {
+                const dot = dotRef.current;
+                dot.classList.add(styles.flash);
+                window.clearTimeout(flashTimer);
+                flashTimer = window.setTimeout(() => dot.classList.remove(styles.flash), 90);
+            }
+        });
+        const fill = fillRef.current;
+        return () => {
+            unsubscribe();
+            window.clearTimeout(flashTimer);
+            if (fill) fill.style.width = '0%';
+        };
+    }, [subscribe, status]);
+
+    return (
+        <span className={cx(styles.meter, compact && styles.meterCompact)} aria-hidden="true">
+            <span className={styles.meterTrack}><span ref={fillRef} className={styles.meterFill} /></span>
+            <span ref={dotRef} className={styles.onsetDot} />
+        </span>
+    );
+}
+
+/** Auto + one button per input, each with its own level bar, so the clean send is easy to spot. */
+function ChannelPicker({ input, autoLabel, channelLabel }: { input: LineInputState; autoLabel: string; channelLabel: (n: number) => string }) {
+    const barsRef = useRef<(HTMLSpanElement | null)[]>([]);
+    const { subscribe, status, channelCount, channel, setChannel } = input;
+
+    useEffect(() => {
+        if (status !== 'on') return;
+        return subscribe(m => {
+            if (m.type !== 'level') return;
+            m.peaks.forEach((pk, i) => {
+                const bar = barsRef.current[i];
+                if (bar) bar.style.width = `${meterPct(pk)}%`;
+            });
+        });
+    }, [subscribe, status]);
+
+    return (
+        <div className={styles.channels}>
+            <button type="button" className={cx(styles.chan, channel === -1 && styles.segOn)} onClick={() => setChannel(-1)}>
+                <span>{autoLabel}</span>
+            </button>
+            {Array.from({ length: channelCount }).map((_, i) => (
+                <button key={i} type="button" className={cx(styles.chan, channel === i && styles.segOn)} onClick={() => setChannel(i)}
+                    aria-label={channelLabel(i + 1)} title={channelLabel(i + 1)}>
+                    <span>{i + 1}</span>
+                    <span className={styles.chanMeter} aria-hidden="true">
+                        <span ref={el => { barsRef.current[i] = el; }} className={styles.meterFill} />
+                    </span>
+                </button>
+            ))}
+        </div>
+    );
+}
+
+function JackIcon() {
+    return (
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 21l5-5" /><rect x="7" y="9" width="6" height="8" rx="1" transform="rotate(-45 10 13)" /><path d="M14 10l4-4" /><path d="M17 3l4 4" />
+        </svg>
+    );
+}
+
+interface LineInputControlsProps {
+    input: LineInputState;
+    metronome: MetronomeState;
+    /** What runs are scored against here: the metronome grid, a known pattern (speed tab) or a Guitar Pro score. */
+    context?: 'grid' | 'pattern' | 'score';
+    /** Called before calibrating, to silence other playback (the score). */
+    onBeforeCalibrate?: () => void;
+}
+
+export function LineInputControls({ input, metronome, context = 'grid', onBeforeCalibrate }: LineInputControlsProps) {
+    const t = useTranslations('LineInput');
+    const [supported] = useState(isAudioInputSupported);
+    const rootRef = useRef<HTMLDivElement>(null);
+    const {
+        status, error, devices, activeDeviceId, activeLabel, channelCount, channel, sensitivity, strictness,
+        calibration, calibrationState, panelOpen: open, setPanelOpen: setOpen,
+    } = input;
+    const { isMetronomePlaying, setIsMetronomePlaying } = metronome;
+    const calibrating = calibrationState.phase === 'running';
+
+    // Starting the metronome mid-calibration would mix two click tracks.
+    const cancelCalibration = input.cancelCalibration;
+    useEffect(() => {
+        if (isMetronomePlaying && calibrating) cancelCalibration();
+    }, [isMetronomePlaying, calibrating, cancelCalibration]);
+
+    useEffect(() => {
+        if (!open) return;
+        const onPointer = (e: PointerEvent) => {
+            if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+        };
+        const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+        document.addEventListener('pointerdown', onPointer);
+        document.addEventListener('keydown', onKey);
+        return () => {
+            document.removeEventListener('pointerdown', onPointer);
+            document.removeEventListener('keydown', onKey);
+        };
+    }, [open, setOpen]);
+
+    if (!supported) return null;
+
+    const on = status === 'on';
+    const calibrate = () => {
+        setIsMetronomePlaying(false);
+        onBeforeCalibrate?.();
+        input.startCalibration();
+    };
+    const totalSteps = CALIBRATION.countIn + CALIBRATION.clicks;
+    const outcome = calibrationState.phase === 'done' ? calibrationState.outcome : null;
+    const strict = STRICTNESS[strictness];
+
+    return (
+        <div ref={rootRef} className={styles.root}>
+            <button type="button" className={cx(styles.pill, on && styles.pillOn, status === 'error' && styles.pillError)}
+                onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="dialog" title={t('buttonTitle')}>
+                <JackIcon />
+                <span>{t('button')}</span>
+                {on && <InputMeter input={input} compact />}
+                {on && !calibration && <span className={styles.badge}>{t('needsCalibration')}</span>}
+            </button>
+
+            {open && (
+                <div className={styles.popover} role="dialog" aria-label={t('title')}>
+                    <div className={styles.head}>
+                        <span className={styles.title}>{t('title')}</span>
+                        {on && <button type="button" className={styles.link} onClick={input.disconnect}>{t('disconnect')}</button>}
+                    </div>
+
+                    {!on && (
+                        <div className={styles.group}>
+                            <p className={styles.intro}>{t('intro')}</p>
+                            {error && <p className={styles.error} role="alert">{t(`errors.${error}`)}</p>}
+                            <button type="button" className={styles.action} disabled={status === 'connecting'}
+                                onClick={() => void input.connect()}>
+                                {status === 'connecting' ? t('connecting') : t('connect')}
+                            </button>
+                        </div>
+                    )}
+
+                    {on && (<>
+                        <div className={styles.group}>
+                            <span className={styles.groupLabel}>{t('device')}</span>
+                            {devices.length > 0 ? (
+                                <select className={styles.select} value={activeDeviceId ?? ''} onChange={e => input.selectDevice(e.target.value)}>
+                                    {devices.map(d => (
+                                        <option key={d.deviceId} value={d.deviceId}>{d.label || t('unnamedDevice')}</option>
+                                    ))}
+                                </select>
+                            ) : (
+                                <span className={styles.deviceName}>{activeLabel || t('unnamedDevice')}</span>
+                            )}
+                            {channelCount > 1 ? (<>
+                                <span className={styles.rowLabel}>{t('channel')}</span>
+                                <ChannelPicker input={input} autoLabel={t('channelAuto')} channelLabel={n => t('channelN', { n })} />
+                                <span className={styles.hint}>{channel === -1 ? t('channelAutoHint') : t('channelHint')}</span>
+                            </>) : (
+                                <span className={styles.hint}>{t('monoHint')}</span>
+                            )}
+                        </div>
+
+                        <div className={styles.group}>
+                            <span className={styles.groupLabel}>{t('level')}</span>
+                            <InputMeter input={input} />
+                            <div className={styles.row}>
+                                <span className={styles.rowLabel}>{t('sensitivity')}</span>
+                                <div className={cx(styles.segmented, styles.segmentedSm)}>
+                                    {SENSITIVITY_LEVELS.map(s => (
+                                        <button key={s} type="button" className={cx(styles.seg, sensitivity === s && styles.segOn)}
+                                            onClick={() => input.setSensitivity(s)}>{t(`sens.${s}`)}</button>
+                                    ))}
+                                </div>
+                            </div>
+                            <span className={styles.hint}>{t('levelHint')}</span>
+                        </div>
+
+                        <div className={styles.group}>
+                            <span className={styles.groupLabel}>{t('calibration')}</span>
+                            {calibrating ? (<>
+                                <div className={styles.calDots} aria-hidden="true">
+                                    {Array.from({ length: totalSteps }).map((_, i) => (
+                                        <span key={i} className={cx(styles.calDot, i < CALIBRATION.countIn && styles.calDotCount,
+                                            calibrationState.phase === 'running' && i < calibrationState.step && styles.calDotOn)} />
+                                    ))}
+                                </div>
+                                <span className={styles.calPrompt} aria-live="polite">
+                                    {calibrationState.phase === 'running' && calibrationState.step <= CALIBRATION.countIn ? t('calibrationCountIn') : t('calibrating')}
+                                </span>
+                                <button type="button" className={styles.secondary} onClick={input.cancelCalibration}>{t('cancel')}</button>
+                            </>) : (<>
+                                <span className={cx(styles.calStatus, !!calibration && styles.calStatusOk)}>
+                                    {calibration ? t('calibrated', { ms: calibration.latencyMs, spread: calibration.spreadMs }) : t('notCalibrated')}
+                                </span>
+                                {outcome && !outcome.ok && (
+                                    <p className={styles.error} role="alert">
+                                        {outcome.reason === 'tooFew' ? t('calFailedFew', { hits: outcome.hits, total: CALIBRATION.clicks })
+                                            : outcome.reason === 'hearsClick' ? t('calFailedHearsClick')
+                                            : t('calFailedIrregular', { hits: outcome.hits, total: CALIBRATION.clicks })}
+                                        {outcome.reason !== 'hearsClick' && outcome.extra >= CALIBRATION.clicks / 3 && (<> {t('calExtraHint', { extra: outcome.extra })}</>)}
+                                    </p>
+                                )}
+                                <span className={styles.hint}>{t('calibrationHint', { clicks: CALIBRATION.clicks })}</span>
+                                <button type="button" className={styles.secondary} onClick={calibrate}>
+                                    {calibration ? t('recalibrate') : t('calibrate')}
+                                </button>
+                            </>)}
+                        </div>
+
+                        <div className={styles.group}>
+                            <span className={styles.groupLabel}>{t('strictness')}</span>
+                            <div className={styles.segmented}>
+                                {STRICTNESS_LEVELS.map(s => (
+                                    <button key={s} type="button" className={cx(styles.seg, strictness === s && styles.segOn)}
+                                        onClick={() => input.setStrictness(s)}>{t(`strict.${s}`)}</button>
+                                ))}
+                            </div>
+                            <span className={styles.hint}>{t('strictHint', { ms: strict.toleranceMs, pct: strict.cleanPct })}</span>
+                        </div>
+
+                        {context === 'score' && (
+                            <div className={styles.group}>
+                                <span className={styles.groupLabel}>{t('scoreOffset')}</span>
+                                <div className={styles.row}>
+                                    <button type="button" className={cx(styles.seg, input.scoreSyncAuto && styles.segOn)}
+                                        aria-pressed={input.scoreSyncAuto}
+                                        onClick={() => input.setScoreSyncAuto(!input.scoreSyncAuto)}>{t('scoreOffsetAuto')}</button>
+                                    {/* On auto each pass gets its own best value (shown and adjustable in the result bar). */}
+                                    {!input.scoreSyncAuto && (<>
+                                        <div className={styles.stepper}>
+                                            <button type="button" className={styles.step} aria-label={t('scoreOffsetLess')}
+                                                disabled={input.scoreOffsetMs <= -SCORE_OFFSET_MAX_MS}
+                                                onClick={() => input.setScoreOffset(input.scoreOffsetMs - SCORE_OFFSET_STEP)}>−</button>
+                                            <span className={styles.stepValue} aria-live="polite">
+                                                {t('scoreOffsetValue', { ms: input.scoreOffsetMs > 0 ? `+${input.scoreOffsetMs}` : String(input.scoreOffsetMs) })}
+                                            </span>
+                                            <button type="button" className={styles.step} aria-label={t('scoreOffsetMore')}
+                                                disabled={input.scoreOffsetMs >= SCORE_OFFSET_MAX_MS}
+                                                onClick={() => input.setScoreOffset(input.scoreOffsetMs + SCORE_OFFSET_STEP)}>+</button>
+                                        </div>
+                                        {input.scoreOffsetMs !== 0 && (
+                                            <button type="button" className={styles.link} onClick={() => input.setScoreOffset(0)}>{t('scoreOffsetReset')}</button>
+                                        )}
+                                    </>)}
+                                </div>
+                                <span className={styles.hint}>
+                                    {input.scoreSyncAuto ? t('scoreOffsetAutoBest', { ms: SCORE_OFFSET_MAX_MS }) : t('scoreOffsetHint')}
+                                </span>
+                            </div>
+                        )}
+
+                        <div className={styles.notes}>
+                            <span className={styles.hint}>{t(context === 'score' ? 'scoreHint' : context === 'pattern' ? 'patternHint' : 'gridHint')}</span>
+                            <span className={styles.hint}>{t('micHint')}</span>
+                        </div>
+                    </>)}
+                </div>
+            )}
+        </div>
+    );
+}

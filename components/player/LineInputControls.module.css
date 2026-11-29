@@ -1,0 +1,441 @@
+.root {
+  position: relative;
+  align-self: flex-end;
+}
+
+/* Same family as the metronome summary pill */
+.pill {
+  width: auto; /* globals.css gives every button width: 100% */
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface2);
+  color: var(--muted);
+  font: 600 0.72rem/1.2 var(--font-body), sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.pill:hover,
+.pill[aria-expanded='true'] {
+  background: var(--surface3);
+  color: var(--text);
+}
+
+.pillOn {
+  color: var(--text);
+}
+
+.pillError {
+  border-color: rgba(var(--danger-rgb), 0.5);
+}
+
+.pill:focus-visible,
+.seg:focus-visible,
+.select:focus-visible,
+.action:focus-visible,
+.secondary:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface3);
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 600;
+}
+
+/* Level meter */
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.meterCompact {
+  width: auto;
+  gap: 5px;
+}
+
+.meterTrack {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface3);
+  overflow: hidden;
+}
+
+.meterCompact .meterTrack {
+  flex: none;
+  width: 34px;
+  height: 4px;
+}
+
+.meterFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: var(--gold);
+  border-radius: inherit;
+  transition: width 0.06s linear;
+}
+
+.meterFill.clip {
+  background: var(--danger);
+}
+
+.onsetDot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--surface3);
+  border: 1px solid var(--line);
+}
+
+.meterCompact .onsetDot {
+  width: 6px;
+  height: 6px;
+}
+
+.onsetDot.flash {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+/* Channel picker: one button per input with its own level bar */
+.channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chan {
+  width: auto;
+  min-width: 40px;
+  flex: 1 0 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 6px 6px 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-inner);
+  background: var(--surface2);
+  color: var(--muted);
+  font: 600 0.72rem/1 var(--font-body), sans-serif;
+  cursor: pointer;
+}
+
+.chan:hover {
+  color: var(--text);
+}
+
+.chan:first-child {
+  justify-content: center;
+}
+
+.chan:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.chanMeter {
+  position: relative;
+  display: block;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--surface3);
+  overflow: hidden;
+}
+
+/* Panel */
+.popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 50;
+  width: min(330px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  max-height: min(78vh, 720px);
+  overflow-y: auto;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.link {
+  width: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: 600 0.72rem var(--font-body), sans-serif;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--text);
+}
+
+.intro {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.error {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--danger);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.groupLabel {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.select {
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line-strong);
+  background: var(--surface2);
+  color: var(--text);
+  font: 500 0.78rem var(--font-body), sans-serif;
+}
+
+.deviceName {
+  font-size: 0.8rem;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rowLabel {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.segmented {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-control);
+  background: var(--surface2);
+}
+
+.segmentedSm {
+  flex: 1;
+  max-width: 200px;
+}
+
+.seg {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 4px;
+  border: none;
+  border-radius: var(--radius-inner);
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.72rem/1 var(--font-body), sans-serif;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+.seg:hover {
+  color: var(--text);
+}
+
+.segOn {
+  background: var(--surface3);
+  color: var(--text);
+}
+
+.hint {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--faint);
+  line-height: 1.35;
+}
+
+.action,
+.secondary {
+  width: auto;
+  align-self: flex-start;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  font: 600 0.78rem var(--font-body), sans-serif;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.action {
+  background: var(--surface3);
+  color: var(--text);
+}
+
+.secondary {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.action:hover:not(:disabled),
+.secondary:hover {
+  background: var(--line-strong);
+}
+
+.action:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Calibration */
+.calStatus {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.calStatusOk {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.calDots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.calDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--surface3);
+  border: 1px solid var(--line);
+}
+
+.calDotCount {
+  background: transparent;
+}
+
+.calDotOn {
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.calDotCount.calDotOn {
+  background: transparent;
+  border: 2px solid var(--text);
+}
+
+.calPrompt {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* Guitar Pro fine sync: − value + */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-control);
+  background: var(--surface2);
+}
+
+.step {
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-inner);
+  background: transparent;
+  color: var(--text);
+  font: 600 0.9rem/1 var(--font-body), sans-serif;
+  cursor: pointer;
+}
+
+.step:hover:not(:disabled) {
+  background: var(--surface3);
+}
+
+.step:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+.step:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.stepValue {
+  min-width: 64px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meterFill { transition: none; }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Exercise } from '@/lib/types';
 import { DIFFICULTY_COLORS } from '@/lib/constants';
 import { PracticeMode } from '@/lib/practiceModes';
@@ -8,9 +8,16 @@ import { formatClock } from '@/lib/utils';
 import { DropZone } from './DropZone';
 import { EndSessionModal } from './EndSessionModal';
 import { MetronomeControls } from './MetronomeControls';
+import { LineInputControls } from './LineInputControls';
+import { RhythmResultBar } from './RhythmResultBar';
 import { TempoGoalBar } from '@/components/goals/TempoGoalBar';
 import { useTranslations } from 'next-intl';
 import { usePlayerHeader } from '@/hooks/usePlayerHeader';
+import { useLineInput } from '@/hooks/useLineInput';
+import { useRhythmEval, type MetronomeTarget } from '@/hooks/useRhythmEval';
+import { useScoreRhythm } from '@/hooks/useScoreRhythm';
+import type { AlphaTabApiRef } from '@/hooks/useAlphaTab';
+import type { ScoreRhythmView } from '@/lib/scoreRhythm';
 import { RoutineListItem } from '@/hooks/usePlayerContext';
 import styles from './PlayerHeader.module.css';
 import { cx } from '@/lib/cx';
@@ -40,7 +47,17 @@ interface PlayerHeaderProps {
     localSessionLogs: Record<string, { bpm: number | null, seconds: number }>;
     /** alphaTab has a score loaded: its own shortcuts own Space/Enter then. */
     isScoreLoaded?: boolean;
+    /** What metronome runs are evaluated against with the line input on (grid, or the speed tab's pattern). */
+    metronomeTarget?: MetronomeTarget;
+    /** Tempo the metronome plays at (base, before the slow-down), whenever it changes. */
+    onMetronomeTempo?: (bpm: number) => void;
+    /** alphaTab: with a Guitar Pro score loaded, its playbacks are evaluated against the score's notes. */
+    apiRef?: AlphaTabApiRef;
+    /** Result of the last score playback (null when there is none), to draw on the tab. */
+    onScoreRhythm?: (view: ScoreRhythmView | null) => void;
 }
+
+const GRID_TARGET: MetronomeTarget = { kind: 'grid' };
 
 function ModeBadge({ cfg }: { cfg: { label: string } }) {
     return (
@@ -151,7 +168,8 @@ export function PlayerHeader({
     elapsedSeconds, isTimerRunning, onToggleTimer,
     onSaveExerciseLog, onBpmChange, originalBpm, routineName,
     fileName, onFileLoaded, sessionId, disableBpmInputs = false, localSessionLogs,
-    isScoreLoaded = false,
+    isScoreLoaded = false, metronomeTarget = GRID_TARGET, onMetronomeTempo,
+    apiRef, onScoreRhythm,
 }: PlayerHeaderProps) {
     const t = useTranslations('PlayerHeader');
 
@@ -195,6 +213,30 @@ export function PlayerHeader({
 
     const shouldShowMetronome = showMetronome || isPdf || !hasFile;
     const { isMetronomePlaying, handleToggleMetronome } = metronome;
+
+    const metronomeBaseBpm = metronome.baseBpm;
+    useEffect(() => { onMetronomeTempo?.(metronomeBaseBpm); }, [metronomeBaseBpm, onMetronomeTempo]);
+
+    const lineInput = useLineInput(metronome.getAudioContext);
+    const rhythm = useRhythmEval(metronome, lineInput, metronomeTarget);
+    // Guitar Pro on screen: alphaTab playbacks are scored against the notes of the part.
+    const scoreActive = !!apiRef && isScoreLoaded && !isPdf && !isFree;
+    const scoreRhythm = useScoreRhythm({ apiRef, active: scoreActive, input: lineInput, getAudioContext: metronome.getAudioContext });
+    const scoreRun = scoreActive ? scoreRhythm.run : null;
+    const scoreView = scoreActive ? scoreRhythm.view : null;
+    useEffect(() => { onScoreRhythm?.(scoreView); }, [scoreView, onScoreRhythm]);
+    // The latest run wins (ids are shared by both evaluators).
+    const metronomeRun = shouldShowMetronome ? rhythm.run : null;
+    const rhythmRun = !scoreRun ? metronomeRun : !metronomeRun ? scoreRun : scoreRun.id > metronomeRun.id ? scoreRun : metronomeRun;
+    const { dismiss: dismissMetronomeRun } = rhythm;
+    const { dismiss: dismissScoreRun } = scoreRhythm;
+    const dismissRhythmRun = () => { dismissMetronomeRun(); dismissScoreRun(); };
+    // Offer the measured verdict to the tempo goal only for a run at its tempo, full speed, trainer off.
+    const goalBpm = tempoGoal.goal?.current_bpm;
+    const rhythmSuggestion = rhythmRun?.kind === 'result' && rhythmRun.clean !== null
+        && rhythmRun.bpm === goalBpm && rhythmRun.speedPct === 100 && !rhythmRun.trainerOn
+        ? { id: rhythmRun.id, pct: rhythmRun.result.pct, clean: rhythmRun.clean }
+        : null;
 
     return (
         <>
@@ -269,7 +311,15 @@ export function PlayerHeader({
                                         shortcutsEnabled={!showEndModal}
                                         rampTargetDefault={tempoGoal.goal?.target_bpm ?? (parseInt(bpmGoal) || null)}
                                     />
+                                    <LineInputControls input={lineInput} metronome={metronome} context={metronomeTarget.kind} />
                                 </div>
+                            </div>
+                        )}
+
+                        {scoreActive && !shouldShowMetronome && (
+                            <div className={cx(styles['ph-bpm-section'], styles.scoreInput)}>
+                                <LineInputControls input={lineInput} metronome={metronome} context="score"
+                                    onBeforeCalibrate={() => apiRef?.current?.pause()} />
                             </div>
                         )}
 
@@ -344,6 +394,25 @@ export function PlayerHeader({
                     </div>
                 )}
 
+                {!isFree && rhythmRun && (
+                    <RhythmResultBar run={rhythmRun} onDismiss={dismissRhythmRun}
+                        onOpenSettings={() => lineInput.setPanelOpen(true)}
+                        sync={rhythmRun.source.kind === 'score' && rhythmRun.kind === 'result'
+                            ? {
+                                ms: rhythmRun.syncMs, auto: lineInput.scoreSyncAuto,
+                                onChange: lineInput.setScoreOffset,
+                                onAuto: on => lineInput.setScoreSyncAuto(on, rhythmRun.syncMs),
+                            }
+                            : undefined}
+                        bars={rhythmRun.source.kind === 'score' && scoreView
+                            ? {
+                                stats: scoreView.bars,
+                                barOf: n => (n.key === undefined ? undefined : scoreView.attacks[n.key]?.bar),
+                                onSelect: scoreRhythm.select,
+                            }
+                            : undefined} />
+                )}
+
                 {!isFree && goalEnabled && exercise && (
                     <TempoGoalBar
                         tempoGoal={tempoGoal}
@@ -354,6 +423,7 @@ export function PlayerHeader({
                         onGoToTempo={goToGoalTempo}
                         canCreate={!isRoutine}
                         shortcutsEnabled={!showEndModal}
+                        rhythmSuggestion={rhythmSuggestion}
                     />
                 )}
             </div>

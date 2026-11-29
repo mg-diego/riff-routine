@@ -23,12 +23,21 @@ interface TempoGoalBarProps {
     /** Offer "create a goal" when the exercise has none. */
     canCreate: boolean;
     shortcutsEnabled: boolean;
+    /** Verdict measured through the audio input for the last run at this goal's tempo; the player confirms it. */
+    rhythmSuggestion?: { id: number; pct: number; clean: boolean } | null;
 }
 
-export function TempoGoalBar({ tempoGoal, exercise, currentBpm, speedPct, trainerOn, onGoToTempo, canCreate, shortcutsEnabled }: TempoGoalBarProps) {
+export function TempoGoalBar({ tempoGoal, exercise, currentBpm, speedPct, trainerOn, onGoToTempo, canCreate, shortcutsEnabled, rhythmSuggestion = null }: TempoGoalBarProps) {
     const t = useTranslations('TempoGoals');
-    const { goal, loaded, busy, error, feedback, mark, setGoal } = tempoGoal;
+    const { goal, loaded, busy, error, feedback, mark: markGoal, setGoal } = tempoGoal;
     const [showCreate, setShowCreate] = useState(false);
+    /** Suggestion already answered (each measured run is suggested once). */
+    const [usedSuggestionId, setUsedSuggestionId] = useState<number | null>(null);
+    const suggestion = rhythmSuggestion && rhythmSuggestion.id !== usedSuggestionId ? rhythmSuggestion : null;
+    const mark = (clean: boolean) => {
+        if (suggestion) setUsedSuggestionId(suggestion.id);
+        return markGoal(clean);
+    };
 
     const onTempo = !!goal && currentBpm === goal.current_bpm && speedPct === 100 && !trainerOn;
     const canMark = !!goal && !goal.completed_at && onTempo && !busy;
@@ -119,11 +128,16 @@ export function TempoGoalBar({ tempoGoal, exercise, currentBpm, speedPct, traine
                 </div>
             ) : onTempo ? (
                 <div className={styles.actions}>
+                    {suggestion && (
+                        <span className={styles.suggestion}>
+                            {suggestion.clean ? t('bar.suggestClean', { pct: suggestion.pct }) : t('bar.suggestMiss', { pct: suggestion.pct })}
+                        </span>
+                    )}
                     <RunDots done={goal.clean_runs} total={goal.runs_required} size="lg" />
-                    <button type="button" className={styles.miss} onClick={() => mark(false)} disabled={!canMark}>
+                    <button type="button" className={cx(styles.miss, suggestion && !suggestion.clean && styles.suggested)} onClick={() => mark(false)} disabled={!canMark}>
                         {t('bar.miss')} <kbd>F</kbd>
                     </button>
-                    <button type="button" className={styles.clean} onClick={() => mark(true)} disabled={!canMark}>
+                    <button type="button" className={cx(styles.clean, suggestion?.clean && styles.suggested)} onClick={() => mark(true)} disabled={!canMark}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                         {t('bar.clean')} <kbd>C</kbd>
                     </button>

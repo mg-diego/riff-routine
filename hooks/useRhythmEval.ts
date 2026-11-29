@@ -1,0 +1,142 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+    bestSync, evaluateRhythm, gridNotes, MIN_NOTES, patternNotes, rhythmVerdict, STRICTNESS,
+    type ExpectedNote, type RhythmResult, type Strictness,
+} from '@/lib/rhythm';
+import type { MetronomeState } from '@/hooks/useMetronome';
+import type { LineInputState } from '@/hooks/useLineInput';
+
+/** Runs shorter than this (a quick start/stop) produce no result. */
+export const MIN_RUN_S = 3;
+
+/**
+ * What a run is compared against:
+ *  - grid: every metronome subdivision, rests allowed (PDF, free practice);
+ *  - pattern: `perBeat` notes on every beat, none may be skipped (speed tab);
+ *  - score: the notes of the Guitar Pro part (see useScoreRhythm).
+ */
+export type RhythmSource =
+    | { kind: 'grid' }
+    | { kind: 'pattern'; perBeat: number }
+    | { kind: 'score'; trackName?: string };
+
+/** What the metronome runs are evaluated against (the score has its own hook). */
+export type MetronomeTarget = Exclude<RhythmSource, { kind: 'score' }>;
+
+export type RhythmRun =
+    | {
+        id: number;
+        kind: 'result';
+        source: RhythmSource;
+        result: RhythmResult;
+        strictness: Strictness;
+        /** Clean-run verdict, null when too few notes to judge. */
+        clean: boolean | null;
+        /** Conditions of the run, to check it against a tempo goal. */
+        bpm: number;
+        speedPct: number;
+        trainerOn: boolean;
+        /** Guitar Pro sync applied (ms): the manual value, or the best fit for this pass. */
+        syncMs: number;
+    }
+    | { id: number; kind: 'tooFew' | 'uncalibrated'; source: RhythmSource };
+
+// Shared by every evaluator so a tempo goal never mistakes one run for another.
+let runSeq = 0;
+export const nextRunId = () => ++runSeq;
+
+/**
+ * What a finished pass captured: the attacks heard and the notes expected.
+ * It is scored with the current input settings, so recalibrating, changing
+ * the strictness or nudging the Guitar Pro sync re-scores the last pass.
+ */
+export interface RhythmPass {
+    id: number;
+    source: RhythmSource;
+    onsets: number[];
+    expected: ExpectedNote[];
+    bpm: number;
+    speedPct: number;
+    trainerOn: boolean;
+}
+
+/**
+ * `latencyMs`: the calibrated round trip (null = not calibrated); `sync`: added
+ * on top (Guitar Pro sync, ms), or 'auto' for the best fit of this pass.
+ */
+export function scorePass(pass: RhythmPass, latencyMs: number | null, strictness: Strictness, sync: number | 'auto' = 0): RhythmRun {
+    const { id, source } = pass;
+    if (latencyMs === null) return { id, kind: 'uncalibrated', source };
+    const toleranceMs = STRICTNESS[strictness].toleranceMs;
+    const { syncMs, result } = sync === 'auto'
+        ? bestSync(pass.onsets, pass.expected, latencyMs, toleranceMs)
+        : { syncMs: sync, result: evaluateRhythm(pass.onsets, pass.expected, (latencyMs + sync) / 1000, toleranceMs) };
+    if (result.matched < MIN_NOTES) return { id, kind: 'tooFew', source };
+    return {
+        id, kind: 'result', source, result, strictness, syncMs,
+        clean: rhythmVerdict(result, strictness),
+        bpm: pass.bpm, speedPct: pass.speedPct, trainerOn: pass.trainerOn,
+    };
+}
+
+/**
+ * One metronome run (start → stop) with the input on = one evaluated pass.
+ * Onsets are collected from the moment the pulse starts and compared with the
+ * clicks the metronome actually scheduled (count-in excluded), so tempo
+ * trainer changes are part of the grid.
+ */
+export function useRhythmEval(metronome: MetronomeState, input: LineInputState, target: MetronomeTarget) {
+    const [pass, setPass] = useState<RhythmPass | null>(null);
+    const onsetsRef = useRef<number[]>([]);
+    const startedRef = useRef<number | null>(null);
+
+    const { subscribeRuns, getClickLog } = metronome;
+    const { status, subscribe, strictness } = input;
+    const listening = status === 'on';
+    const latencyMs = input.calibration?.latencyMs ?? null;
+
+    const run = useMemo(() => (pass ? scorePass(pass, latencyMs, strictness) : null), [pass, latencyMs, strictness]);
+
+    // Latest values read when a run ends, without re-subscribing.
+    const latest = useRef({ input, metronome, target });
+    useEffect(() => { latest.current = { input, metronome, target }; });
+
+    useEffect(() => {
+        if (!listening) return;
+        return subscribe(m => {
+            if (m.type === 'onset' && startedRef.current != null) onsetsRef.current.push(m.time);
+        });
+    }, [listening, subscribe]);
+
+    useEffect(() => subscribeRuns(e => {
+        const { input: inp, metronome: met, target: source } = latest.current;
+        if (e.type === 'start') {
+            startedRef.current = inp.status === 'on' ? e.time : null;
+            onsetsRef.current = [];
+            if (startedRef.current != null) setPass(null);
+            return;
+        }
+
+        const startedAt = startedRef.current;
+        startedRef.current = null;
+        const onsets = onsetsRef.current;
+        onsetsRef.current = [];
+        if (startedAt == null || e.time - startedAt < MIN_RUN_S) return;
+
+        // Clicks queued ahead of the stop never sounded.
+        const clicks = getClickLog();
+        const expected = source.kind === 'pattern'
+            ? patternNotes(clicks, e.time, source.perBeat)
+            : gridNotes(clicks, e.time);
+        setPass({
+            id: nextRunId(), source, onsets, expected,
+            bpm: met.baseBpm, speedPct: met.settings.speedPct, trainerOn: met.trainerOn,
+        });
+    }), [subscribeRuns, getClickLog]);
+
+    const dismiss = useCallback(() => setPass(null), []);
+
+    return { run, dismiss, listening };
+}
+
+export type RhythmEvalState = ReturnType<typeof useRhythmEval>;

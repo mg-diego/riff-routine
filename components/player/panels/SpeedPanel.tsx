@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import styles from './SpeedPanel.module.css';
 
-const SUBDIVISIONS = [
+export const SPEED_SUBDIVISIONS = [
   { value: 1, labelKey: 'sub.quarter' },     // Negras
   { value: 2, labelKey: 'sub.eighth' },      // Corcheas
   { value: 3, labelKey: 'sub.triplet' },     // Tresillos
@@ -12,7 +12,10 @@ const SUBDIVISIONS = [
   { value: 5, labelKey: 'sub.quintuplet' },  // Quintillos
   { value: 6, labelKey: 'sub.sextuplet' },   // Seisillos
   { value: 8, labelKey: 'sub.thirtysecond' } // Fusas
-];
+] as const;
+
+/** Notes per beat the speed tab starts on (sixteenths). */
+export const DEFAULT_SPEED_PER_BEAT = 4;
 
 const LICK_LIBRARY = [
   `e|-----------------------------------------|\nB|-----------------------------------------|\nG|-----------------------------------------|\nD|-----------------------------------------|\nA|-----------------1-2-3-4---------1-2-3-4-|\nE|-1-2-3-4-1-2-3-4---------1-2-3-4---------|`,
@@ -22,11 +25,27 @@ const LICK_LIBRARY = [
   `e|-----------------------------------------|\nB|---5---6---5---8---5---6---5---5---5---5-|\nG|-7---7---7---7---7---7---7---7---5---4---|\nD|-----------------------------------------|\nA|-----------------------------------------|\nE|-----------------------------------------|`
 ];
 
-export function SpeedPanel() {
+interface SpeedPanelProps {
+  /** Tempo of the player's metronome: the calculator starts from it. */
+  metronomeBpm?: number | null;
+  /** What the player plays per beat; with the line input on, metronome runs are evaluated against it. */
+  perBeat: number;
+  onPerBeatChange: (perBeat: number) => void;
+}
+
+export function SpeedPanel({ metronomeBpm = null, perBeat, onPerBeatChange }: SpeedPanelProps) {
   const t = useTranslations('SpeedPanel');
-  
-  const [baseBpm, setBaseBpm] = useState<number>(120);
-  const [baseSub, setBaseSub] = useState<number>(4); // Por defecto semicorcheas
+
+  // The calculator follows the metronome until the player types another tempo,
+  // and again whenever the metronome tempo changes.
+  const [typedBpm, setTypedBpm] = useState<number | null>(null);
+  const [lastMetronomeBpm, setLastMetronomeBpm] = useState(metronomeBpm);
+  if (metronomeBpm !== lastMetronomeBpm) {
+    setLastMetronomeBpm(metronomeBpm);
+    setTypedBpm(null);
+  }
+  const baseBpm = typedBpm ?? metronomeBpm ?? 120;
+  const baseSub = perBeat;
   const [currentTab, setCurrentTab] = useState<string>(LICK_LIBRARY[0]);
 
   const generateNewLick = () => {
@@ -43,18 +62,20 @@ export function SpeedPanel() {
     return Math.round((baseBpm * baseSub) / targetSub);
   };
 
+  const currentSub = SPEED_SUBDIVISIONS.find(s => s.value === baseSub) ?? SPEED_SUBDIVISIONS[3];
+
   return (
     <div className={styles.calculatorTitleGrid}>
-      
+
 
       {/* CALCULADORA DE VELOCIDAD */}
       <div className={styles.calculatorTitleStack}>
         <div className="surface-card">
           <div className={styles.calculatorTitleRow}>
             <h3 className={styles.calculatorTitleSubheading}>{t('calculatorTitle')}</h3>
-            <div 
-              className={styles.dot} style={{ '--beat-duration': `${60 / baseBpm}s` } as React.CSSProperties} 
-              title="Metrónomo Visual"
+            <div
+              className={styles.dot} style={{ '--beat-duration': `${60 / baseBpm}s` } as React.CSSProperties}
+              title={t('visualMetronome')}
             />
           </div>
 
@@ -63,26 +84,26 @@ export function SpeedPanel() {
               <label className={styles.baseBpmFieldLabel}>
                 {t('baseBpm')}
               </label>
-              <input 
-                type="number" 
-                value={baseBpm} 
-                onChange={(e) => setBaseBpm(Math.max(40, Math.min(300, Number(e.target.value))))}
+              <input
+                type="number"
+                value={baseBpm}
+                onChange={(e) => setTypedBpm(Math.max(40, Math.min(300, Number(e.target.value))))}
                 className={styles.input}
               />
             </div>
-            
+
             <div className={styles.baseSubdivision}>
               <label className={styles.baseBpmFieldLabel}>
                 {t('baseSubdivision')}
               </label>
-              <select 
-                value={baseSub} 
-                onChange={(e) => setBaseSub(Number(e.target.value))}
+              <select
+                value={baseSub}
+                onChange={(e) => onPerBeatChange(Number(e.target.value))}
                 className={styles.select}
               >
-                {SUBDIVISIONS.map(sub => (
+                {SPEED_SUBDIVISIONS.map(sub => (
                   <option key={sub.value} value={sub.value}>
-                    {t(sub.labelKey)} ({sub.value} notas/pulso)
+                    {t(sub.labelKey)}
                   </option>
                 ))}
               </select>
@@ -97,10 +118,10 @@ export function SpeedPanel() {
               </tr>
             </thead>
             <tbody>
-              {SUBDIVISIONS.map(sub => {
+              {SPEED_SUBDIVISIONS.map(sub => {
                 const eqBpm = calculateEquivalentBpm(sub.value);
                 const isCurrent = sub.value === baseSub;
-                
+
                 return (
                   <tr key={sub.value} className={styles.tr} style={{ background: isCurrent ? 'rgba(220,185,138,0.1)' : 'transparent' }}>
                     <td className={styles.td} style={{ color: isCurrent ? 'var(--gold)' : 'var(--text)', fontWeight: isCurrent ? 'bold' : 'normal' }}>
@@ -120,10 +141,10 @@ export function SpeedPanel() {
       {/* GENERADOR DE EJERCICIOS */}
       <div className={styles.generatorTitleStack}>
         <div className={`surface-card ${styles.generatorTitleStack}`}>
-          
+
           <div className={styles.calculatorTitleRow}>
             <h3 className={styles.calculatorTitleSubheading}>{t('generatorTitle')}</h3>
-            <button 
+            <button
               onClick={generateNewLick}
               className={styles.generateBtnButton}
             >
@@ -140,7 +161,11 @@ export function SpeedPanel() {
               {currentTab}
             </pre>
           </div>
-          
+
+          <p className={styles.evalHint}>
+            {t('evalHint', { sub: t(currentSub.labelKey), count: baseSub })}
+          </p>
+
         </div>
       </div>
 

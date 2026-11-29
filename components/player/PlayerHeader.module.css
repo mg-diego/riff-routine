@@ -152,6 +152,11 @@
   border-right: none;
 }
 
+/* Input pill on its own when a Guitar Pro score hides the metronome */
+.scoreInput {
+  padding-left: 1.75rem;
+}
+
 .metronomeRow {
   display: flex;
   align-items: center;

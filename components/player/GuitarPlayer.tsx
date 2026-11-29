@@ -25,7 +25,10 @@ import { EarTrainingPanel } from './panels/EarTrainingPanel';
 import { PdfViewer } from './PdfViewer';
 import { Spinner } from '@/components/ui/Spinner';
 import { HarmonizationPanel } from './panels/HarmonizationPanel';
-import { SpeedPanel } from './panels/SpeedPanel';
+import { DEFAULT_SPEED_PER_BEAT, SpeedPanel } from './panels/SpeedPanel';
+import type { MetronomeTarget } from '@/hooks/useRhythmEval';
+import type { ScoreRhythmView } from '@/lib/scoreRhythm';
+import { ScoreRhythmOverlay } from './ScoreRhythmOverlay';
 import styles from './GuitarPlayer.module.css';
 
 const NEW_TRACK: BackingTrack = { id: 'new', title: '', youtube_url: '', tonality_note: '', tonality_type: '', chords: [], user_id: '', bpm: null };
@@ -45,6 +48,13 @@ export default function GuitarPlayer() {
     const [scriptReady, setScriptReady] = useState(false);
     const [currentPlaybackBpm, setCurrentPlaybackBpm] = useState<number | null>(null);
     const [originalPlaybackBpm, setOriginalPlaybackBpm] = useState<number | null>(null);
+
+    /** Tempo the header metronome plays at (the speed tab's calculator starts from it). */
+    const [metronomeBpm, setMetronomeBpm] = useState<number | null>(null);
+    /** Notes per beat chosen on the speed tab: what its metronome runs are evaluated against. */
+    const [speedPerBeat, setSpeedPerBeat] = useState(DEFAULT_SPEED_PER_BEAT);
+    /** Result of the last evaluated score playback, drawn on the tab. */
+    const [scoreRhythm, setScoreRhythm] = useState<ScoreRhythmView | null>(null);
 
     const [improvTrack, setImprovTrack] = useState<BackingTrack | null>(null);
     const [isLoadingTrack, setIsLoadingTrack] = useState(false);
@@ -169,10 +179,15 @@ export default function GuitarPlayer() {
             case 'composition': return <CompositionPanel />;
             case 'chords': return <ChordsPanel />;
             case 'harmonization': return <HarmonizationPanel />;
-            case 'speed': return <SpeedPanel />;
+            case 'speed': return <SpeedPanel metronomeBpm={metronomeBpm} perBeat={speedPerBeat} onPerBeatChange={setSpeedPerBeat} />;
             default: return null;
         }
     })();
+
+    // Speed tab: a known pattern, so skipped notes count; elsewhere the metronome grid (rests allowed).
+    const metronomeTarget: MetronomeTarget = specialMode === 'speed'
+        ? { kind: 'pattern', perBeat: speedPerBeat }
+        : { kind: 'grid' };
 
     const hasNoScore = mode !== 'free' && !isRhythmMode && activeExercise && !activeExercise.file_url;
 
@@ -228,6 +243,10 @@ export default function GuitarPlayer() {
                         disableBpmInputs={isBpmDisabled}
                         localSessionLogs={localSessionLogs}
                         isScoreLoaded={isLoaded}
+                        metronomeTarget={metronomeTarget}
+                        onMetronomeTempo={setMetronomeBpm}
+                        apiRef={apiRef}
+                        onScoreRhythm={setScoreRhythm}
                         onSaveExerciseLog={async (bpmCurrent, bpmGoal, secs = 0) => {
                             if (mode === 'routine' && activeExercise) {
                                 setLocalSessionLogs(prev => {
@@ -269,7 +288,9 @@ export default function GuitarPlayer() {
 
                             {/* Keep the alphaTab container mounted (its ref is required) but hidden for PDFs */}
                             <div className={styles.block} style={{ display: isPdf ? 'none' : 'block' }}>
-                                <AlphaTabContainer wrapperRef={wrapperRef} hasNoScore={!!hasNoScore} isLoaded={isLoaded} />
+                                <AlphaTabContainer wrapperRef={wrapperRef} hasNoScore={!!hasNoScore} isLoaded={isLoaded}>
+                                    <ScoreRhythmOverlay apiRef={apiRef} view={isLoaded ? scoreRhythm : null} />
+                                </AlphaTabContainer>
                             </div>
 
                             {hasNoScore && !isSpecialMode && !isPdf && (

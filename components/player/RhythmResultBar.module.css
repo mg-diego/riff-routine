@@ -1,0 +1,476 @@
+/* Headline | strip | close on top; stats, the tab legend and the sync underneath */
+.bar {
+  --bar-fair: #e8963a;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "info chart close"
+    "foot foot foot";
+  align-items: center;
+  gap: 8px 24px;
+  padding: 12px 1.75rem 10px;
+  border-top: 1px solid var(--line);
+}
+
+.slim {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 9px 1.75rem;
+}
+
+.info {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.kicker {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.headline {
+  font-size: 0.82rem;
+  color: var(--text);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pct {
+  font-size: 1.1rem;
+  color: var(--gold);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.faint {
+  color: var(--faint);
+  cursor: help;
+}
+
+/* Key for the marks drawn on the tab: small copies of them */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  font-size: 0.7rem;
+  color: var(--faint);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+/* Tolerance window (::before) with the attack's dot (::after) */
+.lg {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 8px;
+}
+
+.lg::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 3px;
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(var(--gold-rgb), 0.4);
+}
+
+.lg::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.lgEarly::after {
+  left: -1px;
+  background: var(--muted);
+}
+
+.lgLate::after {
+  left: 15px;
+  background: var(--muted);
+}
+
+.lgMissed::after {
+  left: 6px;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  background: transparent;
+  border: 1.5px solid var(--danger);
+}
+
+.lgExtra {
+  width: 10px;
+}
+
+.lgExtra::before,
+.lgExtra::after {
+  left: 4px;
+  right: auto;
+  top: -1px;
+  width: 2px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--danger);
+  transform: rotate(45deg);
+}
+
+.lgExtra::after {
+  transform: rotate(-45deg);
+}
+
+.message {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Offset strip: one mark per note / extra attack, in playing order, around the on-time line */
+.chart {
+  grid-area: chart;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+  height: 52px;
+}
+
+.axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 0.58rem;
+  line-height: 1;
+  color: var(--faint);
+  white-space: nowrap;
+  text-align: right;
+}
+
+.axisBand {
+  color: var(--gold-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.strip {
+  position: relative;
+  display: block;
+  flex: 1;
+  min-width: 0;
+  margin: 0 4px;
+}
+
+.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-radius: 3px;
+  background: rgba(var(--gold-rgb), 0.1);
+}
+
+.center {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px solid var(--line-strong);
+}
+
+/* Score runs: bar lines, and the bars that went wrong shaded */
+.barLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--line-strong);
+}
+
+.barSpan {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+}
+
+.barGood {
+  background: color-mix(in srgb, var(--success) 15%, transparent);
+}
+
+.barFair {
+  background: color-mix(in srgb, var(--bar-fair) 17%, transparent);
+}
+
+.barWeak {
+  background: color-mix(in srgb, var(--danger) 17%, transparent);
+}
+
+/* Average lean */
+.mean {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed rgba(var(--gold-rgb), 0.55);
+}
+
+.dot {
+  position: absolute;
+  z-index: 1;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.dotOut {
+  background: var(--muted);
+}
+
+/* A note that should have been played and wasn't: a ring on the click line */
+.dotMissed {
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  background: var(--bg);
+  border: 1.5px solid var(--danger);
+}
+
+/* An attack that was no note */
+.cross {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+}
+
+.cross::before,
+.cross::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: -1px;
+  width: 1.5px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--danger);
+  transform: rotate(45deg);
+}
+
+.cross::after {
+  transform: rotate(-45deg);
+}
+
+.foot {
+  grid-area: foot;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+  min-width: 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* Weak sections: each one selects its bars on the score */
+.sections {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.section {
+  width: auto; /* globals.css gives every button width: 100% */
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--text);
+  font: 600 0.7rem var(--font-body), sans-serif;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.section:hover {
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+}
+
+.sectionPct {
+  color: var(--danger);
+}
+
+/* How many bars went well: the encouraging half of the bar-by-bar view */
+.barsGood {
+  color: var(--success);
+}
+
+/* Guitar Pro sync, right here: the pass is re-scored on every step */
+.sync {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.syncLabel {
+  color: var(--faint);
+}
+
+.syncValue {
+  min-width: 3.6em;
+  text-align: center;
+  color: var(--text);
+}
+
+/* Auto (learned) sync on/off */
+.chip {
+  width: auto; /* globals.css gives every button width: 100% */
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--faint);
+  font: 600 0.7rem var(--font-body), sans-serif;
+  cursor: pointer;
+}
+
+.chip:hover {
+  color: var(--text);
+}
+
+.chipOn {
+  border-color: rgba(var(--gold-rgb), 0.5);
+  background: rgba(var(--gold-rgb), 0.12);
+  color: var(--gold);
+}
+
+.step {
+  width: 22px; /* globals.css gives every button width: 100% */
+  height: 22px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface2);
+  color: var(--text);
+  font: 600 0.8rem var(--font-body), sans-serif;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.step:hover:not(:disabled) {
+  background: var(--surface3);
+}
+
+.step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.sep {
+  margin: 0 6px;
+  color: var(--faint);
+}
+
+.secondary {
+  width: auto; /* globals.css gives every button width: 100% */
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface2);
+  color: var(--text);
+  font: 600 0.75rem var(--font-body), sans-serif;
+  cursor: pointer;
+}
+
+.secondary:hover {
+  background: var(--surface3);
+}
+
+.close {
+  grid-area: close;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+}
+
+.slim .close {
+  margin-left: auto;
+}
+
+.close:hover {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.close:focus-visible,
+.secondary:focus-visible,
+.step:focus-visible,
+.chip:focus-visible,
+.section:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "info close"
+      "chart chart"
+      "foot foot";
+    gap: 10px 16px;
+    padding: 12px 1rem;
+  }
+
+  .sync {
+    margin-left: 0;
+  }
+
+  .slim {
+    padding: 9px 1rem;
+  }
+}
