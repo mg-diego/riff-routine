@@ -1,194 +1,157 @@
 "use client";
 
-import React, { useState } from 'react';
-import { CHROMATIC_NOTES, ROOTS, SCALES, NORMALIZE_ROOT, INTERVAL_OFFSET, SHARP_NOTES, FLAT_NOTES, FLAT_ROOTS } from '@/lib/constants';
+import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { SCALES, SHARP_NOTES, FLAT_NOTES } from '@/lib/constants';
+import { HARMONIZABLE_SCALES, harmonize, prettyNote, type ChordSize, type TransposeMode } from '@/lib/harmony';
+import type { StrumPattern } from '@/hooks/useProgressionLoop';
+import { useAudioSynth } from '@/hooks/useAudioSynth';
+import { useChordDiagrams } from '@/hooks/useChordDiagrams';
+import { cx } from '@/lib/cx';
+import { KeyView } from './harmonization/KeyView';
+import { PracticeView } from './harmonization/PracticeView';
 import styles from './HarmonizationPanel.module.css';
 
-const CATEGORY_ORDER = [
-  'major-scale-modes',
-  'minor-scales',
-  'pentatonics',
-  'triads',
-  'arpeggios',
-  'exotic',
-  'hirajoshi-modes',
-  'others'
-];
+type Tab = 'key' | 'practice';
 
-const getProperNoteName = (rootNote: string, interval: number) => {
-  const normalizedRoot = NORMALIZE_ROOT[rootNote] || rootNote;
-  const rootLetter = normalizedRoot.charAt(0);
-  const rootLetterIndex = ROOTS.indexOf(rootLetter);
-  
-  const expectedLetter = ROOTS[(rootLetterIndex + INTERVAL_OFFSET[interval]) % 7];
-  
-  const rootIndex = CHROMATIC_NOTES.indexOf(rootNote);
-  const pitchClass = (rootIndex + interval) % 12;
-  
-  const sharpNote = SHARP_NOTES[pitchClass];
-  const flatNote = FLAT_NOTES[pitchClass];
-  
-  if (sharpNote.charAt(0) === expectedLetter) return sharpNote;
-  if (flatNote.charAt(0) === expectedLetter) return flatNote;
-  
-  const isFlat = FLAT_ROOTS.includes(normalizedRoot);
-  return isFlat ? flatNote : sharpNote;
+export interface PracticeSettings {
+    progressionId: string;
+    bpm: number;
+    beatsPerChord: number;
+    strum: StrumPattern;
+    click: boolean;
+    transpose: TransposeMode;
+    transposeEvery: number;
+}
+
+const DEFAULT_PRACTICE: PracticeSettings = {
+    progressionId: 'basic',
+    bpm: 80,
+    beatsPerChord: 4,
+    strum: 'half',
+    click: true,
+    transpose: 'off',
+    transposeEvery: 2,
 };
 
+const CATEGORY_ORDER = ['major-scale-modes', 'minor-scales', 'exotic'];
+
+/** "C", "C♯ / D♭"… for the key picker. */
+const keyLabel = (pc: number) =>
+    SHARP_NOTES[pc] === FLAT_NOTES[pc] ? SHARP_NOTES[pc] : `${prettyNote(SHARP_NOTES[pc])} / ${prettyNote(FLAT_NOTES[pc])}`;
+
 export function HarmonizationPanel() {
-  const t = useTranslations('HarmonizationPanel');
-  const mc = useTranslations('MusicConstants');
+    const t = useTranslations('HarmonizationPanel');
+    const mc = useTranslations('MusicConstants');
 
-  const [globalRoot, setGlobalRoot] = useState('C');
-  const [chordType, setChordType] = useState<'triads' | 'tetrads'>('tetrads');
-  const [searchQuery, setSearchQuery] = useState('');
+    const [tab, setTab] = useState<Tab>('key');
+    const [rootPc, setRootPc] = useState(0);
+    const [scaleKey, setScaleKey] = useState('ionian');
+    const [size, setSize] = useState<ChordSize>('tetrads');
+    const [selectedDegree, setSelectedDegree] = useState(0);
+    const [practice, setPractice] = useState<PracticeSettings>(DEFAULT_PRACTICE);
 
-  const getChordString = (scaleKey: string, gradeIdx: number) => {
-    const scale = SCALES[scaleKey];
-    if (!scale || !scale.intervals || scale.intervals.length <= gradeIdx) return '-';
-    
-    const interval = scale.intervals[gradeIdx];
-    const chordRootNote = getProperNoteName(globalRoot, interval);
-    const chordExtension = scale[chordType]?.[gradeIdx];
-    
-    return chordExtension ? `${chordRootNote}${chordExtension}` : '-';
-  };
+    // One sampler and one voicing cache for both tabs.
+    const audio = useAudioSynth();
+    const diagrams = useChordDiagrams();
 
-  const maxDegrees = Math.max(...Object.values(SCALES).map((s: any) => s.intervals?.length || 0));
-  const romanNumerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+    const chords = useMemo(() => harmonize(rootPc, scaleKey, size), [rootPc, scaleKey, size]);
 
-  const sortedScaleKeys = Object.keys(SCALES).sort((a, b) => {
-    const orderA = SCALES[a].order || 999;
-    const orderB = SCALES[b].order || 999;
-    if (orderA !== orderB) return orderA - orderB;
-    return mc(`scales.${a}.name`).localeCompare(mc(`scales.${b}.name`));
-  });
+    const scaleGroups = useMemo(() => {
+        const byOrder = (a: string, b: string) => (SCALES[a].order || 999) - (SCALES[b].order || 999);
+        const groups = CATEGORY_ORDER.map(cat => ({
+            category: cat,
+            keys: HARMONIZABLE_SCALES.filter(k => SCALES[k].category === cat).sort(byOrder),
+        }));
+        const rest = HARMONIZABLE_SCALES.filter(k => !CATEGORY_ORDER.includes(SCALES[k].category));
+        if (rest.length) groups.push({ category: 'others', keys: rest.sort(byOrder) });
+        return groups.filter(g => g.keys.length > 0);
+    }, []);
 
-  const groupedByCategory = CATEGORY_ORDER.reduce((acc, cat) => {
-    const keys = sortedScaleKeys.filter(k => (SCALES[k].category || 'others') === cat);
-    if (keys.length > 0) acc.push({ category: cat, keys });
-    return acc;
-  }, [] as { category: string; keys: string[] }[]);
+    const scaleName = mc(`scales.${scaleKey}.name`);
 
-  const orphanedKeys = sortedScaleKeys.filter(k => {
-    const cat = SCALES[k].category || 'others';
-    return !CATEGORY_ORDER.includes(cat);
-  });
-
-  if (orphanedKeys.length > 0) {
-    groupedByCategory.push({ category: 'others', keys: orphanedKeys });
-  }
-
-  const handleChordClick = (chordStr: string) => {
-    if (chordStr === '-') return;
-    setSearchQuery(prev => prev === chordStr ? '' : chordStr);
-  };
-
-  return (
-    <div className={styles.controlsTitleStack}>
-      <div className="surface-card">
-        <h3 className={styles.controlsTitleSubheading}>
-          {t('controlsTitle')}
-        </h3>
-        
-        <div className={styles.triadsRow}>
-          <select 
-            value={globalRoot} 
-            onChange={(e) => setGlobalRoot(e.target.value)}
-            className={styles.select}
-          >
-            {CHROMATIC_NOTES.map(note => <option key={note} value={note}>{note}</option>)}
-          </select>
-          
-          <select 
-            value={chordType} 
-            onChange={(e) => setChordType(e.target.value as 'triads' | 'tetrads')}
-            className={styles.select}
-          >
-            <option value="triads">{t('triads')}</option>
-            <option value="tetrads">{t('tetrads')}</option>
-          </select>
-
-          <input 
-            type="text"
-            placeholder={t('searchPlaceholder')}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className={styles.searchPlaceholderInput}
-          />
-        </div>
-      </div>
-
-      <div className={`surface-card ${styles.scaleOrMode}`}>
-        <table className={styles.scaleOrModeTable}>
-          <thead>
-            <tr>
-              <th className={styles.scaleOrModeTh}>
-                {t('scaleOrMode')}
-              </th>
-              {Array.from({ length: maxDegrees }).map((_, idx) => (
-                <th key={idx} className={styles.th}>
-                  {romanNumerals[idx]}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {groupedByCategory.map((group) => (
-              <React.Fragment key={group.category}>
-                <tr>
-                  <td colSpan={maxDegrees + 1} className={styles.td}>
-                    <div className={styles.row}>
-                      <span className={styles.label}>
-                        {mc(`categories.${group.category}`)}
-                      </span>
-                      <div className={styles.box} />
+    return (
+        <section className={styles.panel}>
+            <header className={styles.header}>
+                <div className={styles.headerTop}>
+                    <h3 className={styles.title}>{t('title')}</h3>
+                    <div className={styles.tabs} role="tablist" aria-label={t('title')}>
+                        {(['key', 'practice'] as Tab[]).map(id => (
+                            <button
+                                key={id}
+                                role="tab"
+                                aria-selected={tab === id}
+                                onClick={() => setTab(id)}
+                                className={cx(styles.tab, tab === id && styles.tabActive)}
+                            >
+                                {t(`tabs.${id}`)}
+                            </button>
+                        ))}
                     </div>
-                  </td>
-                </tr>
-                {group.keys.map((scaleKey) => {
-                  const scaleName = mc(`scales.${scaleKey}.name`);
+                </div>
 
-                  return (
-                    <tr key={scaleKey} className={styles.tr}>
-                      <td className={styles.scaleNameTd}>
-                        <div className={styles.block}>
-                          {scaleName}
+                <div className={styles.controls}>
+                    <label className={styles.field}>
+                        <span className={styles.groupLabel}>{t('key')}</span>
+                        <select value={rootPc} onChange={e => setRootPc(Number(e.target.value))} className={styles.select}>
+                            {SHARP_NOTES.map((_, pc) => <option key={pc} value={pc}>{keyLabel(pc)}</option>)}
+                        </select>
+                    </label>
+
+                    <label className={cx(styles.field, styles.fieldWide)}>
+                        <span className={styles.groupLabel}>{t('scale')}</span>
+                        <select value={scaleKey} onChange={e => setScaleKey(e.target.value)} className={styles.select}>
+                            {scaleGroups.map(group => (
+                                <optgroup key={group.category} label={mc(`categories.${group.category}`)}>
+                                    {group.keys.map(k => <option key={k} value={k}>{mc(`scales.${k}.name`)}</option>)}
+                                </optgroup>
+                            ))}
+                        </select>
+                    </label>
+
+                    <div className={styles.field}>
+                        <span className={styles.groupLabel} id="harm-size">{t('chordSize')}</span>
+                        <div className={styles.segmented} role="radiogroup" aria-labelledby="harm-size">
+                            {(['triads', 'tetrads'] as ChordSize[]).map(s => (
+                                <button
+                                    key={s}
+                                    role="radio"
+                                    aria-checked={size === s}
+                                    onClick={() => setSize(s)}
+                                    className={cx(styles.segment, size === s && styles.segmentActive)}
+                                >
+                                    {t(s)}
+                                </button>
+                            ))}
                         </div>
-                      </td>
-                      
-                      {Array.from({ length: maxDegrees }).map((_, idx) => {
-                        const chordStr = getChordString(scaleKey, idx);
-                        const isMatch = searchQuery.trim() !== '' && chordStr !== '-' && chordStr.toLowerCase().includes(searchQuery.trim().toLowerCase());
-                        const isFaded = searchQuery.trim() !== '' && !isMatch;
+                    </div>
+                </div>
+            </header>
 
-                        return (
-                          <td 
-                            key={idx} 
-                            className={styles.chordStrTd}
-                          >
-                            {chordStr !== '-' ? (
-                              <div 
-                                onClick={() => handleChordClick(chordStr)}
-                                className={styles.chordStrBlock} style={{ background: isMatch ? 'var(--gold)' : 'rgba(255,255,255,0.03)', color: isMatch ? '#111' : isFaded ? 'rgba(255,255,255,0.2)' : 'var(--text)', fontWeight: isMatch ? 800 : 500, border: isMatch ? '1px solid var(--gold)' : '1px solid rgba(255,255,255,0.05)', transform: isMatch ? 'scale(1.05)' : 'scale(1)' }}
-                              >
-                                {chordStr}
-                              </div>
-                            ) : (
-                              <span className={styles.scaleOrModeTableLabel}>-</span>
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  );
-                })}
-              </React.Fragment>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
+            {tab === 'key' ? (
+                <KeyView
+                    rootPc={rootPc}
+                    scaleKey={scaleKey}
+                    scaleName={scaleName}
+                    chords={chords}
+                    selectedDegree={selectedDegree}
+                    onSelectDegree={setSelectedDegree}
+                    audio={audio}
+                    diagrams={diagrams}
+                />
+            ) : (
+                <PracticeView
+                    rootPc={rootPc}
+                    scaleKey={scaleKey}
+                    scaleName={scaleName}
+                    size={size}
+                    chords={chords}
+                    settings={practice}
+                    onSettingsChange={patch => setPractice(prev => ({ ...prev, ...patch }))}
+                    audio={audio}
+                    diagrams={diagrams}
+                />
+            )}
+        </section>
+    );
 }

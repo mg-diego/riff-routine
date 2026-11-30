@@ -227,7 +227,6 @@
     "placeholders": {
       "routineName": "e.g., Daily Warmup",
       "description": "e.g., Routine focused on speed gain...",
-      "search": "Search by name or technique...",
       "targetBpm": "Optional"
     },
     "selectedExercises": {
@@ -236,10 +235,7 @@
       "noFileWarning": "This exercise has no interactive sheet music"
     },
     "library": {
-      "title": "Library",
-      "loading": "Loading library...",
-      "notFound": "No exercises found.",
-      "noGp": "No GP"
+      "title": "Library"
     },
     "buttons": {
       "save": "Save Routine",
@@ -668,6 +664,21 @@
     "subtitle": "Interactive activities for theory, ear training, rhythm and creativity. You can also add them to your routines.",
     "emptyState": "No activities available yet",
     "start": "Start",
+    "all": "All activities",
+    "count": "{count, plural, one {# activity} other {# activities}}",
+    "suggestion": {
+      "kicker": "Suggested for you",
+      "another": "Another suggestion",
+      "weakArea": "{area} is your least practised area this month ({minutes} min)",
+      "untried": "You haven't tried it yet",
+      "least": "It's the one you've practised least"
+    },
+    "balance": {
+      "title": "Your balance",
+      "period": "Last {days} days",
+      "minutes": "{count} min",
+      "empty": "Once you practise, you'll see here which areas get your time and which one is falling behind."
+    },
     "stats": {
       "minutes": "{count, plural, one {# min} other {# min}} practised",
       "sessions": "{count, plural, one {# session} other {# sessions}}",
@@ -843,10 +854,8 @@
     "loading": "Loading library...",
     "noThumbnail": "No thumbnail",
     "deleteConfirm": "Delete this track?",
-    "analyzerTitle": "Backing Track Analyzer",
-    "analyzerSubtitle": "Paste a YouTube link to get scale suggestions",
     "backingTrackPlaceholder": "Paste your YouTube backing track link here...",
-    "emptyChordsMessage": "Add the chords you identify in the track.",
+    "emptyChordsMessage": "Suggestions get more precise and you see each chord's degree.",
     "trackTitlePlaceholder": "Name this track (optional)",
     "backToLibrary": "Back to my library",
     "changeVideo": "Change video",
@@ -854,27 +863,18 @@
     "saveTrack": "Save track",
     "updateTrack": "Update track",
     "defaultTrackTitle": "My Backing Track",
-    "knowTonality": "I know the key",
-    "knowChords": "I know the chords",
-    "selectTonality": "Select the key",
-    "rootLabel": "Root...",
-    "typeLabel": "Type...",
-    "progressionTitle": "Chord progression",
+    "rootLabel": "Root",
+    "typeLabel": "Type",
     "addChord": "Add chord",
-    "noteLabel": "Note...",
-    "suggestedScales": "Suggested scales",
-    "perChordScales": "Options per Chord",
-    "globalScales": "Scales for the full progression",
-    "noScalesFound": "No diatonic scale fits all chords.",
-    "fretboardLabel": "Fretboard",
+    "noteLabel": "Note",
+    "perChordScales": "Scales per chord",
+    "noScalesFound": "No common scale fits this chord.",
     "deleteModalTitle": "Delete Backing Track",
     "deleteModalWarning": "Are you sure you want to delete this backing track from your library? This action cannot be undone.",
     "officialTracksTitle": "Official Backing Tracks",
     "myTracksTitle": "My Backing Tracks",
     "officialBadge": "Official",
-    "analyzerDescription": "Paste a YouTube link to analyze the track, add its chords, and practice with real-time scale suggestions.",
-    "waitingVideo": "WAITING FOR VIDEO",
-    "noGlobalScales": "No scales found that fit all chords simultaneously.",
+    "analyzerDescription": "Paste a YouTube link to play along. You can also improvise without a video: just pick the key.",
     "noUserTracks": "You haven't saved any tracks yet. Add your first Backing Track to start practicing!",
     "filtersBtn": "Filters",
     "searchPlaceholder": "Search by title, key, or chords...",
@@ -884,6 +884,27 @@
     "foundPlural": "{count} tracks found",
     "foundSingular": "{count} track found",
     "officialDisclaimer": "Official System Track (Not editable)",
+    "keyTitle": "Key",
+    "chordsTitle": "Chords",
+    "optional": "optional",
+    "detectedKey": "Sounds like {key}",
+    "useDetected": "Use",
+    "majorSuffix": "major",
+    "removeChord": "Remove chord",
+    "noChords": "This track has no chords yet.",
+    "chordifyHint": "Look up this track's chords on Chordify",
+    "scalesTitle": "Scales to improvise with",
+    "scalesEmpty": "Pick the key or add the track's chords to see which scales fit.",
+    "fitKey": "Common choices in {key}. Start with the first one.",
+    "fitExact": "They fit every chord, with {tonic} as the home note. Start with the first one.",
+    "fitBlues": "Blues progression (dominant chords on {tonic}): minor pentatonic and the blues scale are the core sound.",
+    "fitApprox": "No scale covers every chord; these are the closest on {tonic}. Watch out for the chords that change key.",
+    "keyMismatch": "The chords don't fit {key}; the suggestions use {tonic} instead.",
+    "scaleNotes": "Scale notes",
+    "perChordHint": "To follow the changes chord by chord",
+    "saved": "Saved",
+    "saveNeedsVideo": "Add a YouTube link to save the track",
+    "invalidLink": "That doesn't look like a YouTube link.",
     "tonalityTypes": {
       "major": "Major",
       "minor": "Minor"
@@ -1070,17 +1091,29 @@
   "SpeedSelect": {
     "format": "× {value}"
   },
+  "ExercisePicker": {
+    "searchPlaceholder": "Search by name, technique or format…",
+    "clearSearch": "Clear search",
+    "area": "Area",
+    "allAreas": "All",
+    "source": "Source",
+    "sources": { "all": "All", "own": "Mine", "base": "Base" },
+    "withScore": "With score",
+    "sortLabel": "Sort",
+    "sort": { "recent": "Recent", "az": "A–Z", "level": "Difficulty" },
+    "results": "{count, plural, one {# exercise} other {# exercises}}",
+    "clear": "Clear filters",
+    "empty": "No exercise matches these filters.",
+    "loading": "Loading library…",
+    "add": "Add",
+    "remove": "Remove from routine",
+    "inRoutine": "Already in the routine",
+    "tool": "Activity",
+    "noScore": "No score"
+  },
   "AddExerciseModal": {
     "title": "Add Exercise",
-    "subtitle": "Select an exercise from the catalog or your personal library",
-    "searchPlaceholder": "Search by name or technique...",
-    "noResults": "No exercises found for this search.",
-    "noFileWarning": "No GP file",
-    "catalogBadge": "Catalog",
-    "techniqueFallback": "Other",
-    "difficultyLabel": "Difficulty:",
-    "addButton": "+ Add",
-    "addNoFileButton": " (No GP)"
+    "subtitle": "Select an exercise from the catalog or your personal library"
   },
   "RoutineExerciseItem": {
     "techniqueFallback": "Other",
@@ -1446,7 +1479,6 @@
       "uploadSuccess": "Avatar updated successfully.",
       "uploadError": "Error uploading avatar."
     },
-    "label": "Settings",
     "title": "My Profile",
     "save": "Save",
     "saving": "Saving...",
@@ -1831,16 +1863,128 @@
     }
   },
   "CompositionPanel": {
-    "title": "Composition Center",
-    "keySelector": "Base Key",
-    "major": "Major",
-    "minor": "Minor",
-    "diatonicPalette": "Diatonic Chords",
-    "progressionBuilder": "Your Progression",
-    "clearProgression": "Clear",
+    "title": "Songwriting workshop",
+    "titleLabel": "Song title",
+    "titlePlaceholder": "Untitled song",
+    "untitled": "Untitled song",
+    "key": "Key",
+    "mode": "Mode",
+    "major": "major",
+    "minor": "minor",
+    "tempo": "Tempo",
+    "slower": "Slower",
+    "faster": "Faster",
+    "pattern": "Accompaniment",
+    "patterns": {
+      "strum": "Strum",
+      "pad": "Held chord"
+    },
+    "loop": "Loop",
+    "scope": {
+      "section": "Section",
+      "song": "Song"
+    },
+    "play": "Listen",
+    "stop": "Stop",
+    "structure": "Song structure",
+    "sections": {
+      "intro": "Intro",
+      "verse": "Verse",
+      "prechorus": "Pre-chorus",
+      "chorus": "Chorus",
+      "bridge": "Bridge",
+      "solo": "Solo",
+      "outro": "Outro"
+    },
+    "addSection": "Section",
+    "songMeta": "{sections, plural, one {# section} other {# sections}} · {bars, plural, one {# bar} other {# bars}} · {minutes}:{seconds} min",
+    "barsCount": "{count, plural, one {# bar} other {# bars}}",
+    "emptySectionHint": "Empty section",
     "undo": "Undo",
-    "notesTitle": "Lyrics & Notes",
-    "notesPlaceholder": "Write your lyrics here, song structure (Intro, Verse, Chorus), or arrangement ideas..."
+    "duplicate": "Duplicate",
+    "removeSection": "Remove section",
+    "moveSectionLeft": "Move section left",
+    "moveSectionRight": "Move section right",
+    "emptyBoard": "Tap chords in the palette to build this section, or start from a common progression:",
+    "duration": "Duration",
+    "beats": {
+      "2": "½ bar",
+      "4": "1 bar",
+      "8": "2 bars"
+    },
+    "moveLeft": "Move left",
+    "moveRight": "Move right",
+    "remove": "Remove",
+    "tryInstead": "Try instead",
+    "reasons": {
+      "relative": "relative",
+      "function": "same function",
+      "borrowed": "borrowed",
+      "tritone": "tritone sub",
+      "dominant": "dominant",
+      "harmonic": "harmonic minor"
+    },
+    "insertHint": "With a chord selected, the palette inserts right after it. Tap it again to deselect.",
+    "paletteTitle": "Chords in {key}",
+    "paletteHint": "Tap a chord to hear it and add it. Changing the key transposes the whole song.",
+    "nextHint": "After {chord}, these usually sound good: {list}. They are outlined in the palette.",
+    "sevenths": "Seventh chords",
+    "diatonic": "In the key",
+    "colour": "For colour",
+    "fn": {
+      "tonic": "T",
+      "subdominant": "SD",
+      "dominant": "D"
+    },
+    "fnLong": {
+      "tonic": "Tonic: rest",
+      "subdominant": "Subdominant: moves away from rest",
+      "dominant": "Dominant: tension that wants to resolve to the tonic"
+    },
+    "hints": {
+      "borrowedMinor": "Borrowed from the minor mode: adds a melancholic touch",
+      "secondaryV": "Secondary dominant: pulls strongly to V",
+      "secondaryVi": "Secondary dominant: pulls strongly to vi",
+      "secondaryIi": "Secondary dominant: pulls strongly to ii",
+      "secondaryIv": "Secondary dominant: pulls strongly to IV",
+      "harmonicMinor": "From harmonic minor: a dominant that resolves more strongly",
+      "dorian": "Major IV from the Dorian mode: a brighter sound",
+      "neapolitan": "Neapolitan chord: dramatic colour before V",
+      "picardy": "Picardy third: end on major"
+    },
+    "templatesTitle": "Common progressions",
+    "templatesHint": "They replace the chords of the current section (you can undo).",
+    "templates": {
+      "pop": "Pop",
+      "fifties": "Fifties",
+      "emotive": "Emotional",
+      "rock": "Rock",
+      "canon": "Canon",
+      "jazz": "Jazz ii–V–I",
+      "blues": "12-bar blues",
+      "andalusian": "Andalusian cadence",
+      "epic": "Epic",
+      "ballad": "Ballad",
+      "heroic": "Heroic",
+      "minorJazz": "Minor jazz",
+      "minorBlues": "Minor blues"
+    },
+    "shapesTitle": "How to play them",
+    "shapesEmpty": "The shape of each chord in the section will show up here.",
+    "noShape": "No diagram",
+    "melodyTitle": "For the melody",
+    "melodyHint": "Scales that fit the chords of this section.",
+    "melodyKeyHint": "Scales of the key. They adapt once you add chords.",
+    "lyricsTitle": "Lyrics & ideas · {section}",
+    "lyricsPlaceholder": "Lyrics, hummed melodies, arrangement ideas…",
+    "copyChart": "Copy chord chart",
+    "copied": "Copied",
+    "improvise": "Improvise over it",
+    "newSong": "New song",
+    "newConfirm": "Start from scratch?",
+    "newYes": "Yes, clear it",
+    "cancel": "Cancel",
+    "savedLocally": "Saved automatically in this browser."
   },
   "BecomeProModal": {
     "title": "Limit Reached",
@@ -1854,7 +1998,6 @@
     "currentPlan": "Current plan",
     "notAvailable": "Not available",
     "loading": "Loading...",
-    "eyebrow": "Simple pricing",
     "headline": "Unlock your full potential",
     "subheadline": "Pick the plan that fits your journey. Upgrade or cancel anytime.",
     "billing": {
@@ -2150,11 +2293,77 @@
     "listenFirst": "Listen to the chord first"
   },
   "HarmonizationPanel": {
-    "controlsTitle": "Global Configuration",
+    "title": "Harmonization",
+    "tabs": {
+      "key": "Key",
+      "practice": "Practice"
+    },
+    "key": "Root",
+    "scale": "Scale",
+    "chordSize": "Chords",
     "triads": "Triads",
-    "tetrads": "Tetrads (Sevenths)",
-    "searchPlaceholder": "Search pivot chord (e.g., Dm7)...",
-    "scaleOrMode": "SCALE / MODE"
+    "tetrads": "Sevenths",
+    "scaleNotes": "{key} {scale}",
+    "chordsLabel": "Chords of the scale",
+    "functions": {
+      "tonic": "Tonic",
+      "subdominant": "Subdominant",
+      "dominant": "Dominant"
+    },
+    "functionHints": {
+      "tonic": "rest: the music is at home.",
+      "subdominant": "moves away from the tonic and sets up the dominant.",
+      "dominant": "tension that wants to resolve to the tonic."
+    },
+    "modalHint": "Modes don't use tonal functions: their colour comes from the characteristic notes ({target}). Lean on the chords that contain them and keep coming back to the first degree.",
+    "chordTones": "Chord tones",
+    "hear": "Listen",
+    "loadingSounds": "Loading sounds…",
+    "loadingDiagram": "Loading diagram…",
+    "noDiagram": "No diagram for this chord.",
+    "position": "Position {current} of {total}",
+    "prevPosition": "Previous position",
+    "nextPosition": "Next position",
+    "practice": {
+      "progression": "Progression",
+      "progressions": {
+        "basic": "Basic cadence",
+        "twoFiveOne": "Jazz cadence",
+        "pop": "Pop",
+        "fifties": "Fifties",
+        "sadPop": "Pop from the VI",
+        "turnaround": "Turnaround",
+        "descending": "Descending",
+        "circle": "Circle of fifths"
+      },
+      "tempo": "Tempo",
+      "slower": "Slower",
+      "faster": "Faster",
+      "beatsPerChord": "Beats per chord",
+      "strum": "Strum",
+      "strums": {
+        "whole": "Once per chord",
+        "half": "Every 2 beats",
+        "quarter": "Every beat"
+      },
+      "click": "Click",
+      "transpose": "Change key",
+      "transposeModes": {
+        "off": "No",
+        "fourths": "In fourths",
+        "fifths": "In fifths"
+      },
+      "every": "Every",
+      "loops": "{count, plural, one {# pass} other {# passes}}",
+      "currentKey": "Key",
+      "loop": "Pass {count}",
+      "next": "Next",
+      "newKey": "moves to {key}",
+      "play": "Play",
+      "stop": "Stop",
+      "loading": "Loading sounds…",
+      "hint": "Play along: chords first, then arpeggiate them, then improvise with the scale. With key changes on, think in degrees, not names."
+    }
   },
   "SpeedPanel": {
     "title": "Speed trainer",
@@ -2366,6 +2575,7 @@
     "next": "Next",
     "backToMap": "Back to the map",
     "breadcrumb": "Breadcrumb",
+    "inThisLesson": "In this lesson",
     "listen": "Listen",
     "notFound": "That lesson doesn't exist.",
     "drill": {

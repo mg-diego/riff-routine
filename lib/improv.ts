@@ -1,0 +1,207 @@
+// Harmony helpers for the improvisation panel: chord tones, roman numerals and
+// scale suggestions for a backing track (from its key or its chord progression).
+import { CHROMATIC_NOTES, ENHARMONICS, SCALES, BASIC_SCALE_SUGGESTIONS } from '@/lib/constants';
+import type { ChordDefinition } from '@/lib/types';
+
+/** Semitones above the root for each chord suffix of the chord dictionary. */
+const SUFFIX_INTERVALS: Record<string, number[]> = {
+  major: [0, 4, 7], m: [0, 3, 7], dim: [0, 3, 6], aug: [0, 4, 8],
+  sus2: [0, 2, 7], sus4: [0, 5, 7], sus2sus4: [0, 2, 5, 7], '5': [0, 7],
+  majb5: [0, 4, 6], 'm#5': [0, 3, 8], mbb5: [0, 3, 5], 'sus4#5': [0, 5, 8], sus2b5: [0, 2, 6], 'sus2#5': [0, 2, 8],
+  '7': [0, 4, 7, 10], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], mmaj7: [0, 3, 7, 11],
+  dim7: [0, 3, 6, 9], aug7: [0, 4, 8, 10], augmaj7: [0, 4, 8, 11],
+  '7b5': [0, 4, 6, 10], maj7b5: [0, 4, 6, 11], m7b5: [0, 3, 6, 10], mmaj7b5: [0, 3, 6, 11], mmaj7bb5: [0, 3, 5, 11],
+  'm7#5': [0, 3, 8, 10], 'mmaj7#5': [0, 3, 8, 11],
+  '7b9': [0, 4, 7, 10, 1], '7#9': [0, 4, 7, 10, 3], '7#9b5': [0, 4, 6, 10, 3],
+  '6': [0, 4, 7, 9], m6: [0, 3, 7, 9], '6b5': [0, 4, 6, 9], '6add9': [0, 4, 7, 9, 2], m6add9: [0, 3, 7, 9, 2],
+  '9': [0, 4, 7, 10, 2], m9: [0, 3, 7, 10, 2], maj9: [0, 4, 7, 11, 2], mmaj9: [0, 3, 7, 11, 2],
+  '9b5': [0, 4, 6, 10, 2], aug9: [0, 4, 8, 10, 2], '9sus4': [0, 5, 7, 10, 2], augmaj9: [0, 4, 8, 11, 2],
+  '11': [0, 4, 7, 10, 2, 5], m11: [0, 3, 7, 10, 2, 5], maj11: [0, 4, 7, 11, 2, 5], mmaj11: [0, 3, 7, 11, 2, 5],
+  'maj#11': [0, 4, 7, 11, 6],
+  '13': [0, 4, 7, 10, 2, 9], m13: [0, 3, 7, 10, 2, 9], maj13: [0, 4, 7, 11, 2, 9], mmaj13: [0, 3, 7, 11, 2, 9],
+  '7sus2': [0, 2, 7, 10], maj7sus2: [0, 2, 7, 11], '7sus4': [0, 5, 7, 10], maj7sus4: [0, 5, 7, 11],
+  '7sus2#5': [0, 2, 8, 10], '7sus4#5': [0, 5, 8, 10], 'maj7sus4#5': [0, 5, 8, 11],
+  '7sus2sus4': [0, 2, 5, 7, 10], maj7sus2sus4: [0, 2, 5, 7, 11],
+  add9: [0, 4, 7, 2],
+};
+
+/** Scales worth suggesting for improvisation, in the order they are offered. */
+const IMPROV_SCALES = [
+  'pentatonic-minor', 'pentatonic-major', 'blues',
+  'aeolian', 'ionian', 'dorian', 'mixolydian', 'phrygian', 'lydian', 'locrian',
+  'harmonic-minor', 'melodic-minor', 'harmonic-major',
+  'double-harmonic', 'hungarian', 'persian', 'neopolitan', 'neopolitan-minor', 'hirajoshi',
+];
+/** Colourful scales only offered when none of the common ones fit. */
+const EXOTIC_SCALES = new Set(['double-harmonic', 'hungarian', 'persian', 'neopolitan', 'neopolitan-minor', 'hirajoshi']);
+const MAX_SUGGESTIONS = 6;
+
+export const normalizeNote = (note: string) => ENHARMONICS[note] || note;
+const pc = (note: string) => CHROMATIC_NOTES.indexOf(normalizeNote(note));
+
+const splitSuffix = (suffix: string) => {
+  const [quality, bass] = suffix.split('/');
+  return { quality: quality || 'major', bass: bass || null };
+};
+
+const isMinorQuality = (q: string) => (q.startsWith('m') && !q.startsWith('maj')) || q.startsWith('dim');
+const isDominant = (q: string) => /^(7|9|11|13)/.test(q) && !q.includes('sus');
+
+/** Pitch classes (0–11) a chord sounds, including a slash bass. */
+export function chordPitchClasses(chord: ChordDefinition): number[] {
+  const root = pc(chord.note);
+  if (root < 0) return [];
+  const { quality, bass } = splitSuffix(chord.type);
+  const intervals = SUFFIX_INTERVALS[quality] ?? (isMinorQuality(quality) ? SUFFIX_INTERVALS.m : SUFFIX_INTERVALS.major);
+  const set = new Set(intervals.map(i => (root + i) % 12));
+  if (bass && pc(bass) >= 0) set.add(pc(bass));
+  return [...set];
+}
+
+/** Compact chord name: E, F#m, A7, C/G. */
+export function chordLabel(chord: ChordDefinition): string {
+  const { quality, bass } = splitSuffix(chord.type);
+  return `${chord.note}${quality === 'major' ? '' : quality}${bass ? `/${bass}` : ''}`;
+}
+
+const ROMAN = ['I', '♭II', 'II', '♭III', 'III', 'IV', '♯IV', 'V', '♭VI', 'VI', '♭VII', 'VII'];
+
+/** Roman numeral of a chord relative to the tonic (lower case for minor, ° for diminished). */
+export function romanNumeral(chord: ChordDefinition, tonic: string): string {
+  const root = pc(chord.note);
+  const t = pc(tonic);
+  if (root < 0 || t < 0) return '';
+  const base = ROMAN[(root - t + 12) % 12];
+  const { quality } = splitSuffix(chord.type);
+  if (quality.startsWith('dim') || quality === 'm7b5') return `${base.toLowerCase()}°`;
+  return isMinorQuality(quality) ? base.toLowerCase() : base;
+}
+
+export function scaleNoteNames(root: string, scaleName: string): string[] {
+  const r = pc(root);
+  const intervals: number[] = SCALES[scaleName]?.intervals ?? [];
+  return r < 0 ? [] : intervals.map(i => CHROMATIC_NOTES[(r + i) % 12]);
+}
+
+const scalePcs = (root: number, scaleName: string): Set<number> =>
+  new Set((SCALES[scaleName]?.intervals ?? []).map((i: number) => (root + i) % 12));
+
+const isSubset = (a: Iterable<number>, b: Set<number>) => [...a].every(x => b.has(x));
+
+export type SuggestionFit = 'exact' | 'blues' | 'approx' | 'key';
+export interface ScaleSuggestion { root: string; name: string }
+export interface ProgressionAnalysis {
+  /** Root the suggestions are built on. */
+  tonic: string;
+  /** Major/minor feel of the tonic, used to prefill an empty key. */
+  tonality: 'major' | 'minor';
+  fit: SuggestionFit;
+  scales: ScaleSuggestion[];
+  /** The key the user picked does not fit the chords (suggestions use the detected tonic instead). */
+  keyMismatch: boolean;
+}
+
+/** Diatonic (major-scale) note sets that contain every chord tone. */
+const parentScales = (tones: number[]) =>
+  CHROMATIC_NOTES.map((_, r) => scalePcs(r, 'ionian')).filter(set => isSubset(tones, set));
+
+/** Scales on `root` that cover the progression: 7-note scales must hold every chord tone,
+ *  smaller ones (pentatonics) must sit inside a major-scale set that does. */
+function fittingScalesAt(root: number, tones: number[], parents: Set<number>[]): string[] {
+  const fits = IMPROV_SCALES.filter(name => {
+    if (name === 'blues') return false;
+    const notes = scalePcs(root, name);
+    if (notes.size >= 7) return isSubset(tones, notes);
+    return parents.some(p => isSubset(notes, p));
+  });
+  if (fits.includes('pentatonic-minor')) fits.splice(fits.indexOf('pentatonic-minor') + 1, 0, 'blues');
+  const common = fits.filter(s => !EXOTIC_SCALES.has(s));
+  return common.some(s => scalePcs(root, s).size >= 7) ? common : fits;
+}
+
+const tonalityOf = (scales: string[]): 'major' | 'minor' => {
+  const majorIdx = scales.findIndex(s => ['ionian', 'mixolydian', 'lydian', 'pentatonic-major'].includes(s));
+  const minorIdx = scales.findIndex(s => ['aeolian', 'dorian', 'phrygian', 'pentatonic-minor', 'harmonic-minor'].includes(s));
+  if (minorIdx === -1) return 'major';
+  if (majorIdx === -1) return 'minor';
+  return minorIdx < majorIdx ? 'minor' : 'major';
+};
+
+/** Order fitting scales so the one matching the chord on the tonic comes first. */
+function orderForTonic(scales: string[], tonicChordMinor: boolean | null): string[] {
+  if (tonicChordMinor === null) return scales;
+  const majorFirst = ['pentatonic-major', 'ionian', 'mixolydian', 'lydian'];
+  if (tonicChordMinor) return scales.filter(s => !majorFirst.includes(s)).concat(scales.filter(s => majorFirst.includes(s)));
+  return scales.filter(s => majorFirst.includes(s)).concat(scales.filter(s => !majorFirst.includes(s)));
+}
+
+/** Suggestions from a progression. `preferredRoot` (the saved key) wins when the chords allow it. */
+export function analyzeProgression(chords: ChordDefinition[], preferredRoot?: string | null): ProgressionAnalysis | null {
+  const valid = chords.filter(c => c.note && c.type && pc(c.note) >= 0);
+  if (valid.length === 0) return null;
+
+  const tones = [...new Set(valid.flatMap(chordPitchClasses))];
+  const parents = parentScales(tones);
+  const chordRoots = [...new Set(valid.map(c => pc(c.note)))];
+  const preferred = preferredRoot ? pc(preferredRoot) : -1;
+
+  const minorOnRoot = (root: number) => {
+    const chord = valid.find(c => pc(c.note) === root);
+    return chord ? isMinorQuality(splitSuffix(chord.type).quality) : null;
+  };
+  const build = (root: number, scales: string[], fit: SuggestionFit, keyMismatch = false): ProgressionAnalysis => {
+    const ordered = fit === 'exact' ? orderForTonic(scales, minorOnRoot(root)) : scales;
+    return {
+      tonic: CHROMATIC_NOTES[root],
+      tonality: fit === 'blues' ? 'major' : tonalityOf(ordered),
+      fit,
+      scales: ordered.slice(0, MAX_SUGGESTIONS).map(name => ({ root: CHROMATIC_NOTES[root], name })),
+      keyMismatch,
+    };
+  };
+
+  // 1. The saved key, if the chords fit it.
+  if (preferred >= 0) {
+    const fits = fittingScalesAt(preferred, tones, parents);
+    if (fits.some(s => scalePcs(preferred, s).size >= 7)) return build(preferred, fits, 'exact');
+  }
+
+  // 2. Detected tonic: the first chord root (then the others) that a 7-note scale fits.
+  const candidates = [...chordRoots, ...CHROMATIC_NOTES.map((_, i) => i).filter(i => !chordRoots.includes(i))];
+  for (const root of candidates) {
+    const fits = fittingScalesAt(root, tones, parents);
+    if (fits.some(s => scalePcs(root, s).size >= 7)) return build(root, fits, 'exact', preferred >= 0 && preferred !== root);
+  }
+
+  const tonic = preferred >= 0 ? preferred : chordRoots[0];
+
+  // 3. Blues: several dominant chords never fit one scale, but the blues vocabulary covers them.
+  const dominants = valid.filter(c => isDominant(splitSuffix(c.type).quality)).length;
+  if (dominants >= 2) return build(tonic, ['pentatonic-minor', 'blues', 'pentatonic-major', 'mixolydian', 'dorian'], 'blues');
+
+  // 4. Otherwise the scales on the tonic that leave the fewest chord tones out.
+  const ranked = IMPROV_SCALES
+    .map(name => ({ name, misses: tones.filter(t => !scalePcs(tonic, name).has(t)).length }))
+    .filter(s => scalePcs(tonic, s.name).size >= 7)
+    .sort((a, b) => a.misses - b.misses);
+  return build(tonic, ranked.map(s => s.name), 'approx');
+}
+
+/** Suggestions when only the key is known. */
+export function scalesForKey(root: string, type: string): ScaleSuggestion[] {
+  const names = BASIC_SCALE_SUGGESTIONS[type as keyof typeof BASIC_SCALE_SUGGESTIONS] ?? [];
+  const list: string[] = [...names];
+  if (type === 'minor' && !list.includes('blues')) list.splice(1, 0, 'blues');
+  return list.map(name => ({ root, name }));
+}
+
+/** Scales that fit a single chord, on its own root (for the per-chord view). */
+export function scalesForChord(chord: ChordDefinition): ScaleSuggestion[] {
+  const root = pc(chord.note);
+  if (root < 0) return [];
+  const tones = chordPitchClasses(chord);
+  const names = IMPROV_SCALES.filter(name => name !== 'blues' && isSubset(tones, scalePcs(root, name)));
+  return orderForTonic(names, isMinorQuality(splitSuffix(chord.type).quality))
+    .slice(0, 5)
+    .map(name => ({ root: CHROMATIC_NOTES[root], name }));
+}

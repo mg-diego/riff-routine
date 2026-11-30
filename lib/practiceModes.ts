@@ -21,6 +21,18 @@ export const TOOL_HREFS: Record<string, string> = {
   improvisation: '/backing-tracks',
 };
 
+/**
+ * Tools where playing can be measured with the line input: against the metronome
+ * grid (scales), a known pattern (speed) or a generated score (rhythm). The rest
+ * (improvising, ear training, chord and theory reference, composing) have no
+ * expected notes to score against, so the line input is hidden there.
+ */
+const RHYTHM_EVAL_MODES: readonly SpecialMode[] = ['scales', 'rhythm', 'speed'];
+
+/** Regular exercises (library, routine, free) are always measurable. */
+export const supportsRhythmEval = (specialMode: SpecialMode | null) =>
+  specialMode === null || RHYTHM_EVAL_MODES.includes(specialMode);
+
 export const isSpecialMode = (value: string): value is SpecialMode =>
   (SPECIAL_MODES as readonly string[]).includes(value);
 

@@ -14,6 +14,7 @@ import { useExerciseActions } from '@/hooks/useExerciseActions';
 import { CatalogItemPanel } from '@/components/library/CatalogItemPanel';
 import styles from './page.module.css';
 import ui from '@/components/ui/ui.module.css';
+import { cx } from '@/lib/cx';
 
 export default function ExerciseDetailsPage() {
     const params = useParams();
@@ -240,74 +241,74 @@ export default function ExerciseDetailsPage() {
                     onSave={saveCatalogGoal} onDuplicate={handleDuplicate} onRemove={handleRemove}
                 />
             ) : (
-            <div className="surface-card">
-                <h1 className={ui.formTitle}>
-                    {t('title')}
-                </h1>
+            <>
+                <h1 className={cx('page-title', styles.title)}>{t('title')}</h1>
 
-                <>
-                    <div
-                        onDrop={handleFileDrop}
-                        onDragOver={e => { e.preventDefault(); setDragOver(true); }}
-                        onDragLeave={() => setDragOver(false)}
-                        onClick={() => inputRef.current?.click()}
-                        className={styles.systemFileStack} style={{ border: `2px dashed ${dragOver ? 'var(--gold)' : file ? 'rgba(74,222,128,0.5)' : 'rgba(220,185,138,0.3)'}`, cursor: 'pointer', background: dragOver ? 'rgba(220,185,138,0.05)' : file ? 'rgba(74,222,128,0.04)' : 'rgba(255,255,255,0.02)' }}
-                    >
-                        <input ref={inputRef} type="file" accept={VALID_FILE_TYPES} onChange={handleFileDrop} hidden />
-
-                        {file ? (
-                            <div className={styles.readyToUploadRow}>
-                                {/* Emoji condicional basado en el nuevo estado */}
-                                <div className={styles.block}>{fileType === 'pdf' ? '📄' : '🎵'}</div>
-                                <div>
-                                    <p className={styles.text}>{file.name}</p>
-                                    <p className={styles.readyToUploadText}>
-                                        {(file.size / 1024).toFixed(1)} KB · {t('fileDrop.readyToUpload')}
-                                    </p>
-                                </div>
-                            </div>
-                        ) : exercise.file_url ? (
-                            <div className={styles.replaceFileRow}>
-                                <div className={styles.block}>🔄</div>
-                                <div className={styles.systemFile}>
-                                    <p className={styles.replaceFileText}>{t('fileDrop.replaceFile')}</p>
-                                    <p className={styles.dragNewText}>{t('fileDrop.dragNew')}</p>
-                                </div>
-                            </div>
-                        ) : (
-                            <div className={styles.systemFileRow}>
-                                <div className={styles.block}>🎸</div>
-                                <div className={styles.optional}>
-                                    <p className={styles.systemFileText}>
-                                        Guitar Pro / PDF <span className={styles.optionalLabel}>{t('fileDrop.optional')}</span>
-                                    </p>
-                                    <p className={styles.systemFileDescText}>{t('fileDrop.dragOrClick')}</p>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-
-                    <div className={styles.stack}>
-                        <ExerciseForm {...{ name, setName, classification, setClassification, bpmSuggested, setBpmSuggested, bpmGoal, setBpmGoal, difficulty, setDifficulty, notes, setNotes, cover, setCover }} />
-                    </div>
-
-                    {error && (
-                        <div className={`alert-error ${styles.errorBlock}`}>
-                            ⚠ {error}
-                        </div>
-                    )}
-
-                    <div className={styles.savingStack}>
-                        <button
-                            onClick={handleSubmit}
-                            disabled={saving}
-                            className={styles.savingButton} style={{ cursor: saving ? 'not-allowed' : 'pointer', opacity: saving ? 0.7 : 1 }}
+                <ExerciseForm
+                    {...{ name, setName, classification, setClassification, bpmSuggested, setBpmSuggested, bpmGoal, setBpmGoal, difficulty, setDifficulty, notes, setNotes, cover, setCover }}
+                    file={
+                        <div
+                            onDrop={handleFileDrop}
+                            onDragOver={e => { e.preventDefault(); setDragOver(true); }}
+                            onDragLeave={() => setDragOver(false)}
+                            onClick={() => inputRef.current?.click()}
+                            className={styles.systemFileStack} style={{ border: `2px dashed ${dragOver ? 'var(--gold)' : file ? 'rgba(74,222,128,0.5)' : 'rgba(220,185,138,0.3)'}`, cursor: 'pointer', background: dragOver ? 'rgba(220,185,138,0.05)' : file ? 'rgba(74,222,128,0.04)' : 'rgba(255,255,255,0.02)' }}
                         >
-                            {saving ? t('buttons.saving') : t('buttons.save')}
-                        </button>
-                    </div>
-                </>
-            </div>
+                            <input ref={inputRef} type="file" accept={VALID_FILE_TYPES} onChange={handleFileDrop} hidden />
+
+                            {file ? (
+                                <div className={styles.readyToUploadRow}>
+                                    {/* Emoji condicional basado en el nuevo estado */}
+                                    <div className={styles.block}>{fileType === 'pdf' ? '📄' : '🎵'}</div>
+                                    <div>
+                                        <p className={styles.text}>{file.name}</p>
+                                        <p className={styles.readyToUploadText}>
+                                            {(file.size / 1024).toFixed(1)} KB · {t('fileDrop.readyToUpload')}
+                                        </p>
+                                    </div>
+                                </div>
+                            ) : exercise.file_url ? (
+                                <div className={styles.replaceFileRow}>
+                                    <div className={styles.block}>🔄</div>
+                                    <div className={styles.systemFile}>
+                                        <p className={styles.replaceFileText}>{t('fileDrop.replaceFile')}</p>
+                                        <p className={styles.dragNewText}>{t('fileDrop.dragNew')}</p>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className={styles.systemFileRow}>
+                                    <div className={styles.block}>🎸</div>
+                                    <div className={styles.optional}>
+                                        <p className={styles.systemFileText}>
+                                            Guitar Pro / PDF <span className={styles.optionalLabel}>{t('fileDrop.optional')}</span>
+                                        </p>
+                                        <p className={styles.systemFileDescText}>{t('fileDrop.dragOrClick')}</p>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    }
+                    footer={
+                        <>
+                            {error && (
+                                <div className={`alert-error ${styles.errorBlock}`}>
+                                    ⚠ {error}
+                                </div>
+                            )}
+
+                            <div className={styles.savingStack}>
+                                <button
+                                    onClick={handleSubmit}
+                                    disabled={saving}
+                                    className={styles.savingButton} style={{ cursor: saving ? 'not-allowed' : 'pointer', opacity: saving ? 0.7 : 1 }}
+                                >
+                                    {saving ? t('buttons.saving') : t('buttons.save')}
+                                </button>
+                            </div>
+                        </>
+                    }
+                />
+            </>
             )}
         </div>
     );

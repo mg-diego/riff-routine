@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { getChordData, getChordOptions } from '@/app/actions/chords';
 import { useAudioSynth } from '@/hooks/useAudioSynth';
 import { CHROMATIC_NOTES, STANDARD_TUNING, ENHARMONICS, BASIC_SUFFIXES } from '@/lib/constants';
+import { sortPositions, toPositionData } from '@/lib/chordVoicing';
 import styles from './ChordsPanel.module.css';
 
 const getChordTones = (root: string, suffix: string) => {
@@ -141,74 +142,9 @@ export function ChordsPanel() {
     const chordPositions = useMemo(() => {
         if (!rawChord || !rawChord.positions || !rawChord.positions.length) return [];
 
-        const getLowestFret = (posObj: any) => {
-            const frets = posObj.positions || posObj.frets || [];
-            const playedFrets = frets
-                .map((f: any) => {
-                    const str = String(f).toLowerCase();
-                    return (str === 'x' || str === '0' || str === '-1') ? -1 : parseInt(str, 10);
-                })
-                .filter((f: number) => f > 0);
-            return playedFrets.length > 0 ? Math.min(...playedFrets) : 0;
-        };
-
-        const sortedPositions = [...rawChord.positions].sort((a, b) => getLowestFret(a) - getLowestFret(b));
-
-        return sortedPositions.map((position) => {
+        return sortPositions(rawChord.positions).map((position) => {
             const rawFrets = position.positions || [];
-            const rawFingers = (position.fingerings && position.fingerings.length > 0) 
-                ? position.fingerings[0] 
-                : [];
-
-            let fingersArr: number[] = [];
-            if (Array.isArray(rawFingers)) {
-                fingersArr = rawFingers.map((f: any) => {
-                    if (typeof f === 'string' && f.toLowerCase() === 'x') return 0;
-                    return parseInt(f, 10) || 0;
-                });
-            }
-
-            const activeNotesList = rawFrets.reduce((acc: any[], fretVal: any, stringIndex: number) => {
-                const fretStr = String(fretVal).toLowerCase();
-                const fretNum = fretStr === 'x' ? -1 : parseInt(fretStr, 10);
-                
-                if (fretNum >= -1) {
-                    const fingerNum = fingersArr[stringIndex] || 0;
-                    acc.push({ string: 5 - stringIndex, fret: fretNum, finger: isNaN(fingerNum) ? 0 : fingerNum });
-                }
-                return acc;
-            }, []);
-
-            const absoluteFretsForDisplay = rawFrets.map((f: any) => {
-                const fStr = String(f).toLowerCase();
-                if (fStr === 'x' || fStr === '-1') return 'X';
-                return parseInt(fStr, 10);
-            });
-
-            const absoluteBarres: number[] = [];
-            const barreCandidates: Record<string, { fret: number, strings: number[] }> = {};
-
-            rawFingers.forEach((f: any, stringIndex: number) => {
-                const fingerNum = parseInt(f, 10);
-                const fretStr = String(rawFrets[stringIndex]).toLowerCase();
-                const fretNum = (fretStr === 'x' || fretStr === '0' || fretStr === '-1') ? -1 : parseInt(fretStr, 10);
-
-                if (fingerNum > 0 && fretNum > 0) {
-                    const key = `${fingerNum}_${fretNum}`;
-                    if (!barreCandidates[key]) {
-                        barreCandidates[key] = { fret: fretNum, strings: [] };
-                    }
-                    barreCandidates[key].strings.push(stringIndex);
-                }
-            });
-
-            Object.values(barreCandidates).forEach(candidate => {
-                if (candidate.strings.length > 1) {
-                    if (!absoluteBarres.includes(candidate.fret)) {
-                        absoluteBarres.push(candidate.fret);
-                    }
-                }
-            });
+            const { activeNotesList, absoluteBarres, fingers: fingersArr, originalFrets: absoluteFretsForDisplay } = toPositionData(position);
 
             const bassStringIdx = rawFrets.findIndex((f: any) => String(f).toLowerCase() !== 'x');
             let isInversion = false;

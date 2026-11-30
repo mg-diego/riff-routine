@@ -14,9 +14,11 @@
 }
 
 .backButton {
-  max-width: 1200px;
-  margin: 0 auto;
   padding-bottom: 4rem;
+}
+
+.pageTitle {
+  margin-bottom: 24px;
 }
 
 .titleGrid {
@@ -122,6 +124,7 @@
 
 .noFileWarning {
   flex: 1;
+  min-width: 0;
 }
 
 .label2 {
@@ -148,6 +151,8 @@
 }
 
 .button {
+  width: auto; /* globals.css gives every button width: 100% */
+  flex-shrink: 0;
   background: none;
   border: none;
   color: var(--danger);
@@ -212,94 +217,14 @@
   font-family: var(--font-body), sans-serif;
   font-size: 1.125rem;
   color: var(--text);
-  margin: 0 0 1.5rem 0;
+  margin: 0 0 1rem 0;
   line-height: 1.25;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
-.searchInput {
-  margin-bottom: 1rem;
-  padding: 0.8rem 1rem;
-}
-
-.loadingStack {
-  flex: 1;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding-right: 0.5rem;
-}
-
-.loadingText {
-  color: var(--muted);
-  text-align: center;
-  padding: 2rem 0;
-}
-
-.noCategoryRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem;
-  border-radius: 8px;
-  transition: all 0.2s;
-  background: rgba(255,255,255,0.02);
-  cursor: pointer;
-  border: 1px solid rgba(255,255,255,0.05);
-}
-
-.noCategoryStack {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.noCategoryStackText {
-  color: var(--text);
-  margin: 0;
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-.noCategoryText {
-  color: var(--muted);
-  margin: 0;
-  font-size: 0.8rem;
-}
-
-.noGpLabel {
-  font-size: 0.6875rem;
-  font-weight: 600;
-  color: var(--danger);
-  display: flex;
-  align-items: center;
-  gap: 0.2rem;
-}
-
-.noCategoryRowButton {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 .inputFocusable:focus {
   border-color: var(--gold);
-}
-
-.noCategoryRow:not(.selected):hover {
-  background: rgba(255,255,255,0.05);
-}
-
-.selected {
-  cursor: default;
-  border: 1px solid var(--gold);
-  opacity: 0.5;
 }
 
 .descriptionTextarea:focus {

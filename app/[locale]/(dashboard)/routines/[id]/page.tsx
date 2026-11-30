@@ -232,7 +232,12 @@ export default function RoutineDetailsPage() {
   return (
     <div>
       {showAddModal && (
-        <AddExerciseModal exercises={allExercises} onAdd={handleAddExercise} onClose={() => setShowAddModal(false)} />
+        <AddExerciseModal
+          exercises={allExercises}
+          selectedIds={new Set(routineExercises.map(re => re.exercise_id))}
+          onAdd={handleAddExercise}
+          onClose={() => setShowAddModal(false)}
+        />
       )}
 
       <RoutineHeader

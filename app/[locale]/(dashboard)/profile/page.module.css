@@ -133,28 +133,24 @@
   transition: left 0.2s, background 0.2s;
 }
 
+/* Fills the canvas: header and identity card across the top, the setting sections in two columns on a wide screen. */
 .labelStack {
-  max-width: 680px;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
+  align-items: start;
+  padding-bottom: 4rem;
 }
 
-.labelText {
-  color: var(--gold);
-  font-size: 0.75rem;
-  font-weight: 600;
-  margin: 0 0 0.3rem;
-  opacity: 0.7;
+.header,
+.usernameRow {
+  grid-column: 1 / -1;
 }
 
-.title {
-  font-size: 1.5rem;
-  color: var(--text);
-  margin: 0;
-  line-height: 1.25;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+@media (min-width: 1100px) {
+  .labelStack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .usernameRow {
@@ -222,6 +218,7 @@
 .username {
   flex: 1;
   min-width: 200px;
+  max-width: var(--measure);
 }
 
 .usernameRow2 {
@@ -239,12 +236,14 @@
 
 .usernamePlaceholderStack {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 
 .usernamePlaceholderInput {
-  width: 100%;
+  flex: 1 1 220px;
+  width: auto;
 }
 
 .upgradeRow {

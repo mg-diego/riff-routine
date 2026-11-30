@@ -1,44 +1,16 @@
 .eyebrowStack {
-  max-width: 980px;
-  margin: 0 auto;
-  padding: 3rem 1.5rem 4rem;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 3rem;
+  gap: 2rem;
+  padding-bottom: 4rem;
 }
 
-.eyebrowStack2 {
-  text-align: center;
+.headerRow {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.eyebrowText {
-  color: var(--gold);
-  font-size: 0.75rem;
-  font-weight: 600;
-  margin: 0;
-  opacity: 0.8;
-}
-
-.headlineTitle {
-  font-size: 2rem;
-  color: var(--text);
-  margin: 0;
-  line-height: 1.2;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-
-.subheadlineText {
-  color: var(--muted);
-  font-size: 0.95rem;
-  max-width: 500px;
-  line-height: 1.7;
-  margin: 0;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
 .row {
@@ -73,18 +45,24 @@
 
 .foreverGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
   width: 100%;
   align-items: start;
 }
 
+@media (max-width: 900px) {
+  .foreverGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .footerText {
   color: var(--muted);
   font-size: 0.75rem;
-  text-align: center;
   opacity: 0.55;
-  max-width: 480px;
+  max-width: var(--measure);
+  margin: 0;
 }
 
 .currentPlanStack {

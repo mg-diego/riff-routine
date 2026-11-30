@@ -297,11 +297,18 @@ function EarQuizView({ block }: { block: EarQuizBlock }) {
     return <EarQuiz block={block} onResult={setPassed} />;
 }
 
-function BlockView({ block }: { block: Block }) {
+/** Anchor id of a heading block, shared by the heading and the lesson outline. */
+export const sectionId = (blockIndex: number) => `s${blockIndex}`;
+
+/** The lesson's sections (its heading blocks), in reading order. */
+export const lessonSections = (blocks: Block[]) =>
+    blocks.flatMap((b, i) => (b.type === 'heading' ? [{ id: sectionId(i), text: b.text }] : []));
+
+function BlockView({ block, index }: { block: Block; index: number }) {
     const t = useTranslations('Theory');
     switch (block.type) {
         case 'heading':
-            return <h2 className={styles.h2}>{block.text}</h2>;
+            return <h2 id={sectionId(index)} className={styles.h2}>{block.text}</h2>;
         case 'text':
             return <p className={styles.p}><Rich text={block.text} /></p>;
         case 'callout':
@@ -425,7 +432,7 @@ export function LessonBlocks({ blocks, onReadyChange }: { blocks: Block[]; onRea
     return (
         <RequirementContext.Provider value={report}>
             <div className={styles.blocks}>
-                {blocks.map((b, i) => <BlockView key={i} block={b} />)}
+                {blocks.map((b, i) => <BlockView key={i} block={b} index={i} />)}
             </div>
         </RequirementContext.Provider>
     );

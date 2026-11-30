@@ -29,7 +29,6 @@
 }
 
 .labelStack {
-  max-width: 1200px;
   display: flex;
   flex-direction: column;
   gap: 1.75rem;

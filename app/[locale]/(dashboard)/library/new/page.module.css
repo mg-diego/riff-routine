@@ -1,7 +1,9 @@
 .back {
-  max-width: 800px;
-  margin: 0 auto;
   padding-bottom: 4rem;
+}
+
+.title {
+  margin-bottom: 24px;
 }
 
 .readyToUploadStack {
@@ -15,7 +17,6 @@
   align-items: center;
   justify-content: center;
   min-height: 100px;
-  margin-bottom: 1.5rem;
 }
 
 .readyToUploadRow {
@@ -71,19 +72,11 @@
   font-size: 0.8rem;
 }
 
-.stack {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
 .errorBlock {
-  margin-top: 1.5rem;
+  margin: 0;
 }
 
 .savingStack {
-  margin-top: 2rem;
   display: flex;
   gap: 1rem;
   flex-direction: column;

@@ -1,185 +1,671 @@
-.keySelectorGrid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-  width: 100%;
-  height: 100%;
-  align-items: start;
-}
-
-.keySelectorStack {
+.panel {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
-}
-
-.keySelectorSubheading {
-  color: var(--text);
-  margin: 0 0 1.5rem 0;
-  font-size: 1.2rem;
-}
-
-.majorRow {
-  display: flex;
   gap: 1rem;
-  margin-bottom: 2rem;
+  width: 100%;
+}
+
+/* Global styles stretch every button to 100%; controls here size to their content. */
+.panel button {
+  width: auto;
+}
+
+/* ── Toolbar ─────────────────────────────────────── */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 1rem 1.25rem;
+}
+
+.titleInput {
+  flex: 1 1 220px;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  padding: 0.35rem 0;
+}
+
+.titleInput:focus {
+  outline: none;
+  border-bottom-color: var(--gold);
+}
+
+.toolbarControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.9rem 1.1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.fieldLabel,
+.groupLabel {
+  color: var(--faint);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fieldRow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 .select {
-  flex: 1;
+  width: auto;
+  height: var(--control-height);
+  padding: 0 0.6rem;
+  font-weight: 600;
+}
+
+.segmented {
+  display: inline-flex;
+  background: var(--surface2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  padding: 2px;
+  gap: 2px;
+}
+
+.segment {
+  background: transparent;
+  color: var(--muted);
+  padding: 0 0.7rem;
+  height: calc(var(--control-height) - 6px);
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.segment:hover {
+  color: var(--text);
+}
+
+.segmentActive {
+  background: var(--surface3);
+  color: var(--text);
+}
+
+.stepButton,
+.iconButton {
   background: var(--surface2);
   color: var(--text);
-  border: 1px solid rgba(255,255,255,0.1);
-  padding: 0.6rem;
-  border-radius: 6px;
-  outline: none;
+  border: 1px solid var(--line-strong);
+  height: var(--control-height);
+  min-width: var(--control-height);
+  padding: 0 0.6rem;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.stepButton:hover:not(:disabled),
+.iconButton:hover:not(:disabled) {
+  background: var(--surface3);
+}
+
+.bpmInput {
+  width: 4.2rem;
+  height: var(--control-height);
+  background: var(--surface2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.playButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 40px;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
   font-weight: 600;
 }
 
-.diatonicPaletteSubheading {
-  color: var(--muted);
-  margin: 0 0 1rem 0;
-  font-size: 0.9rem;
+.playButton:hover:not(:disabled) {
+  background: var(--primary-hover);
 }
 
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.button {
-  background: rgba(var(--gold-rgb), 0.1);
-  border: 1px solid rgba(var(--gold-rgb), 0.3);
-  color: var(--text);
-  padding: 0.8rem;
-  border-radius: 8px;
-  cursor: pointer;
+/* ── Structure ───────────────────────────────────── */
+.structure {
   display: flex;
   flex-direction: column;
+  gap: 0.6rem;
+}
+
+.sectionTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sectionTab {
+  display: inline-flex;
   align-items: center;
-  min-width: 60px;
-  transition: all 0.2s;
+  gap: 0.45rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
 }
 
-.button:hover {
-  background: rgba(var(--gold-rgb), 0.2);
+.sectionTab:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
 }
 
-.label {
-  font-size: 1rem;
+.sectionTabActive {
+  background: var(--surface3);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+.sectionBars {
+  color: var(--faint);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.soundingDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.addSection {
+  background: transparent;
+  border: 1px dashed var(--line-strong);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
+}
+
+.addSection:hover {
+  color: var(--text);
+}
+
+.kindPicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.kindChip {
+  background: var(--surface2);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.8rem;
+}
+
+.kindChip:hover {
+  background: var(--surface3);
+}
+
+.songMeta {
+  margin: 0;
+  color: var(--faint);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Workspace ───────────────────────────────────── */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 1100px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  }
+}
+
+.main,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.cardTitle {
+  margin: 0;
+  color: var(--text);
+  font-size: 1.05rem;
   font-weight: 600;
-  font-family: var(--font-body), sans-serif;
   letter-spacing: -0.01em;
 }
 
-.romanLabel {
-  font-size: 0.75rem;
-  color: var(--gold);
+.cardSub {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
 }
 
-.progressionBuilderRow {
+.headActions,
+.inspectorActions {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.35rem;
 }
 
-.progressionBuilderSubheading {
+.ghostButton,
+.secondaryButton {
+  background: var(--surface2);
   color: var(--text);
-  margin: 0;
-  font-size: 1.2rem;
+  height: var(--control-height);
+  padding: 0 0.85rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
 }
 
-.undoRow {
+.ghostButton:hover:not(:disabled),
+.secondaryButton:hover:not(:disabled) {
+  background: var(--surface3);
+}
+
+.secondaryButton {
+  border: 1px solid var(--line-strong);
+}
+
+.dangerButton {
+  background: rgba(var(--danger-rgb), 0.15);
+  color: var(--danger);
+  height: var(--control-height);
+  padding: 0 0.85rem;
+  font-size: 0.8125rem;
+}
+
+.dangerButton:hover {
+  background: rgba(var(--danger-rgb), 0.25);
+}
+
+/* ── Progression board: 4 bars per row, chords span their beats ── */
+.board {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.bar {
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  min-width: 0;
+  background: var(--surface2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-inner);
+  padding: 0.7rem 0.75rem 0.6rem;
+  text-align: left;
+  color: var(--text);
+}
+
+.bar:hover {
+  background: var(--surface3);
+}
+
+.barSelected {
+  border-color: var(--text);
+}
+
+.barLive {
+  border-color: var(--gold);
+  background: rgba(var(--gold-rgb), 0.1);
+}
+
+.barChord {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barRoman {
+  color: var(--gold);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.beatDots {
+  display: flex;
+  gap: 3px;
+  margin-top: 0.35rem;
+}
+
+.beatDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.beatDotOn {
+  background: var(--gold);
+}
+
+.emptyBoard {
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-inner);
+  padding: 1.25rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.emptyBoard p {
+  margin: 0;
+}
+
+/* ── Inspector of the selected chord ── */
+.inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+
+.inspectorRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+}
+
+.inspectorName {
+  font-size: 1.1rem;
+  font-weight: 600;
+  min-width: 3.5rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.subChip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  background: var(--surface2);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.8125rem;
+}
+
+.subChip span {
+  color: var(--faint);
+  font-size: 0.75rem;
+}
+
+.subChip:hover {
+  background: var(--surface3);
+}
+
+.hint {
+  margin: 0;
+  color: var(--faint);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+/* ── Palette ───────────────────────────────────────── */
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.toggle input {
+  accent-color: var(--gold);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
   gap: 0.5rem;
 }
 
-.undoButton {
-  background: transparent;
-  color: var(--muted);
-  border: 1px solid var(--muted);
-  padding: 0.3rem 0.6rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
+.palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 0.4rem;
 }
 
-.clearProgressionButton {
-  background: transparent;
-  color: var(--danger);
-  border: 1px solid var(--danger);
-  padding: 0.3rem 0.6rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
+.paletteChord {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  background: var(--surface2);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  border-radius: var(--radius-inner);
+  padding: 0.6rem 0.7rem;
+  text-align: left;
 }
 
-.chordRow {
+.paletteChord:hover {
+  background: var(--surface3);
+}
+
+.paletteColour {
+  background: transparent;
+  border-style: dashed;
+}
+
+/* Suggested next chord: a data highlight, so it uses the gold outline. */
+.paletteSuggested {
+  border-color: var(--gold);
+  border-style: solid;
+  box-shadow: inset 0 0 0 1px rgba(var(--gold-rgb), 0.35);
+}
+
+.paletteName {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.paletteRoman {
+  color: var(--gold);
+  font-size: 0.72rem;
+}
+
+.paletteFn {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.55rem;
+  color: var(--faint);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.templateChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.templateChip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  background: var(--surface2);
+  color: var(--text);
+  border-radius: var(--radius-inner);
+  padding: 0.5rem 0.8rem;
+  font-size: 0.82rem;
+  text-align: left;
+}
+
+.templateChip:hover {
+  background: var(--surface3);
+}
+
+.templateRomans {
+  color: var(--faint);
+  font-size: 0.72rem;
+}
+
+/* ── Side column ───────────────────────────────────── */
+.shapes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 0.75rem;
+}
+
+.shape {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.shapeName {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.scaleList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.scaleItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.scaleItem:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.scaleName {
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.scaleNotes {
+  color: var(--gold);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+
+.lyrics {
+  width: 100%;
+  min-height: 180px;
+  resize: vertical;
+  background: var(--surface2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-inner);
+  color: var(--text);
+  padding: 0.85rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  box-sizing: border-box;
+}
+
+.shareActions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  min-height: 80px;
-  background: #111;
-  padding: 1rem;
-  border-radius: 8px;
-  border: 1px dashed rgba(255,255,255,0.1);
 }
 
-.row3 {
-  background: var(--surface2);
-  border: 1px solid rgba(255,255,255,0.1);
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
+.confirmRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-}
-
-.chordLabel {
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.label4 {
-  font-size: 0.8rem;
+  gap: 0.4rem;
   color: var(--muted);
+  font-size: 0.85rem;
 }
 
-.keySelectorStackLabel {
-  color: var(--muted);
-  font-size: 0.9rem;
-  margin: auto;
-}
+/* Phones: two bars per row so chord names stay readable. */
+@media (max-width: 640px) {
+  .board {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
 
-.notesTitleStack {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
+  .toolbarControls {
+    width: 100%;
+  }
 
-.notesTitleStack2 {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 500px;
-}
-
-.notesTitleSubheading {
-  color: var(--text);
-  margin: 0 0 1rem 0;
-  font-size: 1.2rem;
-}
-
-.notesPlaceholderTextarea {
-  flex: 1;
-  width: 100%;
-  background: var(--surface2);
-  color: var(--text);
-  border: 1px solid rgba(255,255,255,0.05);
-  border-radius: 8px;
-  padding: 1rem;
-  font-family: var(--font-body), sans-serif;
-  resize: none;
-  outline: none;
+  .playButton {
+    flex: 1 0 100%;
+    justify-content: center;
+  }
 }

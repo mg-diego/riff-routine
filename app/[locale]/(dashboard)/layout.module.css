@@ -1,5 +1,6 @@
-/* Sidebar + canvas. The canvas is fluid up to 1280px of content, centred on the area beside the sidebar,
-   with one 40px gutter (24px on a tablet, 16px on a phone). */
+/* Sidebar + canvas. The canvas is fluid up to --canvas-max of content, centred on the area beside the sidebar,
+   with one 40px gutter (24px on a tablet, 16px on a phone). Pages render inside it and never centre themselves:
+   a page root that caps its own width stays on the canvas left edge, so titles line up across screens. */
 .shell {
   display: flex;
   min-height: 100vh;
@@ -12,14 +13,14 @@
   padding: 40px;
 }
 
-.main > * {
-  max-width: 1280px;
+.canvas {
+  max-width: var(--canvas-max);
   margin-left: auto;
   margin-right: auto;
 }
 
 /* Tool pages (the practice room) use the whole width: a wider score fits more bars per line. */
-.main > [data-layout="wide"] {
+.canvas:has(> [data-layout="wide"]) {
   max-width: none;
 }
 

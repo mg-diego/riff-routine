@@ -7,7 +7,7 @@ import { Exercise } from '@/lib/types';
 import { useTranslations } from 'next-intl';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
-import { useTaxonomy } from '@/hooks/useTaxonomy';
+import { ExercisePicker } from '@/components/routines/ExercisePicker';
 import styles from './page.module.css';
 import ui from '@/components/ui/ui.module.css';
 import { cx } from '@/lib/cx';
@@ -24,7 +24,6 @@ interface SelectedExercise {
 export default function CreateRoutinePage() {
   const router = useRouter();
   const t = useTranslations('CreateRoutinePage');
-  const { summary, searchText } = useTaxonomy();
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -32,7 +31,6 @@ export default function CreateRoutinePage() {
   const [error, setError] = useState<string | null>(null);
 
   const [allExercises, setAllExercises] = useState<Exercise[]>([]);
-  const [searchTerm, setSearchTerm] = useState('');
   const [selectedExercises, setSelectedExercises] = useState<SelectedExercise[]>([]);
   const [loadingExercises, setLoadingExercises] = useState(true);
 
@@ -78,7 +76,8 @@ export default function CreateRoutinePage() {
       technique: ex.technique || '',
       durationMinutes: 5,
       targetBpm: ex.bpm_goal || '',
-      hasFile: !!ex.file_url
+      // Activities open their own mode and never need a score file
+      hasFile: !!ex.file_url || ex.kind === 'tool'
     }]);
   };
 
@@ -143,11 +142,6 @@ export default function CreateRoutinePage() {
     }
   };
 
-  const filteredExercises = allExercises.filter(ex =>
-    ex.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    searchText(ex).includes(searchTerm.toLowerCase())
-  );
-
   return (
     <div className={styles.backButton}>
       <button
@@ -160,14 +154,12 @@ export default function CreateRoutinePage() {
         {t('backButton')}
       </button>
 
+      <h1 className={`page-title ${styles.pageTitle}`}>{t('title')}</h1>
+
       <div data-onboarding="routines-04" className={styles.titleGrid}>
 
         <div data-onboarding="routines-02" className={`surface-card ${styles.titleStack}`}>
           <div>
-            <h1 className={ui.formTitle}>
-              {t('title')}
-            </h1>
-
             <div className={styles.routineNameStack}>
               <div>
                 <label className={styles.routineNameFieldLabel}>
@@ -275,61 +267,13 @@ export default function CreateRoutinePage() {
             {t('library.title')}
           </h2>
 
-          <input
-            type="text"
-            placeholder={t('placeholders.search')}
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-            className={cx(styles.input, styles.searchInput)}
+          <ExercisePicker
+            exercises={allExercises}
+            loading={loadingExercises}
+            selectedIds={new Set(selectedExercises.map(e => e.id))}
+            onPick={handleAddExercise}
+            onUnpick={ex => handleRemoveExercise(ex.id)}
           />
-
-          <div className={styles.loadingStack}>
-            {loadingExercises ? (
-              <p className={styles.loadingText}>{t('library.loading')}</p>
-            ) : filteredExercises.length === 0 ? (
-              <p className={styles.loadingText}>{t('library.notFound')}</p>
-            ) : (
-              filteredExercises.map(ex => {
-                const isSelected = selectedExercises.some(item => item.id === ex.id);
-                const hasNoFile = !ex.file_url;
-
-                return (
-                  <div
-                    key={ex.id}
-                    onClick={() => { if (!isSelected) handleAddExercise(ex); }}
-                    className={cx(styles.noCategoryRow, isSelected && styles.selected)}
-                  >
-                    <div className={styles.noCategoryStack}>
-                      <p className={styles.noCategoryStackText}>
-                        {ex.title}
-                      </p>
-                      <div className={styles.noFileWarningRow2}>
-                        <p className={styles.noCategoryText}>
-                          {summary(ex)}
-                        </p>
-                        {hasNoFile && (
-                          <span className={styles.noGpLabel}>
-                            ⚠️ {t('library.noGp')}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <button
-                      disabled={isSelected}
-                      className={styles.noCategoryRowButton} style={{ background: isSelected ? 'transparent' : 'var(--primary)', color: isSelected ? 'var(--gold)' : 'var(--on-primary)', cursor: isSelected ? 'default' : 'pointer' }}
-                    >
-                      {isSelected ? (
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                      ) : (
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                      )}
-                    </button>
-                  </div>
-                );
-              })
-            )}
-          </div>
         </div>
       </div>
     </div>

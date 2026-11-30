@@ -1,5 +1,30 @@
+/* The lesson keeps a reading measure; on a wide screen the rest of the canvas holds its outline. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, var(--measure)) minmax(220px, 280px);
+  justify-content: space-between;
+  column-gap: 48px;
+  align-items: start;
+}
+
+.layout > aside {
+  grid-column: 2;
+  grid-row: 1;
+}
+
 .page {
-  max-width: 760px;
+  min-width: 0;
+  max-width: var(--measure);
+}
+
+@media (max-width: 1099px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .layout > aside {
+    display: none;
+  }
 }
 
 .crumbs {

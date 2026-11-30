@@ -37,7 +37,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <ProModalHost />
       <Navbar />
       <main className={styles.main}>
-        {children}
+        <div className={styles.canvas}>{children}</div>
       </main>
     </div>
   );

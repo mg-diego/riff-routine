@@ -18,7 +18,7 @@ import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { ChordsPanel } from './panels/ChordsPanel';
 import { supabase } from '@/lib/supabase';
 import { ALPHATAB_SCRIPT_URL, CHROMATIC_NOTES } from '@/lib/constants';
-import { matchesSpecialMode, resolveSpecialMode } from '@/lib/practiceModes';
+import { matchesSpecialMode, resolveSpecialMode, supportsRhythmEval } from '@/lib/practiceModes';
 import { BackingTracksLibrary } from '@/components/backing-tracks/BackingTracksLibrary';
 import { RhythmPanel } from './panels/RhythmPanel';
 import { EarTrainingPanel } from './panels/EarTrainingPanel';
@@ -93,10 +93,18 @@ export default function GuitarPlayer() {
                 // Links from the theory lessons can preset the key: ?key=A&tonality=minor
                 const key = searchParams.get('key');
                 const tonality = searchParams.get('tonality');
+                // The composition panel also sends its progression: ?chords=G:major,E:m&bpm=90
+                const chords = (searchParams.get('chords') || '').split(',')
+                    .map(item => { const [note, type] = item.split(':'); return { note, type: type || 'major' }; })
+                    .filter(c => /^[A-G][#b]?$/.test(c.note) && /^[\w#]{1,8}$/.test(c.type))
+                    .slice(0, 16);
+                const bpm = parseInt(searchParams.get('bpm') || '', 10);
                 setImprovTrack({
                     ...NEW_TRACK,
                     tonality_note: key && CHROMATIC_NOTES.includes(key) ? key : '',
                     tonality_type: tonality === 'major' || tonality === 'minor' ? tonality : '',
+                    chords,
+                    bpm: bpm >= 30 && bpm <= 300 ? bpm : null,
                 });
             }
         };
@@ -178,7 +186,7 @@ export default function GuitarPlayer() {
             case 'rhythm': return <RhythmPanel apiRef={apiRef} isApiReady={isApiReady} isLoaded={isLoaded} isPlaying={isPlaying} />;
             case 'earTraining': return <EarTrainingPanel />;
             case 'improvisation': return renderImprovPanel();
-            case 'composition': return <CompositionPanel />;
+            case 'composition': return <CompositionPanel allowLeave={mode !== 'routine'} />;
             case 'chords': return <ChordsPanel />;
             case 'harmonization': return <HarmonizationPanel />;
             case 'speed': return (
@@ -254,6 +262,7 @@ export default function GuitarPlayer() {
                         localSessionLogs={localSessionLogs}
                         isScoreLoaded={isLoaded}
                         metronomeTarget={metronomeTarget}
+                        rhythmEvalEnabled={supportsRhythmEval(specialMode)}
                         onMetronomeTempo={setMetronomeBpm}
                         apiRef={apiRef}
                         onScoreRhythm={setScoreRhythm}

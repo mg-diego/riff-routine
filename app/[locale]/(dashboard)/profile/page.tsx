@@ -315,14 +315,9 @@ export default function ProfilePage() {
     <div className={styles.labelStack}>
 
       {/* Header */}
-      <div>
-        <p className={styles.labelText}>
-          {t('label')}
-        </p>
-        <h1 className={styles.title}>
-          {t('title')}
-        </h1>
-      </div>
+      <header className={styles.header}>
+        <h1 className="page-title">{t('title')}</h1>
+      </header>
 
       {/* Avatar + username */}
       <div className={styles.usernameRow}>
@@ -355,7 +350,7 @@ export default function ProfilePage() {
               placeholder={t('account.usernamePlaceholder')} className={cx(styles.input, styles.usernamePlaceholderInput)}
             />
             <button onClick={handleSaveUsername} disabled={usernameSave === 'saving'}
-              className={cx(styles.btnPrimary, styles.usernamePlaceholderInput)} style={{ opacity: usernameSave === 'saving' ? 0.6 : 1 }}>
+              className={styles.btnPrimary} style={{ opacity: usernameSave === 'saving' ? 0.6 : 1 }}>
               {saveLabel(usernameSave)}
             </button>
           </div>

@@ -227,7 +227,6 @@
     "placeholders": {
       "routineName": "Ej: Calentamiento Diario",
       "description": "Ej: Rutina enfocada en ganar velocidad...",
-      "search": "Buscar por nombre o técnica...",
       "targetBpm": "Opcional"
     },
     "selectedExercises": {
@@ -236,10 +235,7 @@
       "noFileWarning": "Este ejercicio no tiene tablatura interactiva"
     },
     "library": {
-      "title": "Biblioteca",
-      "loading": "Cargando biblioteca...",
-      "notFound": "No se encontraron ejercicios.",
-      "noGp": "Sin GP"
+      "title": "Biblioteca"
     },
     "buttons": {
       "save": "Guardar Rutina",
@@ -668,6 +664,21 @@
     "subtitle": "Actividades interactivas para trabajar teoría, oído, ritmo y creatividad. También puedes añadirlas a tus rutinas.",
     "emptyState": "Todavía no hay actividades disponibles",
     "start": "Empezar",
+    "all": "Todas las actividades",
+    "count": "{count, plural, one {# actividad} other {# actividades}}",
+    "suggestion": {
+      "kicker": "Te proponemos",
+      "another": "Otra sugerencia",
+      "weakArea": "{area} es tu área menos trabajada este mes ({minutes} min)",
+      "untried": "Todavía no la has probado",
+      "least": "Es la que menos has practicado"
+    },
+    "balance": {
+      "title": "Tu equilibrio",
+      "period": "Últimos {days} días",
+      "minutes": "{count} min",
+      "empty": "Cuando practiques, aquí verás a qué áreas dedicas el tiempo y cuál se está quedando atrás."
+    },
     "stats": {
       "minutes": "{count, plural, one {# min} other {# min}} practicados",
       "sessions": "{count, plural, one {# sesión} other {# sesiones}}",
@@ -843,10 +854,8 @@
     "loading": "Cargando librería...",
     "noThumbnail": "Sin miniatura",
     "deleteConfirm": "¿Eliminar este track?",
-    "analyzerTitle": "Analizador de Backing Tracks",
-    "analyzerSubtitle": "Pega un enlace de YouTube para obtener sugerencias de escalas",
     "backingTrackPlaceholder": "Pega aquí el enlace de YouTube de tu backing track...",
-    "emptyChordsMessage": "Añade los acordes que identifiques en el track.",
+    "emptyChordsMessage": "Las sugerencias serán más precisas y verás el grado de cada acorde.",
     "trackTitlePlaceholder": "Nombra este track (opcional)",
     "backToLibrary": "Volver a mi librería",
     "changeVideo": "Cambiar vídeo",
@@ -854,27 +863,18 @@
     "saveTrack": "Guardar track",
     "updateTrack": "Actualizar track",
     "defaultTrackTitle": "Mi Backing Track",
-    "knowTonality": "Sé la tonalidad",
-    "knowChords": "Sé los acordes",
-    "selectTonality": "Selecciona la tonalidad",
-    "rootLabel": "Raíz...",
-    "typeLabel": "Tipo...",
-    "progressionTitle": "Progresión de acordes",
+    "rootLabel": "Raíz",
+    "typeLabel": "Tipo",
     "addChord": "Añadir acorde",
-    "noteLabel": "Nota...",
-    "suggestedScales": "Escalas sugeridas",
-    "perChordScales": "Opciones por Acorde",
-    "globalScales": "Escalas para toda la progresión",
-    "noScalesFound": "Ninguna escala diatónica encaja con todos los acordes.",
+    "noteLabel": "Nota",
+    "perChordScales": "Escalas por acorde",
+    "noScalesFound": "Ninguna escala habitual encaja con este acorde.",
     "deleteModalTitle": "Eliminar Backing Track",
     "deleteModalWarning": "¿Estás seguro de que deseas eliminar este backing track de tu librería? Esta acción no se puede deshacer.",
-    "fretboardLabel": "Diapasón",
     "officialTracksTitle": "Backing Tracks Oficiales",
     "myTracksTitle": "Mis Backing Tracks",
     "officialBadge": "oficial",
-    "analyzerDescription": "Pega un enlace de YouTube para analizar la pista, añadir sus acordes y practicar con sugerencias de escalas en tiempo real.",
-    "waitingVideo": "ESPERANDO VÍDEO",
-    "noGlobalScales": "No se han encontrado escalas que encajen con todos los acordes a la vez.",
+    "analyzerDescription": "Pega un enlace de YouTube para tocar encima. También puedes improvisar sin vídeo: basta con elegir la tonalidad.",
     "noUserTracks": "Aún no has guardado ninguna pista. ¡Añade tu primer Backing Track para empezar a practicar!",
     "filtersBtn": "Filtros",
     "searchPlaceholder": "Buscar por título, tonalidad o acordes...",
@@ -884,6 +884,27 @@
     "foundPlural": "{count} tracks encontrados",
     "foundSingular": "{count} track encontrado",
     "officialDisclaimer": "Pista oficial del sistema (No editable)",
+    "keyTitle": "Tonalidad",
+    "chordsTitle": "Acordes",
+    "optional": "opcional",
+    "detectedKey": "Parece {key}",
+    "useDetected": "Usar",
+    "majorSuffix": "mayor",
+    "removeChord": "Quitar acorde",
+    "noChords": "Este track aún no tiene acordes.",
+    "chordifyHint": "Buscar los acordes de este track en Chordify",
+    "scalesTitle": "Escalas para improvisar",
+    "scalesEmpty": "Elige la tonalidad o añade los acordes del track para ver qué escalas encajan.",
+    "fitKey": "Opciones habituales en {key}. Empieza por la primera.",
+    "fitExact": "Encajan con todos los acordes, con {tonic} como nota de reposo. Empieza por la primera.",
+    "fitBlues": "Progresión de blues (acordes dominantes sobre {tonic}): la pentatónica menor y la escala de blues son la base del sonido.",
+    "fitApprox": "Ninguna escala cubre todos los acordes; estas son las más cercanas sobre {tonic}. Ojo con los acordes que cambian de tonalidad.",
+    "keyMismatch": "Los acordes no encajan con {key}; las sugerencias usan {tonic}.",
+    "scaleNotes": "Notas de la escala",
+    "perChordHint": "Para seguir los cambios acorde a acorde",
+    "saved": "Guardado",
+    "saveNeedsVideo": "Añade un enlace de YouTube para guardar el track",
+    "invalidLink": "Eso no parece un enlace de YouTube.",
     "tonalityTypes": {
       "major": "Mayor",
       "minor": "Menor"
@@ -1070,17 +1091,29 @@
   "SpeedSelect": {
     "format": "× {value}"
   },
+  "ExercisePicker": {
+    "searchPlaceholder": "Buscar por nombre, técnica o formato…",
+    "clearSearch": "Borrar búsqueda",
+    "area": "Área",
+    "allAreas": "Todas",
+    "source": "Origen",
+    "sources": { "all": "Todos", "own": "Míos", "base": "Base" },
+    "withScore": "Con partitura",
+    "sortLabel": "Ordenar",
+    "sort": { "recent": "Recientes", "az": "A–Z", "level": "Dificultad" },
+    "results": "{count, plural, one {# ejercicio} other {# ejercicios}}",
+    "clear": "Limpiar filtros",
+    "empty": "Ningún ejercicio coincide con estos filtros.",
+    "loading": "Cargando biblioteca…",
+    "add": "Añadir",
+    "remove": "Quitar de la rutina",
+    "inRoutine": "Ya está en la rutina",
+    "tool": "Actividad",
+    "noScore": "Sin partitura"
+  },
   "AddExerciseModal": {
     "title": "Añadir Ejercicio",
-    "subtitle": "Selecciona un ejercicio del catálogo o tu biblioteca personal",
-    "searchPlaceholder": "Buscar por nombre o técnica...",
-    "noResults": "No se encontraron ejercicios con esa búsqueda.",
-    "noFileWarning": "Sin archivo GP",
-    "catalogBadge": "Catálogo",
-    "techniqueFallback": "Other",
-    "difficultyLabel": "Dificultad:",
-    "addButton": "+ Añadir",
-    "addNoFileButton": " (Sin GP)"
+    "subtitle": "Selecciona un ejercicio del catálogo o tu biblioteca personal"
   },
   "RoutineExerciseItem": {
     "techniqueFallback": "Other",
@@ -1446,7 +1479,6 @@
       "uploadSuccess": "Avatar actualizado con éxito.",
       "uploadError": "Error al subir el avatar."
     },
-    "label": "Configuración",
     "title": "Mi Perfil",
     "save": "Guardar",
     "saving": "Guardando...",
@@ -1831,16 +1863,128 @@
     }
   },
   "CompositionPanel": {
-    "title": "Centro de Composición",
-    "keySelector": "Tonalidad Base",
-    "major": "Mayor",
-    "minor": "Menor",
-    "diatonicPalette": "Acordes Diatónicos",
-    "progressionBuilder": "Tu Progresión",
-    "clearProgression": "Limpiar",
+    "title": "Taller de composición",
+    "titleLabel": "Título de la canción",
+    "titlePlaceholder": "Canción sin título",
+    "untitled": "Canción sin título",
+    "key": "Tonalidad",
+    "mode": "Modo",
+    "major": "mayor",
+    "minor": "menor",
+    "tempo": "Tempo",
+    "slower": "Más lento",
+    "faster": "Más rápido",
+    "pattern": "Acompañamiento",
+    "patterns": {
+      "strum": "Rasgueo",
+      "pad": "Acorde largo"
+    },
+    "loop": "Bucle",
+    "scope": {
+      "section": "Sección",
+      "song": "Canción"
+    },
+    "play": "Escuchar",
+    "stop": "Parar",
+    "structure": "Estructura de la canción",
+    "sections": {
+      "intro": "Intro",
+      "verse": "Verso",
+      "prechorus": "Pre-estribillo",
+      "chorus": "Estribillo",
+      "bridge": "Puente",
+      "solo": "Solo",
+      "outro": "Final"
+    },
+    "addSection": "Sección",
+    "songMeta": "{sections, plural, one {# sección} other {# secciones}} · {bars, plural, one {# compás} other {# compases}} · {minutes}:{seconds} min",
+    "barsCount": "{count, plural, one {# compás} other {# compases}}",
+    "emptySectionHint": "Sección vacía",
     "undo": "Deshacer",
-    "notesTitle": "Letras y Apuntes",
-    "notesPlaceholder": "Escribe aquí la letra de tu canción, estructuras (Intro, Verso, Estribillo) o ideas de arreglos..."
+    "duplicate": "Duplicar",
+    "removeSection": "Quitar sección",
+    "moveSectionLeft": "Mover sección a la izquierda",
+    "moveSectionRight": "Mover sección a la derecha",
+    "emptyBoard": "Toca los acordes de la paleta para construir esta sección, o empieza con una progresión típica:",
+    "duration": "Duración",
+    "beats": {
+      "2": "½ compás",
+      "4": "1 compás",
+      "8": "2 compases"
+    },
+    "moveLeft": "Mover a la izquierda",
+    "moveRight": "Mover a la derecha",
+    "remove": "Quitar",
+    "tryInstead": "Prueba en su lugar",
+    "reasons": {
+      "relative": "relativo",
+      "function": "misma función",
+      "borrowed": "prestado",
+      "tritone": "sustituto tritonal",
+      "dominant": "dominante",
+      "harmonic": "menor armónica"
+    },
+    "insertHint": "Con un acorde seleccionado, la paleta inserta justo detrás. Vuelve a pulsarlo para deseleccionar.",
+    "paletteTitle": "Acordes de {key}",
+    "paletteHint": "Pulsa un acorde para oírlo y añadirlo. Cambiar la tonalidad transpone toda la canción.",
+    "nextHint": "Después de {chord} suele sonar bien: {list}. Están marcados en la paleta.",
+    "sevenths": "Cuatriadas (7ª)",
+    "diatonic": "De la tonalidad",
+    "colour": "Para dar color",
+    "fn": {
+      "tonic": "T",
+      "subdominant": "SD",
+      "dominant": "D"
+    },
+    "fnLong": {
+      "tonic": "Tónica: reposo",
+      "subdominant": "Subdominante: se aleja del reposo",
+      "dominant": "Dominante: tensión que pide volver a la tónica"
+    },
+    "hints": {
+      "borrowedMinor": "Prestado del modo menor: le da un toque melancólico",
+      "secondaryV": "Dominante secundaria: lleva con fuerza al V",
+      "secondaryVi": "Dominante secundaria: lleva con fuerza al vi",
+      "secondaryIi": "Dominante secundaria: lleva con fuerza al ii",
+      "secondaryIv": "Dominante secundaria: lleva con fuerza al IV",
+      "harmonicMinor": "De la menor armónica: una dominante que resuelve con más fuerza",
+      "dorian": "IV mayor del modo dórico: sonido más luminoso",
+      "neapolitan": "Acorde napolitano: color dramático antes del V",
+      "picardy": "Tercera de picardía: terminar en mayor"
+    },
+    "templatesTitle": "Progresiones típicas",
+    "templatesHint": "Sustituyen los acordes de la sección actual (puedes deshacer).",
+    "templates": {
+      "pop": "Pop",
+      "fifties": "Años 50",
+      "emotive": "Emotiva",
+      "rock": "Rock",
+      "canon": "Canon",
+      "jazz": "Jazz ii–V–I",
+      "blues": "Blues 12 compases",
+      "andalusian": "Cadencia andaluza",
+      "epic": "Épica",
+      "ballad": "Balada",
+      "heroic": "Heroica",
+      "minorJazz": "Jazz menor",
+      "minorBlues": "Blues menor"
+    },
+    "shapesTitle": "Cómo tocarlos",
+    "shapesEmpty": "Aquí aparecerá la forma de cada acorde de la sección.",
+    "noShape": "Sin diagrama",
+    "melodyTitle": "Para la melodía",
+    "melodyHint": "Escalas que encajan con los acordes de esta sección.",
+    "melodyKeyHint": "Escalas de la tonalidad. Se ajustan cuando añadas acordes.",
+    "lyricsTitle": "Letra e ideas · {section}",
+    "lyricsPlaceholder": "Letra, melodías tarareadas, ideas de arreglo…",
+    "copyChart": "Copiar hoja de acordes",
+    "copied": "Copiada",
+    "improvise": "Improvisar encima",
+    "newSong": "Nueva canción",
+    "newConfirm": "¿Empezar de cero?",
+    "newYes": "Sí, borrar",
+    "cancel": "Cancelar",
+    "savedLocally": "Se guarda automáticamente en este navegador."
   },
   "BecomeProModal": {
     "title": "Límite Alcanzado",
@@ -1854,7 +1998,6 @@
     "currentPlan": "Plan actual",
     "notAvailable": "No disponible",
     "loading": "Cargando...",
-    "eyebrow": "Precios simples",
     "headline": "Desbloquea todo tu potencial",
     "subheadline": "Elige el plan que mejor se adapte a tu práctica. Cambia o cancela cuando quieras.",
     "billing": {
@@ -2150,11 +2293,77 @@
     "listenFirst": "Escucha el acorde primero"
   },
   "HarmonizationPanel": {
-    "controlsTitle": "Configuración Global",
+    "title": "Armonización",
+    "tabs": {
+      "key": "Tonalidad",
+      "practice": "Practicar"
+    },
+    "key": "Tónica",
+    "scale": "Escala",
+    "chordSize": "Acordes",
     "triads": "Tríadas",
-    "tetrads": "Tétradas (Séptimas)",
-    "searchPlaceholder": "Buscar acorde pivote (ej: Dm7)...",
-    "scaleOrMode": "ESCALA / MODO"
+    "tetrads": "Cuatriadas",
+    "scaleNotes": "{key} {scale}",
+    "chordsLabel": "Acordes de la escala",
+    "functions": {
+      "tonic": "Tónica",
+      "subdominant": "Subdominante",
+      "dominant": "Dominante"
+    },
+    "functionHints": {
+      "tonic": "reposo: la música está en casa.",
+      "subdominant": "se aleja de la tónica y prepara la dominante.",
+      "dominant": "tensión que pide resolver en la tónica."
+    },
+    "modalHint": "En un modo no se habla de funciones tonales: su color sale de las notas características ({target}). Insiste en los acordes que las contienen y vuelve siempre al primer grado.",
+    "chordTones": "Notas del acorde",
+    "hear": "Escuchar",
+    "loadingSounds": "Cargando sonidos…",
+    "loadingDiagram": "Cargando diagrama…",
+    "noDiagram": "No hay diagrama para este acorde.",
+    "position": "Posición {current} de {total}",
+    "prevPosition": "Posición anterior",
+    "nextPosition": "Posición siguiente",
+    "practice": {
+      "progression": "Progresión",
+      "progressions": {
+        "basic": "Cadencia básica",
+        "twoFiveOne": "Cadencia de jazz",
+        "pop": "Pop",
+        "fifties": "Años 50",
+        "sadPop": "Pop desde el VI",
+        "turnaround": "Turnaround",
+        "descending": "Bajada",
+        "circle": "Círculo de quintas"
+      },
+      "tempo": "Tempo",
+      "slower": "Más lento",
+      "faster": "Más rápido",
+      "beatsPerChord": "Tiempos por acorde",
+      "strum": "Rasgueo",
+      "strums": {
+        "whole": "Uno por acorde",
+        "half": "Cada 2 tiempos",
+        "quarter": "Cada tiempo"
+      },
+      "click": "Metrónomo",
+      "transpose": "Cambiar de tonalidad",
+      "transposeModes": {
+        "off": "No",
+        "fourths": "Por cuartas",
+        "fifths": "Por quintas"
+      },
+      "every": "Cada",
+      "loops": "{count, plural, one {# vuelta} other {# vueltas}}",
+      "currentKey": "Tonalidad",
+      "loop": "Vuelta {count}",
+      "next": "Siguiente",
+      "newKey": "pasa a {key}",
+      "play": "Reproducir",
+      "stop": "Parar",
+      "loading": "Cargando sonidos…",
+      "hint": "Toca encima: primero los acordes, después arpégialos y por último improvisa con la escala. Con el cambio de tonalidad activado, piensa en grados y no en nombres."
+    }
   },
   "SpeedPanel": {
     "title": "Entrenador de velocidad",
@@ -2366,6 +2575,7 @@
     "next": "Siguiente",
     "backToMap": "Volver al mapa",
     "breadcrumb": "Ruta",
+    "inThisLesson": "En esta lección",
     "listen": "Escuchar",
     "notFound": "Esa lección no existe.",
     "drill": {

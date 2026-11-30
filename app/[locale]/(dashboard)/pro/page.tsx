@@ -146,31 +146,25 @@ export default function ProPage() {
     return (
         <div className={styles.eyebrowStack}>
 
-            {/* Header */}
-            <div className={styles.eyebrowStack2}>
-                <p className={styles.eyebrowText}>
-                    {t('eyebrow')}
-                </p>
-                <h1 className={styles.headlineTitle}>
-                    {t('headline')}
-                </h1>
-                <p className={styles.subheadlineText}>
-                    {t('subheadline')}
-                </p>
-            </div>
+            {/* Header: title on the left, billing toggle on the right, like the other screens' title rows */}
+            <div className={styles.headerRow}>
+                <header>
+                    <h1 className="page-title">{t('headline')}</h1>
+                    <p className="page-subtitle">{t('subheadline')}</p>
+                </header>
 
-            {/* Billing toggle */}
-            <div className={styles.row}>
-                {(['monthly', 'annual'] as const).map(b => (
-                    <button key={b} onClick={() => setBilling(b)} className={styles.button} style={{ background: billing === b ? 'var(--primary)' : 'transparent', color: billing === b ? 'var(--on-primary)' : 'var(--muted)' }}>
-                        {t(`billing.${b}`)}
-                        {b === 'annual' && (
-                            <span className={styles.label} style={{ background: billing === 'annual' ? 'rgba(0,0,0,0.18)' : 'rgba(220,185,138,0.15)', color: billing === 'annual' ? 'var(--on-primary)' : 'var(--gold)' }}>
-                                -{annualSaving}%
-                            </span>
-                        )}
-                    </button>
-                ))}
+                <div className={styles.row}>
+                    {(['monthly', 'annual'] as const).map(b => (
+                        <button key={b} onClick={() => setBilling(b)} className={styles.button} style={{ background: billing === b ? 'var(--primary)' : 'transparent', color: billing === b ? 'var(--on-primary)' : 'var(--muted)' }}>
+                            {t(`billing.${b}`)}
+                            {b === 'annual' && (
+                                <span className={styles.label} style={{ background: billing === 'annual' ? 'rgba(0,0,0,0.18)' : 'rgba(220,185,138,0.15)', color: billing === 'annual' ? 'var(--on-primary)' : 'var(--gold)' }}>
+                                    -{annualSaving}%
+                                </span>
+                            )}
+                        </button>
+                    ))}
+                </div>
             </div>
 
             {/* Cards */}

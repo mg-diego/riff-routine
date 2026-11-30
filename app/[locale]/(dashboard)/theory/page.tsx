@@ -14,7 +14,7 @@ export default function TheoryMapPage() {
     const progress = useTheoryProgress();
 
     return (
-        <div className={styles.page}>
+        <div>
             <header className={styles.header}>
                 <h1 className="page-title">{t('title')}</h1>
                 <p className="page-subtitle">{t('subtitle')}</p>

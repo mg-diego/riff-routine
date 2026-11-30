@@ -4,6 +4,8 @@ import * as Tone from 'tone';
 export function useAudioSynth() {
     const samplerRef = useRef<Tone.Sampler | null>(null);
     const [isLoaded, setIsLoaded] = useState(false);
+    // Scheduled callbacks (playNotesAt) run outside React renders, so they read the flag from a ref.
+    const isLoadedRef = useRef(false);
 
     useEffect(() => {
         // Inicializamos el Sampler con audios reales
@@ -19,6 +21,7 @@ export function useAudioSynth() {
             // IMPORTANTE: Ruta local dentro de la carpeta 'public' de Next.js
             baseUrl: "/samples/guitar/acoustic/",
             onload: () => {
+                isLoadedRef.current = true;
                 setIsLoaded(true);
             }
         }).toDestination();
@@ -50,5 +53,21 @@ export function useAudioSynth() {
         });
     };
 
-    return { playRealSound, isLoaded };
+    /**
+     * Strums Tone note names ("E2", "G#3", low to high) at an exact Tone time, for
+     * schedulers that queue chords ahead (the harmonization loop). Silent until loaded.
+     */
+    const playNotesAt = (
+        notes: string[],
+        time: number,
+        { strum = 0.025, duration = 1.5, velocity = 0.75 }: { strum?: number; duration?: number; velocity?: number } = {},
+    ) => {
+        const sampler = samplerRef.current;
+        if (!sampler || !isLoadedRef.current) return;
+        notes.forEach((note, i) => {
+            sampler.triggerAttackRelease(note, duration, time + i * strum, velocity);
+        });
+    };
+
+    return { playRealSound, playNotesAt, isLoaded };
 }
