@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { cx } from '@/lib/cx';
 import { SENSITIVITY_LEVELS } from '@/lib/onsetWorklet';
-import { CALIBRATION, STRICTNESS, STRICTNESS_LEVELS, toleranceFor } from '@/lib/rhythm';
+import { CALIBRATION } from '@/lib/rhythm';
 import { isAudioInputSupported, SCORE_OFFSET_MAX_MS, SCORE_OFFSET_STEP, type LineInputState } from '@/hooks/useLineInput';
 import type { MetronomeState } from '@/hooks/useMetronome';
 import styles from './LineInputControls.module.css';
@@ -119,11 +119,11 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
     const [supported] = useState(isAudioInputSupported);
     const rootRef = useRef<HTMLDivElement>(null);
     const {
-        status, error, devices, activeDeviceId, activeLabel, channelCount, channel, sensitivity, strictness,
+        status, error, devices, activeDeviceId, activeLabel, channelCount, channel, sensitivity,
         calibration, calibrationState, panelOpen: open, setPanelOpen: setOpen,
     } = input;
     const { isMetronomePlaying, setIsMetronomePlaying } = metronome;
-    const calibrating = calibrationState.phase === 'running';
+    const calibrating = calibrationState.phase === 'running' || calibrationState.phase === 'analysing';
 
     // Step 2 is done once a note was heard on the device in use.
     const [heardOn, setHeardOn] = useState<string | null>(null);
@@ -166,14 +166,14 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
     const heard = on && heardOn === activeDeviceId;
     const ready = heard && !!calibration && !calibrating;
     const outcome = calibrationState.phase === 'done' ? calibrationState.outcome : null;
-    const strict = STRICTNESS[strictness];
 
     return (
         <div ref={rootRef} className={styles.root}>
             <button type="button" className={cx(styles.pill, on && styles.pillOn, status === 'error' && styles.pillError)}
                 onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="dialog" title={t('buttonTitle')}>
                 <JackIcon />
-                <span>{t('button')}</span>
+                {/* Off: what it does for you; on: that it's listening. */}
+                <span>{on ? t('buttonOn') : t('button')}</span>
                 {on && <InputMeter input={input} compact />}
                 {on && !calibration && <span className={styles.badge}>{t('needsCalibration')}</span>}
             </button>
@@ -187,7 +187,13 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
 
                     {!on && (
                         <div className={styles.group}>
-                            <p className={styles.intro}>{t('intro')}</p>
+                            <p className={styles.introTitle}>{t('introTitle')}</p>
+                            <ul className={styles.benefits}>
+                                <li>{t('introWrong')}</li>
+                                <li>{t('introWhere')}</li>
+                                <li>{t('introCoach')}</li>
+                            </ul>
+                            <p className={styles.intro}>{t('introNeed')}</p>
                             {error && <p className={styles.error} role="alert">{t(`errors.${error}`)}</p>}
                             <button type="button" className={styles.action} disabled={status === 'connecting'}
                                 onClick={() => void input.connect()}>
@@ -254,11 +260,12 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
                                         <div className={styles.calDots} aria-hidden="true">
                                             {Array.from({ length: totalSteps }).map((_, i) => (
                                                 <span key={i} className={cx(styles.calDot, i < CALIBRATION.countIn && styles.calDotCount,
-                                                    calibrationState.phase === 'running' && i < calibrationState.step && styles.calDotOn)} />
+                                                    (calibrationState.phase === 'analysing' || (calibrationState.phase === 'running' && i < calibrationState.step)) && styles.calDotOn)} />
                                             ))}
                                         </div>
                                         <span className={styles.calPrompt} aria-live="polite">
-                                            {calibrationState.phase === 'running' && calibrationState.step <= CALIBRATION.countIn ? t('calibrationCountIn') : t('calibrating')}
+                                            {calibrationState.phase === 'analysing' ? t('calibrationAnalysing')
+                                                : calibrationState.phase === 'running' && calibrationState.step <= CALIBRATION.countIn ? t('calibrationCountIn') : t('calibrating')}
                                         </span>
                                         <button type="button" className={styles.secondary} onClick={input.cancelCalibration}>{t('cancel')}</button>
                                     </>) : (<>
@@ -282,19 +289,7 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
                             </li>
                         </ol>
 
-                        <div className={styles.group}>
-                            <span className={styles.groupLabel}>{t('strictness')}</span>
-                            <div className={styles.segmented}>
-                                {STRICTNESS_LEVELS.map(s => (
-                                    <button key={s} type="button" className={cx(styles.seg, strictness === s && styles.segOn)}
-                                        onClick={() => input.setStrictness(s)}>{t(`strict.${s}`)}</button>
-                                ))}
-                            </div>
-                            <span className={styles.hint}>{t('strictHint', {
-                                fast: Math.round(toleranceFor(strict, 0.125)), slow: Math.round(toleranceFor(strict, 0.5)), pct: strict.cleanPct,
-                            })}</span>
-                        </div>
-
+                        {/* Strictness lives on the result bar: changing it re-scores the pass in front of you. */}
                         <details className={styles.more}>
                             <summary>{t('moreOptions')}</summary>
                             {context === 'score' && (

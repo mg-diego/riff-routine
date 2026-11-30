@@ -49,10 +49,11 @@ export type OnsetMessage =
  *     beating inside a band never read as a new note, and it forgets quickly
  *     enough for fast 16ths. A pick attack lights up the high bands even
  *     while other strings ring, which a single broadband level misses.
- *  3. A candidate needs that average rise to reach riseDb, or more on noisy
- *     signals (adaptive: recent mean + 4 x mean deviation, so distortion and
- *     hiss raise the bar), and the block must sit gateDb over the noise floor
- *     (follows quiet blocks at once, creeps up slowly).
+ *  3. A candidate needs that average rise to reach riseDb (less on a
+ *     compressed, distorted signal: see the crest factor below), or more on
+ *     noisy signals (adaptive: recent mean + 4 x mean deviation, so hiss raises
+ *     the bar), and the block must sit gateDb over the noise floor (follows
+ *     quiet blocks at once, creeps up slowly).
  *  4. Candidates within 40 ms compete and the strongest wins, so the pick
  *     scraping the string just before the note (loud with distortion) loses to
  *     the attack itself. The onset is posted when that window closes.
@@ -80,6 +81,19 @@ const MIN_DB = -100;
 const LEVEL_EVERY = 16;
 /** Bands used to place the attack inside the block (the pick lives up there). */
 const TIMING_FROM_BAND = 3;
+/**
+ * Distortion compresses the signal: a pick attack barely rises over the
+ * sustain, so the fixed minimum rise (riseDb) misses most notes. The crest
+ * factor (peak over RMS, ~1 s, measured only while something sounds) tells how
+ * compressed it is: from CREST_CLEAN_DB down to CREST_HEAVY_DB the minimum rise
+ * shrinks to RISE_MIN_SHARE of riseDb. Clean: unchanged.
+ */
+const CREST_TAU_S = 1;
+/** The peak is remembered longer: a clean note fading out keeps the crest of its attack (distortion's peaks stay pinned anyway). */
+const CREST_PEAK_TAU_S = 3;
+const CREST_CLEAN_DB = 9;
+const CREST_HEAVY_DB = 4;
+const RISE_MIN_SHARE = 0.5;
 /** Audio sent while capturing, per message (~85 ms at 48 kHz). */
 const CAPTURE_CHUNK = 4096;
 /** Pitch analysis: decimation, window after the attack, range and YIN threshold. */
@@ -184,6 +198,9 @@ class OnsetDetector extends AudioWorkletProcessor {
     this.decAcc = 0;
     this.decN = 0;
     this.pitchQueue = []; // onset times waiting for their window
+    this.crestMs = 0; // slow mean square of the signal while it sounds
+    this.crestPk = 0; // slowly decaying peak
+    this.crestDb = CREST_CLEAN_DB;
     this.capture = false;
     this.capBuf = null; // chunk being filled while capturing
     this.capPos = 0;
@@ -308,9 +325,14 @@ class OnsetDetector extends AudioWorkletProcessor {
         }
       }
     }
-    // Decimated copy for pitch (boxcar average: enough to keep the fundamental).
+    // Decimated copy for pitch (boxcar average: enough to keep the fundamental); block level for the crest.
+    let blockSq = 0;
+    let blockPk = 0;
     for (let i = 0; i < n; i++) {
-      this.decAcc += src[i];
+      const v = src[i];
+      blockSq += v * v;
+      if (v > blockPk) blockPk = v; else if (-v > blockPk) blockPk = -v;
+      this.decAcc += v;
       if (++this.decN >= PITCH_DECIM) {
         this.ring[this.ringCount % this.ring.length] = this.decAcc / PITCH_DECIM;
         this.ringCount++;
@@ -337,8 +359,16 @@ class OnsetDetector extends AudioWorkletProcessor {
     this.histPos = (this.histPos + 1) % L;
     flux /= this.nb;
 
+    // Crest factor while playing (silence would read as noise's crest, not the guitar's).
+    if (db >= this.floorDb + this.gateDb) {
+      const ca = 1 - Math.exp(-blockS / CREST_TAU_S);
+      this.crestMs += (blockSq / n - this.crestMs) * ca;
+      this.crestPk = Math.max(blockPk, this.crestPk * Math.exp(-blockS / CREST_PEAK_TAU_S));
+      if (this.crestMs > 0) this.crestDb = 10 * Math.log10((this.crestPk * this.crestPk) / this.crestMs);
+    }
+    const share = Math.min(1, Math.max(RISE_MIN_SHARE, (this.crestDb - CREST_HEAVY_DB) / (CREST_CLEAN_DB - CREST_HEAVY_DB)));
     // Noisy signals (distortion, hiss) raise the bar on their own.
-    const threshold = Math.max(this.riseDb, this.fluxMean + ADAPT_K * this.fluxDev);
+    const threshold = Math.max(this.riseDb * share, this.fluxMean + ADAPT_K * this.fluxDev);
     const clipped = Math.min(flux, threshold);
     const a = 1 - Math.exp(-blockS / ADAPT_TAU_S);
     this.fluxDev += (Math.abs(clipped - this.fluxMean) - this.fluxDev) * a;

@@ -205,6 +205,29 @@
   color: var(--text);
 }
 
+/* Off: what the input gives you, before asking for anything */
+.introTitle {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.benefits {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.benefits li::marker {
+  color: var(--gold);
+}
+
 .intro {
   margin: 0;
   font-size: 0.78rem;

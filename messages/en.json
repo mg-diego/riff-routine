@@ -362,7 +362,7 @@
     "viewGrid": "Grid view",
     "emptyState": {
       "title": "Your library is empty",
-      "subtitle": "Upload your first exercise or save one from the catalog in Explore"
+      "subtitle": "Upload your first exercise to get started"
     },
     "noMatchState": {
       "title": "No matches found",
@@ -408,9 +408,20 @@
         "gp": "Guitar Pro",
         "pdf": "PDF",
         "none": "No file"
+      },
+      "source": "Source",
+      "sources": {
+        "own": "Mine",
+        "base": "Core"
       }
     },
-    "showMore": "Show {count} more · {remaining} left"
+    "showMore": "Show {count} more · {remaining} left",
+    "hidden": {
+      "toggle": "{count, plural, one {# hidden core exercise} other {# hidden core exercises}}",
+      "show": "Show",
+      "hide": "Hide list",
+      "restore": "Show again"
+    }
   },
   "NewExercisePage": {
     "back": "Back to library",
@@ -594,9 +605,9 @@
         "label": "Library",
         "desc": "Your saved and favorite exercises"
       },
-      "explore": {
-        "label": "Explore",
-        "desc": "Discover new tabs and exercises"
+      "training": {
+        "label": "Training",
+        "desc": "Scales, chords, ear training, rhythm and improvisation"
       },
       "stats": {
         "label": "Statistics",
@@ -652,48 +663,30 @@
       "btnSkip": "Mark as completed"
     }
   },
-  "ExplorePage": {
-    "title": "Explore",
-    "subtitle": "Tools and exercises ready to practise. Whatever you practise or save shows up in your library.",
-    "emptyState": "There is nothing in the catalog yet",
-    "tools": {
-      "heading": "Tools",
-      "hint": "Scales, rhythm, ear training and more: interactive modules you can add to your routines."
-    },
-    "catalog": {
-      "heading": "Exercises",
-      "hint": "Saving them does not use up your exercise limit. To change one, duplicate it from your library.",
-      "searchPlaceholder": "Search by name or technique",
-      "areaFilter": "Filter by area",
-      "all": "All",
-      "noResults": "No exercise matches your search."
-    },
-    "actions": {
-      "practice": "Practise",
-      "save": "Save",
-      "saved": "Saved",
-      "saveHint": "Add to your library",
-      "unsaveHint": "Remove from your library (your history is kept)"
-    },
+  "TrainingPage": {
+    "title": "Training",
+    "subtitle": "Interactive activities for theory, ear training, rhythm and creativity. You can also add them to your routines.",
+    "emptyState": "No activities available yet",
+    "start": "Start",
     "stats": {
-      "best": "Best: {bpm} BPM",
+      "minutes": "{count, plural, one {# min} other {# min}} practised",
       "sessions": "{count, plural, one {# session} other {# sessions}}",
-      "suggested": "{bpm} BPM suggested"
+      "notYet": "Not tried yet"
     }
   },
   "CatalogItemPanel": {
     "suggested": "{bpm} BPM suggested",
     "goalLabel": "Your BPM goal",
     "goalPlaceholder": "e.g. 120",
-    "goalHint": "Only you see it. The rest of the exercise belongs to the catalog and gets its improvements.",
+    "goalHint": "Only you see it. The rest of the exercise is shared by everyone and gets its improvements.",
     "save": "Save goal",
     "saving": "Saving...",
     "duplicateTitle": "Want to change the exercise?",
     "duplicateHint": "Creates your own copy that you can edit freely. It counts as one of your exercises and starts with no history.",
     "duplicate": "Duplicate to edit",
-    "removeTitle": "Remove from library",
-    "removeHint": "Your practice history is kept and comes back if you save it again from Explore.",
-    "remove": "Remove"
+    "removeTitle": "Hide from your library",
+    "removeHint": "Your history is kept. You can show it again from the bottom of your library.",
+    "remove": "Hide"
   },
   "Navbar": {
     "links": {
@@ -701,7 +694,7 @@
       "routines": "Routines",
       "backingTracks": "Backing Tracks",
       "library": "Library",
-      "explore": "Explore",
+      "training": "Training",
       "practice": "Practice",
       "stats": "Stats",
       "teacherDashboard": "Dashboard",
@@ -796,7 +789,7 @@
   "ExerciseRow": {
     "level": "Lv. {level}",
     "noFile": "No associated sheet music",
-    "systemBadge": "Catalog",
+    "systemBadge": "Core",
     "bpmStatus": {
       "current": "Cur.",
       "suggested": "Sug.",
@@ -1053,7 +1046,8 @@
       "speed": "Speed",
       "tools": "Tools",
       "playback": "Playback",
-      "tracks": "Tracks — {count}"
+      "tracks": "Tracks — {count}",
+      "zoom": "Zoom"
     },
     "labels": {
       "shortcuts": "Shortcuts:",
@@ -1067,7 +1061,10 @@
       "play": "Play",
       "vol": "VOL",
       "mute": "MUTE",
-      "solo": "SOLO"
+      "solo": "SOLO",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "zoomReset": "Reset to 100%"
     }
   },
   "SpeedSelect": {
@@ -1808,12 +1805,12 @@
         "description": "Confirm the final data of your session. Upon saving, we'll update your practice streak and speed records on the dashboard. Let's head to the app catalog."
       },
       "navbarExplore": {
-        "title": "Explore and Learn",
-        "description": "The theoretical heart of the app. Here you'll find our chord library, interactive scales, and improvisation tools designed to expand your musical vocabulary."
+        "title": "Train with activities",
+        "description": "Interactive activities live here: scales, chords, harmonization, ear training, rhythm and improvisation. Each one logs your practice like any exercise."
       },
       "explore-01": {
-        "title": "Explore the Basics",
-        "description": "We've prepared a selection of essential exercises: from scales and chords to improvisation techniques. Use them for warming up or as a base for your own routines."
+        "title": "Pick an activity",
+        "description": "They are grouped by area. Use them to warm up, to study theory, or add them to your routines."
       },
       "navbarStats": {
         "title": "Track Your Progress",
@@ -2363,12 +2360,11 @@
     }
   },
   "LineInput": {
-    "button": "Input",
-    "buttonTitle": "Audio input: guitar via line in or microphone",
+    "button": "Rate my playing",
+    "buttonTitle": "Connect your guitar and the app tells you how you play: notes, timing and tips",
     "needsCalibration": "Calibrate",
     "title": "Audio input",
-    "intro": "Connect your guitar (audio interface or mic) and the app will score how you play.",
-    "connect": "Turn on input",
+    "connect": "Start",
     "connecting": "Connecting…",
     "disconnect": "Disconnect",
     "device": "Device",
@@ -2382,11 +2378,11 @@
       "high": "High"
     },
     "calibrated": "Done · {ms} ms latency",
-    "calibrationHint": "Play a muted note on each click (~{secs} s).",
+    "calibrationHint": "Play a short note, not muted, on each click (~{secs} s).",
     "calibrate": "Calibrate",
     "recalibrate": "Calibrate again",
     "calibrationCountIn": "Get ready…",
-    "calibrating": "Play a muted note on every click",
+    "calibrating": "Play a short note on each click",
     "cancel": "Cancel",
     "calFailedFew": "A note was heard on only {hits} of {total} clicks. Raise the gain or sensitivity and retry.",
     "calFailedIrregular": "Only {hits} of {total} notes were in time with the click. Retry with short, dry notes.",
@@ -2396,7 +2392,7 @@
       "standard": "Standard",
       "strict": "Strict"
     },
-    "strictHint": "±{fast} ms on fast notes, ±{slow} ms on slow ones. Clean run from {pct}%.",
+    "strictHint": "±{fast} ms on 16ths at 120 BPM, ±{slow} ms on quarters at 60 (it grows with the gap between notes). Clean run from {pct}%.",
     "gridHint": "Against the metronome subdivision (pick the fastest note value). Rests don’t count as misses.",
     "micHint": "With a mic, use headphones.",
     "errors": {
@@ -2486,8 +2482,8 @@
       "focusMissedScore": "Main issue: notes that weren’t heard (red rings on the tab).",
       "focusExtra": "Main issue: extra attacks between the notes.",
       "focusExtraScore": "Main issue: extra attacks between the notes (crosses on the tab).",
-      "details": "Details",
-      "detailsHide": "Hide",
+      "details": "See analysis",
+      "detailsHide": "Hide analysis",
       "mapTitle": "Bar by bar",
       "mapGood": "good",
       "mapFair": "so-so",
@@ -2504,7 +2500,39 @@
       "tipWrongUnknown": "Wrong note: expected {expected} · {ms}",
       "tipChordWrong": "Incomplete chord: missing {missing} · {ms}",
       "tipChordPartial": "without {missing}",
-      "analysingNotes": "Checking notes…"
+      "analysingNotes": "Checking notes…",
+      "analysingPass": "Analysing your pass…",
+      "patternLate": "late",
+      "patternEarly": "early",
+      "focusPatternOne": "On every beat, note {n} lands {dir} ({ms} on average): that’s where your timing slips most.",
+      "focusPatternTwo": "On every beat, note {n} lands {dir} ({ms}) and note {m} {dir2} ({ms2}): that’s where your timing slips.",
+      "profileTitle": "Your beat, note by note",
+      "profileHint": "average of {beats} beats · each column is a position in the beat; the bar goes up if that note lands early and down if late",
+      "slotN": "#{n}",
+      "slotTip": "Note {n} of the beat: {ms} on average (±{spread} ms), {pct}% on time",
+      "coachDriftLate": "You fall behind as the pass goes on (from {from} to {to}): stay with the pulse; try it with the metronome clicking.",
+      "coachDriftEarly": "You speed up as the pass goes on (from {from} to {to}): don’t rush; try it with the metronome clicking.",
+      "coachPatternOne": "On every beat, note {n} lands {dir} ({ms} on average). Prepare that move earlier and practise just that part of the beat, slowly.",
+      "coachPatternTwo": "On every beat, note {n} lands {dir} ({ms}) and note {m} {dir2} ({ms2}): usually a string change or a change of pick direction. Prepare it earlier and practise just that part, slowly.",
+      "coachStrings": "You lose the timing on string changes: {a}% on time vs {b}% on the same string. Practise the string changes slowly.",
+      "coachFast": "Fast passages are the hardest part: {a}% on time vs {b}% elsewhere. Practise them on their own at a lower tempo.",
+      "coachSection": "The weakest part is {where} ({pct}%): select it on the score and loop it (L).",
+      "coachWrongPitch": "{note} comes out wrong most of the time (it sounds {heard}): check that fingering.",
+      "coachWrongPitchUnknown": "{note} comes out wrong most of the time: check that fingering.",
+      "coachExtras": "{count, plural, one {# attack is heard that is no note} other {# attacks are heard that are no notes}}: mute the strings you’re not playing.",
+      "coachLate": "You sit behind the pulse all the time ({ms} on average): pick a little earlier.",
+      "coachEarly": "You sit ahead of the pulse all the time ({ms} on average): wait a little longer for each note.",
+      "coachUneven": "Notes land unevenly (±{ms} ms): practise with the metronome at a lower tempo.",
+      "coachMissed": "{count, plural, one {# note slips through} other {# notes slip through}}: lower the tempo a little until they all come out.",
+      "coachSteady": "Your timing is very steady (±{ms} ms): good work.",
+      "coachTempoUp": "Clean pass: try going up 5 BPM.",
+      "coachTempoDown": "Lower the tempo by 10–15% and raise it when it comes out clean.",
+      "tipSlot": "note {n} of the beat: usually lands {dir}",
+      "tabTips": "Tips",
+      "tabBeat": "Beat",
+      "tabBars": "Bars",
+      "tabNotes": "Note by note",
+      "focusCleanUp": "Clean pass! Try going up 5 BPM."
     },
     "calFailedHearsClick": "The input hears the metronome. Use headphones or turn off the interface loopback.",
     "calExtraHint": "If the dot lights without playing, lower the sensitivity.",
@@ -2531,6 +2559,35 @@
     "moreOptions": "More options",
     "howItWorks": "How it’s scored",
     "scoreOffsetManual": "Manual",
-    "channelsSame": "This device sends a single signal (its {count} channels are identical). If your unit has a separate clean (DI) signal, the browser doesn’t get it: to practise, use a clean preset with no distortion or delay."
+    "channelsSame": "This device sends a single signal (its {count} channels are identical). If your unit has a separate clean (DI) signal, the browser doesn’t get it: to practise, use a clean preset with no distortion or delay.",
+    "calibrationAnalysing": "Checking the notes…",
+    "buttonOn": "Listening",
+    "introTitle": "Play and the app listens",
+    "introWrong": "It tells you which notes you miss and which are off time.",
+    "introWhere": "It marks on the score where your timing slips.",
+    "introCoach": "It gives you tips to improve, like a teacher.",
+    "introNeed": "You need your guitar plugged into an audio interface (or a mic with headphones)."
+  },
+  "FreePracticeEmpty": {
+    "title": "Open a score",
+    "dropNow": "Drop the file to open it",
+    "description": "Drag a Guitar Pro file here or pick one from your computer. It opens in your browser and is never uploaded.",
+    "chooseFile": "Choose file",
+    "formats": "GP · GPX · GP5 · GP4 · GP3",
+    "orStart": "Or start from",
+    "shortcuts": {
+      "library": {
+        "title": "My Library",
+        "description": "Your saved exercises, with target tempo and progress."
+      },
+      "routines": {
+        "title": "My Routines",
+        "description": "Chain exercises with a timer for each one."
+      },
+      "training": {
+        "title": "Training",
+        "description": "Scales, rhythm, ear, chords and speed."
+      }
+    }
   }
 }

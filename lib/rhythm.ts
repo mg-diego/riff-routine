@@ -17,21 +17,27 @@ export const STRICTNESS_LEVELS: Strictness[] = ['relaxed', 'standard', 'strict']
  * How close to its time a note must land. The margin grows with the gap to
  * the neighbouring note (the longer the interval a player measures, the wider
  * their timing spreads, and landing exactly after a long note is harder):
- * baseMs + TOLERANCE_GAP_SHARE of the gap, up to maxMs, and never more than
- * FAST_SHARE of the gap (on fast runs it can't swallow the next note).
+ * baseMs + TOLERANCE_GAP_SHARE of the gap, but never less than relShare of the
+ * gap (so a slow pulse isn't proportionally stricter than a fast one), up to
+ * maxMs, and never more than FAST_SHARE of the gap (on fast runs it can't
+ * swallow the next note).
  */
 export interface Tolerance {
     baseMs: number;
     maxMs: number;
+    /** Least margin as a share of the gap between notes (slow passages). */
+    relShare: number;
 }
 export const TOLERANCE_GAP_SHARE = 0.05;
-const FAST_SHARE = 0.3;
+// 40 %: below half the gap (the next note's window), and enough room for the
+// levels to differ on fast runs (at 30 % they all hit this cap and "relaxed" relaxed nothing).
+const FAST_SHARE = 0.4;
 
 /** Margin per strictness level, and the score a clean run needs. */
 export const STRICTNESS: Record<Strictness, Tolerance & { cleanPct: number }> = {
-    relaxed: { baseMs: 40, maxMs: 80, cleanPct: 80 },
-    standard: { baseMs: 30, maxMs: 60, cleanPct: 90 },
-    strict: { baseMs: 20, maxMs: 45, cleanPct: 95 },
+    relaxed: { baseMs: 40, maxMs: 130, relShare: 0.13, cleanPct: 80 },
+    standard: { baseMs: 35, maxMs: 100, relShare: 0.1, cleanPct: 90 },
+    strict: { baseMs: 20, maxMs: 70, relShare: 0.07, cleanPct: 95 },
 };
 
 /** Fewer matched notes than this and a run says nothing useful. */
@@ -130,7 +136,7 @@ export interface RhythmResult {
 export function toleranceFor(tolerance: number | Tolerance, spacingS: number): number {
     const gapMs = spacingS * 1000;
     const own = typeof tolerance === 'number' ? tolerance
-        : Math.min(tolerance.maxMs, tolerance.baseMs + TOLERANCE_GAP_SHARE * gapMs);
+        : Math.min(tolerance.maxMs, Math.max(tolerance.baseMs + TOLERANCE_GAP_SHARE * gapMs, tolerance.relShare * gapMs));
     return Math.min(own, gapMs * FAST_SHARE);
 }
 
@@ -147,7 +153,7 @@ function nearestIndex(times: number[], t: number): number {
 }
 
 /** Sorted, with near-simultaneous notes merged (required wins; their pitches together, like a chord). */
-function normalize(expected: ExpectedNote[]): ExpectedNote[] {
+export function normalize(expected: ExpectedNote[]): ExpectedNote[] {
     const sorted = [...expected].sort((a, b) => a.time - b.time);
     const out: ExpectedNote[] = [];
     for (const e of sorted) {
@@ -175,7 +181,7 @@ export const isSingleTone = (tones: number[]) => tones.every(m => (m - tones[0])
  * jump an octave on a weak fundamental, and the player's mistakes are almost
  * never "same note, other octave".
  */
-const PITCH = {
+export const PITCH = {
     toleranceSemis: 0.5,
     /** A whole-semitone tuning offset needs this many checked notes agreeing on it... */
     transposeMinNotes: 8,
@@ -194,9 +200,9 @@ const PITCH = {
  */
 const MODEL = { okScore: 0.25, okShareOfBest: 0.5, wrongScore: 0.4, chordContrast: 0.1, midi0: 21, notes: 88 };
 
-type ModelVerdict = { ok: boolean; heard: number | null; missing: number[] } | null;
+export type ModelVerdict = { ok: boolean; heard: number | null; missing: number[] } | null;
 
-function judgeWithModel(items: { tones: number[]; score: Float32Array }[]): { verdicts: ModelVerdict[]; transpose: number } {
+export function judgeWithModel(items: { tones: number[]; score: Float32Array }[]): { verdicts: ModelVerdict[]; transpose: number } {
     const at = (score: Float32Array, m: number) => {
         const i = m - MODEL.midi0;
         return i >= 0 && i < MODEL.notes ? score[i] : 0;
@@ -247,7 +253,7 @@ function judgeWithModel(items: { tones: number[]; score: Float32Array }[]): { ve
 }
 
 /** Interval folded into one octave, −6 ≤ d < 6. */
-const foldOctave = (d: number) => d - 12 * Math.round(d / 12);
+export const foldOctave = (d: number) => d - 12 * Math.round(d / 12);
 
 /** Verdict per candidate (heard vs expected MIDI) and the tuning offset found. */
 function judgePitches(cands: { heard: number; expected: number }[]): { ok: boolean[]; heard: number[]; transpose: number } {
@@ -496,12 +502,19 @@ const AUTO_SYNC_GAP_SHARE = 0.4;
 export function bestSync(
     onsets: number[], expectedNotes: ExpectedNote[], latencyMs: number, tolerance: number | Tolerance, options: EvaluateOptions = {},
 ): { syncMs: number; result: RhythmResult } {
+    return bestSyncBy(expectedNotes, latencyMs, latencyS => evaluateRhythm(onsets, expectedNotes, latencyS, tolerance, options));
+}
+
+/** bestSync for any evaluation of the pass at a given total latency (seconds). */
+export function bestSyncBy(
+    expectedNotes: ExpectedNote[], latencyMs: number, evaluateAt: (latencyS: number) => RhythmResult,
+): { syncMs: number; result: RhythmResult } {
     const times = normalize(expectedNotes).map(e => e.time);
     const gaps = times.slice(1).map((t, i) => (t - times[i]) * 1000).filter(g => g > SAME_NOTE_S * 1000);
     const range = Math.floor(Math.min(AUTO_SYNC_MAX_MS, gaps.length ? median(gaps) * AUTO_SYNC_GAP_SHARE : AUTO_SYNC_MAX_MS));
     let best: { syncMs: number; result: RhythmResult; score: number; spread: number } | null = null;
     for (let s = -range; s <= range; s++) {
-        const result = evaluateRhythm(onsets, expectedNotes, (latencyMs + s) / 1000, tolerance, options);
+        const result = evaluateAt((latencyMs + s) / 1000);
         const score = result.total ? result.hit / result.total : 0;
         const spread = result.notes.reduce((sum, n) => (n.status === 'hit' ? sum + n.offsetMs! ** 2 : sum), 0) / Math.max(1, result.hit);
         const better = !best || score > best.score + 1e-9

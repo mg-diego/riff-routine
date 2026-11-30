@@ -28,6 +28,15 @@ interface ShortcutToast {
 }
 
 const SPEEDS = ['0.25', '0.5', '0.75', '1', '1.25', '1.5'];
+const ZOOMS = [0.5, 0.6, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
+const ZOOM_STORAGE_KEY = 'rr.tabZoom';
+
+function readStoredZoom(): number {
+  try {
+    const v = parseFloat(localStorage.getItem(ZOOM_STORAGE_KEY) ?? '');
+    return ZOOMS.includes(v) ? v : 1;
+  } catch { return 1; }
+}
 
 export function SidebarControls({
   apiRef,
@@ -48,6 +57,7 @@ export function SidebarControls({
   const [isOpen, setIsOpen] = useState(true);
   const [hasSelection, setHasSelection] = useState(false);
   const [activeTrackIndex, setActiveTrackIndex] = useState(0);
+  const [zoom, setZoom] = useState(1);
   const [toast, setToast] = useState<ShortcutToast | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastId = useRef(0);
@@ -59,8 +69,14 @@ export function SidebarControls({
     toastTimer.current = setTimeout(() => setToast(null), 1400);
   }, []);
 
+  // Toggles closer together than this are dropped: alphaTab's audio output needs a moment to
+  // attach after play, and a burst of toggles is never intended (double click, bouncing key).
+  const lastToggleRef = useRef(0);
   const handlePlayPause = useCallback(() => {
     if (!apiRef.current) return;
+    const now = performance.now();
+    if (now - lastToggleRef.current < 200) return;
+    lastToggleRef.current = now;
     apiRef.current.playPause();
   }, [apiRef]);
 
@@ -113,6 +129,10 @@ export function SidebarControls({
       switch (e.code) {
         case 'Space':
           e.preventDefault();
+          // A held key auto-repeats: one press is one toggle.
+          if (e.repeat) break;
+          // A focused button (e.g. Play after clicking it) would also fire on keyup: a second toggle.
+          if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) document.activeElement.blur();
           handlePlayPause();
           showToast(
             isPlaying ? '⏸' : '▶',
@@ -163,6 +183,27 @@ export function SidebarControls({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isLoaded, isPlaying, handlePlayPause, handleStop, handleMetronome, handleLooping, handleSpeedUp, handleSpeedDown, showToast, t]);
+
+  // Stored zoom is read after mount (localStorage is not available during SSR).
+  useEffect(() => { setZoom(readStoredZoom()); }, []);
+
+  // alphaTab keeps its settings across loads, so this only re-renders when the scale actually changes.
+  useEffect(() => {
+    const api = apiRef.current;
+    if (!api || !isLoaded) return;
+    if (api.settings.display.scale === zoom) return;
+    api.settings.display.scale = zoom;
+    try {
+      api.updateSettings();
+      api.render();
+    } catch { /* api destroyed */ }
+  }, [zoom, isLoaded, apiRef]);
+
+  const changeZoom = (next: number) => {
+    setZoom(next);
+    try { localStorage.setItem(ZOOM_STORAGE_KEY, String(next)); } catch { /* storage blocked */ }
+  };
+  const zoomIdx = ZOOMS.indexOf(zoom);
 
   useEffect(() => {
     if (forceDisabled) setIsOpen(false);
@@ -279,6 +320,32 @@ export function SidebarControls({
               <span className={styles.bpmLabel}>{t('labels.bpm', { value: effectiveBpm })}</span>
             </div>
           )}
+
+          <div>
+            <p className={styles['sb-section-label']}>{t('sections.zoom')}</p>
+            <div className={styles.zoomRow}>
+              <button
+                className={styles.zoomBtn}
+                onClick={() => changeZoom(ZOOMS[zoomIdx - 1])}
+                disabled={!isLoaded || zoomIdx <= 0}
+                aria-label={t('labels.zoomOut')}
+                title={t('labels.zoomOut')}
+              >−</button>
+              <button
+                className={styles.zoomValue}
+                onClick={() => changeZoom(1)}
+                disabled={!isLoaded || zoom === 1}
+                title={t('labels.zoomReset')}
+              >{Math.round(zoom * 100)}%</button>
+              <button
+                className={styles.zoomBtn}
+                onClick={() => changeZoom(ZOOMS[zoomIdx + 1])}
+                disabled={!isLoaded || zoomIdx >= ZOOMS.length - 1}
+                aria-label={t('labels.zoomIn')}
+                title={t('labels.zoomIn')}
+              >+</button>
+            </div>
+          </div>
 
           <div className={styles.toolsStack}>
             <p className={styles['sb-section-label']}>{t('sections.tools')}</p>

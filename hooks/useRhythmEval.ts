@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-    bestSync, evaluateRhythm, gridNotes, MIN_NOTES, patternNotes, rhythmVerdict, STRICTNESS,
+    bestSyncBy, evaluateRhythm, gridNotes, MIN_NOTES, patternNotes, rhythmVerdict, STRICTNESS,
     type ExpectedNote, type RhythmResult, type Strictness,
 } from '@/lib/rhythm';
+import { evaluateWithModel } from '@/lib/modelRhythm';
+import type { PitchFrames } from '@/lib/pitchModel';
 import type { MetronomeState } from '@/hooks/useMetronome';
 import type { LineInputState } from '@/hooks/useLineInput';
 
@@ -41,7 +43,8 @@ export type RhythmRun =
         /** Notes are still being checked (the result will update). */
         analysing?: boolean;
     }
-    | { id: number; kind: 'tooFew' | 'uncalibrated'; source: RhythmSource };
+    /** analysing: the note model is still working on this pass (score passes); the result comes next. */
+    | { id: number; kind: 'tooFew' | 'uncalibrated' | 'analysing'; source: RhythmSource };
 
 // Shared by every evaluator so a tempo goal never mistakes one run for another.
 let runSeq = 0;
@@ -58,8 +61,8 @@ export interface RhythmPass {
     onsets: number[];
     /** Pitch heard at each onset by the live detector (score passes), null when unclear. */
     pitches?: (number | null)[];
-    /** Note model evidence at each onset, once the pass has been analysed. */
-    pitchScores?: (Float32Array | null)[];
+    /** The note model's analysis of the pass (score passes): when present, notes are found in it (lib/modelRhythm). */
+    model?: { frames: PitchFrames; start: number };
     /** The note model is still analysing this pass: pitch isn't judged yet. */
     analysing?: boolean;
     expected: ExpectedNote[];
@@ -75,12 +78,17 @@ export interface RhythmPass {
 export function scorePass(pass: RhythmPass, latencyMs: number | null, strictness: Strictness, sync: number | 'auto' = 0): RhythmRun {
     const { id, source } = pass;
     if (latencyMs === null) return { id, kind: 'uncalibrated', source };
+    // The live detector alone can be badly wrong (a high-gain signal hides its attacks): wait for the model.
+    if (pass.analysing) return { id, kind: 'analysing', source };
     const tolerance = STRICTNESS[strictness];
     // While the model works, timing only (no verdict that flips a moment later).
-    const options = pass.analysing ? {} : { pitches: pass.pitches, pitchScores: pass.pitchScores };
+    const options = pass.analysing ? {} : { pitches: pass.pitches };
+    const evaluateAt = (latencyS: number) => (pass.model
+        ? evaluateWithModel(pass.expected, { ...pass.model, onsets: pass.onsets }, latencyS, tolerance)
+        : evaluateRhythm(pass.onsets, pass.expected, latencyS, tolerance, options));
     const { syncMs, result } = sync === 'auto'
-        ? bestSync(pass.onsets, pass.expected, latencyMs, tolerance, options)
-        : { syncMs: sync, result: evaluateRhythm(pass.onsets, pass.expected, (latencyMs + sync) / 1000, tolerance, options) };
+        ? bestSyncBy(pass.expected, latencyMs, evaluateAt)
+        : { syncMs: sync, result: evaluateAt((latencyMs + sync) / 1000) };
     if (result.matched < MIN_NOTES) return { id, kind: 'tooFew', source };
     return {
         id, kind: 'result', source, result, strictness, syncMs, analysing: pass.analysing,

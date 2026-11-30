@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadOnsetWorklet, ONSET_PROCESSOR, SENSITIVITY, SENSITIVITY_LEVELS, type OnsetMessage, type Sensitivity } from '@/lib/onsetWorklet';
 import { AUTO_SYNC_MAX_MS, CALIBRATION, computeCalibration, STRICTNESS_LEVELS, type CalibrationOutcome, type Strictness } from '@/lib/rhythm';
 import { scheduleClick } from '@/hooks/useMetronome';
+import { analysePitch, missedOnsets, resampleChunks } from '@/lib/pitchModel';
 
 const STORAGE_KEY = 'riff-routine:line-input';
 /** Most inputs offered in the channel picker (multi-input interfaces). */
@@ -81,6 +82,8 @@ export type CalibrationState =
     | { phase: 'idle' }
     /** step: clicks played so far (count-in included). */
     | { phase: 'running'; step: number }
+    /** Clicks done: the note model is checking the recording for attacks the live detector missed. */
+    | { phase: 'analysing' }
     | { phase: 'done'; outcome: CalibrationOutcome };
 
 interface Graph {
@@ -353,8 +356,15 @@ export function useLineInput(getAudioContext: () => AudioContext) {
         const end = start + total * spacing;
 
         const onsets: number[] = [];
-        const unsubscribe = subscribe(m => { if (m.type === 'onset') onsets.push(m.time); });
+        const audio: { time: number; samples: Float32Array }[] = [];
+        const unsubscribe = subscribe(m => {
+            if (m.type === 'onset') onsets.push(m.time);
+            else if (m.type === 'audio') audio.push({ time: m.time, samples: m.samples });
+        });
+        // The recording goes through the note model too (a high-gain preset hides attacks from the live detector).
+        setCapture(true);
         const deviceId = activeDeviceId;
+        let cancelled = false;
 
         let step = -1;
         const timer = window.setInterval(() => {
@@ -366,31 +376,46 @@ export function useLineInput(getAudioContext: () => AudioContext) {
             }
             if (now < end + 0.1) return;
             cleanup();
-            const outcome = computeCalibration(onsets, clicks, spacing);
-            setCalibrationState({ phase: 'done', outcome });
-            if (outcome.ok) {
-                setStored(prev => ({
-                    ...prev,
-                    calibrations: {
-                        ...prev.calibrations,
-                        [deviceId]: { latencyMs: outcome.latencyMs, spreadMs: outcome.spreadMs, at: new Date().toISOString() },
-                    },
-                }));
-            }
+            setCalibrationState({ phase: 'analysing' });
+            void (async () => {
+                let all = onsets;
+                try {
+                    const resampled = await resampleChunks(audio, ctx.sampleRate);
+                    const frames = resampled ? await analysePitch(resampled.samples) : null;
+                    if (frames && resampled) all = [...onsets, ...missedOnsets(frames, resampled.start, onsets)].sort((a, b) => a - b);
+                } catch (e) {
+                    console.warn('[useLineInput] calibration note model', e);
+                }
+                if (cancelled) return;
+                const outcome = computeCalibration(all, clicks, spacing);
+                setCalibrationState({ phase: 'done', outcome });
+                if (outcome.ok) {
+                    setStored(prev => ({
+                        ...prev,
+                        calibrations: {
+                            ...prev.calibrations,
+                            [deviceId]: { latencyMs: outcome.latencyMs, spreadMs: outcome.spreadMs, at: new Date().toISOString() },
+                        },
+                    }));
+                }
+                cancelCalibrationRef.current = null;
+            })();
         }, 40);
 
         const cleanup = () => {
             window.clearInterval(timer);
             unsubscribe();
+            setCapture(false);
             try { out.disconnect(); } catch { /* closed */ }
-            cancelCalibrationRef.current = null;
         };
         cancelCalibrationRef.current = () => {
+            cancelled = true;
             cleanup();
+            cancelCalibrationRef.current = null;
             setCalibrationState({ phase: 'idle' });
         };
         setCalibrationState({ phase: 'running', step: 0 });
-    }, [activeDeviceId, getAudioContext, subscribe]);
+    }, [activeDeviceId, getAudioContext, subscribe, setCapture]);
 
     const cancelCalibration = useCallback(() => cancelCalibrationRef.current?.(), []);
 

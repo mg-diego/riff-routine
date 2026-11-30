@@ -3,7 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { Exercise } from '@/lib/types';
 import { canAddExercises } from '@/lib/subscription';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
-import { removeFromLibrary, saveToLibrary } from '@/lib/library';
+import { setHiddenInLibrary } from '@/lib/library';
 import { classificationColumns, classifyLegacy, getClassification, type Classification } from '@/lib/taxonomy';
 
 interface BulkExerciseInput {
@@ -126,25 +126,11 @@ export function useExerciseActions() {
         }
     };
 
-    /** Saves a catalog score to the library. Saving never counts towards the free-tier limit. */
-    const saveCatalogExercise = async (exerciseId: string): Promise<boolean> => {
+    /** Hides a catalog score from the library, or shows it again. History is kept either way. */
+    const setCatalogHidden = async (exerciseId: string, hidden: boolean): Promise<boolean> => {
         setSaving(true); setError(null);
         try {
-            await saveToLibrary(exerciseId);
-            emitAppEvent(APP_EVENTS.EXERCISE_CREATED);
-            return true;
-        } catch (err) {
-            setError(err instanceof Error ? err.message : String(err));
-            return false;
-        } finally {
-            setSaving(false);
-        }
-    };
-
-    const unsaveCatalogExercise = async (exerciseId: string): Promise<boolean> => {
-        setSaving(true); setError(null);
-        try {
-            await removeFromLibrary(exerciseId);
+            await setHiddenInLibrary(exerciseId, hidden);
             return true;
         } catch (err) {
             setError(err instanceof Error ? err.message : String(err));
@@ -195,6 +181,6 @@ export function useExerciseActions() {
     return {
         saving, error, setError,
         createCustomExercise, importBulkExercises, validateLimit,
-        saveCatalogExercise, unsaveCatalogExercise, duplicateExercise,
+        setCatalogHidden, duplicateExercise,
     };
 }

@@ -98,6 +98,59 @@ export async function resampleChunks(
     return { samples: rendered.getChannelData(0).slice(), start };
 }
 
+/**
+ * A note start the model is sure of: its onset probability (any note) at a
+ * local peak over ±PEAK_FRAMES, and peaks closer than MODEL_ONSET_MERGE_S are
+ * one attack (the strongest). Measured on a real high-gain take (POD Go, one
+ * note per click, 32 clicks): 0.8 finds 31/32 with 1 extra; 0.5 added 16–30
+ * extras (a sustained distorted note keeps "restarting" for the model).
+ */
+const MODEL_ONSET_MIN = 0.8;
+const PEAK_FRAMES = 2;
+const MODEL_ONSET_MERGE_S = 0.09;
+/** Model onsets closer than this to one the live detector heard are that same attack. */
+const SAME_ATTACK_S = 0.05;
+/** The model places note starts ~13 ms late (frame resolution ±12 ms; measured on synthetic guitar). */
+export const MODEL_ONSET_LAG_S = 0.013;
+
+/**
+ * Attacks the model hears that the live detector missed: on a high-gain
+ * preset the level barely moves at a pick attack, so the live detector (level
+ * and band energy rises) misses most notes, while the model still sees them.
+ * Note starts the model is sure of with no detected onset nearby; times on the
+ * input clock.
+ */
+export function missedOnsets(pf: PitchFrames, audioStart: number, detected: number[]): number[] {
+    const strength = new Float32Array(pf.n);
+    for (let f = 0; f < pf.n; f++) {
+        let m = 0;
+        for (let p = 0; p < MODEL_NOTES; p++) m = Math.max(m, pf.onsets[f * MODEL_NOTES + p]);
+        strength[f] = m;
+    }
+    const sorted = [...detected].sort((a, b) => a - b);
+    const near = (t: number) => {
+        let lo = 0;
+        let hi = sorted.length - 1;
+        while (lo < hi) { const mid = (lo + hi) >> 1; if (sorted[mid] < t) lo = mid + 1; else hi = mid; }
+        return sorted.length > 0 && (Math.abs(sorted[lo] - t) < SAME_ATTACK_S || (lo > 0 && Math.abs(sorted[lo - 1] - t) < SAME_ATTACK_S));
+    };
+    const peaks: { t: number; v: number }[] = [];
+    for (let f = 0; f < pf.n; f++) {
+        const v = strength[f];
+        if (v < MODEL_ONSET_MIN) continue;
+        let peak = true;
+        for (let g = Math.max(0, f - PEAK_FRAMES); g <= Math.min(pf.n - 1, f + PEAK_FRAMES); g++) {
+            if (strength[g] > v || (strength[g] === v && g < f)) { peak = false; break; }
+        }
+        if (!peak) continue;
+        const t = audioStart + f / MODEL_FPS - MODEL_ONSET_LAG_S;
+        const last = peaks[peaks.length - 1];
+        if (last && t - last.t < MODEL_ONSET_MERGE_S) { if (v > last.v) peaks[peaks.length - 1] = { t, v }; continue; }
+        peaks.push({ t, v });
+    }
+    return peaks.map(p => p.t).filter(t => !near(t));
+}
+
 /** Frames looked at around an attack: onsets just around it, the note sounding right after (stopping before the next attack). */
 const ONSET_BEFORE = 3;
 const ONSET_AFTER = 4;

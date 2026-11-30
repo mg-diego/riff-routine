@@ -4,6 +4,38 @@ import { ALPHATAB_CDN_URL, ALPHATAB_SCRIPT_URL } from '@/lib/constants';
 
 export type AlphaTabApiRef = RefObject<AlphaTabApi | null>;
 
+/**
+ * alphaTab 1.8's audio-worklet output calls `audioWorklet.addModule()` on every
+ * play and wires the new worklet node up in its `.then`, without checking
+ * whether a pause/play happened in between. A quick play → pause → play (or a
+ * held Space key) then leaves the previous node connected and starves the new
+ * one: state "playing", no sound, frozen cursor. The orphaned node keeps running
+ * and flooding the main thread with messages, so each race makes the page a bit
+ * heavier. Caching the module promise makes that `.then` run as a microtask of the
+ * same task as play(), so nothing can slip in between; preloading it covers the
+ * first play.
+ */
+function hardenAudioOutput(api: AlphaTabApi) {
+    const output = api.player?.output as { context?: AudioContext | null } | undefined;
+    const worklet = output?.context?.audioWorklet as (AudioWorklet & { __moduleCache?: true }) | undefined;
+    if (!worklet || worklet.__moduleCache) return;
+    const addModule = worklet.addModule.bind(worklet);
+    const loaded = new Map<string, Promise<void>>();
+    worklet.addModule = (url, options) => {
+        const key = String(url);
+        let promise = loaded.get(key);
+        if (!promise) {
+            promise = addModule(url, options);
+            loaded.set(key, promise);
+            promise.catch(() => loaded.delete(key));
+        }
+        return promise;
+    };
+    worklet.__moduleCache = true;
+    const scriptFile = api.settings.core.scriptFile;
+    if (scriptFile) worklet.addModule(scriptFile).catch(() => { /* alphaTab retries and logs on play */ });
+}
+
 export function useAlphaTab(
     wrapperRef: RefObject<HTMLDivElement | null>,
     mainScrollRef: RefObject<HTMLDivElement | null>,
@@ -46,6 +78,7 @@ export function useAlphaTab(
         });
 
         apiRef.current = api;
+        try { hardenAudioOutput(api); } catch { /* player without audio worklets */ }
 
         // scoreLoaded dispara en cada carga — es la única fuente de verdad para isLoaded.
         // soundFontLoad no es fiable: en Strict Mode / remounts el evento puede no disparar

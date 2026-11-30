@@ -68,9 +68,10 @@ function ModeBadge({ cfg }: { cfg: { label: string } }) {
 }
 
 function TitleSection({ isFree, isRoutine, routineName, exercise, fileName, onFileLoaded, t, isPdf }: any) {
+    // Free practice: the drop chip only once a file is open (the body has the big drop target before that)
     if (isFree) return (
         <div className={styles.block}>
-            <DropZone onFileLoaded={onFileLoaded ?? (() => { })} fileName={fileName ?? null} />
+            {fileName && <DropZone onFileLoaded={onFileLoaded ?? (() => { })} fileName={fileName} />}
         </div>
     );
 
@@ -236,7 +237,7 @@ export function PlayerHeader({
             <div data-onboarding="practice-01" className={styles['ph-root']}>
                 <div className={styles['ph-row1']}>
                     <ModeBadge cfg={cfg} />
-                    <div className={styles['ph-divider']} />
+                    {!(isFree && !fileName) && <div className={styles['ph-divider']} />}
                     <TitleSection isFree={isFree} isRoutine={isRoutine} routineName={routineName}
                         exercise={exercise} fileName={fileName} onFileLoaded={onFileLoaded} t={t} isPdf={isPdf} />
 
@@ -245,10 +246,12 @@ export function PlayerHeader({
                             onPrev={() => handlePrev(onPrev)} onNext={() => handleNext(onNext)} />
                     )}
 
-                    <button data-onboarding="practice-04" className={styles['ph-close-btn']}
-                        onClick={() => handleCloseClick(onEndSession)}>
-                        {isRoutine ? t('labels.endRoutine') : t('labels.closeExercise')}
-                    </button>
+                    {!(isFree && !fileName) && (
+                        <button data-onboarding="practice-04" className={styles['ph-close-btn']}
+                            onClick={() => handleCloseClick(onEndSession)}>
+                            {isRoutine ? t('labels.endRoutine') : t('labels.closeExercise')}
+                        </button>
+                    )}
                 </div>
 
                 {!isFree && (
@@ -386,7 +389,7 @@ export function PlayerHeader({
                 )}
 
                 {!isFree && rhythmRun && (
-                    <RhythmResultBar run={rhythmRun} onDismiss={dismissRhythmRun}
+                    <RhythmResultBar run={rhythmRun} onDismiss={dismissRhythmRun} onStrictness={lineInput.setStrictness}
                         analysisProgress={rhythmRun.source.kind === 'score' ? scoreRhythm.analysisProgress : null}
                         onOpenSettings={() => lineInput.setPanelOpen(true)}
                         sync={rhythmRun.source.kind === 'score' && rhythmRun.kind === 'result'
@@ -400,6 +403,7 @@ export function PlayerHeader({
                             ? {
                                 stats: scoreView.bars,
                                 barOf: n => (n.key === undefined ? undefined : scoreView.attacks[n.key]?.bar),
+                                stringOf: n => (n.key === undefined ? undefined : scoreView.attacks[n.key]?.string),
                                 onSelect: scoreRhythm.select,
                             }
                             : undefined} />

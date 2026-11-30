@@ -10,7 +10,7 @@ import { useTaxonomy } from '@/hooks/useTaxonomy';
 import { useCoverBackfill } from '@/hooks/useCoverBackfill';
 import { FREE_TIER_LIMITS, fetchSubscriptionTier, isFreeTier } from '@/lib/subscription';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
-import { ownsStorageFile, removeFromLibrary, storagePathOf } from '@/lib/library';
+import { fetchHiddenCatalog, ownsStorageFile, setHiddenInLibrary, storagePathOf } from '@/lib/library';
 import { ExerciseCard } from '@/components/library/ExerciseCard';
 import { ExerciseRow } from '@/components/library/ExerciseRow';
 import { DeleteConfirmModal } from '@/components/ui/DeleteConfirmModal';
@@ -64,6 +64,11 @@ const scoreKindOf = (ex: Exercise): ScoreKind =>
     : ex.file_type === 'pdf' || ex.file_url.toLowerCase().includes('.pdf') ? 'pdf'
     : 'gp';
 
+/** Where the exercise comes from: created by the user, or one of the base (catalog) exercises everyone has. */
+type Source = 'own' | 'base';
+const SOURCES: Source[] = ['own', 'base'];
+const sourceOf = (ex: LibraryExercise): Source => (ex.is_catalog ? 'base' : 'own');
+
 const filterChipStyle = (active: boolean): React.CSSProperties => ({
   border: `1px solid ${active ? 'rgba(220,185,138,0.4)' : 'rgba(255,255,255,0.08)'}`,
   background: active ? 'rgba(220,185,138,0.12)' : 'transparent',
@@ -88,6 +93,10 @@ export default function LibraryPage() {
   const [selectedFormats, setSelectedFormats] = useState<Format[]>([]);
   const [selectedTechniques, setSelectedTechniques] = useState<Technique[]>([]);
   const [selectedScores, setSelectedScores] = useState<ScoreKind[]>([]);
+  const [selectedSources, setSelectedSources] = useState<Source[]>([]);
+  // Base exercises the user hid: offered at the bottom to show them again.
+  const [hiddenCatalog, setHiddenCatalog] = useState<Exercise[]>([]);
+  const [showHidden, setShowHidden] = useState(false);
   const { t: tx, areaLabel, formatLabel, techniqueLabel, searchText } = useTaxonomy();
   const [difficultyFilter, setDifficultyFilter] = useState<number | ''>('');
   const [sortBy, setSortBy] = useState<string>('created_desc');
@@ -120,7 +129,7 @@ export default function LibraryPage() {
   }, []);
 
   useEffect(() => { fetchExercises(); }, []);
-  useEffect(() => { setChunks(1); }, [searchTerm, selectedAreas, selectedFormats, selectedTechniques, selectedScores, difficultyFilter, sortBy, viewMode]);
+  useEffect(() => { setChunks(1); }, [searchTerm, selectedAreas, selectedFormats, selectedTechniques, selectedScores, selectedSources, difficultyFilter, sortBy, viewMode]);
 
   const fetchExercises = async () => {
     setLoading(true);
@@ -140,6 +149,7 @@ export default function LibraryPage() {
     }
 
     const translatedExercises = formatExerciseList(exercisesData as LibraryExercise[]);
+    fetchHiddenCatalog().then(list => setHiddenCatalog(formatExerciseList(list))).catch(console.error);
 
     const exerciseIds = translatedExercises.map(ex => ex.id);
     if (exerciseIds.length > 0) {
@@ -167,13 +177,25 @@ export default function LibraryPage() {
     setLoading(false);
   };
 
-  // A saved catalog score only leaves the library (history kept, can be saved again): no confirmation.
+  // A base exercise is only hidden (history kept, can be shown again below): no confirmation.
   const handleDeleteRequest = async (exercise: ExerciseWithProgress) => {
     if (!exercise.is_catalog) { setExerciseToDelete(exercise); return; }
     setError(null);
     try {
-      await removeFromLibrary(exercise.id);
+      await setHiddenInLibrary(exercise.id, true);
       setFiles(prev => prev.filter(f => f.id !== exercise.id));
+      setHiddenCatalog(prev => [...prev, exercise]);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const handleRestore = async (exercise: Exercise) => {
+    setError(null);
+    try {
+      await setHiddenInLibrary(exercise.id, false);
+      setHiddenCatalog(prev => prev.filter(e => e.id !== exercise.id));
+      await fetchExercises();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
@@ -217,9 +239,10 @@ export default function LibraryPage() {
   const toggleFormat = toggleIn(setSelectedFormats);
   const toggleTechnique = toggleIn(setSelectedTechniques);
   const toggleScore = toggleIn(setSelectedScores);
+  const toggleSource = toggleIn(setSelectedSources);
 
   const clearAllFilters = () => {
-    setSearchTerm(''); setSelectedAreas([]); setSelectedFormats([]); setSelectedTechniques([]); setSelectedScores([]);
+    setSearchTerm(''); setSelectedAreas([]); setSelectedFormats([]); setSelectedTechniques([]); setSelectedScores([]); setSelectedSources([]);
     setDifficultyFilter(''); setSortBy('created_desc');
   };
 
@@ -235,7 +258,8 @@ export default function LibraryPage() {
     const matchesTech = selectedTechniques.length === 0 || selectedTechniques.some(tech => c.techniques.includes(tech));
     const matchesDiff = difficultyFilter !== '' ? file.difficulty === difficultyFilter : true;
     const matchesScore = selectedScores.length === 0 || selectedScores.includes(scoreKindOf(file));
-    return matchesSearch && matchesFormat && matchesTech && matchesDiff && matchesScore;
+    const matchesSource = selectedSources.length === 0 || selectedSources.includes(sourceOf(file));
+    return matchesSearch && matchesFormat && matchesTech && matchesDiff && matchesScore && matchesSource;
   });
   const filteredFiles = selectedAreas.length === 0
     ? filteredExceptArea
@@ -249,7 +273,9 @@ export default function LibraryPage() {
     const techniques = new Map<Technique, number>();
     const levels = new Map<number, number>();
     const scores = new Map<ScoreKind, number>();
+    const sources = new Map<Source, number>();
     files.forEach(f => {
+      sources.set(sourceOf(f), (sources.get(sourceOf(f)) ?? 0) + 1);
       const c = getClassification(f);
       const kind = scoreKindOf(f);
       scores.set(kind, (scores.get(kind) ?? 0) + 1);
@@ -257,7 +283,7 @@ export default function LibraryPage() {
       c.techniques.forEach(tech => techniques.set(tech, (techniques.get(tech) ?? 0) + 1));
       if (f.difficulty) levels.set(f.difficulty, (levels.get(f.difficulty) ?? 0) + 1);
     });
-    return { formats, techniques, levels, scores };
+    return { formats, techniques, levels, scores, sources };
   }, [files]);
 
   const sortedFiles = [...filteredFiles].sort((a, b) => {
@@ -297,6 +323,7 @@ export default function LibraryPage() {
     (selectedFormats.length > 0 ? 1 : 0) +
     (selectedTechniques.length > 0 ? 1 : 0) +
     (selectedScores.length > 0 ? 1 : 0) +
+    (selectedSources.length > 0 ? 1 : 0) +
     (difficultyFilter !== '' ? 1 : 0);
   // The panel's own badge leaves the area out: that lives in the bar above the list.
   const panelFilterCount = activeFilterCount - (selectedAreas.length > 0 ? 1 : 0);
@@ -417,6 +444,20 @@ export default function LibraryPage() {
                       ))}
                     </div>
                   </div>
+
+                  {/* Source: own exercises or the base ones (only when both are present) */}
+                  {libraryFacets.sources.size > 1 && (
+                    <div>
+                      <p className={styles.techniquesPlaceholderText}>{t('filters.source')}</p>
+                      <div className={styles.techRow}>
+                        {SOURCES.map(k => (
+                          <button key={k} onClick={() => toggleSource(k)} className={styles.techButton} style={filterChipStyle(selectedSources.includes(k))}>
+                            {t(`filters.sources.${k}`)} <span className={styles.facetCount}>{libraryFacets.sources.get(k)}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Score file: what you practise with */}
                   <div>
@@ -541,6 +582,9 @@ export default function LibraryPage() {
           {selectedScores.map(k => (
             <FilterPill key={k} label={t(`filters.scores.${k}`)} onRemove={() => toggleScore(k)} />
           ))}
+          {selectedSources.map(k => (
+            <FilterPill key={k} label={t(`filters.sources.${k}`)} onRemove={() => toggleSource(k)} />
+          ))}
           {difficultyFilter !== '' && (
             <FilterPill label={`${'★'.repeat(difficultyFilter as number)}`} onRemove={() => setDifficultyFilter('')} />
           )}
@@ -598,6 +642,25 @@ export default function LibraryPage() {
             </div>
           )}
         </>
+      )}
+
+      {!loading && hiddenCatalog.length > 0 && (
+        <div className={styles.hiddenBlock}>
+          <button onClick={() => setShowHidden(v => !v)} className={styles.hiddenToggle} aria-expanded={showHidden}>
+            {t('hidden.toggle', { count: hiddenCatalog.length })}
+            <span className={styles.hiddenAction}>{showHidden ? t('hidden.hide') : t('hidden.show')}</span>
+          </button>
+          {showHidden && (
+            <ul className={styles.hiddenList}>
+              {hiddenCatalog.map(ex => (
+                <li key={ex.id} className={styles.hiddenItem}>
+                  <span className={styles.hiddenTitle}>{ex.title}</span>
+                  <button onClick={() => handleRestore(ex)} className={styles.restoreButton}>{t('hidden.restore')}</button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
       </>)}
 

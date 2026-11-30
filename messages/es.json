@@ -362,7 +362,7 @@
     "viewGrid": "Vista de cuadrícula",
     "emptyState": {
       "title": "Tu biblioteca está vacía",
-      "subtitle": "Sube tu primer ejercicio o guarda uno del catálogo en Explorar"
+      "subtitle": "Sube tu primer ejercicio para empezar"
     },
     "noMatchState": {
       "title": "No hay coincidencias",
@@ -408,9 +408,20 @@
         "gp": "Guitar Pro",
         "pdf": "PDF",
         "none": "Sin archivo"
+      },
+      "source": "Origen",
+      "sources": {
+        "own": "Míos",
+        "base": "Base"
       }
     },
-    "showMore": "Mostrar {count} más · quedan {remaining}"
+    "showMore": "Mostrar {count} más · quedan {remaining}",
+    "hidden": {
+      "toggle": "{count, plural, one {# ejercicio base oculto} other {# ejercicios base ocultos}}",
+      "show": "Mostrar",
+      "hide": "Ocultar lista",
+      "restore": "Volver a mostrar"
+    }
   },
   "NewExercisePage": {
     "back": "Volver a la biblioteca",
@@ -594,9 +605,9 @@
         "label": "Mi Biblioteca",
         "desc": "Tus ejercicios guardados y favoritos"
       },
-      "explore": {
-        "label": "Explorar",
-        "desc": "Descubre nuevos tabs y ejercicios"
+      "training": {
+        "label": "Entrenamiento",
+        "desc": "Escalas, acordes, oído, ritmo e improvisación"
       },
       "stats": {
         "label": "Estadísticas",
@@ -652,48 +663,30 @@
       "btnSkip": "Marcar como completado"
     }
   },
-  "ExplorePage": {
-    "title": "Explorar",
-    "subtitle": "Herramientas y ejercicios listos para practicar. Lo que practiques o guardes aparece en tu biblioteca.",
-    "emptyState": "Todavía no hay contenido en el catálogo",
-    "tools": {
-      "heading": "Herramientas",
-      "hint": "Escalas, ritmo, oído y más: módulos interactivos que puedes añadir a tus rutinas."
-    },
-    "catalog": {
-      "heading": "Ejercicios",
-      "hint": "Guardarlos no consume tu límite de ejercicios. Si quieres cambiar uno, duplícalo desde tu biblioteca.",
-      "searchPlaceholder": "Buscar por nombre o técnica",
-      "areaFilter": "Filtrar por área",
-      "all": "Todos",
-      "noResults": "Ningún ejercicio coincide con la búsqueda."
-    },
-    "actions": {
-      "practice": "Practicar",
-      "save": "Guardar",
-      "saved": "Guardado",
-      "saveHint": "Añadir a tu biblioteca",
-      "unsaveHint": "Quitar de tu biblioteca (tu historial se conserva)"
-    },
+  "TrainingPage": {
+    "title": "Entrenamiento",
+    "subtitle": "Actividades interactivas para trabajar teoría, oído, ritmo y creatividad. También puedes añadirlas a tus rutinas.",
+    "emptyState": "Todavía no hay actividades disponibles",
+    "start": "Empezar",
     "stats": {
-      "best": "Mejor: {bpm} BPM",
+      "minutes": "{count, plural, one {# min} other {# min}} practicados",
       "sessions": "{count, plural, one {# sesión} other {# sesiones}}",
-      "suggested": "{bpm} BPM sugerido"
+      "notYet": "Aún no la has probado"
     }
   },
   "CatalogItemPanel": {
     "suggested": "{bpm} BPM sugerido",
     "goalLabel": "Tu objetivo de BPM",
     "goalPlaceholder": "Ej. 120",
-    "goalHint": "Solo lo ves tú. El resto del ejercicio pertenece al catálogo y recibe sus mejoras.",
+    "goalHint": "Solo lo ves tú. El resto del ejercicio es común a todos y recibe sus mejoras.",
     "save": "Guardar objetivo",
     "saving": "Guardando...",
     "duplicateTitle": "¿Quieres cambiar el ejercicio?",
     "duplicateHint": "Crea una copia tuya que puedes editar libremente. Cuenta como un ejercicio propio y empieza sin historial.",
     "duplicate": "Duplicar para editar",
-    "removeTitle": "Quitar de la biblioteca",
-    "removeHint": "Tu historial de práctica se conserva y vuelve si lo guardas otra vez desde Explorar.",
-    "remove": "Quitar"
+    "removeTitle": "Ocultar de tu biblioteca",
+    "removeHint": "Tu historial se conserva. Puedes volver a mostrarlo desde el final de tu biblioteca.",
+    "remove": "Ocultar"
   },
   "Navbar": {
     "links": {
@@ -701,7 +694,7 @@
       "routines": "Mis Rutinas",
       "backingTracks": "Backing Tracks",
       "library": "Mi Biblioteca",
-      "explore": "Explorar",
+      "training": "Entrenamiento",
       "practice": "Practicar",
       "stats": "Estadísticas",
       "teacherDashboard": "Dashboard",
@@ -796,7 +789,7 @@
   "ExerciseRow": {
     "level": "Nv. {level}",
     "noFile": "Sin partitura asociada",
-    "systemBadge": "Catálogo",
+    "systemBadge": "Base",
     "bpmStatus": {
       "current": "Act.",
       "suggested": "Sug.",
@@ -1053,7 +1046,8 @@
       "speed": "Velocidad",
       "tools": "Herramientas",
       "playback": "Reproducción",
-      "tracks": "Pistas — {count}"
+      "tracks": "Pistas — {count}",
+      "zoom": "Zoom"
     },
     "labels": {
       "shortcuts": "Atajos:",
@@ -1067,7 +1061,10 @@
       "play": "Reproducir",
       "vol": "VOL",
       "mute": "MUTE",
-      "solo": "SOLO"
+      "solo": "SOLO",
+      "zoomIn": "Acercar",
+      "zoomOut": "Alejar",
+      "zoomReset": "Restablecer al 100%"
     }
   },
   "SpeedSelect": {
@@ -1808,12 +1805,12 @@
         "description": "Confirma los datos finales de tu sesión. Al guardar, actualizaremos tu racha de días practicados y tus récords de velocidad en el panel de control. Pasemos al catálogo de la app."
       },
       "navbarExplore": {
-        "title": "Explora y Aprende",
-        "description": "El corazón teórico de la app. Aquí encontrarás nuestra biblioteca de acordes, escalas interactivas y herramientas de improvisación diseñadas para expandir tu vocabulario musical."
+        "title": "Entrena con actividades",
+        "description": "Aquí tienes actividades interactivas: escalas, acordes, armonización, oído, ritmo e improvisación. Cada una registra tu práctica como cualquier ejercicio."
       },
       "explore-01": {
-        "title": "Explora los básicos",
-        "description": "Hemos preparado una selección de ejercicios esenciales: desde escalas y acordes hasta técnicas de improvisación. Puedes usarlos para calentar o como base para tus propias rutinas."
+        "title": "Elige una actividad",
+        "description": "Están agrupadas por área. Úsalas para calentar, para estudiar teoría o añádelas a tus rutinas."
       },
       "navbarStats": {
         "title": "Sigue tu Progreso",
@@ -2363,12 +2360,11 @@
     }
   },
   "LineInput": {
-    "button": "Entrada",
-    "buttonTitle": "Entrada de audio: guitarra por línea o micrófono",
+    "button": "Evaluar mi toque",
+    "buttonTitle": "Conecta la guitarra y la app te dice cómo tocas: notas, ritmo y consejos",
     "needsCalibration": "Calibrar",
     "title": "Entrada de audio",
-    "intro": "Conecta la guitarra (interfaz de audio o micrófono) y la app evaluará cómo tocas.",
-    "connect": "Activar entrada",
+    "connect": "Empezar",
     "connecting": "Conectando…",
     "disconnect": "Desconectar",
     "device": "Dispositivo",
@@ -2382,11 +2378,11 @@
       "high": "Alta"
     },
     "calibrated": "Hecha · {ms} ms de latencia",
-    "calibrationHint": "Toca una nota apagada en cada clic (~{secs} s).",
+    "calibrationHint": "Toca una nota corta, sin apagar, en cada clic (~{secs} s).",
     "calibrate": "Calibrar",
     "recalibrate": "Repetir calibración",
     "calibrationCountIn": "Prepárate…",
-    "calibrating": "Toca una nota apagada en cada clic",
+    "calibrating": "Toca una nota corta en cada clic",
     "cancel": "Cancelar",
     "calFailedFew": "Solo se oyó nota en {hits} de {total} clics. Sube la ganancia o la sensibilidad y repite.",
     "calFailedIrregular": "Solo {hits} de {total} notas cayeron a ritmo con el clic. Repite con notas cortas y secas.",
@@ -2396,7 +2392,7 @@
       "standard": "Estándar",
       "strict": "Estricta"
     },
-    "strictHint": "±{fast} ms en notas rápidas, ±{slow} ms en lentas. Pasada limpia desde el {pct} %.",
+    "strictHint": "±{fast} ms en semicorcheas a 120 BPM, ±{slow} ms en negras a 60 (crece con el hueco entre notas). Pasada limpia desde el {pct} %.",
     "gridHint": "Contra la subdivisión del metrónomo (elige la figura más rápida). Los silencios no cuentan como fallo.",
     "micHint": "Con micrófono, usa auriculares.",
     "errors": {
@@ -2486,8 +2482,8 @@
       "focusMissedScore": "Lo que más falla: notas que no se oyeron (círculos rojos en la tablatura).",
       "focusExtra": "Lo que más falla: ataques de más entre las notas.",
       "focusExtraScore": "Lo que más falla: ataques de más entre las notas (cruces en la tablatura).",
-      "details": "Detalles",
-      "detailsHide": "Ocultar",
+      "details": "Ver análisis",
+      "detailsHide": "Ocultar análisis",
       "mapTitle": "Compás a compás",
       "mapGood": "bien",
       "mapFair": "regular",
@@ -2504,7 +2500,39 @@
       "tipWrongUnknown": "Nota equivocada: era {expected} · {ms}",
       "tipChordWrong": "Acorde incompleto: faltó {missing} · {ms}",
       "tipChordPartial": "sin {missing}",
-      "analysingNotes": "Comprobando notas…"
+      "analysingNotes": "Comprobando notas…",
+      "analysingPass": "Analizando tu pasada…",
+      "patternLate": "tarde",
+      "patternEarly": "pronto",
+      "focusPatternOne": "En cada pulso, la {n}.ª nota llega {dir} ({ms} de media): es donde más se te va el ritmo.",
+      "focusPatternTwo": "En cada pulso, la {n}.ª nota llega {dir} ({ms}) y la {m}.ª {dir2} ({ms2}): ahí se te va el ritmo.",
+      "profileTitle": "Tu pulso, nota a nota",
+      "profileHint": "media de {beats} pulsos · cada columna es una posición del pulso; la barra sube si esa nota llega pronto y baja si llega tarde",
+      "slotN": "{n}.ª",
+      "slotTip": "{n}.ª nota del pulso: {ms} de media (±{spread} ms), {pct} % a tiempo",
+      "coachDriftLate": "Te vas retrasando a lo largo de la pasada (de {from} a {to}): no te despegues del pulso; prueba a tocarla con el metrónomo marcando.",
+      "coachDriftEarly": "Te vas acelerando a lo largo de la pasada (de {from} a {to}): no corras; prueba a tocarla con el metrónomo marcando.",
+      "coachPatternOne": "En cada pulso, la {n}.ª nota llega {dir} ({ms} de media). Prepara ese movimiento antes y practica solo ese trozo del pulso, despacio.",
+      "coachPatternTwo": "En cada pulso, la {n}.ª nota llega {dir} ({ms}) y la {m}.ª {dir2} ({ms2}): suele ser un cambio de cuerda o de dirección de púa. Prepáralo antes y practica solo ese trozo, despacio.",
+      "coachStrings": "Pierdes el ritmo al cambiar de cuerda: {a} % a tiempo frente a {b} % en la misma cuerda. Practica los cambios de cuerda despacio.",
+      "coachFast": "Lo que más te cuesta son los pasajes rápidos: {a} % a tiempo frente a {b} % en el resto. Practícalos aparte a menos tempo.",
+      "coachSection": "El tramo más flojo es {where} ({pct} %): selecciónalo en la partitura y repítelo en bucle (L).",
+      "coachWrongPitch": "El {note} sale mal casi siempre (suena {heard}): revisa esa posición del dedo.",
+      "coachWrongPitchUnknown": "El {note} sale mal casi siempre: revisa esa posición del dedo.",
+      "coachExtras": "{count, plural, one {Se oye # ataque que no es ninguna nota} other {Se oyen # ataques que no son ninguna nota}}: apaga con la mano las cuerdas que no tocas.",
+      "coachLate": "Vas por detrás del pulso de forma constante ({ms} de media): adelanta un poco la púa.",
+      "coachEarly": "Vas por delante del pulso de forma constante ({ms} de media): espera un poco más cada nota.",
+      "coachUneven": "Las notas caen irregulares (±{ms} ms): practica con el metrónomo a menos tempo.",
+      "coachMissed": "{count, plural, one {Se te escapa # nota} other {Se te escapan # notas}}: baja un poco el tempo hasta que salgan todas.",
+      "coachSteady": "Tu ritmo es muy regular (±{ms} ms): buen trabajo.",
+      "coachTempoUp": "Pasada limpia: prueba a subir 5 BPM.",
+      "coachTempoDown": "Baja el tempo un 10–15 % y súbelo cuando salga limpio.",
+      "tipSlot": "{n}.ª nota del pulso: suele llegar {dir}",
+      "tabTips": "Consejos",
+      "tabBeat": "Pulso",
+      "tabBars": "Compases",
+      "tabNotes": "Nota a nota",
+      "focusCleanUp": "¡Pasada limpia! Prueba a subir 5 BPM."
     },
     "calFailedHearsClick": "La entrada oye el metrónomo. Usa auriculares o desactiva el loopback de la interfaz.",
     "calExtraHint": "Si el punto se enciende sin tocar, baja la sensibilidad.",
@@ -2531,6 +2559,35 @@
     "moreOptions": "Más opciones",
     "howItWorks": "Cómo se evalúa",
     "scoreOffsetManual": "Manual",
-    "channelsSame": "Este dispositivo envía una sola señal (sus {count} canales son idénticos). Si tu equipo tiene una señal limpia (DI) aparte, al navegador no le llega: para practicar, usa un preset limpio, sin distorsión ni delay."
+    "channelsSame": "Este dispositivo envía una sola señal (sus {count} canales son idénticos). Si tu equipo tiene una señal limpia (DI) aparte, al navegador no le llega: para practicar, usa un preset limpio, sin distorsión ni delay.",
+    "calibrationAnalysing": "Comprobando las notas…",
+    "buttonOn": "Evaluando",
+    "introTitle": "Toca y la app te escucha",
+    "introWrong": "Te dice qué notas fallas y cuáles van a destiempo.",
+    "introWhere": "Te marca en la partitura dónde se te va el ritmo.",
+    "introCoach": "Te da consejos para mejorar, como un profesor.",
+    "introNeed": "Necesitas la guitarra conectada a una interfaz de audio (o un micrófono con auriculares)."
+  },
+  "FreePracticeEmpty": {
+    "title": "Abre una partitura",
+    "dropNow": "Suelta el archivo para abrirlo",
+    "description": "Arrastra aquí un archivo Guitar Pro o elígelo desde tu equipo. Se abre en tu navegador: no se sube a ningún sitio.",
+    "chooseFile": "Elegir archivo",
+    "formats": "GP · GPX · GP5 · GP4 · GP3",
+    "orStart": "O empieza desde",
+    "shortcuts": {
+      "library": {
+        "title": "Mi Biblioteca",
+        "description": "Tus ejercicios guardados, con tempo objetivo y progreso."
+      },
+      "routines": {
+        "title": "Mis Rutinas",
+        "description": "Encadena ejercicios con un temporizador para cada uno."
+      },
+      "training": {
+        "title": "Entrenamiento",
+        "description": "Escalas, ritmo, oído, acordes y velocidad."
+      }
+    }
   }
 }

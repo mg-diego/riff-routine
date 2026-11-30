@@ -160,13 +160,13 @@ export const ONBOARDING_STEPS: OnboardingStep[] = [
     },
     {
         key: 'navbarExplore',
-        route: '/explore',
+        route: '/training',
         target: 'navbarExplore',
         tooltipPosition: 'bottom',
     },
     {
         key: 'explore-01',
-        route: '/explore',
+        route: '/training',
         target: 'explore-01',
         tooltipPosition: 'bottom',
     },

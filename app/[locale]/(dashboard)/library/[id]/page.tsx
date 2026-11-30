@@ -25,7 +25,7 @@ export default function ExerciseDetailsPage() {
     const [exercise, setExercise] = useState<Exercise | null>(null);
     // Saved catalog scores: only the user's own goal is editable here (or duplicate to edit the rest).
     const isCatalogItem = !!exercise && isCatalog(exercise);
-    const { duplicateExercise, unsaveCatalogExercise, error: actionError } = useExerciseActions();
+    const { duplicateExercise, setCatalogHidden, error: actionError } = useExerciseActions();
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -207,7 +207,7 @@ export default function ExerciseDetailsPage() {
 
     const handleRemove = async () => {
         if (!exercise) return;
-        if (await unsaveCatalogExercise(exercise.id)) router.push('/library');
+        if (await setCatalogHidden(exercise.id, true)) router.push('/library');
     };
 
     if (loading) {

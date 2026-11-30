@@ -9,7 +9,7 @@ export default function PracticePage() {
   const t = useTranslations('PracticePage');
 
   return (
-    <div className={styles.titleStack}>
+    <div className={styles.titleStack} data-layout="wide">
       {/* Título con un poco de padding lateral para que respire */}
       <div className={styles.title}>
         <h1 className="page-title">

@@ -6,6 +6,7 @@ import { cx } from '@/lib/cx';
 import { beatsById, pickTrack, selectBars, type BarLevel, type BarStat, type ScoreRhythmView } from '@/lib/scoreRhythm';
 import { BAR_LABEL_PX, layoutScoreMarks, marksReserve, type ScoreMark } from '@/lib/scoreRhythmLayout';
 import { noteTip } from './rhythmTips';
+import { beatProfile, slotOf } from '@/lib/rhythmInsights';
 import type { AlphaTabApiRef } from '@/hooks/useAlphaTab';
 import styles from './ScoreRhythmOverlay.module.css';
 
@@ -74,10 +75,18 @@ export function ScoreRhythmOverlay({ apiRef, view }: ScoreRhythmOverlayProps) {
     if (!view || !layout) return null;
 
     const names = t('noteNames').split(',');
+    // Positions in the beat that slip every time: their notes are marked on the tab.
+    const profile = beatProfile(view.notes, view.bpm);
+    const hot = new Map((profile?.slots ?? []).filter(s => s.pattern).map(s => [s.position, s.meanMs]));
+    const hotOf = (m: Extract<ScoreMark, { kind: 'note' }>) => (profile && hot.size ? hot.get(slotOf(profile, m.time)) : undefined);
     const tip = (m: Extract<ScoreMark, { kind: 'note' }>) => {
         const what = m.offsetMs === null ? t('tipMissed')
             : noteTip(t, { status: m.status, offsetMs: m.offsetMs, toleranceMs: m.toleranceMs, pitch: m.pitch }, names);
-        const extra = [m.pass > 0 && t('tipPass', { n: m.pass + 1 }), !m.required && t('tipOptional')].filter(Boolean);
+        const lean = hotOf(m);
+        const extra = [
+            lean !== undefined && profile && t('tipSlot', { n: slotOf(profile, m.time), dir: t(lean > 0 ? 'patternLate' : 'patternEarly') }),
+            m.pass > 0 && t('tipPass', { n: m.pass + 1 }), !m.required && t('tipOptional'),
+        ].filter(Boolean);
         return [what, ...extra].join(' · ');
     };
     const barTip = (b: BarStat) => [
@@ -98,7 +107,7 @@ export function ScoreRhythmOverlay({ apiRef, view }: ScoreRhythmOverlayProps) {
             {layout.marks.map((m, i) => {
                 switch (m.kind) {
                     case 'note': return (
-                        <span key={i} className={cx(styles.note, styles[m.status])} title={tip(m)} aria-hidden="true"
+                        <span key={i} className={cx(styles.note, styles[m.status], hotOf(m) !== undefined && styles.hot)} title={tip(m)} aria-hidden="true"
                             style={{ left: m.x, top: m.y, '--w': `${m.w}px` } as CSSProperties}>
                             <span className={styles.dot} style={{ transform: `translateX(${m.dx}px)` }} />
                         </span>

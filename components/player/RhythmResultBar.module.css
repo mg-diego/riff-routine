@@ -10,7 +10,7 @@
 
 .top {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 8px 24px;
 }
@@ -94,6 +94,70 @@
 
 .focus {
   color: var(--text);
+}
+
+/* The analysis' views, one at a time */
+.tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--surface2);
+}
+
+.tab {
+  width: auto; /* globals.css gives every button width: 100% */
+  position: relative;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.74rem var(--font-body), sans-serif;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tabOn {
+  border-color: rgba(var(--gold-rgb), 0.5);
+  background: rgba(var(--gold-rgb), 0.12);
+  color: var(--gold);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Something worth a look there (a pattern in the beat) */
+.tabDot {
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+/* The coach's tips */
+.coach {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.coach li::marker {
+  color: var(--gold);
 }
 
 /* The note model is still checking pitches: the result will update */
@@ -351,6 +415,128 @@
   margin: 0 4px 4px;
 }
 
+/* The pass folded onto one beat: a column per position, bar = average lean (up early, down late) */
+.profile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.profileChart {
+  display: flex;
+  gap: 8px;
+  height: 104px;
+}
+
+.profileAxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2px 0 34px;
+  font-size: 0.58rem;
+  color: var(--faint);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.profileCols {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+  max-width: 520px;
+}
+
+.pcol {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.pplot {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  border-radius: 4px;
+  background: var(--surface2);
+}
+
+.pband {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: rgba(var(--gold-rgb), 0.12);
+}
+
+.pcenter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px solid var(--line-strong);
+}
+
+.pbar {
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  border-radius: 2px;
+  background: rgba(var(--gold-rgb), 0.55);
+}
+
+.pbarHot {
+  background: color-mix(in srgb, var(--danger) 70%, transparent);
+}
+
+.pwhisker {
+  position: absolute;
+  left: 50%;
+  border-left: 1px solid var(--muted);
+}
+
+.pdot {
+  position: absolute;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.pdotHot {
+  background: var(--danger);
+}
+
+.plabel {
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.plabelHot {
+  color: var(--danger);
+}
+
+.ppct {
+  font-size: 0.62rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pctGood {
+  color: var(--success);
+}
+
+.pctFair {
+  color: var(--bar-fair);
+}
+
+.pctWeak {
+  color: var(--danger);
+}
+
 /* Bar by bar: one cell per bar, wrapping (a whole song fits) */
 .map {
   display: flex;
@@ -603,6 +789,15 @@ button.cell:hover {
   color: var(--text);
 }
 
+/* Strictness, right on the result: changing it re-scores the pass */
+.strictness {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
 /* Auto | Manual, joined like a segmented control */
 .syncSeg {
   display: inline-flex;
@@ -734,6 +929,11 @@ button.cell:hover {
   .breakdown {
     grid-column: 1 / -1;
     grid-row: 2;
+  }
+
+  .strictness {
+    grid-column: 1 / -1;
+    grid-row: 3;
   }
 
   .sync {

@@ -18,6 +18,11 @@
   margin-right: auto;
 }
 
+/* Tool pages (the practice room) use the whole width: a wider score fits more bars per line. */
+.main > [data-layout="wide"] {
+  max-width: none;
+}
+
 @media (max-width: 1023px) {
   .shell {
     flex-direction: column;

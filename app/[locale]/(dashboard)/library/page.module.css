@@ -664,3 +664,62 @@
 .showMoreButton:hover {
   background: var(--surface3);
 }
+
+/* ── Hidden base exercises ── */
+.hiddenBlock {
+  margin-top: 2rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+
+.hiddenToggle {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0;
+  background: transparent;
+  color: var(--faint);
+  font-size: 0.8125rem;
+}
+
+.hiddenAction {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hiddenList {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.hiddenItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.hiddenTitle {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.restoreButton {
+  width: auto;
+  height: 30px;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 0.8125rem;
+  flex-shrink: 0;
+}
+
+.restoreButton:hover {
+  background: var(--surface3);
+}

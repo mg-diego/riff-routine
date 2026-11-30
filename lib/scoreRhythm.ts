@@ -74,6 +74,8 @@ export interface ScoreAttack {
     frac: number;
     /** Master bar index (0-based); repeats of a bar share it. */
     bar: number;
+    /** String of a single-note attack (alphaTab numbering), null for chords: to tell string changes apart. */
+    string: number | null;
     /** MIDI notes it should sound (several for a chord); empty when none can be checked (dead notes, harmonics, pre-bends, slides in). */
     pitches: number[];
 }
@@ -86,6 +88,8 @@ export interface ScoreRhythmView {
     attacks: ScoreAttack[];
     /** The same pass bar by bar, in score order. */
     bars: BarStat[];
+    /** Tempo actually played (BPM), to fold the pass onto one beat. */
+    bpm: number;
 }
 
 // ── Bar by bar ──────────────────────────────────────────────────────────────
@@ -230,7 +234,7 @@ function attackPitches(attacking: model.Note[]): number[] {
 }
 
 /** null: no new attack (rest, or every note tied from the previous beat). */
-function beatAttack(beat: model.Beat): { required: boolean; repeatTicks: number; pitches: number[] } | null {
+function beatAttack(beat: model.Beat): { required: boolean; repeatTicks: number; pitches: number[]; string: number | null } | null {
     if (beat.isEmpty || beat.isRest) return null;
     const attacking = beat.notes.filter(n => !n.isTieDestination);
     if (attacking.length === 0) return null;
@@ -245,7 +249,7 @@ function beatAttack(beat: model.Beat): { required: boolean; repeatTicks: number;
     } catch {
         repeatTicks = 0;
     }
-    return { required: !legato && !ghost && !grace, repeatTicks, pitches: attackPitches(attacking) };
+    return { required: !legato && !ghost && !grace, repeatTicks, pitches: attackPitches(attacking), string: attacking.length === 1 ? attacking[0].string : null };
 }
 
 /** Every attack of `track` in playback order, from alphaTab's tick lookup (one entry per bar as played). */
@@ -267,7 +271,7 @@ export function scoreAttacks(lookup: midi.MidiTickLookup, track: model.Track): S
                     if (start >= mb.end) return;
                     const count = a.repeatTicks > 0 ? Math.max(1, Math.round(beat.playbackDuration / a.repeatTicks)) : 1;
                     for (let k = 0; k < count; k++) {
-                        out.push({ tick: start + k * a.repeatTicks, required: a.required, beatId: beat.id, frac: k / count, bar: index, pitches: a.pitches });
+                        out.push({ tick: start + k * a.repeatTicks, required: a.required, beatId: beat.id, frac: k / count, bar: index, pitches: a.pitches, string: a.string });
                     }
                 });
             }

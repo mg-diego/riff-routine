@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { synth } from '@coderline/alphatab';
 import { barStats, pickTrack, ScoreClock, scoreAttacks, selectBars, type ScoreAttack, type ScoreRhythmView } from '@/lib/scoreRhythm';
 import { MIN_RUN_S, nextRunId, scorePass, type RhythmPass } from '@/hooks/useRhythmEval';
-import { analysePitch, attackEvidence, resampleChunks } from '@/lib/pitchModel';
+import { analysePitch, resampleChunks, type PitchFrames } from '@/lib/pitchModel';
 import type { LineInputState } from '@/hooks/useLineInput';
 import type { AlphaTabApiRef } from '@/hooks/useAlphaTab';
 
@@ -56,10 +56,17 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
         () => {
             if (!pass || run?.kind !== 'result') return null;
             const { notes, extras } = run.result;
-            return { notes, extras, attacks: pass.attacks, bars: barStats(notes, extras, pass.attacks) };
+            return { notes, extras, attacks: pass.attacks, bars: barStats(notes, extras, pass.attacks), bpm: pass.bpm };
         },
         [pass, run],
     );
+
+    // Development only: the last scored pass, for debugging in the browser console.
+    useEffect(() => {
+        if (process.env.NODE_ENV === 'development' && typeof window !== 'undefined') {
+            (window as unknown as { __scoreRhythm?: unknown }).__scoreRhythm = { pass, run, latencyMs, strictness, sync };
+        }
+    }, [pass, run, latencyMs, strictness, sync]);
 
     const latest = useRef({ input });
     useEffect(() => { latest.current = { input }; });
@@ -129,19 +136,19 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
                 speedPct: 100, trainerOn: false,
             });
             if (!analysing) return;
-            // The note model checks every attack's pitch (chords included); the result updates when it's done.
+            // The note model analyses the pass; then every expected note is looked for in it (see lib/modelRhythm).
             void (async () => {
-                let pitchScores: (Float32Array | null)[] | undefined;
+                let model: { frames: PitchFrames; start: number } | undefined;
                 try {
                     const resampled = await resampleChunks(audio, ctx.sampleRate);
                     setAnalysisProgress(0);
                     const frames = resampled ? await analysePitch(resampled.samples, share => setAnalysisProgress(share)) : null;
-                    if (frames && resampled) pitchScores = attackEvidence(frames, resampled.start, onsets);
+                    if (frames && resampled) model = { frames, start: resampled.start };
                 } catch (e) {
                     console.warn('[useScoreRhythm] note model', e);
                 }
                 setAnalysisProgress(null);
-                setPass(prev => (prev && prev.id === id ? { ...prev, pitchScores, analysing: false } : prev));
+                setPass(prev => (prev && prev.id === id ? { ...prev, model, analysing: false } : prev));
             })();
         };
 

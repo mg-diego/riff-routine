@@ -5,9 +5,12 @@ import { useTranslations } from 'next-intl';
 import { cx } from '@/lib/cx';
 import type { RhythmRun, RhythmSource } from '@/hooks/useRhythmEval';
 import { SCORE_OFFSET_MAX_MS, SCORE_OFFSET_STEP } from '@/hooks/useLineInput';
-import { STRICTNESS, type NoteResult, type RhythmResult } from '@/lib/rhythm';
-import { weakSections, type BarLevel, type BarStat } from '@/lib/scoreRhythm';
+import { STRICTNESS, STRICTNESS_LEVELS, toleranceFor, type NoteResult, type RhythmResult, type Strictness } from '@/lib/rhythm';
+import { midiNoteName } from '@/lib/noteNames';
+import { BAR_PCT, weakSections, type BarLevel, type BarStat } from '@/lib/scoreRhythm';
 import { noteTip, signedMs, spreadText } from './rhythmTips';
+import { beatProfile, positionLeans, type BeatProfile } from '@/lib/rhythmInsights';
+import { coachTips, type CoachTip } from '@/lib/coach';
 import styles from './RhythmResultBar.module.css';
 
 /** Below this average lean the player is "on the click". */
@@ -38,6 +41,56 @@ const BAR_GAP_SLOTS = 0.6;
  * it went (bars with nothing to play stay grey so the numbering has no gaps).
  * Wraps, so a whole song fits; a cell selects its bar on the score.
  */
+/** Share on time of a beat position → the bar colours (same thresholds as the bars). */
+const slotLevel = (pct: number): BarLevel => (pct >= BAR_PCT.fair ? 'good' : pct >= BAR_PCT.weak ? 'fair' : 'weak');
+const PCT_CLASS: Record<BarLevel, string> = { good: styles.pctGood, fair: styles.pctFair, weak: styles.pctWeak };
+
+/**
+ * The pass folded onto one beat: a column per position inside the beat, its
+ * average offset as a bar (up = early, down = late) over the margin band, a
+ * whisker for how steady it is, and its share on time underneath. A lean that
+ * repeats every beat (a sweep's turnaround) reads at a glance.
+ */
+function BeatProfileChart({ profile, title, hint, earlyLabel, lateLabel, slotLabel, slotTip }: {
+    profile: BeatProfile; title: string; hint: string; earlyLabel: string; lateLabel: string;
+    slotLabel: (n: number) => string; slotTip: (s: BeatProfile['slots'][number]) => string;
+}) {
+    const tolMax = Math.max(...profile.slots.map(s => s.toleranceMs), 1);
+    const reach = Math.max(...profile.slots.map(s => Math.abs(s.meanMs) + s.spreadMs), tolMax);
+    const range = Math.max(tolMax * 1.6, reach * 1.1);
+    const y = (ms: number) => 50 + (clampNum(ms, -range, range) / range) * 50;
+    return (
+        <div className={styles.profile}>
+            <span className={styles.mapHead}>
+                <span className={styles.mapTitle}>{title}</span>
+                <span>{hint}</span>
+            </span>
+            <div className={styles.profileChart} role="img" aria-label={title}>
+                <span className={styles.profileAxis} aria-hidden="true">
+                    <span>{earlyLabel}</span>
+                    <span>{lateLabel}</span>
+                </span>
+                <div className={styles.profileCols}>
+                    {profile.slots.map(s => (
+                        <div key={s.position} className={styles.pcol} title={slotTip(s)}>
+                            <div className={styles.pplot}>
+                                <span className={styles.pband} style={{ top: `${y(-s.toleranceMs)}%`, bottom: `${100 - y(s.toleranceMs)}%` }} />
+                                <span className={styles.pcenter} />
+                                <span className={cx(styles.pbar, s.pattern && styles.pbarHot)}
+                                    style={{ top: `${Math.min(50, y(s.meanMs))}%`, bottom: `${100 - Math.max(50, y(s.meanMs))}%` }} />
+                                <span className={styles.pwhisker} style={{ top: `${y(s.meanMs - s.spreadMs)}%`, bottom: `${100 - y(s.meanMs + s.spreadMs)}%` }} />
+                                <span className={cx(styles.pdot, s.pattern && styles.pdotHot)} style={{ top: `${y(s.meanMs)}%` }} />
+                            </div>
+                            <span className={cx(styles.plabel, s.pattern && styles.plabelHot)}>{slotLabel(s.position)}</span>
+                            <span className={cx(styles.ppct, PCT_CLASS[slotLevel(s.onTimePct)])}>{s.onTimePct} %</span>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+}
+
 function BarMap({ stats, onSelect, tipFor, title, legend }: {
     stats: BarStat[]; onSelect: (from: number, to: number) => void; tipFor: (b: BarStat) => string;
     title: string; legend: Record<BarLevel, string>;
@@ -197,10 +250,16 @@ interface RhythmResultBarProps {
     onOpenSettings: () => void;
     /** Guitar Pro runs: the sync applied, fit to the pass (auto) or manual, adjustable here (the run is re-scored at once). */
     sync?: { ms: number; auto: boolean; onChange: (ms: number) => void; onAuto: (on: boolean) => void };
+    /** How strict the scoring is; changing it re-scores the pass shown. */
+    onStrictness?: (s: Strictness) => void;
     /** Guitar Pro runs: how far the note check got (0–1) while it runs. */
     analysisProgress?: number | null;
     /** Guitar Pro runs: the pass bar by bar; weak sections can be selected on the score. */
-    bars?: { stats: BarStat[]; barOf: (n: NoteResult) => number | undefined; onSelect: (from: number, to: number) => void };
+    bars?: {
+        stats: BarStat[]; barOf: (n: NoteResult) => number | undefined; onSelect: (from: number, to: number) => void;
+        /** String each single note is played on, for the coach's string-change rule. */
+        stringOf?: (n: NoteResult) => number | null | undefined;
+    };
 }
 
 /** Weak sections listed under the result (worst first). */
@@ -208,11 +267,13 @@ const MAX_SECTIONS = 3;
 /** Below this share of notes with a heard pitch, say the pitch was only partly checked. */
 const PITCH_CHECKED_SHARE = 0.8;
 
-export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, analysisProgress }: RhythmResultBarProps) {
+export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, analysisProgress, onStrictness }: RhythmResultBarProps) {
     const t = useTranslations('LineInput.result');
     const tl = useTranslations('LineInput');
     // The numbers behind the summary (strip, spread, legend, sync), folded away until asked for.
     const [open, setOpen] = useState(false);
+    // Which part of the analysis is shown (kept between passes).
+    const [tab, setTab] = useState<'tips' | 'beat' | 'bars' | 'notes'>('tips');
 
     const sourceLabel = (s: RhythmSource) => {
         switch (s.kind) {
@@ -227,6 +288,18 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="6" y1="6" x2="18" y2="18" /><line x1="18" y1="6" x2="6" y2="18" /></svg>
         </button>
     );
+
+    if (run.kind === 'analysing') {
+        return (
+            <div className={cx(styles.bar, styles.slim)} role="status">
+                <span className={styles.kicker}>{t('title')}</span>
+                <span className={cx(styles.message, styles.analysing)}>
+                    {t('analysingPass')}{analysisProgress != null && analysisProgress > 0 && ` ${Math.round(analysisProgress * 100)} %`}
+                </span>
+                {close}
+            </div>
+        );
+    }
 
     if (run.kind !== 'result') {
         return (
@@ -275,9 +348,49 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
         { key: 'missed', count: r.missed, cls: styles.gMissed, label: t('catMissed', { count: r.missed }) },
     ].filter(g => g.count > 0);
 
+    // The pass folded onto one beat, and the positions that stand out in it.
+    const profile = beatProfile(r.notes, run.bpm);
+    const leans = positionLeans(r.notes, run.bpm);
+    const profileChart = profile && (
+        <BeatProfileChart profile={profile} title={t('profileTitle')} hint={t('profileHint', { beats: profile.beats })}
+            earlyLabel={t('early')} lateLabel={t('late')} slotLabel={n => t('slotN', { n })}
+            slotTip={s => t('slotTip', { n: s.position, ms: signedMs(s.meanMs), spread: s.spreadMs, pct: s.onTimePct })} />
+    );
+
     // The one thing to work on: the biggest kind of fault (or a clean pass).
-    const focus = (() => {
-        if (r.pct >= STRICTNESS[run.strictness].cleanPct) return t('focusClean');
+    // The coach: plain-language tips from rules that can always be checked, most important first.
+    const cleanPct = STRICTNESS[run.strictness].cleanPct;
+    const tips = coachTips({ result: r, bpm: run.bpm, stringOf: bars?.stringOf, weakest: sections[0] ?? null, cleanPct });
+    const dirWord = (d: 'late' | 'early') => t(d === 'late' ? 'patternLate' : 'patternEarly');
+    const where = (from: number, to: number) => (from === to ? t('weakBar', { bar: from + 1 }) : t('weakBars', { from: from + 1, to: to + 1 }));
+    const tipText = (tip: CoachTip): string => {
+        switch (tip.id) {
+            case 'drift': return t(tip.dir === 'late' ? 'coachDriftLate' : 'coachDriftEarly', { from: signedMs(tip.fromMs), to: signedMs(tip.toMs) });
+            case 'pattern': return tip.position2
+                ? t('coachPatternTwo', { n: tip.position, dir: dirWord(tip.dir), ms: signedMs(tip.ms), m: tip.position2, dir2: dirWord(tip.dir2!), ms2: signedMs(tip.ms2!) })
+                : t('coachPatternOne', { n: tip.position, dir: dirWord(tip.dir), ms: signedMs(tip.ms) });
+            case 'strings': return t('coachStrings', { a: tip.crossPct, b: tip.samePct });
+            case 'fast': return t('coachFast', { a: tip.fastPct, b: tip.restPct });
+            case 'section': return t('coachSection', { where: where(tip.from, tip.to), pct: tip.pct });
+            case 'wrongPitch': return tip.heard !== null
+                ? t('coachWrongPitch', { note: midiNoteName(tip.note, names), heard: midiNoteName(tip.heard, names) })
+                : t('coachWrongPitchUnknown', { note: midiNoteName(tip.note, names) });
+            case 'extras': return t('coachExtras', { count: tip.count });
+            case 'lean': return t(tip.dir === 'late' ? 'coachLate' : 'coachEarly', { ms: signedMs(tip.ms) });
+            case 'uneven': return t('coachUneven', { ms: tip.ms });
+            case 'missed': return t('coachMissed', { count: tip.count });
+            case 'steady': return t('coachSteady', { ms: tip.ms });
+            case 'tempoUp': return t('coachTempoUp');
+            case 'tempoDown': return t('coachTempoDown');
+        }
+    };
+    const clean = r.pct >= cleanPct;
+    const lead = !clean && tips.length && tips[0].id !== 'tempoUp' && tips[0].id !== 'tempoDown' ? tips[0] : null;
+    // A clean pass already says "go up 5 BPM" in its headline.
+    const allTips = clean ? tips.filter(tp => tp.id !== 'tempoUp') : tips;
+
+    const focus = lead ? tipText(lead) : (() => {
+        if (clean) return t('focusCleanUp');
         const worst = [
             { kind: 'wrong', count: r.wrong },
             { kind: 'off', count: offTime },
@@ -288,11 +401,19 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
             case 'wrong': return t('focusWrong');
             case 'missed': return t(isScore ? 'focusMissedScore' : 'focusMissed');
             case 'extra': return t(isScore ? 'focusExtraScore' : 'focusExtra');
-            default:
+            default: {
+                // A lean that repeats at the same place in every beat says more than an average.
+                if (leans.length) {
+                    const part = (l: (typeof leans)[number]) => ({ n: l.position, dir: t(l.meanMs > 0 ? 'patternLate' : 'patternEarly'), ms: signedMs(l.meanMs) });
+                    return leans.length > 1
+                        ? t('focusPatternTwo', { ...part(leans[0]), m: leans[1].position, dir2: part(leans[1]).dir, ms2: part(leans[1]).ms })
+                        : t('focusPatternOne', part(leans[0]));
+                }
                 if (Math.abs(r.meanOffsetMs) >= FOCUS_LEAN_MS) {
                     return r.meanOffsetMs > 0 ? t('focusLate', { ms: r.meanOffsetMs }) : t('focusEarly', { ms: -r.meanOffsetMs });
                 }
                 return t('focusUneven', { ms: r.spreadMs });
+            }
         }
     })();
 
@@ -320,6 +441,25 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
                     </span>
                 </div>
 
+                {onStrictness && (() => {
+                    const level = STRICTNESS[run.strictness];
+                    const hint = tl('strictHint', {
+                        fast: Math.round(toleranceFor(level, 0.125)), slow: Math.round(toleranceFor(level, 1)), pct: level.cleanPct,
+                    });
+                    return (
+                        <span className={styles.strictness} title={hint}>
+                            <span className={styles.syncLabel}>{tl('strictness')}</span>
+                            <span className={styles.syncSeg} role="radiogroup" aria-label={tl('strictness')}>
+                                {STRICTNESS_LEVELS.map(s => (
+                                    <button key={s} type="button" role="radio" aria-checked={run.strictness === s}
+                                        className={cx(styles.chip, run.strictness === s && styles.chipOn)} onClick={() => onStrictness(s)}>
+                                        {tl(`strict.${s}`)}
+                                    </button>
+                                ))}
+                            </span>
+                        </span>
+                    );
+                })()}
                 <button type="button" className={styles.detailsBtn} aria-expanded={open} onClick={() => setOpen(o => !o)}>
                     {open ? t('detailsHide') : t('details')}
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"
@@ -355,9 +495,32 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
                 )}
             </div>
 
-            {open && (
+            {open && (() => {
+                // The analysis, one view at a time: the coach's tips, the beat, bar by bar, note by note.
+                const tabs: { id: typeof tab; label: string; hot?: boolean }[] = [];
+                // Only when there's more than the headline already says.
+                if (allTips.length > (lead ? 1 : 0)) tabs.push({ id: 'tips', label: t('tabTips') });
+                if (profile) tabs.push({ id: 'beat', label: t('tabBeat'), hot: leans.length > 0 });
+                if (bars && bars.stats.length > 0) tabs.push({ id: 'bars', label: t('tabBars') });
+                tabs.push({ id: 'notes', label: t('tabNotes') });
+                const shown = tabs.some(x => x.id === tab) ? tab : tabs[0].id;
+                return (
                 <div className={styles.details}>
-                    {bars && bars.stats.length > 0 && (
+                    <span className={styles.tabs} role="tablist">
+                        {tabs.map(x => (
+                            <button key={x.id} type="button" role="tab" aria-selected={shown === x.id}
+                                className={cx(styles.tab, shown === x.id && styles.tabOn)} onClick={() => setTab(x.id)}>
+                                {x.label}{x.hot && <span className={styles.tabDot} aria-hidden="true" />}
+                            </button>
+                        ))}
+                    </span>
+                    {shown === 'tips' && (
+                        <ol className={styles.coach}>
+                            {allTips.map(tip => <li key={tip.id}>{tipText(tip)}</li>)}
+                        </ol>
+                    )}
+                    {shown === 'beat' && profileChart}
+                    {shown === 'bars' && bars && bars.stats.length > 0 && (
                         <BarMap stats={bars.stats} onSelect={bars.onSelect} title={t('mapTitle')}
                             legend={{ good: t('mapGood'), fair: t('mapFair'), weak: t('mapWeak') }}
                             tipFor={b => [
@@ -368,6 +531,7 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
                                 t('barTipSelect'),
                             ].filter(Boolean).join(' · ')} />
                     )}
+                    {shown === 'notes' && (<>
                     <OffsetStrip result={r} label={t('chartLabel')} earlyLabel={t('early')} lateLabel={t('late')} barsLabel={t('stripBars')}
                         bandLabel={bandLabel} tip={tip} bars={stripBars} />
                     <div className={styles.foot}>
@@ -432,8 +596,10 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
                             </span>
                         )}
                     </div>
+                    </>)}
                 </div>
-            )}
+                );
+            })()}
         </div>
     );
 }

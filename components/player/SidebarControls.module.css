@@ -189,3 +189,17 @@
   color: rgba(255,255,255,0.2);
   margin-left: 0.75rem;
 }
+
+.zoomRow { display: grid; grid-template-columns: auto 1fr auto; gap: 0.5rem; align-items: center; }
+.zoomBtn {
+  width: 2.25rem; height: 2.25rem; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface2); color: var(--text); border: none; border-radius: 999px;
+  font-size: 1rem; font-weight: 600; cursor: pointer;
+}
+.zoomValue {
+  height: 2.25rem; background: none; border: 1px solid var(--line-strong); border-radius: var(--radius-control);
+  color: var(--text); font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.zoomBtn:hover:not(:disabled), .zoomValue:hover:not(:disabled) { background: var(--surface3); }
+.zoomBtn:disabled { opacity: 0.35; cursor: not-allowed; }
+.zoomValue:disabled { cursor: default; }

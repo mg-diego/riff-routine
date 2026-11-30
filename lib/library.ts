@@ -1,7 +1,7 @@
-// Library = the user's own exercises + catalog scores they saved (library_items).
-// Catalog rows are never copied: saving adds a library_items row, and practising
-// a catalog score logs against the catalog row (and saves it, via a DB trigger).
-// See supabase/migrations/20261130_catalog_library.sql.
+// Library = the user's own exercises + every catalog score they have not hidden.
+// Catalog rows are never copied: library_items only holds the user's choices on a
+// catalog score (hidden, bpm_goal), and practice logs against the catalog row itself.
+// See supabase/migrations/20261130_catalog_library.sql and 20261201_catalog_in_library.sql.
 
 import { supabase } from './supabase';
 import type { Exercise } from './types';
@@ -39,28 +39,27 @@ export async function fetchExerciseForUser(id: string): Promise<Exercise | null>
     return (data as Exercise) ?? null;
 }
 
-/** Ids of the catalog scores the current user has saved. */
-export async function fetchSavedIds(): Promise<Set<string>> {
-    const { data } = await supabase.from('library_items').select('exercise_id');
-    return new Set((data ?? []).map(r => r.exercise_id as string));
-}
-
-export async function saveToLibrary(exerciseId: string): Promise<void> {
+/** Hides (or shows again) a catalog score in the user's library. Its practice history is kept. */
+export async function setHiddenInLibrary(exerciseId: string, hidden: boolean): Promise<void> {
     const user_id = await currentUserId();
     const { error } = await supabase.from('library_items')
-        .upsert({ user_id, exercise_id: exerciseId }, { onConflict: 'user_id,exercise_id', ignoreDuplicates: true });
+        .upsert({ user_id, exercise_id: exerciseId, hidden }, { onConflict: 'user_id,exercise_id' });
     if (error) throw error;
 }
 
-/** Takes a catalog score out of the library. Its practice history is kept and comes back if saved again. */
-export async function removeFromLibrary(exerciseId: string): Promise<void> {
-    const { error } = await supabase.from('library_items').delete().eq('exercise_id', exerciseId);
+/** Catalog scores the user hid from their library, to offer showing them again. */
+export async function fetchHiddenCatalog(): Promise<Exercise[]> {
+    const { data, error } = await supabase.from('library_items')
+        .select(`exercises(${EXERCISE_LIST_COLUMNS})`).eq('hidden', true);
     if (error) throw error;
+    return (data ?? [])
+        .map(r => (Array.isArray(r.exercises) ? r.exercises[0] : r.exercises) as unknown as Exercise | null)
+        .filter((e): e is Exercise => !!e);
 }
 
 /**
  * The user's BPM goal for an exercise. Own exercises keep it on the row;
- * catalog scores on the user's library item (saving the score if needed).
+ * catalog scores on the user's library item.
  */
 export async function setBpmGoal(exerciseId: string, bpmGoal: number | null): Promise<void> {
     const user_id = await currentUserId();

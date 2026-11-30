@@ -29,6 +29,7 @@ import { DEFAULT_SPEED_PER_BEAT, SpeedPanel } from './panels/SpeedPanel';
 import type { MetronomeTarget } from '@/hooks/useRhythmEval';
 import type { ScoreRhythmView } from '@/lib/scoreRhythm';
 import { ScoreRhythmOverlay } from './ScoreRhythmOverlay';
+import { FreePracticeEmpty } from './FreePracticeEmpty';
 import styles from './GuitarPlayer.module.css';
 
 const NEW_TRACK: BackingTrack = { id: 'new', title: '', youtube_url: '', tonality_note: '', tonality_type: '', chords: [], user_id: '', bpm: null };
@@ -190,6 +191,9 @@ export default function GuitarPlayer() {
         : { kind: 'grid' };
 
     const hasNoScore = mode !== 'free' && !isRhythmMode && activeExercise && !activeExercise.file_url;
+    // Free practice with no file picked yet: show the empty state instead of a blank score
+    const showFreeEmpty = mode === 'free' && !fileName;
+    const openLocalFile = (file: File) => { setFileName(file.name); loadFile(file); };
 
     // The sidebar (playback controls) only makes sense for alphaTab scores
     const isSidebarDisabled = (isSpecialMode && !isRhythmMode) || !!hasNoScore || isPdf;
@@ -238,7 +242,7 @@ export default function GuitarPlayer() {
                         originalBpm={originalPlaybackBpm}
                         routineName={routineName}
                         fileName={fileName}
-                        onFileLoaded={(file) => { setFileName(file.name); loadFile(file); }}
+                        onFileLoaded={openLocalFile}
                         sessionId={sessionId}
                         disableBpmInputs={isBpmDisabled}
                         localSessionLogs={localSessionLogs}
@@ -286,8 +290,10 @@ export default function GuitarPlayer() {
                                 </div>
                             )}
 
-                            {/* Keep the alphaTab container mounted (its ref is required) but hidden for PDFs */}
-                            <div className={styles.block} style={{ display: isPdf ? 'none' : 'block' }}>
+                            {showFreeEmpty && <FreePracticeEmpty onFileLoaded={openLocalFile} />}
+
+                            {/* Keep the alphaTab container mounted (its ref is required) but hidden for PDFs and the empty state */}
+                            <div className={styles.block} style={{ display: isPdf || showFreeEmpty ? 'none' : 'block' }}>
                                 <AlphaTabContainer wrapperRef={wrapperRef} hasNoScore={!!hasNoScore} isLoaded={isLoaded}>
                                     <ScoreRhythmOverlay apiRef={apiRef} view={isLoaded ? scoreRhythm : null} />
                                 </AlphaTabContainer>

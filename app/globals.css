@@ -152,9 +152,9 @@ button:disabled {
 
 .alphatab-wrapper {
   flex: 1;
-  /* Le damos el mismo padding lateral que tiene el PlayerHeader (1.75rem)
-     para que el inicio del pentagrama quede perfectamente alineado con los textos de arriba */
-  padding: 1.5rem 1.75rem;
+  /* No padding of its own: the enclosing .title in GuitarPlayer already has the PlayerHeader's
+     side padding (1.75rem), so the score lines up with the texts above */
+  padding: 0;
   display: flex;
   flex-direction: column;
 }
