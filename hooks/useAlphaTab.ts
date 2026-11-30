@@ -44,6 +44,8 @@ export function useAlphaTab(
 ) {
     const apiRef = useRef<AlphaTabApi | null>(null);
     const [isLoaded, setIsLoaded] = useState(false);
+    /** True once the AlphaTabApi instance exists (before any score is loaded). */
+    const [isApiReady, setIsApiReady] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
     const [tracks, setTracks] = useState<model.Track[]>([]);
 
@@ -78,6 +80,10 @@ export function useAlphaTab(
         });
 
         apiRef.current = api;
+        // The instance is an external object created here; consumers that drive it
+        // directly (e.g. RhythmPanel's api.tex) need a render once it exists.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setIsApiReady(true);
         try { hardenAudioOutput(api); } catch { /* player without audio worklets */ }
 
         // scoreLoaded dispara en cada carga — es la única fuente de verdad para isLoaded.
@@ -127,6 +133,7 @@ export function useAlphaTab(
             try { api.destroy(); } catch { /* ignorar */ }
 
             apiRef.current = null;
+            setIsApiReady(false);
             setIsLoaded(false);
             setIsPlaying(false);
             setTracks([]);
@@ -196,6 +203,7 @@ export function useAlphaTab(
 
     return {
         apiRef,
+        isApiReady,
         isLoaded,
         isPlaying,
         setIsPlaying,

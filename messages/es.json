@@ -2095,30 +2095,47 @@
     "positions": "Posiciones"
   },
   "RhythmPanel": {
-    "title": "Secuenciador Rítmico",
-    "description": "Construye tu propio ejercicio o genera una rutina aleatoria. Céntrate en mantener un ataque constante y mutear las cuerdas con la mano izquierda.",
-    "sequencePreview": "Tu Secuencia (Línea de tiempo)",
-    "addMeasure": "Añadir Compás Manualmente",
-    "generate": "Generar",
+    "title": "Secuenciador rítmico",
+    "description": "Elige un patrón, escúchalo y tócalo encima con las cuerdas muteadas, centrándote solo en el ataque de la púa.",
+    "modeLabel": "Cómo crear el patrón",
+    "modeRandom": "Aleatorio",
+    "modeManual": "A mano",
+    "difficulty": "Dificultad",
+    "newPattern": "Otro patrón",
     "levels": {
-      "1": "Nivel 1 (Básico)",
-      "2": "Nivel 2 (Combinado)",
-      "3": "Nivel 3 (Silencios)",
-      "4": "Nivel 4 (Síncopas)",
-      "5": "Nivel 5 (Extremo)"
+      "1": "Básico",
+      "2": "Combinado",
+      "3": "Silencios",
+      "4": "Síncopas",
+      "5": "Extremo"
     },
+    "levelHints": {
+      "1": "Un tipo de figura por compás: negras, corcheas o semicorcheas.",
+      "2": "Negras, corcheas y semicorcheas mezcladas dentro del mismo compás.",
+      "3": "Añade silencios y tresillos: cuenta también lo que no suena.",
+      "4": "Ritmos a contratiempo con corcheas, semicorcheas y silencios.",
+      "5": "Quintillos, septillos y nonillos para llevar el pulso al límite."
+    },
+    "manualHint": "Pulsa una figura para añadir un compás al final del patrón.",
+    "measureCount": "{count, plural, =0 {Patrón vacío} one {Patrón · # compás} other {Patrón · # compases}}",
+    "clear": "Vaciar",
+    "emptySequence": "Aún no hay compases. Añade uno con las figuras de arriba.",
+    "remove": "Quitar compás {n}",
+    "play": "Reproducir patrón",
+    "pause": "Pausa",
+    "loading": "Cargando…",
+    "playHint": "Sigue el cursor de la partitura y toca cada nota a tiempo. Atajo: Espacio.",
     "labels": {
       "negras": "Negras",
       "corcheas": "Corcheas",
       "tresillos": "Tresillos",
-      "semicorcheas": "Semicorch.",
-      "quincillo": "Quincillo",
-      "seisillo": "Seisillo",
-      "septillo": "Septillo",
-      "nonillo": "Nonillo",
-      "mixed": "Mix Lvl"
-    },
-    "tips": "Consejo: Mutea las cuerdas con tu mano izquierda y céntrate solo en el ataque de la púa."
+      "semicorcheas": "Semicorcheas",
+      "quincillo": "Quintillos",
+      "seisillo": "Seisillos",
+      "septillo": "Septillos",
+      "nonillo": "Nonillos",
+      "mixed": "Mixto"
+    }
   },
   "EarTrainingPanel": {
     "title": "Entrenamiento Auditivo",
@@ -2140,25 +2157,42 @@
     "scaleOrMode": "ESCALA / MODO"
   },
   "SpeedPanel": {
-    "calculatorTitle": "Calculadora de equivalencias",
-    "baseBpm": "Metrónomo actual (BPM)",
-    "baseSubdivision": "Toco en…",
-    "targetSubdivision": "Para tocar en…",
-    "equivalentBpm": "Pon el metrónomo a",
+    "title": "Entrenador de velocidad",
+    "description": "Elige cuántas notas tocas por pulso y un tipo de lick. Tócalo en bucle con púa alterna y sube el metrónomo solo cuando salga limpio.",
+    "perBeat": "Notas por pulso",
+    "lick": "Lick",
     "sub": {
-      "quarter": "Negras (1)",
-      "eighth": "Corcheas (2)",
-      "triplet": "Tresillos (3)",
-      "sixteenth": "Semicorcheas (4)",
-      "quintuplet": "Quintillos (5)",
-      "sextuplet": "Seisillos (6)",
-      "thirtysecond": "Fusas (8)"
+      "quarter": "Negras",
+      "eighth": "Corcheas",
+      "triplet": "Tresillos",
+      "sixteenth": "Semicorcheas",
+      "quintuplet": "Quintillos",
+      "sextuplet": "Seisillos",
+      "thirtysecond": "Fusas"
     },
-    "generatorTitle": "Generador de licks",
-    "generateBtn": "Nuevo patrón",
-    "generatorDesc": "Aplica la velocidad que acabas de calcular con estos licks. Repítelos sin parar y céntrate en que las dos manos vayan sincronizadas.",
-    "visualMetronome": "Metrónomo visual",
-    "evalHint": "Con la entrada de audio activa, cada pasada del metrónomo se evalúa en {sub}: {count, plural, one {# nota} other {# notas}} por pulso, sin silencios. Las notas que te saltes cuentan como falladas; puedes empezar y terminar cuando quieras."
+    "kinds": {
+      "chromatic": "Cromático",
+      "pentatonic": "Pentatónica",
+      "threeNps": "3 notas por cuerda",
+      "pedal": "Nota pedal"
+    },
+    "kindHints": {
+      "chromatic": "Cuatro trastes seguidos, un dedo por traste, subiendo y bajando por las seis cuerdas.",
+      "pentatonic": "Primera posición de la pentatónica menor, en escala o en grupos que encajan con el pulso.",
+      "threeNps": "Escala mayor o menor a tres notas por cuerda: trabaja los cambios de cuerda con púa alterna.",
+      "pedal": "Una nota fija que se alterna con una línea en la misma cuerda: se mueve la mano izquierda, la púa no cambia de cuerda."
+    },
+    "speedLabel": "Velocidad actual",
+    "notesPerSecond": "notas/s",
+    "speedDetail": "{bpm} BPM en {sub}",
+    "equivalences": "La misma velocidad en otras figuras",
+    "equivalenceTitle": "Pon el metrónomo a {bpm} BPM para tocar en {sub} a esta velocidad",
+    "outOfRange": "Fuera del rango del metrónomo (30–240 BPM)",
+    "play": "Reproducir lick",
+    "pause": "Pausa",
+    "loading": "Cargando…",
+    "newLick": "Otro lick",
+    "evalHint": "El tempo lo marca el BPM de arriba. Repite el lick en bucle (L) y sigue el cursor; con la entrada de audio activa se evalúan las notas de la partitura o, con el metrónomo, {count, plural, one {# nota} other {# notas}} por pulso sin saltarte ninguna."
   },
   "TempoGoals": {
     "modal": {

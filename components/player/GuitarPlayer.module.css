@@ -108,6 +108,12 @@
   flex-direction: column;
 }
 
+/* Rhythm mode shows the score right under the panel, so the panel must not grow. */
+.specialPanelStackCompact {
+  flex: 0 0 auto;
+  padding-bottom: 0;
+}
+
 .title {
   position: relative;
   width: 100%;

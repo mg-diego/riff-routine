@@ -69,7 +69,7 @@ export default function GuitarPlayer() {
 
     const {
         apiRef, tracks, setTracks, isPlaying, setIsPlaying,
-        isLoaded, loadUrl, loadFile,
+        isApiReady, isLoaded, loadUrl, loadFile,
     } = useAlphaTab(wrapperRef, mainScrollRef, scriptReady, setOriginalPlaybackBpm);
 
     const {
@@ -121,7 +121,8 @@ export default function GuitarPlayer() {
 
     const specialMode = resolveSpecialMode(mode, activeExercise?.slug);
     const isSpecialMode = specialMode !== null;
-    const isRhythmMode = matchesSpecialMode('rhythm', mode, activeExercise?.slug);
+    // Rhythm and speed generate their own score (alphaTex) and show it under the panel.
+    const hasGeneratedScore = specialMode === 'rhythm' || specialMode === 'speed';
 
     const renderImprovPanel = () => {
         if (isLoadingTrack) {
@@ -174,13 +175,18 @@ export default function GuitarPlayer() {
     const specialPanel = (() => {
         switch (specialMode) {
             case 'scales': return <ScalesPanel />;
-            case 'rhythm': return <RhythmPanel apiRef={apiRef} />;
+            case 'rhythm': return <RhythmPanel apiRef={apiRef} isApiReady={isApiReady} isLoaded={isLoaded} isPlaying={isPlaying} />;
             case 'earTraining': return <EarTrainingPanel />;
             case 'improvisation': return renderImprovPanel();
             case 'composition': return <CompositionPanel />;
             case 'chords': return <ChordsPanel />;
             case 'harmonization': return <HarmonizationPanel />;
-            case 'speed': return <SpeedPanel metronomeBpm={metronomeBpm} perBeat={speedPerBeat} onPerBeatChange={setSpeedPerBeat} />;
+            case 'speed': return (
+                <SpeedPanel
+                    apiRef={apiRef} isApiReady={isApiReady} isLoaded={isLoaded} isPlaying={isPlaying}
+                    metronomeBpm={metronomeBpm} perBeat={speedPerBeat} onPerBeatChange={setSpeedPerBeat}
+                />
+            );
             default: return null;
         }
     })();
@@ -190,13 +196,13 @@ export default function GuitarPlayer() {
         ? { kind: 'pattern', perBeat: speedPerBeat }
         : { kind: 'grid' };
 
-    const hasNoScore = mode !== 'free' && !isRhythmMode && activeExercise && !activeExercise.file_url;
+    const hasNoScore = mode !== 'free' && !hasGeneratedScore && activeExercise && !activeExercise.file_url;
     // Free practice with no file picked yet: show the empty state instead of a blank score
     const showFreeEmpty = mode === 'free' && !fileName;
     const openLocalFile = (file: File) => { setFileName(file.name); loadFile(file); };
 
     // The sidebar (playback controls) only makes sense for alphaTab scores
-    const isSidebarDisabled = (isSpecialMode && !isRhythmMode) || !!hasNoScore || isPdf;
+    const isSidebarDisabled = (isSpecialMode && !hasGeneratedScore) || !!hasNoScore || isPdf;
     const isBpmDisabled = mode === 'free' && !isLoaded;
 
     const [localSessionLogs, setLocalSessionLogs] = useState<Record<string, { bpm: number | null, seconds: number }>>({});
@@ -277,12 +283,12 @@ export default function GuitarPlayer() {
 
                     <div ref={mainScrollRef} className={styles.titleStack}>
                         {isSpecialMode && (
-                            <div className={styles.specialPanelStack}>
+                            <div className={hasGeneratedScore ? `${styles.specialPanelStack} ${styles.specialPanelStackCompact}` : styles.specialPanelStack}>
                                 {specialPanel}
                             </div>
                         )}
 
-                        <div className={styles.title} style={{ display: (isSpecialMode && !isRhythmMode) ? 'none' : 'flex' }}>
+                        <div className={styles.title} style={{ display: (isSpecialMode && !hasGeneratedScore) ? 'none' : 'flex' }}>
 
                             {isPdf && activeExercise?.file_url && (
                                 <div className={styles.titleStackInner}>

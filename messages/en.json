@@ -2095,30 +2095,47 @@
     "positions": "Positions"
   },
   "RhythmPanel": {
-    "title": "Rhythm Sequencer",
-    "description": "Build your own exercise or generate a random routine. Focus on maintaining a steady attack and muting strings with your left hand.",
-    "sequencePreview": "Your Sequence (Timeline)",
-    "addMeasure": "Add Measure Manually",
-    "generate": "Generate",
+    "title": "Rhythm sequencer",
+    "description": "Pick a pattern, listen to it and play along with muted strings, focusing only on your picking attack.",
+    "modeLabel": "How to build the pattern",
+    "modeRandom": "Random",
+    "modeManual": "By hand",
+    "difficulty": "Difficulty",
+    "newPattern": "Another pattern",
     "levels": {
-      "1": "Level 1 (Basic)",
-      "2": "Level 2 (Combined)",
-      "3": "Level 3 (Rests)",
-      "4": "Level 4 (Syncopation)",
-      "5": "Level 5 (Extreme)"
+      "1": "Basic",
+      "2": "Combined",
+      "3": "Rests",
+      "4": "Syncopation",
+      "5": "Extreme"
     },
+    "levelHints": {
+      "1": "One note value per bar: quarters, eighths or sixteenths.",
+      "2": "Quarters, eighths and sixteenths mixed within the same bar.",
+      "3": "Adds rests and triplets: count what you don't play too.",
+      "4": "Off-beat rhythms with eighths, sixteenths and rests.",
+      "5": "Quintuplets, septuplets and nonuplets to push your pulse."
+    },
+    "manualHint": "Tap a note value to add a bar at the end of the pattern.",
+    "measureCount": "{count, plural, =0 {Empty pattern} one {Pattern · # bar} other {Pattern · # bars}}",
+    "clear": "Clear",
+    "emptySequence": "No bars yet. Add one with the note values above.",
+    "remove": "Remove bar {n}",
+    "play": "Play pattern",
+    "pause": "Pause",
+    "loading": "Loading…",
+    "playHint": "Follow the score cursor and hit every note in time. Shortcut: Space.",
     "labels": {
-      "negras": "Quarter",
-      "corcheas": "Eighth",
+      "negras": "Quarters",
+      "corcheas": "Eighths",
       "tresillos": "Triplets",
-      "semicorcheas": "16th Notes",
+      "semicorcheas": "Sixteenths",
       "quincillo": "Quintuplets",
       "seisillo": "Sextuplets",
       "septillo": "Septuplets",
       "nonillo": "Nonuplets",
-      "mixed": "Mix Lvl"
-    },
-    "tips": "Tip: Mute the strings with your left hand and focus purely on your picking hand attack."
+      "mixed": "Mixed"
+    }
   },
   "EarTrainingPanel": {
     "title": "Ear Training",
@@ -2140,25 +2157,42 @@
     "scaleOrMode": "SCALE / MODE"
   },
   "SpeedPanel": {
-    "calculatorTitle": "Speed Translation Calculator",
-    "baseBpm": "Current Metronome (BPM)",
-    "baseSubdivision": "Playing in...",
-    "targetSubdivision": "To play in...",
-    "equivalentBpm": "Set metronome to",
+    "title": "Speed trainer",
+    "description": "Pick how many notes you play per beat and a lick type. Loop it with alternate picking and only raise the metronome once it's clean.",
+    "perBeat": "Notes per beat",
+    "lick": "Lick",
     "sub": {
-      "quarter": "Quarter notes (1)",
-      "eighth": "Eighth notes (2)",
-      "triplet": "Triplets (3)",
-      "sixteenth": "Sixteenth notes (4)",
-      "quintuplet": "Quintuplets (5)",
-      "sextuplet": "Sextuplets (6)",
-      "thirtysecond": "32nd notes (8)"
+      "quarter": "Quarter notes",
+      "eighth": "Eighth notes",
+      "triplet": "Triplets",
+      "sixteenth": "Sixteenth notes",
+      "quintuplet": "Quintuplets",
+      "sextuplet": "Sextuplets",
+      "thirtysecond": "32nd notes"
     },
-    "generatorTitle": "16-Note Lick Generator",
-    "generateBtn": "New Pattern",
-    "generatorDesc": "Apply the speed you just calculated using these 16-note licks. Loop them continuously focusing on the synchronization of both hands.",
-    "visualMetronome": "Visual metronome",
-    "evalHint": "With the audio input on, every metronome run is scored as {sub}: {count, plural, one {# note} other {# notes}} per beat, no rests. Notes you skip count as missed; start and stop whenever you like."
+    "kinds": {
+      "chromatic": "Chromatic",
+      "pentatonic": "Pentatonic",
+      "threeNps": "3 notes per string",
+      "pedal": "Pedal tone"
+    },
+    "kindHints": {
+      "chromatic": "Four frets in a row, one finger per fret, up and down all six strings.",
+      "pentatonic": "First box of the minor pentatonic, as a run or in groups that fit the beat.",
+      "threeNps": "Major or minor scale, three notes per string: works your string changes with alternate picking.",
+      "pedal": "A fixed note alternating with a line on the same string: your fretting hand moves, the pick stays on one string."
+    },
+    "speedLabel": "Current speed",
+    "notesPerSecond": "notes/s",
+    "speedDetail": "{bpm} BPM in {sub}",
+    "equivalences": "Same speed in other figures",
+    "equivalenceTitle": "Set the metronome to {bpm} BPM to play {sub} at this speed",
+    "outOfRange": "Outside the metronome range (30–240 BPM)",
+    "play": "Play lick",
+    "pause": "Pause",
+    "loading": "Loading…",
+    "newLick": "Another lick",
+    "evalHint": "The BPM above sets the tempo. Loop the lick (L) and follow the cursor; with the audio input on, you're scored against the notes of the score or, with the metronome, against {count, plural, one {# note} other {# notes}} per beat with none skipped."
   },
   "TempoGoals": {
     "modal": {
