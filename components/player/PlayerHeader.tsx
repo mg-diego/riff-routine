@@ -387,6 +387,7 @@ export function PlayerHeader({
 
                 {!isFree && rhythmRun && (
                     <RhythmResultBar run={rhythmRun} onDismiss={dismissRhythmRun}
+                        analysisProgress={rhythmRun.source.kind === 'score' ? scoreRhythm.analysisProgress : null}
                         onOpenSettings={() => lineInput.setPanelOpen(true)}
                         sync={rhythmRun.source.kind === 'score' && rhythmRun.kind === 'result'
                             ? {

@@ -764,7 +764,8 @@
       "none": "No cover",
       "notFound": "No cover found for this name",
       "remove": "Remove",
-      "search": "Find cover"
+      "search": "Find cover",
+      "error": "Could not search right now. Try again in a while"
     }
   },
   "ExerciseHistory": {
@@ -2499,7 +2500,11 @@
       "spreadSteady": "very steady (±{ms} ms)",
       "spreadFair": "fairly steady (±{ms} ms)",
       "spreadUneven": "uneven (±{ms} ms)",
-      "syncManual": "Manual"
+      "syncManual": "Manual",
+      "tipWrongUnknown": "Wrong note: expected {expected} · {ms}",
+      "tipChordWrong": "Incomplete chord: missing {missing} · {ms}",
+      "tipChordPartial": "without {missing}",
+      "analysingNotes": "Checking notes…"
     },
     "calFailedHearsClick": "The input hears the metronome. Use headphones or turn off the interface loopback.",
     "calExtraHint": "If the dot lights without playing, lower the sensitivity.",
@@ -2525,6 +2530,7 @@
     "statusReadyScore": "Ready. Play the score and play along; stop to see your result.",
     "moreOptions": "More options",
     "howItWorks": "How it’s scored",
-    "scoreOffsetManual": "Manual"
+    "scoreOffsetManual": "Manual",
+    "channelsSame": "This device sends a single signal (its {count} channels are identical). If your unit has a separate clean (DI) signal, the browser doesn’t get it: to practise, use a clean preset with no distortion or delay."
   }
 }

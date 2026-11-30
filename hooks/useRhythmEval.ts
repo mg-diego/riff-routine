@@ -38,6 +38,8 @@ export type RhythmRun =
         trainerOn: boolean;
         /** Guitar Pro sync applied (ms): the manual value, or the best fit for this pass. */
         syncMs: number;
+        /** Notes are still being checked (the result will update). */
+        analysing?: boolean;
     }
     | { id: number; kind: 'tooFew' | 'uncalibrated'; source: RhythmSource };
 
@@ -54,8 +56,12 @@ export interface RhythmPass {
     id: number;
     source: RhythmSource;
     onsets: number[];
-    /** Pitch heard at each onset (score passes), null when unclear. */
+    /** Pitch heard at each onset by the live detector (score passes), null when unclear. */
     pitches?: (number | null)[];
+    /** Note model evidence at each onset, once the pass has been analysed. */
+    pitchScores?: (Float32Array | null)[];
+    /** The note model is still analysing this pass: pitch isn't judged yet. */
+    analysing?: boolean;
     expected: ExpectedNote[];
     bpm: number;
     speedPct: number;
@@ -70,13 +76,14 @@ export function scorePass(pass: RhythmPass, latencyMs: number | null, strictness
     const { id, source } = pass;
     if (latencyMs === null) return { id, kind: 'uncalibrated', source };
     const tolerance = STRICTNESS[strictness];
-    const options = { pitches: pass.pitches };
+    // While the model works, timing only (no verdict that flips a moment later).
+    const options = pass.analysing ? {} : { pitches: pass.pitches, pitchScores: pass.pitchScores };
     const { syncMs, result } = sync === 'auto'
         ? bestSync(pass.onsets, pass.expected, latencyMs, tolerance, options)
         : { syncMs: sync, result: evaluateRhythm(pass.onsets, pass.expected, (latencyMs + sync) / 1000, tolerance, options) };
     if (result.matched < MIN_NOTES) return { id, kind: 'tooFew', source };
     return {
-        id, kind: 'result', source, result, strictness, syncMs,
+        id, kind: 'result', source, result, strictness, syncMs, analysing: pass.analysing,
         clean: rhythmVerdict(result, strictness),
         bpm: pass.bpm, speedPct: pass.speedPct, trainerOn: pass.trainerOn,
     };

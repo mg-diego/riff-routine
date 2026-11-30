@@ -74,8 +74,8 @@ export interface ScoreAttack {
     frac: number;
     /** Master bar index (0-based); repeats of a bar share it. */
     bar: number;
-    /** MIDI note it should sound, null when the pitch can't be checked (chords, dead notes, harmonics, pre-bends, slides in). */
-    pitch: number | null;
+    /** MIDI notes it should sound (several for a chord); empty when none can be checked (dead notes, harmonics, pre-bends, slides in). */
+    pitches: number[];
 }
 
 /** A scored playback, as the tab overlay draws it: note keys are indexes into `attacks`. */
@@ -219,20 +219,18 @@ export function pickTrack(tracks: model.Track[]): model.Track | null {
     return tracks.find(t => !t.isPercussion) ?? null;
 }
 
-/** The one pitch a beat's attack sounds, or null when it can't be checked against a single heard pitch. */
-function attackPitch(attacking: model.Note[]): number | null {
-    let low: number | null = null;
+/** The pitches a beat's attack sounds, leaving out notes whose attack pitch can't be checked. */
+function attackPitches(attacking: model.Note[]): number[] {
+    const out = new Set<number>();
     for (const n of attacking) {
-        if (n.isDead || n.isHarmonic || n.isPercussion || n.initialBendValue > 0 || n.slideInType !== SLIDE_IN_NONE) return null;
-        const v = n.realValue;
-        if (low !== null && (v - low) % 12 !== 0) return null; // a chord: several pitches at once
-        if (low === null || v < low) low = v;
+        if (n.isDead || n.isHarmonic || n.isPercussion || n.initialBendValue > 0 || n.slideInType !== SLIDE_IN_NONE) continue;
+        out.add(n.realValue);
     }
-    return low;
+    return [...out].sort((a, b) => a - b);
 }
 
 /** null: no new attack (rest, or every note tied from the previous beat). */
-function beatAttack(beat: model.Beat): { required: boolean; repeatTicks: number; pitch: number | null } | null {
+function beatAttack(beat: model.Beat): { required: boolean; repeatTicks: number; pitches: number[] } | null {
     if (beat.isEmpty || beat.isRest) return null;
     const attacking = beat.notes.filter(n => !n.isTieDestination);
     if (attacking.length === 0) return null;
@@ -247,7 +245,7 @@ function beatAttack(beat: model.Beat): { required: boolean; repeatTicks: number;
     } catch {
         repeatTicks = 0;
     }
-    return { required: !legato && !ghost && !grace, repeatTicks, pitch: attackPitch(attacking) };
+    return { required: !legato && !ghost && !grace, repeatTicks, pitches: attackPitches(attacking) };
 }
 
 /** Every attack of `track` in playback order, from alphaTab's tick lookup (one entry per bar as played). */
@@ -269,7 +267,7 @@ export function scoreAttacks(lookup: midi.MidiTickLookup, track: model.Track): S
                     if (start >= mb.end) return;
                     const count = a.repeatTicks > 0 ? Math.max(1, Math.round(beat.playbackDuration / a.repeatTicks)) : 1;
                     for (let k = 0; k < count; k++) {
-                        out.push({ tick: start + k * a.repeatTicks, required: a.required, beatId: beat.id, frac: k / count, bar: index, pitch: a.pitch });
+                        out.push({ tick: start + k * a.repeatTicks, required: a.required, beatId: beat.id, frac: k / count, bar: index, pitches: a.pitches });
                     }
                 });
             }
@@ -391,7 +389,7 @@ export class ScoreClock {
                 }
                 const anchor = anchorAt(seg, ms, settleUntil);
                 if (anchor === null) continue;
-                out.push({ time: (anchor + ms) / 1000 + this.ctxOffset, required: a.required, key, ...(a.pitch !== null && { pitch: a.pitch }) });
+                out.push({ time: (anchor + ms) / 1000 + this.ctxOffset, required: a.required, key, ...(a.pitches.length && { pitches: a.pitches }) });
             }
         }
         return out;

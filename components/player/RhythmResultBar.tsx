@@ -7,8 +7,7 @@ import type { RhythmRun, RhythmSource } from '@/hooks/useRhythmEval';
 import { SCORE_OFFSET_MAX_MS, SCORE_OFFSET_STEP } from '@/hooks/useLineInput';
 import { STRICTNESS, type NoteResult, type RhythmResult } from '@/lib/rhythm';
 import { weakSections, type BarLevel, type BarStat } from '@/lib/scoreRhythm';
-import { midiNoteName } from '@/lib/noteNames';
-import { signedMs, spreadText, timingTip } from './rhythmTips';
+import { noteTip, signedMs, spreadText } from './rhythmTips';
 import styles from './RhythmResultBar.module.css';
 
 /** Below this average lean the player is "on the click". */
@@ -198,6 +197,8 @@ interface RhythmResultBarProps {
     onOpenSettings: () => void;
     /** Guitar Pro runs: the sync applied, fit to the pass (auto) or manual, adjustable here (the run is re-scored at once). */
     sync?: { ms: number; auto: boolean; onChange: (ms: number) => void; onAuto: (on: boolean) => void };
+    /** Guitar Pro runs: how far the note check got (0–1) while it runs. */
+    analysisProgress?: number | null;
     /** Guitar Pro runs: the pass bar by bar; weak sections can be selected on the score. */
     bars?: { stats: BarStat[]; barOf: (n: NoteResult) => number | undefined; onSelect: (from: number, to: number) => void };
 }
@@ -207,7 +208,7 @@ const MAX_SECTIONS = 3;
 /** Below this share of notes with a heard pitch, say the pitch was only partly checked. */
 const PITCH_CHECKED_SHARE = 0.8;
 
-export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars }: RhythmResultBarProps) {
+export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, analysisProgress }: RhythmResultBarProps) {
     const t = useTranslations('LineInput.result');
     const tl = useTranslations('LineInput');
     // The numbers behind the summary (strip, spread, legend, sync), folded away until asked for.
@@ -250,9 +251,7 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars }: 
     const tip: Tip = n => {
         if (!n) return t('tipExtra');
         if (n.offsetMs === null) return t('tipMissed');
-        const what = n.status === 'wrong' && n.pitch
-            ? t('tipWrong', { heard: midiNoteName(n.pitch.heard, names), expected: midiNoteName(n.pitch.expected, names), ms: signed(n.offsetMs) })
-            : timingTip(t, n.offsetMs, n.toleranceMs);
+        const what = noteTip(t, { status: n.status, offsetMs: n.offsetMs, toleranceMs: n.toleranceMs, pitch: n.pitch }, names);
         return n.required ? what : `${what} · ${t('tipOptional')}`;
     };
     // What the extra attacks take off the score (pct is hit / (notes + extra)).
@@ -331,6 +330,11 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars }: 
 
             <div className={styles.focusRow}>
                 <span className={styles.focus}>{focus}</span>
+                {run.analysing && (
+                    <span className={styles.analysing}>
+                        {t('analysingNotes')}{analysisProgress != null && analysisProgress > 0 && ` ${Math.round(analysisProgress * 100)} %`}
+                    </span>
+                )}
                 {bars && sections.length > 0 && (
                     <span className={styles.sections}>
                         <span className={styles.syncLabel}>{t('weakLabel')}</span>

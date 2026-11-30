@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Exercise } from '@/lib/types';
 import { DIFFICULTY_COLORS } from '@/lib/constants';
 import { DeleteButton } from '@/components/ui/DeleteButton';
@@ -104,7 +104,7 @@ export function ExerciseCard({ file, currentBpm, onEdit, onHistory, onDelete, re
 
       {file.notes && (
         <p className={styles.notes}>
-          "{file.notes}"
+          &ldquo;{file.notes}&rdquo;
         </p>
       )}
 

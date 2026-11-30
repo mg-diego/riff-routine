@@ -29,6 +29,7 @@ export function CoverPicker({ title, area, value, onChange, disabled }: CoverPic
   const [searching, setSearching] = useState(false);
   const [match, setMatch] = useState<CoverMatch | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [failed, setFailed] = useState(false);
   // An exercise that already has a decision keeps it until its title changes.
   const lastSearched = useRef(value !== null ? title.trim() : '');
   const requestId = useRef(0);
@@ -37,9 +38,16 @@ export function CoverPicker({ title, area, value, onChange, disabled }: CoverPic
     const id = ++requestId.current;
     lastSearched.current = term;
     setSearching(true);
-    const found = await findCover(term).catch(() => null);
+    const found = await findCover(term).catch(() => undefined);
     if (id !== requestId.current) return; // a newer search started
     setSearching(false);
+    if (found === undefined) {
+      // The search failed (network / rate limit): keep the current value and let them retry.
+      lastSearched.current = '';
+      setFailed(true);
+      return;
+    }
+    setFailed(false);
     setMatch(found);
     setNotFound(!found);
     onChange(found?.url ?? '');
@@ -70,6 +78,7 @@ export function CoverPicker({ title, area, value, onChange, disabled }: CoverPic
 
   const hasCover = !!value;
   const status = searching ? t('searching')
+    : failed && !hasCover ? t('error')
     : match ? t('found', { track: match.track, artist: match.artist })
     : hasCover ? t('current')
     : value === '' ? (notFound ? t('notFound') : t('none'))

@@ -8,7 +8,7 @@
 //  - known pattern (speed tab): N notes per beat, all required, so skipping a
 //    note counts as missed;
 //  - Guitar Pro score: one note per beat of the score, legato notes optional;
-//    single notes also carry their pitch, checked against what was heard.
+//    notes also carry their pitch(es), checked against what was heard.
 
 export type Strictness = 'relaxed' | 'standard' | 'strict';
 export const STRICTNESS_LEVELS: Strictness[] = ['relaxed', 'standard', 'strict'];
@@ -63,8 +63,8 @@ export interface ExpectedNote {
     required: boolean;
     /** Caller's id to map results back (e.g. a score beat). */
     key?: number;
-    /** MIDI note it should sound (single notes of a score); absent = pitch not judged. */
-    pitch?: number;
+    /** MIDI notes it should sound (one for a single note, several for a chord); absent = pitch not judged. */
+    pitches?: number[];
 }
 
 /** 'wrong': played on time or not, but a different note (pitch checked). */
@@ -80,8 +80,12 @@ export interface NoteResult {
     offsetMs: number | null;
     /** Tolerance this note was judged with (narrower on fast passages). */
     toleranceMs: number;
-    /** Pitch checked: the note expected and the one heard (MIDI, tuning offset removed, nearest semitone). */
-    pitch?: { expected: number; heard: number; ok: boolean };
+    /**
+     * Pitch checked: the notes expected, the one heard (single notes, when it
+     * could be named; MIDI in the score's terms) and the chord notes that
+     * didn't sound.
+     */
+    pitch?: { expected: number[]; heard: number | null; missing: number[]; ok: boolean };
 }
 
 export interface RhythmResult {
@@ -142,22 +146,25 @@ function nearestIndex(times: number[], t: number): number {
     return lo;
 }
 
-/** Sorted, with near-simultaneous notes merged (required wins; two different pitches: not judged). */
+/** Sorted, with near-simultaneous notes merged (required wins; their pitches together, like a chord). */
 function normalize(expected: ExpectedNote[]): ExpectedNote[] {
     const sorted = [...expected].sort((a, b) => a.time - b.time);
     const out: ExpectedNote[] = [];
     for (const e of sorted) {
         const prev = out[out.length - 1];
         if (prev && e.time - prev.time < SAME_NOTE_S) {
-            const samePitch = prev.pitch !== undefined && e.pitch !== undefined && (prev.pitch - e.pitch) % 12 === 0;
             const merged = e.required && !prev.required ? { ...e, time: prev.time } : prev;
-            out[out.length - 1] = samePitch ? merged : { ...merged, pitch: undefined };
+            const tones = [...new Set([...(prev.pitches ?? []), ...(e.pitches ?? [])])].sort((a, b) => a - b);
+            out[out.length - 1] = { ...merged, pitches: tones.length ? tones : undefined };
         } else {
             out.push(e);
         }
     }
     return out;
 }
+
+/** All the notes are the same pitch class (a single note, maybe doubled at the octave). */
+export const isSingleTone = (tones: number[]) => tones.every(m => (m - tones[0]) % 12 === 0);
 
 // ── Pitch ───────────────────────────────────────────────────────────────────
 
@@ -176,6 +183,68 @@ const PITCH = {
     transposeShare: 0.6,
     transposeMax: 3,
 };
+
+/**
+ * Pitch check from the note model's evidence (see lib/pitchModel): per note,
+ * how strongly each of the 88 notes sounds right at its attack. A note (or its
+ * octave) is there from okScore, or from okShareOfBest of the strongest one;
+ * a single note is wrong when something else clearly sounds instead
+ * (wrongScore). A chord is right when its note names average chordContrast
+ * above the same number of strongest names outside it.
+ */
+const MODEL = { okScore: 0.25, okShareOfBest: 0.5, wrongScore: 0.4, chordContrast: 0.1, midi0: 21, notes: 88 };
+
+type ModelVerdict = { ok: boolean; heard: number | null; missing: number[] } | null;
+
+function judgeWithModel(items: { tones: number[]; score: Float32Array }[]): { verdicts: ModelVerdict[]; transpose: number } {
+    const at = (score: Float32Array, m: number) => {
+        const i = m - MODEL.midi0;
+        return i >= 0 && i < MODEL.notes ? score[i] : 0;
+    };
+    const presence = (score: Float32Array, m: number) => Math.max(at(score, m), at(score, m - 12), at(score, m + 12));
+    const best = (score: Float32Array) => {
+        let b = 0;
+        for (let i = 1; i < MODEL.notes; i++) if (score[i] > score[b]) b = i;
+        return { midi: b + MODEL.midi0, val: score[b] };
+    };
+    // A whole-semitone tuning offset, from the single notes heard clearly.
+    const shifts = items.flatMap(it => {
+        if (!isSingleTone(it.tones)) return [];
+        const b = best(it.score);
+        return b.val >= MODEL.wrongScore ? [Math.round(foldOctave(b.midi - it.tones[0]))] : [];
+    });
+    const counts = new Map<number, number>();
+    for (const d of shifts) counts.set(d, (counts.get(d) ?? 0) + 1);
+    let mode = 0;
+    let modeCount = counts.get(0) ?? 0;
+    for (const [k, n] of counts) if (n > modeCount) { mode = k; modeCount = n; }
+    const transpose = mode !== 0 && Math.abs(mode) <= PITCH.transposeMax && modeCount >= PITCH.transposeMinNotes
+        && modeCount >= PITCH.transposeShare * shifts.length ? mode : 0;
+
+    const verdicts = items.map(({ tones, score }): ModelVerdict => {
+        const b = best(score);
+        if (isSingleTone(tones)) {
+            const pres = presence(score, tones[0] + transpose);
+            if (pres >= MODEL.okScore || (b.val > 0 && pres >= MODEL.okShareOfBest * b.val)) return { ok: true, heard: tones[0], missing: [] };
+            return b.val >= MODEL.wrongScore ? { ok: false, heard: b.midi - transpose, missing: [] } : null;
+        }
+        // A chord by note names (an F chord's three Fs count once): its names must stand out from the
+        // strongest names that aren't in it (a strum lights up partials too, so presence alone fools it).
+        const pc = new Array<number>(12).fill(0);
+        for (let i = 0; i < MODEL.notes; i++) {
+            const c = (((i + MODEL.midi0 - transpose) % 12) + 12) % 12;
+            if (score[i] > pc[c]) pc[c] = score[i];
+        }
+        const want = [...new Set(tones.map(m => ((m % 12) + 12) % 12))];
+        const others = pc.map((v, c) => (want.includes(c) ? -1 : v)).sort((a, b) => b - a).slice(0, want.length);
+        const wantMean = want.reduce((sum, c) => sum + pc[c], 0) / want.length;
+        const otherMean = others.reduce((sum, v) => sum + Math.max(0, v), 0) / others.length;
+        const missing = want.filter(c => pc[c] < otherMean).map(c => tones.find(m => ((m % 12) + 12) % 12 === c)!);
+        if (wantMean - otherMean >= MODEL.chordContrast) return { ok: true, heard: null, missing };
+        return b.val >= MODEL.wrongScore ? { ok: false, heard: null, missing } : null;
+    });
+    return { verdicts, transpose };
+}
 
 /** Interval folded into one octave, −6 ≤ d < 6. */
 const foldOctave = (d: number) => d - 12 * Math.round(d / 12);
@@ -207,8 +276,10 @@ export interface EvaluateOptions {
      * or stopping early is fine; gaps in the middle are not).
      */
     trimEdges?: boolean;
-    /** Pitch heard at each onset (same order as `onsets`; MIDI float, null = unclear). */
+    /** Pitch heard at each onset by the live detector (same order as `onsets`; MIDI float, null = unclear). */
     pitches?: (number | null)[];
+    /** Note model evidence at each onset (88 scores, see lib/pitchModel); preferred over `pitches`, and judges chords. */
+    pitchScores?: (Float32Array | null)[];
 }
 
 /**
@@ -219,7 +290,7 @@ export interface EvaluateOptions {
  */
 export function evaluateRhythm(
     onsets: number[], expectedNotes: ExpectedNote[], latencyS: number, tolerance: number | Tolerance,
-    { trimEdges = true, pitches }: EvaluateOptions = {},
+    { trimEdges = true, pitches, pitchScores }: EvaluateOptions = {},
 ): RhythmResult {
     const exp = normalize(expectedNotes);
     const n = exp.length;
@@ -300,23 +371,40 @@ export function evaluateRhythm(
     let transpose = 0;
     let pitchChecked = 0;
     let pitchExpected = 0;
-    if (pitches) {
-        const cands: { note: NoteResult; heard: number; expected: number }[] = [];
-        notes.forEach((nt, k) => {
+    if (pitches || pitchScores) {
+        const played = notes.flatMap((nt, k) => {
             const i = noteIndex[k];
-            const heard = bestOnset[i] >= 0 ? pitches[bestOnset[i]] : null;
-            const exp_ = exp[i].pitch;
-            if (nt.offsetMs !== null && exp_ !== undefined) pitchExpected++;
-            if (nt.offsetMs !== null && exp_ !== undefined && heard != null && Number.isFinite(heard)) cands.push({ note: nt, heard, expected: exp_ });
+            const tones = exp[i].pitches;
+            return nt.offsetMs !== null && tones?.length ? [{ note: nt, tones, onset: bestOnset[i] }] : [];
         });
-        if (cands.length) {
-            const j = judgePitches(cands);
+        pitchExpected = played.length;
+        const set = (p: (typeof played)[number], ok: boolean, heard: number | null, missing: number[]) => {
+            pitchChecked++;
+            p.note.pitch = { expected: p.tones, heard, missing, ok };
+            if (!ok) p.note.status = 'wrong';
+        };
+        // The note model first (it also judges chords)...
+        const judged = new Set<(typeof played)[number]>();
+        const withModel = pitchScores ? played.filter(p => p.onset >= 0 && pitchScores[p.onset]) : [];
+        if (withModel.length) {
+            const j = judgeWithModel(withModel.map(p => ({ tones: p.tones, score: pitchScores![p.onset]! })));
             transpose = j.transpose;
-            pitchChecked = cands.length;
-            cands.forEach((c, k) => {
-                c.note.pitch = { expected: c.expected, heard: j.heard[k], ok: j.ok[k] };
-                if (!j.ok[k]) c.note.status = 'wrong';
+            withModel.forEach((p, k) => {
+                const v = j.verdicts[k];
+                if (!v) return;
+                judged.add(p);
+                set(p, v.ok, v.heard, v.missing);
             });
+        }
+        // ...then the live detector for single notes it couldn't settle.
+        if (pitches) {
+            const rest = played.filter(p => !judged.has(p) && isSingleTone(p.tones) && p.onset >= 0
+                && pitches[p.onset] != null && Number.isFinite(pitches[p.onset]));
+            if (rest.length) {
+                const j = judgePitches(rest.map(p => ({ heard: pitches[p.onset]!, expected: p.tones[0] })));
+                if (!withModel.length) transpose = j.transpose;
+                rest.forEach((p, k) => set(p, j.ok[k], j.heard[k], []));
+            }
         }
     }
 

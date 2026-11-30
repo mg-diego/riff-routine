@@ -91,11 +91,13 @@ function pick(title: string, results: ItunesTrack[]): ItunesTrack | null {
 async function search(term: string): Promise<ItunesTrack[]> {
   const url = `${SEARCH_URL}?${new URLSearchParams({ term, media: 'music', entity: 'song', limit: '10' })}`;
   const res = await fetch(url, { next: { revalidate: 60 * 60 * 24 * 7 } });
-  if (!res.ok) return [];
+  // 403/429 = rate limited (~20 requests/min). Throw so nobody saves "no cover" for a failed search.
+  if (!res.ok) throw new Error(`iTunes search ${res.status}`);
   const json = await res.json() as { results?: ItunesTrack[] };
   return json.results ?? [];
 }
 
+/** null = nothing matched. Throws when the search itself failed (network, rate limit): try later. */
 export async function findCover(title: string): Promise<CoverMatch | null> {
   const clean = title.trim().slice(0, 120);
   if (words(clean).length === 0) return null;
@@ -104,25 +106,21 @@ export async function findCover(title: string): Promise<CoverMatch | null> {
   if (cache.has(key)) return cache.get(key)!;
 
   let result: CoverMatch | null = null;
-  try {
-    // 1) The title as written ("Metallica - Master of Puppets").
-    // 2) Without part words, technique words and numbers ("Solo de Hotel California (parte 2)" → "hotel california").
-    const core = words(clean).filter(w => !PART_WORDS.has(w) && !GENERIC_WORDS.has(w) && !isNumberish(w)).join(' ');
-    const terms = [...new Set([clean, core].filter(Boolean))];
+  // 1) The title as written ("Metallica - Master of Puppets").
+  // 2) Without part words, technique words and numbers ("Solo de Hotel California (parte 2)" → "hotel california").
+  const core = words(clean).filter(w => !PART_WORDS.has(w) && !GENERIC_WORDS.has(w) && !isNumberish(w)).join(' ');
+  const terms = [...new Set([clean, core].filter(Boolean))];
 
-    for (const term of terms) {
-      const hit = pick(clean, await search(term));
-      if (hit) {
-        const url = hit.artworkUrl100!.replace(/\/\d+x\d+bb\./, `/${ARTWORK_SIZE}x${ARTWORK_SIZE}bb.`);
-        if (isCoverUrl(url)) result = { url, track: hit.trackName!, artist: hit.artistName! };
-        break;
-      }
+  for (const term of terms) {
+    const hit = pick(clean, await search(term));
+    if (hit) {
+      const url = hit.artworkUrl100!.replace(/\/\d+x\d+bb\./, `/${ARTWORK_SIZE}x${ARTWORK_SIZE}bb.`);
+      if (isCoverUrl(url)) result = { url, track: hit.trackName!, artist: hit.artistName! };
+      break;
     }
-  } catch (err) {
-    console.warn('findCover failed', err);
-    return null; // don't cache network errors
   }
 
+  // Only reached when every search answered: errors propagate and are never cached.
   cache.set(key, result);
   return result;
 }

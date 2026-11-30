@@ -6,6 +6,10 @@ import { scheduleClick } from '@/hooks/useMetronome';
 const STORAGE_KEY = 'riff-routine:line-input';
 /** Most inputs offered in the channel picker (multi-input interfaces). */
 export const MAX_CHANNELS = 8;
+/** Level reports (~43 ms each) in a row with identical channels before calling them one signal... */
+const IDENTICAL_LEVELS = 8;
+/** ...counting only reports with something on the line (a silent input is trivially identical). */
+const IDENTICAL_MIN_PEAK = 1e-5;
 
 export type InputStatus = 'off' | 'connecting' | 'on' | 'error';
 export type InputError = 'denied' | 'notFound' | 'unsupported' | 'disconnected' | 'failed';
@@ -102,6 +106,8 @@ export function useLineInput(getAudioContext: () => AudioContext) {
     const [activeDeviceId, setActiveDeviceId] = useState<string | null>(null);
     const [activeLabel, setActiveLabel] = useState('');
     const [channelCount, setChannelCount] = useState(1);
+    /** Every channel carries exactly the first one (a mono device duplicated): no channel to pick. */
+    const [channelsIdentical, setChannelsIdentical] = useState(false);
     const [calibration, setCalibrationState] = useState<CalibrationState>({ phase: 'idle' });
     const [panelOpen, setPanelOpen] = useState(false);
 
@@ -126,11 +132,18 @@ export function useLineInput(getAudioContext: () => AudioContext) {
         return () => { listenersRef.current.delete(fn); };
     }, []);
 
+    // Audio capture for the note model: on only during a score pass.
+    const captureRef = useRef(false);
     const sendParams = useCallback(() => {
         const g = graphRef.current;
         if (!g) return;
         const s = storedRef.current;
-        g.node.port.postMessage({ channel: s.channel, ...SENSITIVITY[s.sensitivity] });
+        g.node.port.postMessage({ channel: s.channel, ...SENSITIVITY[s.sensitivity], capture: captureRef.current });
+    }, []);
+    /** Start/stop sending the input audio itself ('audio' messages). */
+    const setCapture = useCallback((on: boolean) => {
+        captureRef.current = on;
+        graphRef.current?.node.port.postMessage({ capture: on });
     }, []);
 
     const refreshDevices = useCallback(async () => {
@@ -206,8 +219,19 @@ export function useLineInput(getAudioContext: () => AudioContext) {
             node.connect(sink);
             sink.connect(ctx.destination);
             let reportedChannels = settings.channelCount ?? 1;
+            // Identical channels: decided after IDENTICAL_LEVELS reports in a row with signal; one difference undoes it.
+            let identicalRun = 0;
+            let identical = false;
+            setChannelsIdentical(false);
             node.port.onmessage = (e: MessageEvent<OnsetMessage>) => {
                 const m = e.data;
+                if (m.type === 'level' && m.peaks.length > 1) {
+                    const allSame = m.same.every(Boolean);
+                    if (!allSame) identicalRun = 0;
+                    else if (m.peaks[0] > IDENTICAL_MIN_PEAK) identicalRun++;
+                    const next = allSame ? identical || identicalRun >= IDENTICAL_LEVELS : false;
+                    if (next !== identical) { identical = next; setChannelsIdentical(next); }
+                }
                 // What actually arrives beats what getSettings() claims (often missing or 1).
                 if (m.type === 'level' && m.peaks.length && m.peaks.length !== reportedChannels) {
                     reportedChannels = m.peaks.length;
@@ -371,7 +395,7 @@ export function useLineInput(getAudioContext: () => AudioContext) {
     const cancelCalibration = useCallback(() => cancelCalibrationRef.current?.(), []);
 
     return {
-        status, error, devices, activeDeviceId, activeLabel, channelCount,
+        status, error, devices, activeDeviceId, activeLabel, channelCount, channelsIdentical,
         channel: stored.channel, sensitivity: stored.sensitivity, strictness: stored.strictness,
         /** Guitar Pro sync: fit to each pass (auto) or this manual value. */
         scoreSyncAuto: stored.scoreSyncAuto,
@@ -380,7 +404,7 @@ export function useLineInput(getAudioContext: () => AudioContext) {
         calibration: calibrationFor,
         calibrationState: calibration,
         panelOpen, setPanelOpen,
-        connect, disconnect, selectDevice, setChannel, setSensitivity, setStrictness, setScoreOffset, setScoreSyncAuto,
+        connect, disconnect, selectDevice, setChannel, setSensitivity, setStrictness, setScoreOffset, setScoreSyncAuto, setCapture,
         startCalibration, cancelCalibration, subscribe,
     };
 }

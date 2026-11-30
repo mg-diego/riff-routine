@@ -764,7 +764,8 @@
       "none": "Sin portada",
       "notFound": "No se ha encontrado ninguna portada para este nombre",
       "remove": "Quitar",
-      "search": "Buscar portada"
+      "search": "Buscar portada",
+      "error": "No se ha podido buscar ahora mismo. Prueba en un rato"
     }
   },
   "ExerciseHistory": {
@@ -2499,7 +2500,11 @@
       "spreadSteady": "muy constante (±{ms} ms)",
       "spreadFair": "bastante constante (±{ms} ms)",
       "spreadUneven": "irregular (±{ms} ms)",
-      "syncManual": "Manual"
+      "syncManual": "Manual",
+      "tipWrongUnknown": "Nota equivocada: era {expected} · {ms}",
+      "tipChordWrong": "Acorde incompleto: faltó {missing} · {ms}",
+      "tipChordPartial": "sin {missing}",
+      "analysingNotes": "Comprobando notas…"
     },
     "calFailedHearsClick": "La entrada oye el metrónomo. Usa auriculares o desactiva el loopback de la interfaz.",
     "calExtraHint": "Si el punto se enciende sin tocar, baja la sensibilidad.",
@@ -2525,6 +2530,7 @@
     "statusReadyScore": "Listo. Reproduce la partitura y toca; al parar verás tu resultado.",
     "moreOptions": "Más opciones",
     "howItWorks": "Cómo se evalúa",
-    "scoreOffsetManual": "Manual"
+    "scoreOffsetManual": "Manual",
+    "channelsSame": "Este dispositivo envía una sola señal (sus {count} canales son idénticos). Si tu equipo tiene una señal limpia (DI) aparte, al navegador no le llega: para practicar, usa un preset limpio, sin distorsión ni delay."
   }
 }

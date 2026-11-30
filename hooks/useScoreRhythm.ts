@@ -2,11 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { synth } from '@coderline/alphatab';
 import { barStats, pickTrack, ScoreClock, scoreAttacks, selectBars, type ScoreAttack, type ScoreRhythmView } from '@/lib/scoreRhythm';
 import { MIN_RUN_S, nextRunId, scorePass, type RhythmPass } from '@/hooks/useRhythmEval';
+import { analysePitch, attackEvidence, resampleChunks } from '@/lib/pitchModel';
 import type { LineInputState } from '@/hooks/useLineInput';
 import type { AlphaTabApiRef } from '@/hooks/useAlphaTab';
 
 /** alphaTab's PlayerState.Playing (the runtime enum lives on the CDN global). */
 const PLAYING = 1;
+/** Audio kept per pass for the note model (longer passes: the rest is checked by the live detector). */
+const MAX_CAPTURE_S = 360;
 
 interface UseScoreRhythmOptions {
     apiRef?: AlphaTabApiRef;
@@ -30,11 +33,15 @@ type ScorePass = RhythmPass & { attacks: ScoreAttack[] };
  */
 export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseScoreRhythmOptions) {
     const [pass, setPass] = useState<ScorePass | null>(null);
+    /** How far the note model got on the last pass (0–1), null when not analysing. */
+    const [analysisProgress, setAnalysisProgress] = useState<number | null>(null);
     const clockRef = useRef<ScoreClock | null>(null);
     const ctxRef = useRef<AudioContext | null>(null);
     const startedRef = useRef(0);
     const onsetsRef = useRef<number[]>([]);
     const pitchRef = useRef(new Map<number, number | null>());
+    const audioRef = useRef<{ time: number; samples: Float32Array }[]>([]);
+    const audioLenRef = useRef(0);
 
     const { status, subscribe, strictness, scoreOffsetMs, scoreSyncAuto } = input;
     const listening = status === 'on';
@@ -63,6 +70,10 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
             if (!clockRef.current) return;
             if (m.type === 'onset') onsetsRef.current.push(m.time);
             else if (m.type === 'pitch') pitchRef.current.set(m.time, m.midi);
+            else if (m.type === 'audio' && ctxRef.current && audioLenRef.current < MAX_CAPTURE_S * ctxRef.current.sampleRate) {
+                audioRef.current.push({ time: m.time, samples: m.samples });
+                audioLenRef.current += m.samples.length;
+            }
         });
     }, [listening, subscribe]);
 
@@ -78,6 +89,9 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
             clockRef.current = new ScoreClock();
             onsetsRef.current = [];
             pitchRef.current = new Map();
+            audioRef.current = [];
+            audioLenRef.current = 0;
+            inp.setCapture(true);
             startedRef.current = ctx.currentTime;
             setPass(null);
         };
@@ -88,8 +102,12 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
             clockRef.current = null;
             const onsets = onsetsRef.current;
             const heard = pitchRef.current;
+            const audio = audioRef.current;
             onsetsRef.current = [];
             pitchRef.current = new Map();
+            audioRef.current = [];
+            audioLenRef.current = 0;
+            latest.current.input.setCapture(false);
             if (!clock || !ctx || ctx.currentTime - startedRef.current < MIN_RUN_S || !clock.hasData) return;
 
             const track = pickTrack(api.tracks);
@@ -97,8 +115,11 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
             if (!track || !lookup) return;
             const attacks = scoreAttacks(lookup, track);
             const expected = clock.expected(attacks);
+            const id = nextRunId();
+            const analysing = audio.length > 0 && expected.some(e => e.pitches?.length);
             setPass({
-                id: nextRunId(),
+                id,
+                analysing,
                 source: { kind: 'score', trackName: track.name || undefined },
                 onsets, expected, attacks,
                 // The last attack's pitch may still be on its way: unclear then.
@@ -107,6 +128,21 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
                 bpm: Math.round(api.playbackSpeed * (api.score?.tempo ?? 0)),
                 speedPct: 100, trainerOn: false,
             });
+            if (!analysing) return;
+            // The note model checks every attack's pitch (chords included); the result updates when it's done.
+            void (async () => {
+                let pitchScores: (Float32Array | null)[] | undefined;
+                try {
+                    const resampled = await resampleChunks(audio, ctx.sampleRate);
+                    setAnalysisProgress(0);
+                    const frames = resampled ? await analysePitch(resampled.samples, share => setAnalysisProgress(share)) : null;
+                    if (frames && resampled) pitchScores = attackEvidence(frames, resampled.start, onsets);
+                } catch (e) {
+                    console.warn('[useScoreRhythm] note model', e);
+                }
+                setAnalysisProgress(null);
+                setPass(prev => (prev && prev.id === id ? { ...prev, pitchScores, analysing: false } : prev));
+            })();
         };
 
         const onState = (e: synth.PlayerStateChangedEventArgs) => {
@@ -131,6 +167,8 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
             } catch { /* api destroyed */ }
             clockRef.current = null;
             onsetsRef.current = [];
+            audioRef.current = [];
+            latest.current.input.setCapture(false);
             // Another score (routine step) or none: the last result belonged to the old one.
             setPass(null);
         };
@@ -145,5 +183,5 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
         if (api && track) selectBars(api, track, from, to);
     }, [apiRef]);
 
-    return { run, view, dismiss, select };
+    return { run, view, dismiss, select, analysisProgress };
 }

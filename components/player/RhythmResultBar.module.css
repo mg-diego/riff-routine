@@ -96,6 +96,16 @@
   color: var(--text);
 }
 
+/* The note model is still checking pitches: the result will update */
+.analysing {
+  color: var(--faint);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% { opacity: 0.45; }
+}
+
 .detailsBtn {
   width: auto; /* globals.css gives every button width: 100% */
   display: inline-flex;

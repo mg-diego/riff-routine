@@ -217,7 +217,11 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
                                     ) : (
                                         <span className={styles.deviceName}>{activeLabel || t('unnamedDevice')}</span>
                                     )}
-                                    {channelCount > 1 && (<>
+                                    {channelCount > 1 && input.channelsIdentical && (
+                                        // A mono device the browser duplicates: nothing to choose, say so (a DI elsewhere won't show up here).
+                                        <span className={styles.hint}>{t('channelsSame', { count: channelCount })}</span>
+                                    )}
+                                    {channelCount > 1 && !input.channelsIdentical && (<>
                                         <ChannelPicker input={input} autoLabel={t('channelAuto')} channelLabel={n => t('channelN', { n })} />
                                         <span className={styles.hint}>{channel === -1 ? t('channelAutoHint') : t('channelHint')}</span>
                                     </>)}

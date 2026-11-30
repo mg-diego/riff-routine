@@ -2,7 +2,11 @@
 // a word for how far off a note was, judged against its own margin, with the
 // milliseconds as the detail.
 
+import { midiNoteName } from '@/lib/noteNames';
+import { isSingleTone, type NoteResult } from '@/lib/rhythm';
+
 type Translate = (key: string, values?: Record<string, string | number>) => string;
+type Pitch = NonNullable<NoteResult['pitch']>;
 
 /** Up to this much past the margin (share of the margin) a note is only "a little" early/late. */
 const SLIGHT_SHARE = 0.5;
@@ -21,6 +25,26 @@ export function timingTip(t: Translate, offsetMs: number, toleranceMs: number): 
     if (off >= toleranceMs * FAR_MARGINS) return t(`tip${side}Far`, { ms });
     if (off - toleranceMs <= toleranceMs * SLIGHT_SHARE) return t(`tip${side}Slight`, { ms, out });
     return t(`tip${side}`, { ms, out });
+}
+
+/**
+ * A note's tooltip: wrong pitch ("heard C#5, expected D5", "chord missing G3"),
+ * else how its timing went; a chord that passed with a note missing says so.
+ */
+export function noteTip(
+    t: Translate, n: { status: NoteResult['status']; offsetMs: number; toleranceMs: number; pitch?: Pitch }, names: string[],
+): string {
+    const name = (m: number) => midiNoteName(m, names);
+    const ms = signedMs(n.offsetMs);
+    const p = n.pitch;
+    if (n.status === 'wrong' && p) {
+        if (!isSingleTone(p.expected)) return t('tipChordWrong', { missing: p.missing.map(name).join(', '), ms });
+        return p.heard !== null
+            ? t('tipWrong', { heard: name(p.heard), expected: name(p.expected[0]), ms })
+            : t('tipWrongUnknown', { expected: name(p.expected[0]), ms });
+    }
+    const timing = timingTip(t, n.offsetMs, n.toleranceMs);
+    return p?.ok && p.missing.length ? `${timing} · ${t('tipChordPartial', { missing: p.missing.map(name).join(', ') })}` : timing;
 }
 
 /** Spread (ms) against the typical margin: very steady, fairly steady or uneven. */

@@ -5,8 +5,7 @@ import { useTranslations } from 'next-intl';
 import { cx } from '@/lib/cx';
 import { beatsById, pickTrack, selectBars, type BarLevel, type BarStat, type ScoreRhythmView } from '@/lib/scoreRhythm';
 import { BAR_LABEL_PX, layoutScoreMarks, marksReserve, type ScoreMark } from '@/lib/scoreRhythmLayout';
-import { midiNoteName } from '@/lib/noteNames';
-import { signedMs, timingTip } from './rhythmTips';
+import { noteTip } from './rhythmTips';
 import type { AlphaTabApiRef } from '@/hooks/useAlphaTab';
 import styles from './ScoreRhythmOverlay.module.css';
 
@@ -77,9 +76,7 @@ export function ScoreRhythmOverlay({ apiRef, view }: ScoreRhythmOverlayProps) {
     const names = t('noteNames').split(',');
     const tip = (m: Extract<ScoreMark, { kind: 'note' }>) => {
         const what = m.offsetMs === null ? t('tipMissed')
-            : m.status === 'wrong' && m.pitch
-                ? t('tipWrong', { heard: midiNoteName(m.pitch.heard, names), expected: midiNoteName(m.pitch.expected, names), ms: signedMs(m.offsetMs) })
-                : timingTip(t, m.offsetMs, m.toleranceMs);
+            : noteTip(t, { status: m.status, offsetMs: m.offsetMs, toleranceMs: m.toleranceMs, pitch: m.pitch }, names);
         const extra = [m.pass > 0 && t('tipPass', { n: m.pass + 1 }), !m.required && t('tipOptional')].filter(Boolean);
         return [what, ...extra].join(' · ');
     };

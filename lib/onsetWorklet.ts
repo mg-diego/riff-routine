@@ -16,6 +16,8 @@ export const SENSITIVITY: Record<Sensitivity, { riseDb: number; gateDb: number }
 export interface OnsetParams {
     /** -1 = loudest channel each block; 0..n = that input only (e.g. a clean send from the pedalboard). */
     channel?: number;
+    /** Send the audio itself (for the note model after a pass). */
+    capture?: boolean;
     riseDb?: number;
     gateDb?: number;
 }
@@ -28,8 +30,14 @@ export type OnsetMessage =
      * noise, cut short by the next note).
      */
     | { type: 'pitch'; time: number; midi: number | null }
-    /** peak: of the channel(s) in use; peaks: every channel arriving, to tell them apart. */
-    | { type: 'level'; peak: number; peaks: number[] };
+    /** While capturing: the channel in use, in chunks; `time` = the first sample's on the input clock. */
+    | { type: 'audio'; time: number; samples: Float32Array }
+    /**
+     * peak: of the channel(s) in use; peaks: every channel arriving, to tell them apart;
+     * same: whether each channel was sample-for-sample the first one in this window
+     * (a mono device the browser duplicates, so there's nothing to choose between).
+     */
+    | { type: 'level'; peak: number; peaks: number[]; same: boolean[] };
 
 /*
  * Per 128-sample block (~2.7 ms), on the loudest channel (or the chosen one):
@@ -72,6 +80,8 @@ const MIN_DB = -100;
 const LEVEL_EVERY = 16;
 /** Bands used to place the attack inside the block (the pick lives up there). */
 const TIMING_FROM_BAND = 3;
+/** Audio sent while capturing, per message (~85 ms at 48 kHz). */
+const CAPTURE_CHUNK = 4096;
 /** Pitch analysis: decimation, window after the attack, range and YIN threshold. */
 const PITCH_DECIM = Math.max(1, Math.round(sampleRate / 12000));
 const PITCH_RATE = sampleRate / PITCH_DECIM;
@@ -166,6 +176,7 @@ class OnsetDetector extends AudioWorkletProcessor {
     this.fluxDev = 0;
     this.peak = 0;
     this.peaks = [];
+    this.diffs = []; // per channel: largest |x - channel 0| in the level window
     this.blocks = 0;
     // Decimated signal of the channel in use, for pitch.
     this.ring = new Float32Array(Math.ceil(PITCH_RING_S * PITCH_RATE));
@@ -173,11 +184,19 @@ class OnsetDetector extends AudioWorkletProcessor {
     this.decAcc = 0;
     this.decN = 0;
     this.pitchQueue = []; // onset times waiting for their window
+    this.capture = false;
+    this.capBuf = null; // chunk being filled while capturing
+    this.capPos = 0;
+    this.capTime = 0;
     this.port.onmessage = (e) => {
       const d = e.data || {};
       if (typeof d.channel === 'number') this.channel = d.channel;
       if (typeof d.riseDb === 'number') this.riseDb = d.riseDb;
       if (typeof d.gateDb === 'number') this.gateDb = d.gateDb;
+      if (typeof d.capture === 'boolean') {
+        this.capture = d.capture;
+        if (!d.capture) { this.flushCapture(); this.capBuf = null; }
+      }
     };
   }
 
@@ -210,6 +229,13 @@ class OnsetDetector extends AudioWorkletProcessor {
       total += env;
     }
     return total;
+  }
+
+  flushCapture() {
+    if (!this.capBuf || this.capPos === 0) return;
+    const samples = this.capBuf.slice(0, this.capPos);
+    this.port.postMessage({ type: 'audio', time: this.capTime, samples }, [samples.buffer]);
+    this.capPos = 0;
   }
 
   /** Decimated sample index of a context time (the ring ends at now). */
@@ -256,14 +282,33 @@ class OnsetDetector extends AudioWorkletProcessor {
       let pk = this.peaks[ch] || 0;
       for (let i = 0; i < n; i++) { const a = Math.abs(x[i]); if (a > pk) pk = a; }
       this.peaks[ch] = pk;
+      if (ch > 0) {
+        const x0 = input[0];
+        let d = this.diffs[ch] || 0;
+        for (let i = 0; i < n; i++) { const v = Math.abs(x[i] - x0[i]); if (v > d) d = v; }
+        this.diffs[ch] = d;
+      }
       if (only >= 0 && ch !== only) continue;
       if (pk > this.peak) this.peak = pk;
       const total = this.filterChannel(ch, x, n);
       if (total > best) { best = total; bestCh = ch; }
     }
 
-    // Decimated copy for pitch (boxcar average: enough to keep the fundamental).
     const src = input[bestCh];
+    if (this.capture) {
+      if (!this.capBuf) { this.capBuf = new Float32Array(CAPTURE_CHUNK); this.capPos = 0; }
+      for (let i = 0; i < n; i++) {
+        if (this.capPos === 0) this.capTime = currentTime + i / sampleRate;
+        this.capBuf[this.capPos++] = src[i];
+        if (this.capPos === CAPTURE_CHUNK) {
+          const samples = this.capBuf;
+          this.port.postMessage({ type: 'audio', time: this.capTime, samples }, [samples.buffer]);
+          this.capBuf = new Float32Array(CAPTURE_CHUNK);
+          this.capPos = 0;
+        }
+      }
+    }
+    // Decimated copy for pitch (boxcar average: enough to keep the fundamental).
     for (let i = 0; i < n; i++) {
       this.decAcc += src[i];
       if (++this.decN >= PITCH_DECIM) {
@@ -325,9 +370,11 @@ class OnsetDetector extends AudioWorkletProcessor {
 
     if (++this.blocks >= LEVEL_EVERY) {
       this.peaks.length = input.length;
-      this.port.postMessage({ type: 'level', peak: this.peak, peaks: Array.from(this.peaks, (v) => v || 0) });
+      const same = Array.from(this.peaks, (_, ch) => ch === 0 || (this.diffs[ch] || 0) === 0);
+      this.port.postMessage({ type: 'level', peak: this.peak, peaks: Array.from(this.peaks, (v) => v || 0), same });
       this.peak = 0;
       this.peaks = [];
+      this.diffs = [];
       this.blocks = 0;
     }
     return true;

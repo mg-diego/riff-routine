@@ -5,6 +5,9 @@ import { findCover } from '@/app/actions/covers';
 
 /** Lookups per library visit, so a big first import doesn't fire dozens of requests at once. */
 const MAX_PER_VISIT = 12;
+/** Gap between lookups: iTunes allows ~20 requests/min and a title can take two. */
+const GAP_MS = 6000;
+const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 /**
  * The user's own exercises that were never looked up (`cover_url === null`) get
@@ -30,10 +33,11 @@ export function useCoverBackfill<T extends Exercise>(
 
     // Not cancelled when `exercises` changes (each save below changes it); only on unmount.
     (async () => {
-      for (const ex of pending) {
+      for (const [i, ex] of pending.entries()) {
+        if (i > 0) await wait(GAP_MS);
         if (!mounted.current) return;
         const found = await findCover(ex.title).catch(() => undefined);
-        if (found === undefined) continue; // network error: try again next visit
+        if (found === undefined) { tried.current.delete(ex.id); continue; } // failed: retry on a later visit
         const cover_url = found?.url ?? '';
         const { error } = await supabase.from('exercises').update({ cover_url }).eq('id', ex.id);
         if (error || !mounted.current) continue;
