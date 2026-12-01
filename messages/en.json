@@ -1864,6 +1864,16 @@
   },
   "CompositionPanel": {
     "title": "Songwriting workshop",
+    "intro": "Write your own song: pick a key, arrange chords into sections and jot down the lyrics. The workshop suggests which chord could come next.",
+    "whyChords": "Why these chords?",
+    "morePositions": "{count, plural, one {# more position} other {# more positions}}",
+    "incoming": {
+      "keyOnly": "You came from Harmonization with {key}.",
+      "withProgression": "You came from Harmonization with {key} and the progression {chords}.",
+      "hint": "Start a new song with it? Your current one is replaced, but you can undo.",
+      "accept": "Start new song",
+      "dismiss": "Keep mine"
+    },
     "titleLabel": "Song title",
     "titlePlaceholder": "Untitled song",
     "untitled": "Untitled song",
@@ -1952,23 +1962,8 @@
       "neapolitan": "Neapolitan chord: dramatic colour before V",
       "picardy": "Picardy third: end on major"
     },
-    "templatesTitle": "Common progressions",
-    "templatesHint": "They replace the chords of the current section (you can undo).",
-    "templates": {
-      "pop": "Pop",
-      "fifties": "Fifties",
-      "emotive": "Emotional",
-      "rock": "Rock",
-      "canon": "Canon",
-      "jazz": "Jazz ii–V–I",
-      "blues": "12-bar blues",
-      "andalusian": "Andalusian cadence",
-      "epic": "Epic",
-      "ballad": "Ballad",
-      "heroic": "Heroic",
-      "minorJazz": "Minor jazz",
-      "minorBlues": "Minor blues"
-    },
+    "templatesTitle": "Starting points",
+    "templatesHint": "They replace the chords of the current section (you can undo). Then make them your own.",
     "shapesTitle": "How to play them",
     "shapesEmpty": "The shape of each chord in the section will show up here.",
     "noShape": "No diagram",
@@ -2214,28 +2209,59 @@
     }
   },
   "ChordsPanel": {
-    "title": "Chords",
+    "title": "Chord dictionary",
+    "subtitle": "Look up any chord and see every position, with inversions and alternative bass notes.",
     "root": "Root",
+    "spelling": "Accidentals",
+    "spellings": {
+      "sharp": "With sharps",
+      "flat": "With flats"
+    },
     "type": "Type",
-    "inversionLabel": "Inversion",
+    "typeModes": {
+      "basic": "Basic",
+      "all": "All"
+    },
+    "families": {
+      "triads": "Triads",
+      "sevenths": "Sevenths",
+      "sixths": "Sixths and add9",
+      "extended": "Ninths, elevenths and thirteenths"
+    },
+    "types": {
+      "major": "Major",
+      "m": "Minor",
+      "7": "Dominant 7th",
+      "m7": "Minor 7th",
+      "maj7": "Major 7th",
+      "sus2": "Suspended 2nd",
+      "sus4": "Suspended 4th",
+      "5": "Power chord"
+    },
     "bass": "Bass",
-    "advancedModeOn": "Advanced",
-    "advancedModeOff": "Basic",
+    "fundamental": "Root position",
+    "inversionN": "{n, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} inversion",
+    "tones": "Chord tones",
+    "inversion": "{note} in the bass",
+    "view": "View",
+    "labels": "Labels",
+    "detail": "Detail",
+    "positions": "Positions",
     "fingers": "Fingers",
     "notes": "Notes",
-    "loading": "Loading...",
+    "loading": "Loading…",
     "notFound": "Chord not found",
-    "inversion": "{note} Bass",
-    "position": "Position {current} / {total}",
+    "position": "Position {current} of {total}",
+    "prevPosition": "Previous position",
+    "nextPosition": "Next position",
     "fingerIndex": "Index",
     "fingerMiddle": "Middle",
     "fingerRing": "Ring",
-    "fingerPinky": "Pinky",
-    "fundamental": "Fundamental",
-    "fundamentalShort": "/ Fund.",
-    "inversionOption": "Inversion {idx} ({inv})",
-    "detail": "Detail",
-    "positions": "Positions"
+    "fingerPinky": "Pinky"
+  },
+  "Fretboard": {
+    "playChord": "Play chord",
+    "playScale": "Play scale"
   },
   "RhythmPanel": {
     "title": "Rhythm sequencer",
@@ -2281,19 +2307,94 @@
     }
   },
   "EarTrainingPanel": {
-    "title": "Ear Training",
-    "currentStreak": "Current streak",
-    "record": "Best:",
-    "level": "Level",
-    "tapToListen": "Tap to listen to the chord",
-    "correct": "Correct! Well done",
-    "incorrect": "Not quite — listen again",
-    "nextChord": "Next chord",
-    "tapAgain": "Tap again to replay",
-    "listenFirst": "Listen to the chord first"
+    "title": "Ear training",
+    "modes": {
+      "intervals": "Intervals",
+      "chords": "Chords",
+      "degrees": "Degrees"
+    },
+    "modeDescriptions": {
+      "intervals": "Recognise the distance between two notes. It's the basis for working out melodies and solos by ear.",
+      "chords": "Recognise a chord's colour: major, minor, suspended, seventh…",
+      "degrees": "A I–IV–V–I cadence sets the key, then a chord plays: name its degree. It's the basis for working out songs by ear."
+    },
+    "levelLabel": "Level",
+    "level": "Level {n}",
+    "levels": {
+      "intervals": {
+        "1": "Thirds, fifth and octave.",
+        "2": "Adds the major 2nd and perfect 4th.",
+        "3": "Adds minor seconds, sixths and the tritone.",
+        "4": "All twelve intervals."
+      },
+      "chords": {
+        "1": "Major and minor: happy versus sad.",
+        "2": "Adds suspended chords and the power chord.",
+        "3": "Seventh chords.",
+        "4": "Diminished, augmented and half-diminished."
+      },
+      "degrees": {
+        "1": "I, IV and V: the three pillars.",
+        "2": "Adds the vi.",
+        "3": "Adds the ii.",
+        "4": "All seven degrees."
+      }
+    },
+    "directionLabel": "How it plays",
+    "directions": {
+      "up": "Ascending",
+      "down": "Descending",
+      "together": "Together"
+    },
+    "intervals": {
+      "m2": "Minor 2nd",
+      "M2": "Major 2nd",
+      "m3": "Minor 3rd",
+      "M3": "Major 3rd",
+      "P4": "Perfect 4th",
+      "TT": "Tritone",
+      "P5": "Perfect 5th",
+      "m6": "Minor 6th",
+      "M6": "Major 6th",
+      "m7": "Minor 7th",
+      "M7": "Major 7th",
+      "P8": "Octave"
+    },
+    "chords": {
+      "major": "Major",
+      "m": "Minor",
+      "sus2": "Sus2",
+      "sus4": "Sus4",
+      "5": "Power chord (5)",
+      "7": "Dominant 7th",
+      "m7": "Minor 7th",
+      "maj7": "Major 7th",
+      "dim": "Diminished",
+      "aug": "Augmented",
+      "m7b5": "Half-diminished"
+    },
+    "accuracy": "Accuracy",
+    "answered": "{correct} of {total}",
+    "streak": "Streak",
+    "best": "Best: {count}",
+    "listen": "Listen",
+    "replay": "Replay",
+    "replayChordOnly": "Replay the chord only",
+    "loadingSounds": "Loading sounds…",
+    "tapToListen": "Press to listen",
+    "whatDidYouHear": "What did you hear?",
+    "correct": "Correct!",
+    "incorrect": "It was {answer}",
+    "semitones": "{count, plural, one {# semitone} other {# semitones}}",
+    "inKey": "In {key} major",
+    "compareHint": "Press any option to hear it and compare it with the one that played.",
+    "confusion": "Your most common mix-up: {answer}, which you take for {chosen} ({count} times). Press both to compare them.",
+    "next": "Next",
+    "shortcuts": "Keys: space replays · 1–{max} answers · Enter next"
   },
   "HarmonizationPanel": {
     "title": "Harmonization",
+    "subtitle": "Understand which chords a scale gives you and what role each one plays. Then practise moving between them in every key.",
     "tabs": {
       "key": "Key",
       "practice": "Practice"
@@ -2324,18 +2425,16 @@
     "position": "Position {current} of {total}",
     "prevPosition": "Previous position",
     "nextPosition": "Next position",
+    "allPositions": "All positions",
+    "nextSteps": {
+      "label": "What next",
+      "practice": "Practise the changes",
+      "compose": "Write in {key}",
+      "hint": "First loop the chords until they're under your fingers; then write your own progression with them.",
+      "modalHint": "The songwriting workshop works in major and minor: pick Ionian or Aeolian to take this key there."
+    },
     "practice": {
       "progression": "Progression",
-      "progressions": {
-        "basic": "Basic cadence",
-        "twoFiveOne": "Jazz cadence",
-        "pop": "Pop",
-        "fifties": "Fifties",
-        "sadPop": "Pop from the VI",
-        "turnaround": "Turnaround",
-        "descending": "Descending",
-        "circle": "Circle of fifths"
-      },
       "tempo": "Tempo",
       "slower": "Slower",
       "faster": "Faster",
@@ -2362,8 +2461,30 @@
       "play": "Play",
       "stop": "Stop",
       "loading": "Loading sounds…",
-      "hint": "Play along: chords first, then arpeggiate them, then improvise with the scale. With key changes on, think in degrees, not names."
+      "compose": "Write a song with this progression",
+      "hint": "Play along: chords first, then arpeggiate them, then improvise with the scale. Turn on key changes to travel the circle of fifths: think in degrees (I, IV, V), not names."
     }
+  },
+  "Progressions": {
+    "basic": "Basic cadence",
+    "twoFiveOne": "Jazz cadence",
+    "pop": "Pop",
+    "fifties": "Fifties",
+    "sadPop": "Pop from the VI",
+    "turnaround": "Turnaround",
+    "descending": "Descending",
+    "circle": "Circle of fifths",
+    "emotive": "Emotional",
+    "rock": "Rock",
+    "canon": "Canon",
+    "jazz": "Jazz ii–V–I",
+    "blues": "12-bar blues",
+    "andalusian": "Andalusian cadence",
+    "epic": "Epic",
+    "ballad": "Ballad",
+    "heroic": "Heroic",
+    "minorJazz": "Minor jazz",
+    "minorBlues": "Minor blues"
   },
   "SpeedPanel": {
     "title": "Speed trainer",

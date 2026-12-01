@@ -204,32 +204,3 @@ export function strumVoicing(chord: DiatonicChord): string[] {
     if (chord.intervals.length === 3) midis.push(bass + 24);
     return midis.map(m => `${CHROMATIC_NOTES[m % 12]}${Math.floor(m / 12) - 1}`);
 }
-
-// ── Progressions ─────────────────────────────────────────────
-
-export interface DegreeProgression {
-    id: string;
-    /** 0-based scale degrees, one per chord. */
-    degrees: number[];
-}
-
-/** Defined by degree, so each one fits any seven-note scale (ii–V–I in major, ii°–v–i in minor). */
-export const DEGREE_PROGRESSIONS: DegreeProgression[] = [
-    { id: 'basic', degrees: [0, 3, 4, 0] },
-    { id: 'twoFiveOne', degrees: [1, 4, 0, 0] },
-    { id: 'pop', degrees: [0, 4, 5, 3] },
-    { id: 'fifties', degrees: [0, 5, 3, 4] },
-    { id: 'sadPop', degrees: [5, 3, 0, 4] },
-    { id: 'turnaround', degrees: [0, 5, 1, 4] },
-    { id: 'descending', degrees: [0, 6, 5, 4] },
-    { id: 'circle', degrees: [0, 3, 6, 2, 5, 1, 4, 0] },
-];
-
-export type TransposeMode = 'off' | 'fourths' | 'fifths';
-
-/** Key (pitch class) of a given loop when the progression moves around the circle. */
-export function keyForLoop(baseRootPc: number, loop: number, mode: TransposeMode, every: number): number {
-    if (mode === 'off') return mod12(baseRootPc);
-    const step = mode === 'fourths' ? 5 : 7;
-    return mod12(baseRootPc + Math.floor(loop / Math.max(1, every)) * step);
-}

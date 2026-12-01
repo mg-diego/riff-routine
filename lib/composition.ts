@@ -197,29 +197,6 @@ const SUBS: Record<Mode, Record<string, Substitution[]>> = {
 
 export const substitutionsFor = (mode: Mode, c: SketchChord): Substitution[] => SUBS[mode][chordKey(c)] ?? [];
 
-// ── Templates ────────────────────────────────────────────────────────
-
-export interface Template { id: string; mode: Mode; chords: SketchChord[] }
-
-const tpl = (id: string, mode: Mode, chords: [number, Quality, number?][]): Template =>
-  ({ id, mode, chords: chords.map(([degree, quality, beats = 4]) => ({ degree, quality, beats })) });
-
-export const TEMPLATES: Template[] = [
-  tpl('pop', 'major', [[0, 'major'], [7, 'major'], [9, 'm'], [5, 'major']]),
-  tpl('fifties', 'major', [[0, 'major'], [9, 'm'], [5, 'major'], [7, 'major']]),
-  tpl('emotive', 'major', [[9, 'm'], [5, 'major'], [0, 'major'], [7, 'major']]),
-  tpl('rock', 'major', [[0, 'major'], [10, 'major'], [5, 'major'], [0, 'major']]),
-  tpl('canon', 'major', [[0, 'major'], [7, 'major'], [9, 'm'], [4, 'm'], [5, 'major'], [0, 'major'], [5, 'major'], [7, 'major']]),
-  tpl('jazz', 'major', [[2, 'm7'], [7, '7'], [0, 'maj7', 8]]),
-  tpl('blues', 'major', [[0, '7'], [5, '7'], [0, '7', 8], [5, '7', 8], [0, '7', 8], [7, '7'], [5, '7'], [0, '7'], [7, '7']]),
-  tpl('andalusian', 'minor', [[0, 'm'], [10, 'major'], [8, 'major'], [7, 'major']]),
-  tpl('epic', 'minor', [[0, 'm'], [8, 'major'], [3, 'major'], [10, 'major']]),
-  tpl('ballad', 'minor', [[0, 'm'], [5, 'm'], [10, 'major'], [3, 'major']]),
-  tpl('heroic', 'minor', [[0, 'm'], [8, 'major'], [10, 'major'], [0, 'm']]),
-  tpl('minorJazz', 'minor', [[2, 'm7b5'], [7, '7'], [0, 'm7', 8]]),
-  tpl('minorBlues', 'minor', [[0, 'm7', 8], [0, 'm7', 8], [5, 'm7', 8], [0, 'm7', 8], [8, '7'], [7, '7'], [0, 'm7'], [7, '7']]),
-];
-
 // ── Sound ────────────────────────────────────────────────────────────
 
 /** A guitar-like voicing when no chord shape is loaded: root in the bass, the rest stacked above. */
@@ -260,6 +237,11 @@ export const emptySketch = (): Sketch => ({
 
 export const totalBeats = (chords: SketchChord[]) => chords.reduce((n, c) => n + c.beats, 0);
 
+/** A stored or received chord the panel can play. */
+const isChord = (c: SketchChord) =>
+  Number.isInteger(c.degree) && c.degree >= 0 && c.degree < 12 &&
+  c.quality in QUALITY_INTERVALS && Number.isInteger(c.beats) && c.beats > 0 && c.beats <= 8;
+
 /** Sanitise a sketch read from storage (older or hand-edited data must not crash the panel). */
 export function parseSketch(raw: unknown): Sketch | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -272,9 +254,7 @@ export function parseSketch(raw: unknown): Sketch | null {
       id: typeof sec.id === 'string' ? sec.id : newId(),
       kind: sec.kind,
       lyrics: typeof sec.lyrics === 'string' ? sec.lyrics : '',
-      chords: sec.chords.filter(c =>
-        c && Number.isInteger(c.degree) && c.degree >= 0 && c.degree < 12 &&
-        c.quality in QUALITY_INTERVALS && Number.isInteger(c.beats) && c.beats > 0 && c.beats <= 8),
+      chords: sec.chords.filter(c => c && isChord(c)),
     }));
   if (!sections.length) return null;
   return {
@@ -331,3 +311,44 @@ export const respell = (name: string, sketch: Pick<Sketch, 'key' | 'mode'>) => {
   const pc = notePc(name);
   return pc < 0 ? name : (prefersFlats(sketch.key, sketch.mode) ? FLATS : SHARPS)[pc];
 };
+
+// ── Arriving from another tool ───────────────────────────────────────
+
+/** A key (and maybe a progression) another tool hands over: harmonization → "compose in this key". */
+export interface IncomingSketch { key: string; mode: Mode; chords: SketchChord[]; sevenths?: boolean }
+
+/** Chords as `degree:quality:beats`, comma separated, for a URL. */
+export const encodeChords = (chords: SketchChord[]) =>
+  chords.map(c => `${c.degree}:${c.quality}:${c.beats}`).join(',');
+
+export function decodeChords(text: string): SketchChord[] {
+  return text.split(',').filter(Boolean).slice(0, 32).map(item => {
+    const [degree, quality, beats] = item.split(':');
+    return { degree: Number(degree), quality: quality as Quality, beats: Number(beats) };
+  }).filter(isChord);
+}
+
+/** Reads `key`, `tonality`, `prog` and `sevenths` (see lib/toolLinks); null when there is no valid key. */
+export function parseIncoming(params: Record<string, string>): IncomingSketch | null {
+  const mode: Mode = params.tonality === 'minor' ? 'minor' : 'major';
+  const pc = params.key ? notePc(params.key) : -1;
+  if (pc < 0) return null;
+  // Take the spelling the key selector offers (D♭ major, C♯ minor).
+  const key = KEY_NAMES[mode].find(k => notePc(k) === pc)!;
+  return {
+    key, mode,
+    chords: params.prog ? decodeChords(params.prog) : [],
+    sevenths: params.sevenths === undefined ? undefined : params.sevenths === '1',
+  };
+}
+
+/** A new song in the incoming key, keeping the tempo and accompaniment of the current one. */
+export const sketchFromIncoming = (incoming: IncomingSketch, current: Sketch): Sketch => ({
+  ...emptySketch(),
+  bpm: current.bpm,
+  pattern: current.pattern,
+  key: incoming.key,
+  mode: incoming.mode,
+  sevenths: incoming.sevenths ?? current.sevenths,
+  sections: [{ id: newId(), kind: 'verse', chords: incoming.chords.map(c => ({ ...c })), lyrics: '' }],
+});

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslations } from 'next-intl';
 import { CHROMATIC_NOTES, INTERVAL_NAMES, MARKED_FRETS, STANDARD_BASES, STANDARD_TUNING } from '@/lib/constants';
 import styles from './Fretboard.module.css';
 import { cx } from '@/lib/cx';
@@ -80,6 +81,7 @@ export function Fretboard({
   const rootIndexGlobal = CHROMATIC_NOTES.indexOf(rootNote);
   const aliases = scaleData?.intervalAliases || {};
   const isCurrentlyEditing = isEditingPos === positionIndex && positionIndex !== undefined && positionIndex !== null;
+  const tf = useTranslations('Fretboard');
   const isDevMode = process.env.NODE_ENV === 'development';
   const displayedNotes = isCurrentlyEditing ? draftPosNotes : activeNotesList;
 
@@ -183,7 +185,7 @@ export function Fretboard({
               onClick={handlePlayPos}
               className={styles.button5}
             >
-              <span>▶</span> {isChordMode ? 'Escuchar Acorde' : 'Tocar Escala'}
+              <span aria-hidden="true">▶</span> {isChordMode ? tf('playChord') : tf('playScale')}
             </button>
           )}
         </div>

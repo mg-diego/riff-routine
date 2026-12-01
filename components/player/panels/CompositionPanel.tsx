@@ -3,19 +3,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import * as Tone from 'tone';
-import { getChordData } from '@/app/actions/chords';
 import { MiniFretboard } from '@/components/player/MiniFretboard';
 import { useAudioSynth } from '@/hooks/useAudioSynth';
-import { useProgressionPlayer, type PlayStep } from '@/hooks/useProgressionPlayer';
-import { sortPositions, toPositionData, type ChordPositionData } from '@/lib/chordVoicing';
+import { useChordDiagrams, type ChordRef } from '@/hooks/useChordDiagrams';
+import { useProgressionLoop, type StrumPattern as LoopStrum } from '@/hooks/useProgressionLoop';
 import { analyzeProgression, normalizeNote, scalesForKey } from '@/lib/improv';
 import {
-  BEAT_OPTIONS, BPM_MAX, BPM_MIN, KEY_NAMES, SECTION_KINDS, TEMPLATES,
+  BEAT_OPTIONS, BPM_MAX, BPM_MIN, KEY_NAMES, SECTION_KINDS,
   chartText, chordKey, chordName, chordRoot, colourChords, diatonicChords, emptySketch,
-  fallbackVoicing, midiToNote, newId, nextChordKeys, notePc, parseSketch, respell, romanFor,
-  scaleNotes, shapeMidis, substitutionsFor, toChordDefinition, totalBeats,
-  type Mode, type PaletteChord, type Quality, type Section, type SectionKind, type Sketch, type SketchChord,
+  fallbackVoicing, midiToNote, newId, nextChordKeys, notePc, parseIncoming, parseSketch, respell, romanFor,
+  scaleNotes, shapeMidis, sketchFromIncoming, substitutionsFor, toChordDefinition, totalBeats,
+  type IncomingSketch, type Mode, type PaletteChord, type Quality, type Section, type SectionKind, type Sketch, type SketchChord,
 } from '@/lib/composition';
+import { SCALE_FOR_MODE, TEMPLATES } from '@/lib/progressions';
+import { openTool, takeToolParams } from '@/lib/toolLinks';
 import { cx } from '@/lib/cx';
 import styles from './CompositionPanel.module.css';
 
@@ -30,11 +31,20 @@ interface CompositionPanelProps {
 
 const shapeId = (root: string, quality: Quality) => `${root}${quality === 'major' ? '' : quality}`;
 
+/** Nothing written yet: a link from another tool can take over without asking. */
+const isBlank = (s: Sketch) =>
+  !s.title.trim() && s.sections.every(sec => !sec.chords.length && !sec.lyrics.trim());
+
+/** Roman numerals of a progression, repeated chords collapsed ("I – V – vi – IV"). */
+const romansOf = (chords: Pick<SketchChord, 'degree' | 'quality'>[]) =>
+  chords.filter((c, i, a) => i === 0 || chordKey(c) !== chordKey(a[i - 1])).map(romanFor).join(' – ');
+
 export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
   const t = useTranslations('CompositionPanel');
   const mc = useTranslations('MusicConstants');
+  const pn = useTranslations('Progressions');
   const { playRealSound, playNotesAt } = useAudioSynth();
-  const player = useProgressionPlayer(playNotesAt);
+  const { ensure: ensureShapes, get: getShapes } = useChordDiagrams();
 
   const [sketch, setSketch] = useState<Sketch>(emptySketch);
   const [loaded, setLoaded] = useState(false);
@@ -44,16 +54,23 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
   const [addingSection, setAddingSection] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [shapes, setShapes] = useState<Record<string, ChordPositionData | null>>({});
+  /** A key / progression sent by another tool while a song is already in progress. */
+  const [incoming, setIncoming] = useState<IncomingSketch | null>(null);
   const history = useRef<Sketch[]>([]);
   const [canUndo, setCanUndo] = useState(false);
 
   // ── Persistence: the sketch survives reloads in this browser ──
+  // A link from harmonization ("compose in this key") opens straight in that key when there is
+  // nothing to lose; otherwise it asks first (see the banner below).
   useEffect(() => {
+    let current: Sketch | null = null;
     try {
-      const stored = parseSketch(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'));
-      if (stored) { setSketch(stored); setActiveId(stored.sections[0].id); }
+      current = parseSketch(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'));
     } catch { /* storage unavailable or corrupt: start empty */ }
+    const arrived = parseIncoming(takeToolParams(['key', 'tonality', 'prog', 'sevenths']));
+    if (arrived && (!current || isBlank(current))) current = sketchFromIncoming(arrived, current ?? emptySketch());
+    else if (arrived) setIncoming(arrived);
+    if (current) { setSketch(current); setActiveId(current.sections[0].id); }
     setLoaded(true);
   }, []);
 
@@ -91,51 +108,46 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
     return same.length > 1 ? `${base} ${same.indexOf(sec) + 1}` : base;
   }, [sketch.sections, t]);
 
-  // ── Chord shapes (also used as the voicing that plays) ──
-  const shapeKeys = useMemo(() => {
-    const keys = new Map<string, { root: string; quality: Quality }>();
-    for (const sec of sketch.sections) for (const c of sec.chords) {
-      const root = chordRoot(sketch, c.degree);
-      keys.set(shapeId(root, c.quality), { root, quality: c.quality });
-    }
-    return keys;
-  }, [sketch]);
+  // ── Chord shapes (the first position is also the voicing that plays) ──
+  const shapeRef = useCallback((c: Pick<SketchChord, 'degree' | 'quality'>): ChordRef =>
+    ({ root: chordRoot(sketch, c.degree), suffix: c.quality }), [sketch]);
 
   useEffect(() => {
-    const missing = [...shapeKeys.entries()].filter(([id]) => !(id in shapes));
-    if (!missing.length) return;
-    let cancelled = false;
-    Promise.all(missing.map(async ([id, { root, quality }]) => {
-      try {
-        const data = await getChordData(root, quality);
-        const first = data?.positions?.length ? sortPositions(data.positions)[0] : null;
-        return [id, first ? toPositionData(first) : null] as const;
-      } catch {
-        return [id, null] as const;
-      }
-    })).then(entries => {
-      if (!cancelled) setShapes(prev => ({ ...prev, ...Object.fromEntries(entries) }));
-    });
-    return () => { cancelled = true; };
-  }, [shapeKeys, shapes]);
+    ensureShapes(sketch.sections.flatMap(sec => sec.chords.map(shapeRef)));
+  }, [sketch.sections, shapeRef, ensureShapes]);
 
   const voicing = useCallback((c: Pick<SketchChord, 'degree' | 'quality'>) => {
-    const root = chordRoot(sketch, c.degree);
-    const shape = shapes[shapeId(root, c.quality)];
-    const midis = shape ? shapeMidis(shape.originalFrets) : fallbackVoicing(notePc(root), c.quality);
+    const ref = shapeRef(c);
+    const shape = getShapes(ref)?.[0];
+    const midis = shape ? shapeMidis(shape.originalFrets) : fallbackVoicing(notePc(ref.root), c.quality);
     return midis.map(midiToNote);
-  }, [sketch, shapes]);
+  }, [shapeRef, getShapes]);
 
   // ── Playback ──
-  const steps: PlayStep[] = useMemo(() => {
+  const steps = useMemo(() => {
     const list = scope === 'song' ? sketch.sections : [section];
-    return list.flatMap(sec => sec.chords.map((c, chordIndex) => ({
-      notes: voicing(c), beats: c.beats, sectionId: sec.id, chordIndex,
-    })));
-  }, [scope, sketch.sections, section, voicing]);
+    return list.flatMap(sec => sec.chords.map((chord, chordIndex) => ({ chord, sectionId: sec.id, chordIndex })));
+  }, [scope, sketch.sections, section]);
 
-  const { update: updatePlayer, isPlaying, position, start, stop } = player;
-  useEffect(() => { updatePlayer(steps, sketch.bpm, sketch.pattern); }, [updatePlayer, steps, sketch.bpm, sketch.pattern]);
+  const notesFor = useCallback((step: number) => {
+    const at = steps[step];
+    return at ? voicing(at.chord) : [];
+  }, [steps, voicing]);
+
+  const loopConfig = useMemo(() => ({
+    bpm: sketch.bpm,
+    beats: steps.map(s => s.chord.beats),
+    // "Strum" brushes every beat; "pad" lets one strum ring for the whole chord.
+    strum: (sketch.pattern === 'pad' ? 'whole' : 'quarter') as LoopStrum,
+    click: false,
+    notesFor,
+  }), [sketch.bpm, sketch.pattern, steps, notesFor]);
+
+  const { isPlaying, position: loopPosition, start, stop } = useProgressionLoop(loopConfig, playNotesAt);
+  const playingStep = loopPosition ? steps[loopPosition.step] : undefined;
+  const position = loopPosition && playingStep
+    ? { sectionId: playingStep.sectionId, chordIndex: playingStep.chordIndex, beat: loopPosition.beat }
+    : null;
 
   const preview = async (c: Pick<SketchChord, 'degree' | 'quality'>) => {
     if (isPlaying) return;
@@ -237,6 +249,28 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
     setSketch(s => ({ ...s, bpm: Math.min(BPM_MAX, Math.max(BPM_MIN, Math.round(bpm))) }));
   };
 
+  const acceptIncoming = () => {
+    if (!incoming) return;
+    stop();
+    const fresh = sketchFromIncoming(incoming, sketch);
+    edit(() => fresh);
+    setActiveId(fresh.sections[0].id);
+    setSelected(null);
+    setIncoming(null);
+  };
+
+  /** The theory behind the palette: this key, harmonized, in the harmonization panel. */
+  const explainChords = () => {
+    stop();
+    openTool('harmonization', { key: sketch.key, scale: SCALE_FOR_MODE[sketch.mode], size: sketch.sevenths ? 'tetrads' : 'triads' });
+  };
+
+  const openInDictionary = (c: Pick<SketchChord, 'degree' | 'quality'>) => {
+    stop();
+    const { root, suffix } = shapeRef(c);
+    openTool('chords', { root, type: suffix });
+  };
+
   const startNewSong = () => {
     stop();
     const fresh = { ...emptySketch(), key: sketch.key, mode: sketch.mode, bpm: sketch.bpm };
@@ -259,8 +293,7 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
   const subs = selectedChord ? substitutionsFor(sketch.mode, selectedChord) : [];
 
   const templates = TEMPLATES.filter(x => x.mode === sketch.mode);
-  const templateRomans = (id: string) =>
-    (TEMPLATES.find(x => x.id === id)?.chords ?? []).filter((c, i, a) => i === 0 || chordKey(c) !== chordKey(a[i - 1])).map(romanFor).join(' – ');
+  const templateRomans = (id: string) => romansOf(TEMPLATES.find(x => x.id === id)?.chords ?? []);
 
   // ── Melody: scales that fit this section (or the key while it is empty) ──
   const melody = useMemo(() => {
@@ -341,14 +374,18 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
     <div className={styles.panel}>
       {/* ── Toolbar: song, key, tempo, play ── */}
       <div className={styles.toolbar}>
-        <input
-          className={styles.titleInput}
-          value={sketch.title}
-          onChange={e => setSketch(s => ({ ...s, title: e.target.value }))}
-          placeholder={t('titlePlaceholder')}
-          aria-label={t('titleLabel')}
-          maxLength={80}
-        />
+        <div className={styles.titleBlock}>
+          <span className={styles.eyebrow}>{t('title')}</span>
+          <input
+            className={styles.titleInput}
+            value={sketch.title}
+            onChange={e => setSketch(s => ({ ...s, title: e.target.value }))}
+            placeholder={t('titlePlaceholder')}
+            aria-label={t('titleLabel')}
+            maxLength={80}
+          />
+          <p className={styles.intro}>{t('intro')}</p>
+        </div>
         <div className={styles.toolbarControls}>
           <label className={styles.field}>
             <span className={styles.fieldLabel}>{t('key')}</span>
@@ -406,6 +443,23 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
           </button>
         </div>
       </div>
+
+      {incoming && (
+        <div className={styles.incoming} role="status">
+          <div>
+            <p className={styles.incomingText}>
+              {incoming.chords.length
+                ? t('incoming.withProgression', { key: `${incoming.key} ${t(incoming.mode)}`, chords: romansOf(incoming.chords) })
+                : t('incoming.keyOnly', { key: `${incoming.key} ${t(incoming.mode)}` })}
+            </p>
+            <p className={styles.hint}>{t('incoming.hint')}</p>
+          </div>
+          <div className={styles.headActions}>
+            <button type="button" className={styles.secondaryButton} onClick={acceptIncoming}>{t('incoming.accept')}</button>
+            <button type="button" className={styles.ghostButton} onClick={() => setIncoming(null)}>{t('incoming.dismiss')}</button>
+          </div>
+        </div>
+      )}
 
       {/* ── Song structure ── */}
       <div className={styles.structure}>
@@ -488,7 +542,7 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
                 <div className={styles.templateChips}>
                   {templates.slice(0, 4).map(x => (
                     <button key={x.id} type="button" className={styles.templateChip} onClick={() => applyTemplate(x.id)}>
-                      <span>{t(`templates.${x.id}`)}</span>
+                      <span>{pn(x.id)}</span>
                       <span className={styles.templateRomans}>{templateRomans(x.id)}</span>
                     </button>
                   ))}
@@ -541,10 +595,17 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
                     : t('paletteHint')}
                 </p>
               </div>
-              <label className={styles.toggle}>
-                <input type="checkbox" checked={sketch.sevenths} onChange={e => setSketch(s => ({ ...s, sevenths: e.target.checked }))} />
-                <span>{t('sevenths')}</span>
-              </label>
+              <div className={styles.headActions}>
+                <label className={styles.toggle}>
+                  <input type="checkbox" checked={sketch.sevenths} onChange={e => setSketch(s => ({ ...s, sevenths: e.target.checked }))} />
+                  <span>{t('sevenths')}</span>
+                </label>
+                {allowLeave && (
+                  <button type="button" className={styles.linkButton} onClick={explainChords}>
+                    {t('whyChords')} <span aria-hidden="true">→</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className={styles.group}>
@@ -560,7 +621,7 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
               <div className={styles.templateChips}>
                 {templates.map(x => (
                   <button key={x.id} type="button" className={styles.templateChip} onClick={() => applyTemplate(x.id)}>
-                    <span>{t(`templates.${x.id}`)}</span>
+                    <span>{pn(x.id)}</span>
                     <span className={styles.templateRomans}>{templateRomans(x.id)}</span>
                   </button>
                 ))}
@@ -577,15 +638,21 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
             {uniqueChords.length ? (
               <div className={styles.shapes}>
                 {uniqueChords.map(c => {
-                  const root = chordRoot(sketch, c.degree);
-                  const shape = shapes[shapeId(root, c.quality)];
+                  const ref = shapeRef(c);
+                  const positions = getShapes(ref);
+                  const shape = positions?.[0];
                   return (
-                    <div key={shapeId(root, c.quality)} className={styles.shape}>
+                    <div key={shapeId(ref.root, c.quality)} className={styles.shape}>
                       <span className={styles.shapeName}>{chordName(sketch, c)}</span>
                       {shape ? (
-                        <MiniFretboard positionData={shape} rootNote={root} playRealSound={playRealSound} />
+                        <MiniFretboard positionData={shape} rootNote={ref.root} playRealSound={playRealSound} />
                       ) : (
-                        <span className={styles.hint}>{shape === null ? t('noShape') : '…'}</span>
+                        <span className={styles.hint}>{positions ? t('noShape') : '…'}</span>
+                      )}
+                      {allowLeave && positions && positions.length > 1 && (
+                        <button type="button" className={styles.linkButton} onClick={() => openInDictionary(c)}>
+                          {t('morePositions', { count: positions.length - 1 })}
+                        </button>
                       )}
                     </div>
                   );

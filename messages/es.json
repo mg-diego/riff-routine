@@ -1864,6 +1864,16 @@
   },
   "CompositionPanel": {
     "title": "Taller de composición",
+    "intro": "Crea tu propia canción: elige la tonalidad, ordena los acordes en secciones y apunta la letra. El taller te sugiere qué acorde puede venir después.",
+    "whyChords": "¿Por qué estos acordes?",
+    "morePositions": "{count, plural, one {# posición más} other {# posiciones más}}",
+    "incoming": {
+      "keyOnly": "Vienes de Armonización con {key}.",
+      "withProgression": "Vienes de Armonización con {key} y la progresión {chords}.",
+      "hint": "¿Empezar una canción nueva con eso? La que tienes ahora se sustituye, pero puedes deshacer.",
+      "accept": "Empezar canción nueva",
+      "dismiss": "Seguir con la mía"
+    },
     "titleLabel": "Título de la canción",
     "titlePlaceholder": "Canción sin título",
     "untitled": "Canción sin título",
@@ -1952,23 +1962,8 @@
       "neapolitan": "Acorde napolitano: color dramático antes del V",
       "picardy": "Tercera de picardía: terminar en mayor"
     },
-    "templatesTitle": "Progresiones típicas",
-    "templatesHint": "Sustituyen los acordes de la sección actual (puedes deshacer).",
-    "templates": {
-      "pop": "Pop",
-      "fifties": "Años 50",
-      "emotive": "Emotiva",
-      "rock": "Rock",
-      "canon": "Canon",
-      "jazz": "Jazz ii–V–I",
-      "blues": "Blues 12 compases",
-      "andalusian": "Cadencia andaluza",
-      "epic": "Épica",
-      "ballad": "Balada",
-      "heroic": "Heroica",
-      "minorJazz": "Jazz menor",
-      "minorBlues": "Blues menor"
-    },
+    "templatesTitle": "Puntos de partida",
+    "templatesHint": "Sustituyen los acordes de la sección actual (puedes deshacer). Después, cámbialos a tu gusto.",
     "shapesTitle": "Cómo tocarlos",
     "shapesEmpty": "Aquí aparecerá la forma de cada acorde de la sección.",
     "noShape": "Sin diagrama",
@@ -2214,28 +2209,59 @@
     }
   },
   "ChordsPanel": {
-    "title": "Acordes",
+    "title": "Diccionario de acordes",
+    "subtitle": "Busca cualquier acorde y míralo en todas sus posiciones, con inversiones y bajos alternativos.",
     "root": "Raíz",
+    "spelling": "Alteraciones",
+    "spellings": {
+      "sharp": "Con sostenidos",
+      "flat": "Con bemoles"
+    },
     "type": "Tipo",
-    "inversionLabel": "Inversión",
+    "typeModes": {
+      "basic": "Básicos",
+      "all": "Todos"
+    },
+    "families": {
+      "triads": "Tríadas",
+      "sevenths": "Séptimas",
+      "sixths": "Sextas y add9",
+      "extended": "Novenas, oncenas y trecenas"
+    },
+    "types": {
+      "major": "Mayor",
+      "m": "Menor",
+      "7": "Séptima",
+      "m7": "Menor séptima",
+      "maj7": "Mayor séptima",
+      "sus2": "Suspendido 2ª",
+      "sus4": "Suspendido 4ª",
+      "5": "Quinta (power chord)"
+    },
     "bass": "Bajo",
-    "advancedModeOn": "Avanzado",
-    "advancedModeOff": "Básico",
+    "fundamental": "Fundamental",
+    "inversionN": "{n}ª inversión",
+    "tones": "Notas del acorde",
+    "inversion": "Bajo en {note}",
+    "view": "Vista",
+    "labels": "Etiquetas",
+    "detail": "Detalle",
+    "positions": "Posiciones",
     "fingers": "Dedos",
     "notes": "Notas",
-    "loading": "Cargando...",
+    "loading": "Cargando…",
     "notFound": "Acorde no encontrado",
-    "inversion": "Bajo en {note}",
-    "position": "Posición {current} / {total}",
+    "position": "Posición {current} de {total}",
+    "prevPosition": "Posición anterior",
+    "nextPosition": "Posición siguiente",
     "fingerIndex": "Índice",
     "fingerMiddle": "Medio",
     "fingerRing": "Anular",
-    "fingerPinky": "Meñique",
-    "fundamental": "Fundamental",
-    "fundamentalShort": "/ Fund.",
-    "inversionOption": "Inversión {idx} ({inv})",
-    "detail": "Detalle",
-    "positions": "Posiciones"
+    "fingerPinky": "Meñique"
+  },
+  "Fretboard": {
+    "playChord": "Escuchar acorde",
+    "playScale": "Tocar escala"
   },
   "RhythmPanel": {
     "title": "Secuenciador rítmico",
@@ -2281,19 +2307,94 @@
     }
   },
   "EarTrainingPanel": {
-    "title": "Entrenamiento Auditivo",
-    "currentStreak": "Racha actual",
-    "record": "Récord:",
-    "level": "Nivel",
-    "tapToListen": "Pulsa para escuchar el acorde",
-    "correct": "¡Correcto! Muy bien",
-    "incorrect": "No era ese — escucha de nuevo",
-    "nextChord": "Siguiente acorde",
-    "tapAgain": "Pulsa de nuevo para repetir",
-    "listenFirst": "Escucha el acorde primero"
+    "title": "Entrenamiento auditivo",
+    "modes": {
+      "intervals": "Intervalos",
+      "chords": "Acordes",
+      "degrees": "Grados"
+    },
+    "modeDescriptions": {
+      "intervals": "Reconoce la distancia entre dos notas. Es la base para sacar melodías y solos de oído.",
+      "chords": "Reconoce el color de un acorde: mayor, menor, suspendido, con séptima…",
+      "degrees": "Una cadencia I–IV–V–I fija la tonalidad y después suena un acorde: di qué grado es. Es la base para sacar canciones de oído."
+    },
+    "levelLabel": "Nivel",
+    "level": "Nivel {n}",
+    "levels": {
+      "intervals": {
+        "1": "Terceras, quinta y octava.",
+        "2": "Añade la 2ª mayor y la 4ª justa.",
+        "3": "Añade segundas menores, sextas y el tritono.",
+        "4": "Los doce intervalos."
+      },
+      "chords": {
+        "1": "Mayor y menor: alegre frente a triste.",
+        "2": "Añade los suspendidos y el power chord.",
+        "3": "Acordes con séptima.",
+        "4": "Disminuidos, aumentados y semidisminuidos."
+      },
+      "degrees": {
+        "1": "I, IV y V: los tres pilares.",
+        "2": "Añade el vi.",
+        "3": "Añade el ii.",
+        "4": "Los siete grados."
+      }
+    },
+    "directionLabel": "Cómo suena",
+    "directions": {
+      "up": "Ascendente",
+      "down": "Descendente",
+      "together": "A la vez"
+    },
+    "intervals": {
+      "m2": "2ª menor",
+      "M2": "2ª mayor",
+      "m3": "3ª menor",
+      "M3": "3ª mayor",
+      "P4": "4ª justa",
+      "TT": "Tritono",
+      "P5": "5ª justa",
+      "m6": "6ª menor",
+      "M6": "6ª mayor",
+      "m7": "7ª menor",
+      "M7": "7ª mayor",
+      "P8": "Octava"
+    },
+    "chords": {
+      "major": "Mayor",
+      "m": "Menor",
+      "sus2": "Sus2",
+      "sus4": "Sus4",
+      "5": "Power chord (5)",
+      "7": "Séptima dominante",
+      "m7": "Menor séptima",
+      "maj7": "Mayor séptima",
+      "dim": "Disminuido",
+      "aug": "Aumentado",
+      "m7b5": "Semidisminuido"
+    },
+    "accuracy": "Aciertos",
+    "answered": "{correct} de {total}",
+    "streak": "Racha",
+    "best": "Mejor: {count}",
+    "listen": "Escuchar",
+    "replay": "Repetir",
+    "replayChordOnly": "Repetir solo el acorde",
+    "loadingSounds": "Cargando sonidos…",
+    "tapToListen": "Pulsa para escuchar",
+    "whatDidYouHear": "¿Qué has oído?",
+    "correct": "¡Correcto!",
+    "incorrect": "Era {answer}",
+    "semitones": "{count, plural, one {# semitono} other {# semitonos}}",
+    "inKey": "En {key} mayor",
+    "compareHint": "Pulsa cualquier opción para oírla y compararla con la que sonó.",
+    "confusion": "Lo que más confundes: {answer}, que tomas por {chosen} ({count} veces). Pulsa las dos para compararlas.",
+    "next": "Siguiente",
+    "shortcuts": "Teclas: espacio repite · 1–{max} responde · Intro siguiente"
   },
   "HarmonizationPanel": {
     "title": "Armonización",
+    "subtitle": "Entiende qué acordes salen de una escala y qué papel tiene cada uno. Después practica a cambiar entre ellos en todas las tonalidades.",
     "tabs": {
       "key": "Tonalidad",
       "practice": "Practicar"
@@ -2324,18 +2425,16 @@
     "position": "Posición {current} de {total}",
     "prevPosition": "Posición anterior",
     "nextPosition": "Posición siguiente",
+    "allPositions": "Todas las posiciones",
+    "nextSteps": {
+      "label": "Y ahora",
+      "practice": "Practicar los cambios",
+      "compose": "Componer en {key}",
+      "hint": "Primero toca los acordes en bucle hasta tenerlos en los dedos; después escribe tu propia progresión con ellos.",
+      "modalHint": "El taller de composición trabaja en mayor y menor: elige Jónico o Eólico para llevarte esta tonalidad allí."
+    },
     "practice": {
       "progression": "Progresión",
-      "progressions": {
-        "basic": "Cadencia básica",
-        "twoFiveOne": "Cadencia de jazz",
-        "pop": "Pop",
-        "fifties": "Años 50",
-        "sadPop": "Pop desde el VI",
-        "turnaround": "Turnaround",
-        "descending": "Bajada",
-        "circle": "Círculo de quintas"
-      },
       "tempo": "Tempo",
       "slower": "Más lento",
       "faster": "Más rápido",
@@ -2362,8 +2461,30 @@
       "play": "Reproducir",
       "stop": "Parar",
       "loading": "Cargando sonidos…",
-      "hint": "Toca encima: primero los acordes, después arpégialos y por último improvisa con la escala. Con el cambio de tonalidad activado, piensa en grados y no en nombres."
+      "compose": "Componer con esta progresión",
+      "hint": "Toca encima: primero los acordes, después arpégialos y por último improvisa con la escala. Activa el cambio de tonalidad para recorrer el círculo de quintas: piensa en grados (I, IV, V), no en nombres."
     }
+  },
+  "Progressions": {
+    "basic": "Cadencia básica",
+    "twoFiveOne": "Cadencia de jazz",
+    "pop": "Pop",
+    "fifties": "Años 50",
+    "sadPop": "Pop desde el VI",
+    "turnaround": "Turnaround",
+    "descending": "Bajada",
+    "circle": "Círculo de quintas",
+    "emotive": "Emotiva",
+    "rock": "Rock",
+    "canon": "Canon",
+    "jazz": "Jazz ii–V–I",
+    "blues": "Blues 12 compases",
+    "andalusian": "Cadencia andaluza",
+    "epic": "Épica",
+    "ballad": "Balada",
+    "heroic": "Heroica",
+    "minorJazz": "Jazz menor",
+    "minorBlues": "Blues menor"
   },
   "SpeedPanel": {
     "title": "Entrenador de velocidad",

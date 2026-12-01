@@ -23,8 +23,32 @@
   padding: 1rem 1.25rem;
 }
 
+.titleBlock {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.eyebrow {
+  color: var(--faint);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.intro {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  max-width: 62ch;
+}
+
 .titleInput {
-  flex: 1 1 220px;
+  width: 100%;
   min-width: 0;
   background: transparent;
   border: none;
@@ -668,4 +692,45 @@
     flex: 1 0 100%;
     justify-content: center;
   }
+}
+
+/* ── Links to the other tools ──────────────────────── */
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: none;
+  border: none;
+  padding: 0.2rem 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: color 0.15s;
+}
+
+.linkButton:hover {
+  color: var(--text);
+}
+
+/* A key / progression sent from harmonization while a song is in progress */
+.incoming {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-card);
+  padding: 0.9rem 1.25rem;
+}
+
+.incomingText {
+  margin: 0 0 0.2rem;
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 500;
 }

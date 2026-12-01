@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import {
-    DEGREE_PROGRESSIONS, harmonize, keyForLoop, prettyNote, spellScale, strumVoicing,
-    type ChordSize, type DiatonicChord, type TransposeMode,
-} from '@/lib/harmony';
+import { chordDbKey, harmonize, prettyNote, spellScale, strumVoicing, type ChordSize, type DiatonicChord } from '@/lib/harmony';
+import { COMPOSABLE_SCALES, DEGREE_PROGRESSIONS, drillToSketchChords, keyForLoop, type TransposeMode } from '@/lib/progressions';
+import { encodeChords, KEY_NAMES, notePc } from '@/lib/composition';
+import { openTool } from '@/lib/toolLinks';
 import { positionNotes } from '@/lib/chordVoicing';
 import { MiniFretboard } from '@/components/player/MiniFretboard';
 import { useProgressionLoop, type StrumPattern } from '@/hooks/useProgressionLoop';
@@ -33,10 +33,12 @@ interface PracticeViewProps {
     onSettingsChange: (patch: Partial<PracticeSettings>) => void;
     audio: ReturnType<typeof useAudioSynth>;
     diagrams: ReturnType<typeof useChordDiagrams>;
+    allowLeave: boolean;
 }
 
-export function PracticeView({ rootPc, scaleKey, scaleName, size, chords, settings, onSettingsChange, audio, diagrams }: PracticeViewProps) {
+export function PracticeView({ rootPc, scaleKey, scaleName, size, chords, settings, onSettingsChange, audio, diagrams, allowLeave }: PracticeViewProps) {
     const t = useTranslations('HarmonizationPanel.practice');
+    const pn = useTranslations('Progressions');
 
     const progression = DEGREE_PROGRESSIONS.find(p => p.id === settings.progressionId) ?? DEGREE_PROGRESSIONS[0];
     const { degrees } = progression;
@@ -53,18 +55,17 @@ export function PracticeView({ rootPc, scaleKey, scaleName, size, chords, settin
         const chord = chordAt(step, loop);
         if (!chord) return [];
         // Strum the voicing shown in the diagram when it's loaded, so ear and eye agree.
-        const shown = getLatest(chord)?.[0];
+        const shown = getLatest(chordDbKey(chord))?.[0];
         return shown ? positionNotes(shown) : strumVoicing(chord);
     }, [chordAt, getLatest]);
 
     const loopConfig = useMemo(() => ({
         bpm: settings.bpm,
-        beatsPerChord: settings.beatsPerChord,
-        length: degrees.length,
+        beats: degrees.map(() => settings.beatsPerChord),
         strum: settings.strum,
         click: settings.click,
         notesFor,
-    }), [settings.bpm, settings.beatsPerChord, degrees.length, settings.strum, settings.click, notesFor]);
+    }), [settings.bpm, settings.beatsPerChord, degrees, settings.strum, settings.click, notesFor]);
 
     const { isPlaying, position, start, stop } = useProgressionLoop(loopConfig, audio.playNotesAt);
 
@@ -88,12 +89,26 @@ export function PracticeView({ rootPc, scaleKey, scaleName, size, chords, settin
 
     // Voicings for the key that is sounding and the one coming next.
     const { ensure } = diagrams;
-    useEffect(() => { ensure(currentChords); ensure(nextChords); }, [currentChords, nextChords, ensure]);
+    useEffect(() => { ensure([...currentChords, ...nextChords].map(chordDbKey)); }, [currentChords, nextChords, ensure]);
 
-    const currentDiagram = diagrams.get(current)?.[0] ?? null;
-    const nextDiagram = diagrams.get(next)?.[0] ?? null;
+    const currentDiagram = diagrams.get(current && chordDbKey(current))?.[0] ?? null;
+    const nextDiagram = diagrams.get(next && chordDbKey(next))?.[0] ?? null;
     const keyName = prettyNote(spellScale(currentKey, scaleKey)[0] ?? '');
     const nextKeyName = prettyNote(spellScale(nextKey, scaleKey)[0] ?? '');
+
+    /** The drill in the base key, as the first section of a new song (major and minor only). */
+    const composeMode = COMPOSABLE_SCALES[scaleKey];
+    const songChords = composeMode ? drillToSketchChords(rootPc, scaleKey, size, degrees, settings.beatsPerChord) : null;
+    const composeWithIt = () => {
+        if (!composeMode || !songChords) return;
+        stop();
+        openTool('composition', {
+            key: KEY_NAMES[composeMode].find(k => notePc(k) === rootPc),
+            tonality: composeMode,
+            prog: encodeChords(songChords),
+            sevenths: size === 'tetrads' ? 1 : 0,
+        });
+    };
 
     const romansFor = (degs: number[]) => degs.map(d => chords[d]?.roman ?? '').join(' – ');
     const setBpm = (bpm: number) => onSettingsChange({ bpm: Math.min(BPM_MAX, Math.max(BPM_MIN, Math.round(bpm) || BPM_MIN)) });
@@ -113,7 +128,7 @@ export function PracticeView({ rootPc, scaleKey, scaleName, size, chords, settin
                                 onClick={() => onSettingsChange({ progressionId: p.id })}
                                 className={cx(styles.progressionOption, p.id === progression.id && styles.progressionOptionActive)}
                             >
-                                <span className={styles.progressionName}>{t(`progressions.${p.id}`)}</span>
+                                <span className={styles.progressionName}>{pn(p.id)}</span>
                                 <span className={styles.progressionRomans}>{romansFor(p.degrees)}</span>
                             </button>
                         ))}
@@ -269,7 +284,7 @@ export function PracticeView({ rootPc, scaleKey, scaleName, size, chords, settin
                 </div>
 
                 <div className={styles.actions}>
-                    <button onClick={isPlaying ? stop : start} disabled={!audio.isLoaded} className={styles.playButton}>
+                    <button onClick={() => (isPlaying ? stop() : start())} disabled={!audio.isLoaded} className={styles.playButton}>
                         {isPlaying ? (
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                 <rect x="6" y="6" width="12" height="12" rx="1.5" />
@@ -281,6 +296,9 @@ export function PracticeView({ rootPc, scaleKey, scaleName, size, chords, settin
                         )}
                         {isPlaying ? t('stop') : audio.isLoaded ? t('play') : t('loading')}
                     </button>
+                    {allowLeave && songChords && (
+                        <button onClick={composeWithIt} className={styles.secondaryButton}>{t('compose')}</button>
+                    )}
                 </div>
                 <p className={styles.hint}>{t('hint')}</p>
             </div>

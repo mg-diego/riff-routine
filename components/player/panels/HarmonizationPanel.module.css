@@ -40,6 +40,21 @@
   font-family: var(--font-body), sans-serif;
 }
 
+.titleBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  max-width: 62ch;
+}
+
 .body {
   display: flex;
   flex-direction: column;
@@ -787,4 +802,38 @@
   .nowName { font-size: 2rem; }
   .stageDiagrams { grid-template-columns: minmax(0, 1fr); }
   .stageDiagramNext { display: none; }
+}
+
+/* ── Links to the other tools ────────────────────── */
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: none;
+  border: none;
+  padding: 0.45rem 0.25rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  font-family: var(--font-body), sans-serif;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.linkButton:hover {
+  color: var(--text);
+}
+
+.nextSteps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+
+.nextStepsActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }

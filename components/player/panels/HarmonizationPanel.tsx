@@ -1,9 +1,12 @@
 "use client";
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
 import { SCALES, SHARP_NOTES, FLAT_NOTES } from '@/lib/constants';
-import { HARMONIZABLE_SCALES, harmonize, prettyNote, type ChordSize, type TransposeMode } from '@/lib/harmony';
+import { HARMONIZABLE_SCALES, harmonize, pitchClassOf, prettyNote, type ChordSize } from '@/lib/harmony';
+import type { TransposeMode } from '@/lib/progressions';
+import { clearToolParams } from '@/lib/toolLinks';
 import type { StrumPattern } from '@/hooks/useProgressionLoop';
 import { useAudioSynth } from '@/hooks/useAudioSynth';
 import { useChordDiagrams } from '@/hooks/useChordDiagrams';
@@ -40,14 +43,28 @@ const CATEGORY_ORDER = ['major-scale-modes', 'minor-scales', 'exotic'];
 const keyLabel = (pc: number) =>
     SHARP_NOTES[pc] === FLAT_NOTES[pc] ? SHARP_NOTES[pc] : `${prettyNote(SHARP_NOTES[pc])} / ${prettyNote(FLAT_NOTES[pc])}`;
 
-export function HarmonizationPanel() {
+interface HarmonizationPanelProps {
+    /** Links to the other tools navigate away, which would abandon a routine session. */
+    allowLeave?: boolean;
+}
+
+export function HarmonizationPanel({ allowLeave = true }: HarmonizationPanelProps) {
     const t = useTranslations('HarmonizationPanel');
     const mc = useTranslations('MusicConstants');
 
+    // Opened from another tool (composition → "why these chords?"): start in that key.
+    const searchParams = useSearchParams();
     const [tab, setTab] = useState<Tab>('key');
-    const [rootPc, setRootPc] = useState(0);
-    const [scaleKey, setScaleKey] = useState('ionian');
-    const [size, setSize] = useState<ChordSize>('tetrads');
+    const [rootPc, setRootPc] = useState(() => {
+        const key = searchParams.get('key');
+        return key && /^[A-G][#b]?$/.test(key) ? pitchClassOf(key) : 0;
+    });
+    const [scaleKey, setScaleKey] = useState(() => {
+        const scale = searchParams.get('scale');
+        return scale && HARMONIZABLE_SCALES.includes(scale) ? scale : 'ionian';
+    });
+    const [size, setSize] = useState<ChordSize>(() => (searchParams.get('size') === 'triads' ? 'triads' : 'tetrads'));
+    useEffect(() => { clearToolParams(['key', 'scale', 'size']); }, []);
     const [selectedDegree, setSelectedDegree] = useState(0);
     const [practice, setPractice] = useState<PracticeSettings>(DEFAULT_PRACTICE);
 
@@ -74,7 +91,10 @@ export function HarmonizationPanel() {
         <section className={styles.panel}>
             <header className={styles.header}>
                 <div className={styles.headerTop}>
-                    <h3 className={styles.title}>{t('title')}</h3>
+                    <div className={styles.titleBlock}>
+                        <h3 className={styles.title}>{t('title')}</h3>
+                        <p className={styles.subtitle}>{t('subtitle')}</p>
+                    </div>
                     <div className={styles.tabs} role="tablist" aria-label={t('title')}>
                         {(['key', 'practice'] as Tab[]).map(id => (
                             <button
@@ -136,8 +156,11 @@ export function HarmonizationPanel() {
                     chords={chords}
                     selectedDegree={selectedDegree}
                     onSelectDegree={setSelectedDegree}
+                    size={size}
                     audio={audio}
                     diagrams={diagrams}
+                    allowLeave={allowLeave}
+                    onPractice={() => setTab('practice')}
                 />
             ) : (
                 <PracticeView
@@ -150,6 +173,7 @@ export function HarmonizationPanel() {
                     onSettingsChange={patch => setPractice(prev => ({ ...prev, ...patch }))}
                     audio={audio}
                     diagrams={diagrams}
+                    allowLeave={allowLeave}
                 />
             )}
         </section>

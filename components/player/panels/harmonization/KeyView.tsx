@@ -4,7 +4,10 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import * as Tone from 'tone';
 import { SCALES } from '@/lib/constants';
-import { prettyNote, scaleDegrees, strumVoicing, type DiatonicChord } from '@/lib/harmony';
+import { chordDbKey, prettyNote, scaleDegrees, strumVoicing, type ChordSize, type DiatonicChord } from '@/lib/harmony';
+import { KEY_NAMES, notePc } from '@/lib/composition';
+import { COMPOSABLE_SCALES } from '@/lib/progressions';
+import { openTool } from '@/lib/toolLinks';
 import { positionNotes } from '@/lib/chordVoicing';
 import { MiniFretboard } from '@/components/player/MiniFretboard';
 import type { useAudioSynth } from '@/hooks/useAudioSynth';
@@ -17,22 +20,28 @@ interface KeyViewProps {
     scaleKey: string;
     scaleName: string;
     chords: DiatonicChord[];
+    size: ChordSize;
     selectedDegree: number;
     onSelectDegree: (degree: number) => void;
     audio: ReturnType<typeof useAudioSynth>;
     diagrams: ReturnType<typeof useChordDiagrams>;
+    allowLeave: boolean;
+    onPractice: () => void;
 }
 
-export function KeyView({ rootPc, scaleKey, scaleName, chords, selectedDegree, onSelectDegree, audio, diagrams }: KeyViewProps) {
+/** Roots the chord dictionary lists (sharps and flats, no double accidentals). */
+const DICTIONARY_ROOTS = new Set(['C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B']);
+
+export function KeyView({ rootPc, scaleKey, scaleName, chords, size, selectedDegree, onSelectDegree, audio, diagrams, allowLeave, onPractice }: KeyViewProps) {
     const t = useTranslations('HarmonizationPanel');
     // Voicing shown, remembered per chord so picking another chord starts from its lowest one.
     const [shownPosition, setShownPosition] = useState({ chord: '', index: 0 });
 
     const { ensure } = diagrams;
-    useEffect(() => { ensure(chords); }, [chords, ensure]);
+    useEffect(() => { ensure(chords.map(chordDbKey)); }, [chords, ensure]);
 
     const selected = chords[selectedDegree] ?? chords[0] ?? null;
-    const positions = diagrams.get(selected);
+    const positions = diagrams.get(selected && chordDbKey(selected));
     const positionIndex = shownPosition.chord === selected?.name ? shownPosition.index : 0;
     const setPositionIndex = (update: (i: number) => number) =>
         setShownPosition({ chord: selected?.name ?? '', index: update(positionIndex) });
@@ -42,16 +51,32 @@ export function KeyView({ rootPc, scaleKey, scaleName, chords, selectedDegree, o
     const keyName = prettyNote(degrees[0]?.note ?? '');
     const isFunctional = chords.some(c => c.fn !== null);
     const target: string | undefined = SCALES[scaleKey]?.target;
+    const composeMode = COMPOSABLE_SCALES[scaleKey];
 
     const hear = async (chord: DiatonicChord) => {
         await Tone.start();
-        const voicing = diagrams.get(chord)?.[chord === selected ? Math.min(positionIndex, (positions?.length ?? 1) - 1) : 0];
+        const voicing = diagrams.get(chordDbKey(chord))?.[chord === selected ? Math.min(positionIndex, (positions?.length ?? 1) - 1) : 0];
         audio.playNotesAt(voicing ? positionNotes(voicing) : strumVoicing(chord), Tone.now(), { strum: 0.035, duration: 2.2 });
     };
 
     const pick = (chord: DiatonicChord) => {
         onSelectDegree(chord.degree);
         hear(chord);
+    };
+
+    /** Every position and inversion of the chord, in the dictionary (keeps the key's spelling when it can). */
+    const openInDictionary = (chord: DiatonicChord) => {
+        const { root, suffix } = chordDbKey(chord);
+        openTool('chords', { root: DICTIONARY_ROOTS.has(chord.root) ? chord.root : root, type: suffix });
+    };
+
+    const composeHere = () => {
+        if (!composeMode) return;
+        openTool('composition', {
+            key: KEY_NAMES[composeMode].find(k => notePc(k) === rootPc),
+            tonality: composeMode,
+            sevenths: size === 'tetrads' ? 1 : 0,
+        });
     };
 
     if (!selected) return null;
@@ -134,6 +159,12 @@ export function KeyView({ rootPc, scaleKey, scaleName, chords, selectedDegree, o
                             </svg>
                             {audio.isLoaded ? t('hear') : t('loadingSounds')}
                         </button>
+                        {allowLeave && (
+                            <button onClick={() => openInDictionary(selected)} className={styles.linkButton}>
+                                {t('allPositions')}
+                                <span aria-hidden="true">→</span>
+                            </button>
+                        )}
                     </div>
                 </div>
 
@@ -174,6 +205,20 @@ export function KeyView({ rootPc, scaleKey, scaleName, chords, selectedDegree, o
                         <p className={styles.hint}>{t('noDiagram')}</p>
                     )}
                 </div>
+            </div>
+
+            {/* Understanding the key is the first step: drill it, then write with it */}
+            <div className={styles.nextSteps}>
+                <span className={styles.groupLabel}>{t('nextSteps.label')}</span>
+                <div className={styles.nextStepsActions}>
+                    <button onClick={onPractice} className={styles.secondaryButton}>{t('nextSteps.practice')}</button>
+                    {allowLeave && composeMode && (
+                        <button onClick={composeHere} className={styles.secondaryButton}>
+                            {t('nextSteps.compose', { key: `${keyName} ${scaleName}` })}
+                        </button>
+                    )}
+                </div>
+                <p className={styles.hint}>{composeMode || !allowLeave ? t('nextSteps.hint') : t('nextSteps.modalHint')}</p>
             </div>
         </div>
     );

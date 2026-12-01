@@ -188,7 +188,7 @@ export default function GuitarPlayer() {
             case 'improvisation': return renderImprovPanel();
             case 'composition': return <CompositionPanel allowLeave={mode !== 'routine'} />;
             case 'chords': return <ChordsPanel />;
-            case 'harmonization': return <HarmonizationPanel />;
+            case 'harmonization': return <HarmonizationPanel allowLeave={mode !== 'routine'} />;
             case 'speed': return (
                 <SpeedPanel
                     apiRef={apiRef} isApiReady={isApiReady} isLoaded={isLoaded} isPlaying={isPlaying}
