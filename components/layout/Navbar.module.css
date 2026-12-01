@@ -64,6 +64,26 @@
   background: var(--surface);
 }
 
+/* Desktop only: folds the column into an icon rail */
+.collapseButton {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--faint);
+  border-radius: var(--radius-control);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.collapseButton:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
 .body {
   flex: 1;
   min-height: 0;
@@ -300,6 +320,48 @@
   color: var(--violet-light);
 }
 
+/* ── Desktop, collapsed: a rail of icons; labels come back as tooltips ── */
+@media (min-width: 1024px) {
+  .collapsed {
+    width: var(--sidebar-width-collapsed);
+  }
+
+  .collapsed .head {
+    flex-direction: column;
+    gap: 14px;
+    padding: 0 0 20px;
+  }
+
+  .collapsed .wordmarkText,
+  .collapsed .label,
+  .collapsed .modeSwitch,
+  .collapsed .footLink,
+  .collapsed .accountEmail,
+  .collapsed .tierChip,
+  .collapsed .legal {
+    display: none;
+  }
+
+  .collapsed .link,
+  .collapsed .upgradeLink,
+  .collapsed .accountButton {
+    justify-content: center;
+    padding: 0;
+  }
+
+  /* The account menu is wider than the rail, so the column stops clipping it and it opens to the right */
+  .collapsed .body {
+    overflow: visible;
+  }
+
+  .collapsed .menu {
+    right: auto;
+    left: calc(100% + 8px);
+    bottom: 0;
+    width: 200px;
+  }
+}
+
 /* ── Phone and tablet: top bar + full-screen sheet ── */
 @media (max-width: 1023px) {
   .sidebar {
@@ -317,6 +379,10 @@
 
   .menuButton {
     display: flex;
+  }
+
+  .collapseButton {
+    display: none;
   }
 
   .body {

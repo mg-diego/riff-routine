@@ -12,6 +12,7 @@ import { isAdminEmail } from '@/lib/admin';
 import { TEACHER_MODE_ENABLED } from '@/lib/features';
 import { SubscriptionTier } from '@/lib/constants';
 import { cx } from '@/lib/cx';
+import { setSidebarCollapsed, useSidebarCollapsed } from '@/lib/sidebar';
 import styles from './Navbar.module.css';
 
 type Tier = SubscriptionTier;
@@ -81,7 +82,13 @@ export default function Navbar() {
     const [appMode, setAppMode] = useState<AppMode>('student');
     const [showAccountMenu, setShowAccountMenu] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false); // phone: the full-screen nav sheet
+    const collapsed = useSidebarCollapsed(); // desktop: icon rail instead of the full column
     const accountRef = useRef<HTMLDivElement>(null);
+
+    const toggleCollapsed = () => {
+        setShowAccountMenu(false);
+        setSidebarCollapsed(!collapsed);
+    };
 
     const isProOrLifetime = tier === 'pro' || tier === 'lifetime';
 
@@ -185,11 +192,30 @@ export default function Navbar() {
     const isActive = (path: string) => pathWithoutLocale === path || pathWithoutLocale.startsWith(path + '/');
 
     return (
-        <aside className={cx(styles.sidebar, menuOpen && styles.sidebarOpen, appMode === 'teacher' && styles.teacherMode)}>
+        <aside className={cx(
+            styles.sidebar,
+            menuOpen && styles.sidebarOpen,
+            collapsed && styles.collapsed,
+            appMode === 'teacher' && styles.teacherMode,
+        )}>
 
-            {/* ── Wordmark (and the phone's menu button) ── */}
+            {/* ── Wordmark, the desktop collapse toggle and the phone's menu button ── */}
             <div className={styles.head}>
                 <Wordmark alt={t('logoAlt')} />
+                <button
+                    className={styles.collapseButton}
+                    onClick={toggleCollapsed}
+                    aria-expanded={!collapsed}
+                    aria-controls="app-nav"
+                    aria-label={collapsed ? t('expandMenu') : t('collapseMenu')}
+                    title={collapsed ? t('expandMenu') : t('collapseMenu')}
+                >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="2" />
+                        <path d="M9 4v16" />
+                        {collapsed ? <path d="m13.5 10 2 2-2 2" /> : <path d="m16 10-2 2 2 2" />}
+                    </svg>
+                </button>
                 <button
                     className={styles.menuButton}
                     onClick={() => setMenuOpen(o => !o)}
@@ -221,10 +247,11 @@ export default function Navbar() {
                                         data-onboarding={link.onboarding}
                                         href={link.path}
                                         aria-current={active ? 'page' : undefined}
+                                        title={collapsed ? link.name : undefined}
                                         className={cx(styles.link, active && styles.linkActive)}
                                     >
                                         {ICONS[link.path]}
-                                        {link.name}
+                                        <span className={styles.label}>{link.name}</span>
                                     </Link>
                                 </li>
                             );
@@ -241,11 +268,11 @@ export default function Navbar() {
                     )}
 
                     {tier === 'free' && (
-                        <Link href="/pro" className={styles.upgradeLink}>
+                        <Link href="/pro" className={styles.upgradeLink} title={collapsed ? t('upgradePro') : undefined}>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                 <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                             </svg>
-                            {t('upgradePro')}
+                            <span className={styles.label}>{t('upgradePro')}</span>
                         </Link>
                     )}
 
@@ -256,6 +283,7 @@ export default function Navbar() {
                             onClick={() => setShowAccountMenu(s => !s)}
                             aria-expanded={showAccountMenu}
                             aria-haspopup="menu"
+                            title={collapsed ? email : undefined}
                         >
                             <span className={styles.avatar}>
                                 {avatarUrl ? (

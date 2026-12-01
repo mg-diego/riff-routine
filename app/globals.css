@@ -48,6 +48,7 @@
   --control-height: 36px;
   --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
   --sidebar-width: 232px;
+  --sidebar-width-collapsed: 64px;
 
   /* Page widths. Every app screen fills the canvas, and its title starts at the canvas left edge.
      Blocks that read better narrow (forms, long text) cap their own width but stay left-aligned:

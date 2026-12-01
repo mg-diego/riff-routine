@@ -810,7 +810,9 @@
     "upgradePro": "Pasar a PRO",
     "modeStudent": "Estudiante",
     "modeTeacher": "Profesor",
-    "activateTeacher": "Activar modo profesor"
+    "activateTeacher": "Activar modo profesor",
+    "collapseMenu": "Contraer menú",
+    "expandMenu": "Expandir menú"
   },
   "Footer": {
     "logoAlt": "Logo de RiffRoutine",
