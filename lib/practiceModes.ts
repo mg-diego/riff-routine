@@ -11,6 +11,8 @@ export const SPECIAL_MODES = [
   'chords',
   'harmonization',
   'speed',
+  // Practise over a recording (MP3): speed, pitch, A–B loop. Kept in the browser only.
+  'audio',
 ] as const;
 
 export type SpecialMode = typeof SPECIAL_MODES[number];
@@ -29,9 +31,28 @@ export const TOOL_HREFS: Record<string, string> = {
  */
 const RHYTHM_EVAL_MODES: readonly SpecialMode[] = ['scales', 'rhythm', 'speed'];
 
+/**
+ * Tools practised to the header metronome, where the tempo is the progress: their logs keep
+ * the metronome's tempo (and the speed tab's notes per beat, the rhythm level), so their
+ * history has a tempo curve like an exercise with a logged BPM.
+ */
+const TEMPO_TOOL_MODES: readonly string[] = ['scales', 'rhythm', 'speed'];
+
+export const isTempoTool = (slug: string | null | undefined) => !!slug && TEMPO_TOOL_MODES.includes(slug);
+
 /** Regular exercises (library, routine, free) are always measurable. */
 export const supportsRhythmEval = (specialMode: SpecialMode | null) =>
   specialMode === null || RHYTHM_EVAL_MODES.includes(specialMode);
+
+/**
+ * Tools that keep their own time: the chord loop (harmonization, composition, with its
+ * own tempo and click) or the recording (audio). A header metronome there would be a
+ * second clock that can't line up with theirs, so the header only keeps the tuner.
+ */
+const OWN_CLOCK_MODES: readonly SpecialMode[] = ['harmonization', 'composition', 'audio'];
+
+export const supportsHeaderMetronome = (specialMode: SpecialMode | null) =>
+  specialMode === null || !OWN_CLOCK_MODES.includes(specialMode);
 
 export const isSpecialMode = (value: string): value is SpecialMode =>
   (SPECIAL_MODES as readonly string[]).includes(value);

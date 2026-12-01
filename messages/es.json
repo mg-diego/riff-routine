@@ -513,28 +513,89 @@
   "ExerciseHistoryPage": {
     "back": "Volver",
     "performanceIn": "Rendimiento en",
-    "practiceLogs": "registros de práctica",
     "buttons": {
       "addLog": "Añadir registro",
       "importHistory": "Importar histórico",
       "stats": "Estadísticas",
-      "detailedHistory": "Historial detallado"
+      "detailedHistory": "Historial detallado",
+      "passes": "Precisión"
     },
     "noData": {
       "title": "Aún no hay datos",
-      "description": "Practica este ejercicio para ver tu progreso aquí."
+      "description": "Practica este ejercicio para ver tu progreso aquí.",
+      "toolDescription": "Practica con el metrónomo de esta herramienta y guarda: se registra el tempo al que tocas y aquí empieza tu curva de velocidad."
     },
-    "stats": {
-      "goalProgress": "Progreso del Objetivo",
-      "bpmFormat": "{current} / {target} BPM",
-      "logs": "Registros",
-      "totalTime": "Tiempo Total"
+    "units": {
+      "bpm": "BPM",
+      "nps": "notas/s"
+    },
+    "range": {
+      "label": "Periodo",
+      "30d": "30 días",
+      "90d": "90 días",
+      "1y": "1 año",
+      "all": "Todo"
+    },
+    "kpi": {
+      "current": "Tempo actual",
+      "currentHint": "Mediana de tus tres últimos días con tempo: un día bueno todavía no es tu nivel.",
+      "record": "Récord: {value}",
+      "noTempo": "Aún no hay tempo registrado",
+      "goal": "Objetivo",
+      "ofTarget": "de {target} BPM",
+      "noGoal": "Sin objetivo de BPM. Ponlo al practicar este ejercicio.",
+      "bestClean": "Mejor velocidad limpia",
+      "bestCleanHint": "La pasada evaluada más rápida que salió limpia (pestaña de velocidad con la entrada de línea).",
+      "bestCleanDetail": "{bpm} BPM en {sub}",
+      "bestCleanNone": "Evalúa una pasada con la entrada de línea para verla aquí.",
+      "trend": "Tendencia",
+      "perWeek": "{unit}/semana",
+      "trendHint": "Cambio por semana en las últimas 8 semanas, a partir del tempo máximo de cada día.",
+      "trendNone": "No hay suficientes días en las últimas 8 semanas",
+      "trendWindow": "Últimas 8 semanas",
+      "eta": "A este ritmo, objetivo hacia el {date}",
+      "etaReached": "Objetivo conseguido",
+      "etaNone": "A este ritmo, aún no hay fecha para el objetivo",
+      "last": "Última práctica",
+      "today": "Hoy",
+      "yesterday": "Ayer",
+      "daysAgo": "Hace {count} días",
+      "time": "Tiempo total",
+      "logs": "{count, plural, one {# registro de práctica} other {# registros de práctica}}",
+      "avgLog": "{minutes} min por registro"
+    },
+    "chart": {
+      "tempoTitle": "Tempo",
+      "speedTitle": "Velocidad",
+      "speedHint": "Notas por segundo (BPM × notas por pulso ÷ 60), para comparar sesiones con subdivisiones distintas.",
+      "day": "Máximo del día",
+      "record": "Récord",
+      "target": "Objetivo",
+      "cleanRun": "Pasada limpia del objetivo",
+      "minutes": "Minutos",
+      "noTempo": "No hay tempo registrado en este periodo.",
+      "toolNoTempoYet": "Los registros antiguos de esta herramienta solo tienen minutos; a partir de ahora también se guarda el tempo del metrónomo.",
+      "accuracyTitle": "Precisión",
+      "accuracyHint": "Media de las pasadas evaluadas del día. En la pestaña Precisión están todas.",
+      "accuracy": "Precisión",
+      "passesLabel": "Pasadas",
+      "noPasses": "No hay pasadas evaluadas en este periodo.",
+      "minutesTitle": "Minutos por semana",
+      "weekOf": "Semana del {date}",
+      "noMinutes": "No hay práctica en este periodo."
+    },
+    "heatmapTitle": "Días que lo has practicado",
+    "list": {
+      "title": "{count, plural, one {# registro} other {# registros}}",
+      "newest": "Más recientes",
+      "oldest": "Más antiguos",
+      "dayTotal": "{minutes} min",
+      "routine": "Rutina · {name}",
+      "single": "Práctica suelta",
+      "manual": "Añadido a mano",
+      "level": "Nivel {level}"
     },
     "table": {
-      "dateTime": "Fecha y Hora",
-      "bpm": "BPM",
-      "time": "Tiempo",
-      "actions": "Acciones",
       "min": "min",
       "page": "Página",
       "of": "de",
@@ -542,41 +603,51 @@
       "next": "Siguiente"
     },
     "import": {
-      "formatRequired": "Formato requerido:",
-      "formatExample": "YYYY-MM-DD -- BPM -- Minutos (opcional)",
+      "title": "Importar histórico",
+      "formatRequired": "Formato, una práctica por línea:",
+      "formatExample": "AAAA-MM-DD -- BPM -- Minutos (opcional)",
+      "formatExampleNoBpm": "AAAA-MM-DD -- Minutos (opcional)",
       "example": "Ejemplo:",
       "placeholder": "2024-03-01 -- 120\n2024-03-02 -- 125 -- 15\n2024-03-03 -- 130 -- 20",
+      "placeholderNoBpm": "2024-03-01\n2024-03-02 -- 15\n2024-03-03 -- 20",
       "cancel": "Cancelar",
-      "save": "Guardar Historial",
+      "save": "Importar",
       "saving": "Importando..."
     },
     "manualEntry": {
-      "title": "Añadir Registro",
-      "subtitle": "Introduce los datos de tu práctica manualmente.",
-      "dateTime": "Fecha y Hora",
-      "maxBpm": "BPM Máximo",
+      "title": "Añadir registro",
+      "subtitle": "Introduce una práctica a mano.",
+      "editTitle": "Editar registro",
+      "editSubtitle": "Corrige la fecha, el tempo o los minutos de esta práctica.",
+      "dateTime": "Fecha y hora",
+      "bpm": "BPM",
+      "bpmOptional": "BPM (opcional)",
+      "bpmPlaceholder": "p. ej. 120",
       "minutes": "Minutos",
+      "minutesPlaceholder": "p. ej. 15",
+      "perBeat": "Notas por pulso",
+      "level": "Nivel de ritmo",
+      "levelNone": "Sin indicar",
       "cancel": "Cancelar",
       "save": "Guardar",
       "saving": "Guardando..."
     },
+    "deleteTitle": "Eliminar registro",
+    "deleteWarning": "El registro desaparece de este historial y de tus estadísticas. No se puede deshacer.",
     "errors": {
       "auth": "Usuario no autenticado",
       "invalidDate": "Fecha inválida",
       "invalidBpm": "BPM inválido",
+      "invalidMinutes": "Minutos inválidos",
       "emptyImport": "Pega al menos un registro.",
-      "invalidLine": "Línea {line} inválida. Formato: YYYY-MM-DD -- BPM -- Minutos (opcional)",
-      "invalidLineDate": "Línea {line}: Fecha inválida ({date}). Usa YYYY-MM-DD",
+      "invalidLine": "La línea {line} no es válida. Formato: AAAA-MM-DD -- BPM -- Minutos (opcional)",
+      "invalidLineNoBpm": "La línea {line} no es válida. Formato: AAAA-MM-DD -- Minutos (opcional)",
+      "invalidLineDate": "Línea {line}: fecha inválida ({date}). Usa AAAA-MM-DD",
       "invalidLineBpm": "Línea {line}: BPM inválido ({bpm})",
-      "invalidLineDuration": "Línea {line}: Duración inválida ({duration})",
-      "deleteConfirm": "¿Seguro que quieres eliminar este registro?",
+      "invalidLineDuration": "Línea {line}: duración inválida ({duration})",
       "deleteFailed": "Error al eliminar:",
       "saveFailed": "Error al guardar:",
       "loadFailed": "No se pudo cargar el ejercicio."
-    },
-    "chart": {
-      "targetBpm": "BPM Objetivo",
-      "achievedBpm": "BPM Logrado"
     }
   },
   "HomePage": {
@@ -605,6 +676,7 @@
         "label": "Entrenamiento",
         "desc": "Escalas, acordes, oído, ritmo e improvisación"
       },
+      "plan": {"label": "Plan automático", "desc": "Dime cuánto tiempo tienes y te preparo la sesión"},
       "stats": {
         "label": "Estadísticas",
         "desc": "Analiza tu progreso y consistencia"
@@ -698,6 +770,15 @@
     "removeTitle": "Ocultar de tu biblioteca",
     "removeHint": "Tu historial se conserva. Puedes volver a mostrarlo desde el final de tu biblioteca.",
     "remove": "Ocultar"
+  },
+  "ChordPositionsModal": {
+    "subtitle": "{count} posiciones · pulsa una para oírla",
+    "subtitlePick": "{count} posiciones · pulsa una para oírla y «Usar» para tocarla en tu canción",
+    "position": "Posición {n}",
+    "inUse": "En la canción",
+    "inUseHint": "La forma que se ve en el panel y la que suena al reproducir",
+    "use": "Usar",
+    "useHint": "Ver y tocar esta forma en la canción"
   },
   "Navbar": {
     "links": {
@@ -916,19 +997,13 @@
       "free": "Práctica Libre",
       "library": "Ejercicio",
       "routine": "Rutina",
-      "scales": "Escalas",
-      "improvisation": "Improvisación",
-      "composition": "Composición",
-      "chords": "Acordes",
-      "rhythm": "Rítmica",
-      "earTraining": "Entrenamiento Auditivo",
-      "harmonization": "Armonización",
-      "speed": "Velocidad"
+      "training": "Entrenamiento"
     },
     "alerts": {
       "unsavedTime": "Tienes tiempo sin registrar. ¿Seguro que quieres salir?"
     },
     "labels": {
+      "tempoPresets": "% de la partitura",
       "routine": "Rutina:",
       "noFile": "Sin archivo",
       "loading": "Cargando...",
@@ -949,8 +1024,12 @@
       "timerAutoStarted": "Sesión iniciada: Mantén el ritmo. Pausa si lo necesitas."
     },
     "tooltips": {
+      "tempoPresets": "Tempo respecto al de la partitura ({bpm} BPM). El tempo de aquí arriba vale para la pista y para el metrónomo.",
+      "tempoPreset": "{pct} % del tempo de la partitura: {bpm} BPM",
       "pauseMetronome": "Pausar metrónomo",
-      "startMetronome": "Iniciar metrónomo"
+      "startMetronome": "Iniciar metrónomo",
+      "metronomeFree": "Click para tocar por tu cuenta. No se evalúa: lo que se evalúa es la reproducción de la partitura. Comparte el tempo con la pista y se para al darle al play.",
+      "metronomeWithTrack": "Comparte el tempo con la pista y se para al darle al play."
     },
     "errors": {
       "invalidBpm": "BPM inválido",
@@ -1054,26 +1133,30 @@
       "pause": "Pausar",
       "play": "Reproducir",
       "stop": "Detener",
-      "metronomeOff": "Metrónomo off",
-      "metronomeOn": "Metrónomo on",
+      "trackClickOff": "Click de la pista off",
+      "trackClickOn": "Click de la pista on",
       "loopOff": "Bucle off",
-      "loopOn": "Bucle on",
-      "speedUp": "Velocidad +",
-      "speedDown": "Velocidad −"
+      "loopOn": "Bucle on"
     },
     "sections": {
       "panel": "Panel",
       "controls": "Controles",
-      "speed": "Velocidad",
       "tools": "Herramientas",
       "playback": "Reproducción",
       "tracks": "Pistas — {count}",
-      "zoom": "Zoom"
+      "zoom": "Zoom",
+      "sheet": "Partitura",
+      "tone": "Sonido de guitarra"
     },
     "labels": {
+      "shortcutPlay": "Reproducir / pausa",
+      "keySpace": "Espacio",
+      "shortcutStop": "Detener",
+      "playShortcut": "Reproducir / pausar (Espacio)",
+      "stopShortcut": "Detener (Esc)",
       "shortcuts": "Atajos:",
-      "bpm": "BPM: {value}",
-      "metronome": "Metrónomo",
+      "trackClick": "Click de la pista",
+      "trackClickHint": "Un click que suena con la reproducción y sigue sus cambios de tempo",
       "countIn": "Cuenta atrás",
       "loop": "Bucle",
       "clearSelection": "Limpiar selección",
@@ -1085,11 +1168,16 @@
       "solo": "SOLO",
       "zoomIn": "Acercar",
       "zoomOut": "Alejar",
-      "zoomReset": "Restablecer al 100%"
+      "zoomReset": "Restablecer al 100%",
+      "sheetDark": "Oscura",
+      "sheetLight": "Clara",
+      "toneScore": "El de la partitura",
+      "toneClean": "Clean",
+      "toneCrunch": "Crunch",
+      "toneDistortion": "Distorsión",
+      "toneAcoustic": "Acústica",
+      "toneHint": "Se aplica a las pistas de guitarra"
     }
-  },
-  "SpeedSelect": {
-    "format": "× {value}"
   },
   "ExercisePicker": {
     "searchPlaceholder": "Buscar por nombre, técnica o formato…",
@@ -2290,10 +2378,7 @@
     "clear": "Vaciar",
     "emptySequence": "Aún no hay compases. Añade uno con las figuras de arriba.",
     "remove": "Quitar compás {n}",
-    "play": "Reproducir patrón",
-    "pause": "Pausa",
-    "loading": "Cargando…",
-    "playHint": "Sigue el cursor de la partitura y toca cada nota a tiempo. Atajo: Espacio.",
+    "playHint": "Dale al Play del panel lateral (o Espacio), sigue el cursor de la partitura y toca cada nota a tiempo.",
     "labels": {
       "negras": "Negras",
       "corcheas": "Corcheas",
@@ -2518,11 +2603,8 @@
     "equivalences": "La misma velocidad en otras figuras",
     "equivalenceTitle": "Pon el metrónomo a {bpm} BPM para tocar en {sub} a esta velocidad",
     "outOfRange": "Fuera del rango del metrónomo (30–240 BPM)",
-    "play": "Reproducir lick",
-    "pause": "Pausa",
-    "loading": "Cargando…",
     "newLick": "Otro lick",
-    "evalHint": "El tempo lo marca el BPM de arriba. Repite el lick en bucle (L) y sigue el cursor; con la entrada de audio activa se evalúan las notas de la partitura o, con el metrónomo, {count, plural, one {# nota} other {# notas}} por pulso sin saltarte ninguna."
+    "evalHint": "El tempo lo marca el BPM de arriba. Dale al Play del panel lateral (o Espacio) y repite el lick en bucle (L) siguiendo el cursor; con la entrada de audio activa se evalúan las notas de la partitura o, con el metrónomo, {count, plural, one {# nota} other {# notas}} por pulso sin saltarte ninguna."
   },
   "TempoGoals": {
     "modal": {
@@ -2725,6 +2807,7 @@
     }
   },
   "LineInput": {
+    "new": "Nuevo",
     "button": "Evaluar mi toque",
     "buttonTitle": "Conecta la guitarra y la app te dice cómo tocas: notas, ritmo y consejos",
     "needsCalibration": "Calibrar",
@@ -2838,6 +2921,9 @@
       "catMissed": "{count, plural, one {# no sonó} other {# no sonaron}}",
       "catExtra": "{count, plural, one {# nota de más} other {# notas de más}}",
       "meterLabel": "{count} de {total} notas bien",
+      "compareLast": "Anterior a {bpm} BPM: {pct} %",
+      "compareBest": "mejor {pct} %",
+      "compareTitle": "Comparado con tus {count} pasadas anteriores a {bpm} BPM (en el historial del ejercicio)",
       "focusClean": "¡Pasada limpia!",
       "focusLate": "Lo que más falla es el ritmo: vas algo tarde (+{ms} ms de media).",
       "focusEarly": "Lo que más falla es el ritmo: vas algo adelantado (−{ms} ms de media).",
@@ -2953,6 +3039,292 @@
         "title": "Entrenamiento",
         "description": "Escalas, ritmo, oído, acordes y velocidad."
       }
+    }
+  },
+  "Tuner": {
+    "button": "Afinador",
+    "buttonTitle": "Afina la guitarra con la misma entrada que usas para evaluar tu toque",
+    "buttonTitleNoInput": "Afinador · entrada sin conectar: conéctala desde aquí o toca las notas de referencia para afinar de oído",
+    "title": "Afinador",
+    "noteNames": "Do,Do#,Re,Re#,Mi,Fa,Fa#,Sol,Sol#,La,La#,Si",
+    "a4": "La4 = {hz} Hz",
+    "a4Hint": "Frecuencia de referencia. 440 Hz es lo normal; algunas grabaciones antiguas están un poco por encima o por debajo.",
+    "a4Less": "Bajar la referencia",
+    "a4More": "Subir la referencia",
+    "tuning": "Afinación",
+    "tunings": {
+      "chromatic": "Cromático (cualquier nota)",
+      "standard": "Estándar",
+      "dropD": "Drop D",
+      "halfDown": "Medio tono abajo",
+      "fullDown": "Un tono abajo",
+      "dropCSharp": "Drop C#",
+      "dropC": "Drop C",
+      "openG": "Open G",
+      "openD": "Open D",
+      "openE": "Open E",
+      "dadgad": "DADGAD",
+      "sevenString": "7 cuerdas"
+    },
+    "intro": "Conecta la guitarra (interfaz de audio o micrófono) para afinar. Mientras tanto, pulsa una cuerda de abajo para oír su nota.",
+    "connect": "Conectar entrada",
+    "cents": "{cents} cents",
+    "playString": "Toca una cuerda",
+    "playStringHint": "Toca una cuerda al aire y déjala sonar.",
+    "released": "Toca otra vez la cuerda para seguir afinando.",
+    "inTune": "Afinada",
+    "tooLow": "Baja: tensa la cuerda",
+    "tooHigh": "Alta: afloja la cuerda",
+    "hz": "{hz} Hz",
+    "flat": "Baja",
+    "sharp": "Alta",
+    "strings": "Cuerdas",
+    "auto": "Detectar sola",
+    "stringTitle": "Oír {note} y afinar esta cuerda",
+    "stringsHint": "La cuerda se detecta sola. Pulsa una para oír su nota.",
+    "lockedHint": "Afinando solo esta cuerda (útil si está muy desafinada). Pulsa otra vez para volver a detectarla sola."
+  },
+  "PassHistory": {
+    "missingMigration": "Falta aplicar la migración 20261203_rhythm_passes.sql en Supabase para guardar las pasadas evaluadas.",
+    "empty": {
+      "title": "Aún no hay pasadas evaluadas",
+      "description": "Activa «Evaluar mi toque» en el reproductor, toca el ejercicio con la guitarra enchufada y cada pasada se guardará aquí: precisión, tempo y los compases que más fallas."
+    },
+    "kpi": {
+      "passes": "Pasadas evaluadas",
+      "best": "Mejor precisión",
+      "recent": "Media reciente",
+      "recentHint": "Media de tus 5 últimas pasadas",
+      "clean": "Pasadas limpias"
+    },
+    "chart": {
+      "title": "Precisión y tempo, pasada a pasada",
+      "accuracy": "Precisión",
+      "tempo": "Tempo"
+    },
+    "ladder": {
+      "title": "Por tempo",
+      "hint": "Cuándo subir: cuando las últimas pasadas a un tempo ya son limpias.",
+      "bpm": "BPM",
+      "passes": "Pasadas",
+      "best": "Mejor",
+      "recent": "Últimas 3",
+      "last": "Última",
+      "cleanCount": "{count, plural, one {# limpia} other {# limpias}}"
+    },
+    "bars": {
+      "title": "Compases que más fallan",
+      "hint": "En tus últimas pasadas con partitura. En el reproductor, pulsa el % de un compás para repetirlo en bucle.",
+      "bar": "Compás {n}",
+      "avg": "{pct} % de media",
+      "weakIn": "flojo en {weak} de {played} pasadas",
+      "none": "Ningún compás falla una y otra vez en tus últimas pasadas.",
+      "noScore": "Aparecen cuando evalúas pasadas sobre una partitura de Guitar Pro."
+    },
+    "list": {
+      "title": "Pasadas",
+      "date": "Fecha",
+      "tempo": "Tempo",
+      "against": "Contra",
+      "strictness": "Exigencia",
+      "pct": "Precisión",
+      "detail": "Notas",
+      "actions": "Acciones",
+      "clean": "Limpia",
+      "detailText": "{hit} bien · {off} a destiempo · {missed} no sonaron · {wrong} equivocadas · {extra} de más",
+      "page": "Página",
+      "of": "de",
+      "prev": "Anterior",
+      "next": "Siguiente"
+    },
+    "source": {
+      "grid": "Rejilla del metrónomo",
+      "pattern": "{count} notas por pulso",
+      "score": "Partitura"
+    },
+    "tempo": "{bpm} BPM",
+    "tempoSpeed": "{bpm} BPM ({base} al {pct} %)",
+    "tempoTrainer": "Entrenador desde {bpm} BPM",
+    "delete": "Borrar pasada",
+    "deleteTitle": "Eliminar pasada",
+    "deleteWarning": "La pasada desaparece del historial de precisión. No se puede deshacer."
+  },
+  "AutoPlan": {
+    "back": "Volver a rutinas",
+    "title": "Plan automático",
+    "subtitle": "Dime cuánto tiempo tienes y te preparo la sesión con tu biblioteca: objetivos de tempo, lo que peor te sale, lo que llevas días sin tocar y las áreas que menos practicas.",
+    "settingsLabel": "Ajustes del plan",
+    "minutes": "Tiempo",
+    "minutesValue": "{minutes} min",
+    "areas": "Áreas",
+    "areasAll": "Todas: el plan equilibra lo que menos has practicado este mes.",
+    "areasSome": "Solo las áreas marcadas.",
+    "warmup": "Empezar con un calentamiento",
+    "includeTools": "Incluir actividades de Entrenamiento",
+    "empty": {
+      "title": "Tu biblioteca está vacía",
+      "description": "Añade ejercicios o canciones para que el plan tenga de dónde elegir.",
+      "cta": "Ir a la biblioteca"
+    },
+    "planTitle": "Tu plan",
+    "planMeta": "{count, plural, one {# ejercicio} other {# ejercicios}} · {minutes} min",
+    "planMetaTarget": "pediste {minutes}",
+    "regenerate": "Generar otro",
+    "noMatch": "No hay ejercicios en esas áreas. Marca alguna más.",
+    "bpm": "{bpm} BPM",
+    "minutesShort": "{minutes} min",
+    "less": "Un minuto menos",
+    "more": "Un minuto más",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "swap": "Cambiar por otro",
+    "remove": "Quitar",
+    "reasons": {
+      "warmup": "Calentamiento",
+      "tempoGoal": "Objetivo de tempo: hito a {bpm} BPM (meta {target})",
+      "accuracy": "Precisión reciente {pct} %",
+      "stubbornBars": "{count, plural, one {# compás falla} other {# compases fallan}} una y otra vez",
+      "rotation": "En rotación: hace {days, plural, =0 {hoy} one {# día} other {# días}}",
+      "rotationNever": "En rotación: aún sin tocar",
+      "neglected": "Hace {days} días que no lo tocas",
+      "area": "{area}: poco practicada este mes",
+      "new": "Aún sin practicar"
+    },
+    "start": "Empezar",
+    "startHint": "Se guarda como tu rutina «Plan de hoy» (cada plan nuevo la sustituye) y se abre el reproductor.",
+    "saveCopy": "Guardar como rutina",
+    "copyName": "Nombre de la rutina",
+    "copyDefault": "Plan del {date}",
+    "copySave": "Guardar",
+    "copyDescription": "Plan automático de {minutes} min",
+    "cancel": "Cancelar",
+    "saving": "Guardando…",
+    "routineTitle": "Plan de hoy",
+    "routineDescription": "Plan automático · {minutes} min · {date}",
+    "errors": {
+      "migration": "Falta aplicar la migración 20261204_auto_plan.sql en Supabase para guardar el plan.",
+      "auth": "Inicia sesión para guardar el plan.",
+      "limit": "El plan gratuito permite {count} rutinas. Borra alguna o pásate a Pro para guardar esta copia."
+    }
+  },
+  "PlanCard": {
+    "kicker": "Plan automático",
+    "title": "¿Cuánto tiempo tienes hoy?",
+    "text": "Elige los minutos y te preparo la sesión con tus objetivos de tempo, lo que peor te sale y lo que llevas días sin tocar.",
+    "titleSaved": "Plan de hoy",
+    "textSaved": "Tu último plan generado.",
+    "generate": "Generar plan",
+    "another": "Generar otro",
+    "start": "Empezar"
+  },
+  "AudioPractice": {
+    "dropTitle": "Practica sobre la grabación original",
+    "dropText": "Suelta aquí un MP3 (o WAV, M4A, OGG, FLAC) de la canción que estás sacando. Podrás ralentizarla sin cambiar el tono, cambiar el tono sin cambiar la velocidad y repetir en bucle el pasaje que quieras.",
+    "choose": "Elegir archivo",
+    "loading": "Cargando la canción…",
+    "privacy": "El archivo se queda en este navegador: no se sube a ningún sitio.",
+    "recent": "Recientes",
+    "forget": "Quitar de recientes",
+    "openOther": "Abrir otro archivo",
+    "waveform": "Forma de onda: pulsa para ir a ese punto, arrastra para crear un bucle",
+    "waveformHint": "Pulsa para ir a un punto. Arrastra para marcar un bucle y mueve sus bordes para ajustarlo.",
+    "toStart": "Al principio (o al inicio del bucle)",
+    "back5": "Atrás 5 segundos",
+    "fwd5": "Adelante 5 segundos",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "loop": "Bucle",
+    "loopTitle": "Activar o desactivar el bucle (L)",
+    "setA": "Inicio aquí",
+    "setATitle": "Poner el inicio del bucle donde suena ahora ([)",
+    "setB": "Fin aquí",
+    "setBTitle": "Poner el final del bucle donde suena ahora (])",
+    "zoomLoop": "Ampliar bucle",
+    "zoomAll": "Ver todo",
+    "nudgeLess": "50 ms antes",
+    "nudgeMore": "50 ms después",
+    "loopLength": "{s} s",
+    "clearLoop": "Quitar bucle",
+    "speed": "Velocidad",
+    "speedHint": "Sin cambiar el tono. Por debajo del 50 % se nota más el procesado.",
+    "pitch": "Tono",
+    "pitchOriginal": "Original",
+    "semitones": "{n} semitonos",
+    "semitonesLabel": "Semitonos",
+    "centsLabel": "Ajuste fino (cents)",
+    "semitoneDown": "Bajar un semitono",
+    "semitoneUp": "Subir un semitono",
+    "centsDown": "Bajar 5 cents",
+    "centsUp": "Subir 5 cents",
+    "pitchReset": "Volver al tono original",
+    "pitchHint": "Sin cambiar la velocidad. Sube un semitono para tocar con afinación estándar un tema grabado en Mi bemol; los cents ajustan grabaciones que no están a 440 Hz.",
+    "repeat": "Repetición",
+    "gap": "Pausa al repetir",
+    "gapNone": "Sin pausa",
+    "gapSeconds": "{s} s",
+    "trainer": "Subir la velocidad en cada vuelta",
+    "trainerStep": "Subir",
+    "trainerEvery": "Cada (vueltas)",
+    "trainerTarget": "Hasta",
+    "trainerTargetLess": "Bajar el objetivo",
+    "trainerTargetMore": "Subir el objetivo",
+    "trainerNeedsLoop": "Marca y activa un bucle para empezar.",
+    "trainerDone": "Has llegado al {pct} %.",
+    "trainerStatus": "{loops, plural, =0 {Aún sin vueltas} one {# vuelta} other {# vueltas}} · siguiente subida en {next, plural, one {# vuelta} other {# vueltas}}",
+    "mix": "Mezcla",
+    "channels": "Canales",
+    "channel": {
+      "stereo": "Estéreo",
+      "left": "Izquierdo",
+      "right": "Derecho",
+      "mono": "Mono",
+      "removeCenter": "Quitar centro"
+    },
+    "channelHint": {
+      "stereo": "Tal como está grabada.",
+      "left": "Solo el canal izquierdo, en los dos oídos: útil si la guitarra que buscas está a un lado.",
+      "right": "Solo el canal derecho, en los dos oídos: útil si la guitarra que buscas está a un lado.",
+      "mono": "Los dos canales juntos.",
+      "removeCenter": "Resta lo que suena en el centro (normalmente voz, bajo y bombo). Las guitarras abiertas a los lados se quedan."
+    },
+    "volume": "Volumen",
+    "markers": "Marcas",
+    "addMarker": "Añadir marca (M)",
+    "markersEmpty": "Marca las partes de la canción (intro, estrofa, solo…) para saltar a ellas o repetir de una a la siguiente.",
+    "markerDefault": "Marca {n}",
+    "markerName": "Nombre de la marca",
+    "goTo": "Ir aquí",
+    "loopToNext": "Bucle hasta la siguiente",
+    "removeMarker": "Quitar marca",
+    "shortcuts": "Atajos: Espacio reproducir/pausa · ←/→ 5 s (Mayús 1 s) · [ y ] inicio y fin del bucle · L bucle · −/+ velocidad · M marca · Inicio volver al principio.",
+    "cloud": {
+      "title": "En tu cuenta",
+      "save": "Guardar en mi cuenta",
+      "saveTitle": "Sube el archivo con tus marcas y ajustes para retomar la sesión cuando quieras, en cualquier dispositivo",
+      "saveTitlePro": "Con Pro guardas el archivo con tus marcas y ajustes en tu cuenta",
+      "uploading": "Subiendo…",
+      "saved": "Guardada en tu cuenta",
+      "savedTitle": "Tus marcas, el bucle y los ajustes se guardan solos mientras practicas",
+      "syncing": "Guardando cambios…",
+      "syncError": "No se pudieron guardar los cambios",
+      "markers": "{count, plural, one {# marca} other {# marcas}}",
+      "delete": "Borrar de tu cuenta",
+      "deleteConfirm": "¿Borrar «{name}» de tu cuenta? Se borra el archivo subido con sus marcas y ajustes.",
+      "privacy": "Guardada en tu cuenta de forma privada: solo tú puedes abrirla.",
+      "proHint": "Con Pro puedes guardarlo en tu cuenta con sus marcas y ajustes.",
+      "proDescription": "Guarda tus canciones en tu cuenta con sus marcas, bucles y ajustes de velocidad y tono, y retoma la sesión cuando quieras desde cualquier dispositivo.",
+      "errors": {
+        "migration": "Falta aplicar la migración 20261206_audio_cloud.sql en Supabase para guardar grabaciones en tu cuenta.",
+        "tooBig": "El archivo pasa de {mb} MB: no se puede guardar en tu cuenta (sigue disponible en este navegador).",
+        "limit": "Ya tienes {count} grabaciones guardadas. Borra alguna para guardar esta.",
+        "notPro": "Guardar grabaciones en tu cuenta es una función Pro.",
+        "failed": "No se ha podido completar. Comprueba tu conexión y vuelve a intentarlo."
+      }
+    },
+    "errors": {
+      "decode": "No se ha podido leer el archivo. Prueba con un MP3, WAV, M4A, OGG o FLAC.",
+      "tooLong": "El archivo dura más de {minutes} minutos: córtalo antes de cargarlo.",
+      "unsupported": "Este navegador no permite procesar audio. Prueba con Chrome, Edge, Firefox o Safari actualizados."
     }
   }
 }

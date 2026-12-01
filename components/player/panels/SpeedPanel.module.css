@@ -243,20 +243,6 @@
   white-space: nowrap;
 }
 
-.playButton {
-  background: var(--primary);
-  color: var(--on-primary);
-  border: none;
-  padding: 0.55rem 1.2rem;
-  font-size: 0.9rem;
-  transition: opacity 0.15s;
-}
-
-.playButton:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
 .secondaryButton {
   gap: 0.4rem;
   background: var(--surface2);

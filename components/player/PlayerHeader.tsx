@@ -1,21 +1,24 @@
 "use client";
 
-import { useEffect, useMemo, useState } from 'react';
-import { Exercise } from '@/lib/types';
+import { useEffect, useRef } from 'react';
+import type { Exercise, SessionLogDraft } from '@/lib/types';
 import { DIFFICULTY_COLORS } from '@/lib/constants';
-import { PracticeMode } from '@/lib/practiceModes';
+import { isSpecialMode, PracticeMode } from '@/lib/practiceModes';
 import { formatClock } from '@/lib/utils';
 import { DropZone } from './DropZone';
 import { EndSessionModal } from './EndSessionModal';
 import { MetronomeControls } from './MetronomeControls';
 import { LineInputControls } from './LineInputControls';
 import { RhythmResultBar } from './RhythmResultBar';
+import { TunerControls } from './TunerControls';
 import { TempoGoalBar } from '@/components/goals/TempoGoalBar';
 import { useTranslations } from 'next-intl';
 import { usePlayerHeader } from '@/hooks/usePlayerHeader';
 import { useLineInput } from '@/hooks/useLineInput';
+import { clampBpm } from '@/hooks/useMetronome';
 import { useRhythmEval, type MetronomeTarget } from '@/hooks/useRhythmEval';
 import { useScoreRhythm } from '@/hooks/useScoreRhythm';
+import { usePassHistory } from '@/hooks/usePassHistory';
 import type { AlphaTabApiRef } from '@/hooks/useAlphaTab';
 import type { ScoreRhythmView } from '@/lib/scoreRhythm';
 import { RoutineListItem } from '@/hooks/usePlayerContext';
@@ -37,21 +40,25 @@ interface PlayerHeaderProps {
     isTimerRunning: boolean;
     onToggleTimer: () => void;
     onSaveExerciseLog: (currentBpm: number | null, goalBpm: number | null, overrideSeconds?: number) => Promise<void>;
-    onBpmChange: (bpm: number | null) => void;
+    onBpmChange?: (bpm: number | null) => void;
     originalBpm?: number | null;
     routineName?: string;
     fileName?: string | null;
     onFileLoaded?: (file: File) => void;
     sessionId?: string | null;
     disableBpmInputs?: boolean;
-    localSessionLogs: Record<string, { bpm: number | null, seconds: number }>;
+    localSessionLogs: Record<string, SessionLogDraft>;
     /** alphaTab has a score loaded: its own shortcuts own Space/Enter then. */
     isScoreLoaded?: boolean;
+    /** alphaTab is playing: the header metronome stops (never two clocks at once). */
+    isScorePlaying?: boolean;
     /** What metronome runs are evaluated against with the line input on (grid, or the speed tab's pattern). */
     metronomeTarget?: MetronomeTarget;
     /** The line input (and its results) only where there is something to score against: not in improvisation, ear training… */
     rhythmEvalEnabled?: boolean;
-    /** Tempo the metronome plays at (base, before the slow-down), whenever it changes. */
+    /** Off in tools that keep their own time (chord loop, recording): the header then only keeps the tuner. */
+    metronomeEnabled?: boolean;
+    /** The exercise's tempo (what the metronome plays before its slow-down; the score follows it), whenever it changes. */
     onMetronomeTempo?: (bpm: number) => void;
     /** alphaTab: with a Guitar Pro score loaded, its playbacks are evaluated against the score's notes. */
     apiRef?: AlphaTabApiRef;
@@ -60,11 +67,12 @@ interface PlayerHeaderProps {
 }
 
 const GRID_TARGET: MetronomeTarget = { kind: 'grid' };
+const NOOP = () => { };
 
-function ModeBadge({ cfg }: { cfg: { label: string } }) {
+function ModeBadge({ label }: { label: string }) {
     return (
         <div className={styles['ph-badge']}>
-            {cfg.label}
+            {label}
         </div>
     );
 }
@@ -105,6 +113,34 @@ function TitleSection({ isFree, isRoutine, routineName, exercise, fileName, onFi
                 </div>
             )}
         </>
+    );
+}
+
+/** Quick tempos, as a share of the score's own. */
+const TEMPO_PRESETS = [50, 75, 100];
+
+/** 50 / 75 / 100 % of the score's tempo: they set the one tempo (track and metronome). */
+function TempoPresets({ scoreBpm, tempo, onSelect, t }: {
+    scoreBpm: number; tempo: number; onSelect: (bpm: number) => void; t: ReturnType<typeof useTranslations>;
+}) {
+    return (
+        <div className={styles['ph-bpm-block']}>
+            <span className={styles['ph-bpm-label']} title={t('tooltips.tempoPresets', { bpm: scoreBpm })}>{t('labels.tempoPresets')}</span>
+            <div className={styles.tempoPresets} role="group" aria-label={t('labels.tempoPresets')}>
+                {TEMPO_PRESETS.map(pct => {
+                    const bpm = clampBpm((scoreBpm * pct) / 100);
+                    const on = bpm === tempo;
+                    return (
+                        <button key={pct} type="button" aria-pressed={on}
+                            className={cx(styles.tempoPreset, on && styles.tempoPresetOn)}
+                            title={t('tooltips.tempoPreset', { pct, bpm })}
+                            onClick={() => onSelect(bpm)}>
+                            {pct}%
+                        </button>
+                    );
+                })}
+            </div>
+        </div>
     );
 }
 
@@ -161,28 +197,18 @@ export function PlayerHeader({
     mode, routineList, routineLength, currentIndex, onPrev, onNext, onEndSession,
     exercise, routineTargetBpm = null, routineTargetDuration = null,
     elapsedSeconds, isTimerRunning, onToggleTimer,
-    onSaveExerciseLog, onBpmChange, originalBpm, routineName,
+    onSaveExerciseLog, onBpmChange = NOOP, originalBpm, routineName,
     fileName, onFileLoaded, sessionId, disableBpmInputs = false, localSessionLogs,
-    isScoreLoaded = false, metronomeTarget = GRID_TARGET, rhythmEvalEnabled = true, onMetronomeTempo,
+    isScoreLoaded = false, isScorePlaying = false, metronomeTarget = GRID_TARGET, rhythmEvalEnabled = true, metronomeEnabled = true, onMetronomeTempo,
     apiRef, onScoreRhythm,
 }: PlayerHeaderProps) {
     const t = useTranslations('PlayerHeader');
 
-    const MODE_CONFIG: Record<PracticeMode, { label: string }> = useMemo(() => ({
-        free: { label: t('modes.free') },
-        library: { label: t('modes.library') },
-        routine: { label: t('modes.routine') },
-        scales: { label: t('modes.scales') },
-        improvisation: { label: t('modes.improvisation') },
-        composition: { label: t('modes.composition') },
-        chords: { label: t('modes.chords') },
-        rhythm: { label: t('modes.rhythm') },        
-        earTraining: { label: t('modes.earTraining') },
-        harmonization: { label: t('modes.harmonization') },        
-        speed: { label: t('modes.speed') }
-    }), [t]);
-
-    const cfg = MODE_CONFIG[mode] ?? MODE_CONFIG.free;
+    // What kind of session this is. A tool's title already names the tool, so its pill
+    // names the section it lives in (Training) instead of repeating the title.
+    const modeLabel = isSpecialMode(mode) ? t('modes.training')
+        : mode === 'library' || mode === 'routine' ? t(`modes.${mode}`)
+        : t('modes.free');
 
     const hasFile = !!(exercise?.file_url || fileName);
     const isLocalPdf = fileName?.toLowerCase().endsWith('.pdf');
@@ -196,36 +222,65 @@ export function PlayerHeader({
         displaySeconds, timerPct, showTimerTooltip,
         metronomeBpm, setMetronomeBpm,
         isRoutine, isFree,
-        showBpmInputs, showMetronome, bpmSuggested,
-        metronome, nudgeMetronomeBpm, resetMetronomeTempo,
+        showBpmInputs, bpmSuggested,
+        metronome, nudgeMetronomeBpm, resetMetronomeTempo, setTempo,
         tempoGoal, goalEnabled, goToGoalTempo,
         handleNext, handlePrev, handleCloseClick, handleSave,
     } = usePlayerHeader({
         mode, exercise, routineTargetBpm, routineTargetDuration,
         elapsedSeconds, isTimerRunning, onToggleTimer,
-        onSaveExerciseLog, onBpmChange, originalBpm, sessionId, disableBpmInputs, initialSessionBpm: localSessionLogs[exercise?.id || '']?.bpm
+        onSaveExerciseLog, onBpmChange, originalBpm, sessionId, disableBpmInputs, initialSessionBpm: localSessionLogs[exercise?.id || '']?.bpm,
+        isScoreLoaded, isScorePlaying,
     });
 
-    const shouldShowMetronome = showMetronome || isPdf || !hasFile;
-    const { isMetronomePlaying, handleToggleMetronome } = metronome;
+    // Always there (also next to a Guitar Pro score, as a click of its own), except in tools that keep their own time.
+    const shouldShowMetronome = metronomeEnabled;
+    const { isMetronomePlaying, handleToggleMetronome, setIsMetronomePlaying } = metronome;
+
+    // Only one clock at a time: playing the score stops the metronome, starting the metronome pauses the score.
+    const isScorePlayingRef = useRef(isScorePlaying);
+    useEffect(() => {
+        isScorePlayingRef.current = isScorePlaying;
+        if (isScorePlaying) setIsMetronomePlaying(false);
+    }, [isScorePlaying, setIsMetronomePlaying]);
+    useEffect(() => {
+        if (isMetronomePlaying && isScorePlayingRef.current) apiRef?.current?.pause();
+    }, [isMetronomePlaying, apiRef]);
 
     const metronomeBaseBpm = metronome.baseBpm;
+    // Shares of a Guitar Pro file's tempo, where the tempo can be edited (a generated lick's
+    // "own" tempo is just the metronome's when it was made).
+    const showTempoPresets = hasFile && !isPdf && isScoreLoaded && !!originalBpm && (!showBpmInputs || !disableBpmInputs);
     useEffect(() => { onMetronomeTempo?.(metronomeBaseBpm); }, [metronomeBaseBpm, onMetronomeTempo]);
 
     const lineInput = useLineInput(metronome.getAudioContext);
-    const rhythm = useRhythmEval(metronome, lineInput, metronomeTarget);
+    // The exercise has its own Guitar Pro file: only its playbacks are evaluated. The header
+    // metronome is then just a click to practise along to, so it doesn't skew the metrics.
+    const hasScoreFile = hasFile && !isPdf;
+    const metronomeEvalOn = shouldShowMetronome && rhythmEvalEnabled && !hasScoreFile;
+    const rhythm = useRhythmEval(metronome, lineInput, metronomeTarget, metronomeEvalOn);
     // Guitar Pro on screen: alphaTab playbacks are scored against the notes of the part.
     const scoreActive = rhythmEvalEnabled && !!apiRef && isScoreLoaded && !isPdf && !isFree;
+    // The line input (right side): wherever there is something to score against. With a Guitar Pro
+    // file, its playbacks; otherwise the metronome's runs (or a generated score without a metronome).
+    const showLineInput = rhythmEvalEnabled && (hasScoreFile ? scoreActive : shouldShowMetronome || scoreActive);
+    const lineInputContext = hasScoreFile || !shouldShowMetronome ? 'score' : metronomeTarget.kind;
+    // What the metronome is for, next to a track (hover on its label).
+    const metronomeHint = hasScoreFile && isScoreLoaded ? t('tooltips.metronomeFree')
+        : isScoreLoaded ? t('tooltips.metronomeWithTrack') : undefined;
     const scoreRhythm = useScoreRhythm({ apiRef, active: scoreActive, input: lineInput, getAudioContext: metronome.getAudioContext });
     const scoreRun = scoreActive ? scoreRhythm.run : null;
     const scoreView = scoreActive ? scoreRhythm.view : null;
     useEffect(() => { onScoreRhythm?.(scoreView); }, [scoreView, onScoreRhythm]);
     // The latest run wins (ids are shared by both evaluators).
-    const metronomeRun = shouldShowMetronome && rhythmEvalEnabled ? rhythm.run : null;
+    const metronomeRun = metronomeEvalOn ? rhythm.run : null;
     const rhythmRun = !scoreRun ? metronomeRun : !metronomeRun ? scoreRun : scoreRun.id > metronomeRun.id ? scoreRun : metronomeRun;
     const { dismiss: dismissMetronomeRun } = rhythm;
     const { dismiss: dismissScoreRun } = scoreRhythm;
     const dismissRhythmRun = () => { dismissMetronomeRun(); dismissScoreRun(); };
+    // Every evaluated pass is kept (exercise history, automatic plan) and compared with the earlier ones.
+    const passHistory = usePassHistory(!isFree && exercise?.id ? exercise.id : null, rhythmRun,
+        rhythmRun?.source.kind === 'score' ? scoreView?.bars : null);
     // Offer the measured verdict to the tempo goal only for a run at its tempo, full speed, trainer off.
     const goalBpm = tempoGoal.goal?.current_bpm;
     const rhythmSuggestion = rhythmRun?.kind === 'result' && rhythmRun.clean !== null
@@ -238,7 +293,7 @@ export function PlayerHeader({
 
             <div data-onboarding="practice-01" className={styles['ph-root']}>
                 <div className={styles['ph-row1']}>
-                    <ModeBadge cfg={cfg} />
+                    <ModeBadge label={modeLabel} />
                     {!(isFree && !fileName) && <div className={styles['ph-divider']} />}
                     <TitleSection isFree={isFree} isRoutine={isRoutine} routineName={routineName}
                         exercise={exercise} fileName={fileName} onFileLoaded={onFileLoaded} t={t} isPdf={isPdf} />
@@ -258,6 +313,8 @@ export function PlayerHeader({
 
                 {!isFree && (
                     <div className={styles['ph-row2']}>
+                        {/* Three columns: tempo and input | timer (always centred) | save / progress */}
+                        <div className={styles['ph-left-section']}>
                         {showBpmInputs && (
                             <BpmInputs
                                 disableBpmInputs={disableBpmInputs}
@@ -273,7 +330,7 @@ export function PlayerHeader({
                                 <div className={styles.metronomeRow}>
                                     {!showBpmInputs && (
                                         <div className={styles['ph-bpm-block']}>
-                                            <span className={cx(styles['ph-bpm-label'], styles.metronomeLabel)}>{t('labels.metronome')}</span>
+                                            <span className={cx(styles['ph-bpm-label'], styles.metronomeLabel)} title={metronomeHint}>{t('labels.metronome')}</span>
                                             <div className={styles.row}>
                                                 <input type="number" min="30" max="240" className={cx(styles['ph-bpm-input'], styles.metronomeRowInput)} value={metronomeBpm || ''}
                                                     onChange={e => setMetronomeBpm(isNaN(parseInt(e.target.value)) ? 0 : parseInt(e.target.value))}
@@ -283,8 +340,11 @@ export function PlayerHeader({
                                             </div>
                                         </div>
                                     )}
+                                    {showTempoPresets && (
+                                        <TempoPresets scoreBpm={originalBpm!} tempo={metronomeBaseBpm} onSelect={setTempo} t={t} />
+                                    )}
                                     <div className={cx(styles['ph-bpm-block'], styles.metronome2)}>
-                                        {showBpmInputs && <span className={cx(styles['ph-bpm-label'], styles.metronomeLabel2)}>{t('labels.metronome')}</span>}
+                                        {showBpmInputs && <span className={cx(styles['ph-bpm-label'], styles.metronomeLabel2)} title={metronomeHint}>{t('labels.metronome')}</span>}
                                         <button onClick={handleToggleMetronome} title={isMetronomePlaying ? t('tooltips.pauseMetronome') : t('tooltips.startMetronome')}
                                             className={styles.pauseMetronomeButton} style={{ background: isMetronomePlaying ? 'rgba(var(--danger-rgb),0.15)' : 'var(--primary)', color: isMetronomePlaying ? 'var(--danger)' : 'var(--on-primary)', border: 'none'}}
                                         >
@@ -307,17 +367,17 @@ export function PlayerHeader({
                                         shortcutsEnabled={!showEndModal}
                                         rampTargetDefault={tempoGoal.goal?.target_bpm ?? (parseInt(bpmGoal) || null)}
                                     />
-                                    {rhythmEvalEnabled && <LineInputControls input={lineInput} metronome={metronome} context={metronomeTarget.kind} />}
+                                    <TunerControls input={lineInput} />
                                 </div>
                             </div>
                         )}
 
-                        {scoreActive && !shouldShowMetronome && (
+                        {!metronomeEnabled && (
                             <div className={cx(styles['ph-bpm-section'], styles.scoreInput)}>
-                                <LineInputControls input={lineInput} metronome={metronome} context="score"
-                                    onBeforeCalibrate={() => apiRef?.current?.pause()} />
+                                <TunerControls input={lineInput} />
                             </div>
                         )}
+                        </div>
 
                         <div className={cx(styles['ph-timer-section'], styles.timerAutoStarted)}>
                             <div className={styles.timerAutoStarted2}>
@@ -360,6 +420,11 @@ export function PlayerHeader({
                         </div>
 
                         <div className={styles['ph-right-section']}>
+                            {/* Rate my playing: the feature to find, next to the main action. */}
+                            {showLineInput && (
+                                <LineInputControls input={lineInput} metronome={metronome} context={lineInputContext}
+                                    onBeforeCalibrate={() => apiRef?.current?.pause()} prominent align="end" />
+                            )}
                             {isRoutine ? (
                                 <div data-onboarding="practice-03" className={styles.progressStack}>
                                     <span className={styles.progressLabel}>
@@ -392,6 +457,7 @@ export function PlayerHeader({
 
                 {!isFree && rhythmRun && (
                     <RhythmResultBar run={rhythmRun} onDismiss={dismissRhythmRun} onStrictness={lineInput.setStrictness}
+                        comparison={passHistory.comparison}
                         analysisProgress={rhythmRun.source.kind === 'score' ? scoreRhythm.analysisProgress : null}
                         onOpenSettings={() => lineInput.setPanelOpen(true)}
                         sync={rhythmRun.source.kind === 'score' && rhythmRun.kind === 'result'

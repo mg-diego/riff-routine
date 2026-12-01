@@ -1,0 +1,362 @@
+.root {
+  position: relative;
+  align-self: flex-end;
+}
+
+/* Same family as the line input and metronome pills */
+.pill {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface2);
+  color: var(--muted);
+  font: 600 0.72rem/1.2 var(--font-body), sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+
+.pill:hover,
+.pill[aria-expanded='true'] {
+  background: var(--surface3);
+  color: var(--text);
+}
+
+/* Input connected: same gold tint as the listening line-input pill, without its pulse. */
+.pillReady {
+  color: var(--text);
+  border-color: rgba(var(--gold-rgb), 0.45);
+  background: rgba(var(--gold-rgb), 0.08);
+}
+
+.pillReady svg {
+  color: var(--gold);
+}
+
+.pillReady:hover,
+.pillReady[aria-expanded='true'] {
+  border-color: rgba(var(--gold-rgb), 0.75);
+  background: rgba(var(--gold-rgb), 0.16);
+}
+
+.pill:focus-visible,
+.select:focus-visible,
+.step:focus-visible,
+.string:focus-visible,
+.action:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 50;
+  width: min(320px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+}
+
+.head,
+.stringsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-control);
+  background: var(--surface2);
+}
+
+.step {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-inner);
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.9rem/1 var(--font-body), sans-serif;
+  cursor: pointer;
+}
+
+.step:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--surface3);
+}
+
+.step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.stepValue {
+  min-width: 78px;
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.select {
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line-strong);
+  background: var(--surface2);
+  color: var(--text);
+  font: 500 0.78rem var(--font-body), sans-serif;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.groupLabel {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.intro {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.error {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--danger);
+}
+
+.action {
+  width: auto;
+  align-self: flex-start;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface3);
+  color: var(--text);
+  font: 600 0.78rem var(--font-body), sans-serif;
+  cursor: pointer;
+}
+
+.action:hover:not(:disabled) {
+  background: var(--line-strong);
+}
+
+.action:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.link {
+  width: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: 600 0.72rem var(--font-body), sans-serif;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--text);
+}
+
+/* Reading: note, cents and a needle over ±50 cents */
+.display {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-inner);
+  background: var(--surface2);
+  transition: opacity 0.2s;
+}
+
+.displayIdle {
+  opacity: 0.55;
+}
+
+.readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.note {
+  font: 400 2.4rem/1 var(--font-display), sans-serif;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.noteInTune {
+  color: var(--gold);
+}
+
+.cents {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.scale {
+  position: relative;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--surface3);
+  overflow: hidden;
+}
+
+/* In tune: ±3 cents of ±50 */
+.zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 47%;
+  width: 6%;
+  background: rgba(var(--gold-rgb), 0.18);
+}
+
+.tick {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--line-strong);
+}
+
+.tickCenter {
+  left: 50%;
+  top: 2px;
+  bottom: 2px;
+  background: var(--faint);
+}
+
+.needle {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--gold);
+  opacity: 0.75;
+  transition: left 0.08s linear;
+}
+
+.needleInTune {
+  opacity: 1;
+  box-shadow: 0 0 0 3px rgba(var(--gold-rgb), 0.25);
+}
+
+.scaleLabels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.64rem;
+  color: var(--faint);
+}
+
+.hint {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.hintInTune {
+  color: var(--gold);
+}
+
+.hz {
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.hintSmall {
+  font-size: 0.7rem;
+  line-height: 1.35;
+  color: var(--faint);
+}
+
+/* Strings: tap to hear the reference (and aim at that string) */
+.strings {
+  display: flex;
+  gap: 4px;
+}
+
+.string {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 1px;
+  padding: 8px 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-inner);
+  background: var(--surface2);
+  color: var(--muted);
+  font: 600 0.78rem/1 var(--font-body), sans-serif;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.string:hover {
+  color: var(--text);
+  background: var(--surface3);
+}
+
+.octave {
+  font-size: 0.6rem;
+  color: var(--faint);
+}
+
+.stringTarget {
+  color: var(--text);
+  border-color: rgba(var(--gold-rgb), 0.55);
+}
+
+.stringInTune {
+  color: var(--gold);
+  background: rgba(var(--gold-rgb), 0.16);
+}
+
+.stringLocked {
+  border-color: var(--text);
+}

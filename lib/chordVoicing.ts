@@ -24,6 +24,9 @@ export interface ChordPositionData {
 const isMuted = (f: unknown) => { const s = String(f).toLowerCase(); return s === 'x' || s === '-1'; };
 const fretNumber = (f: unknown) => (isMuted(f) ? -1 : parseInt(String(f), 10));
 
+/** Stable id of a shape ("X.3.2.0.1.0"), to remember a chosen one even if the list is reordered. */
+export const fretsKey = (data: ChordPositionData) => data.originalFrets.join('.');
+
 /** Lowest fretted (non-open) fret, used to order positions up the neck. */
 export function lowestFret(position: RawChordPosition): number {
     const frets: unknown[] = position.positions || position.frets || [];

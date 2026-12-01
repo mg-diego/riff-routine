@@ -134,6 +134,7 @@ export default function HomePage() {
     { label: t('nav.practice.label'), href: '/practice', icon: Icons.Guitar, desc: t('nav.practice.desc') },
     { label: t('nav.library.label'), href: '/library', icon: Icons.Library, desc: t('nav.library.desc') },
     { label: t('nav.routines.label'), href: '/routines', icon: Icons.Routine, desc: t('nav.routines.desc') },
+    { label: t('nav.plan.label'), href: '/routines/plan', icon: Icons.Target, desc: t('nav.plan.desc') },
     { label: t('nav.training.label'), href: '/training', icon: Icons.Explore, desc: t('nav.training.desc') },
     { label: t('nav.stats.label'), href: '/stats', icon: Icons.Stats, desc: t('nav.stats.desc') },
   ];

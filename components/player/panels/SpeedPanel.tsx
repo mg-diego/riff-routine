@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import type { AlphaTabApiRef } from '@/hooks/useAlphaTab';
+import { useWrittenTempo } from '@/hooks/useWrittenTempo';
 import {
     LICK_KINDS, SPEED_SUBDIVISIONS, buildLickTex, findSubdivision, newLickSeed,
     type LickKind,
@@ -21,17 +22,16 @@ interface SpeedPanelProps {
     apiRef: AlphaTabApiRef;
     /** The alphaTab instance exists, so a lick can be loaded into it. */
     isApiReady: boolean;
-    /** A lick is rendered and ready to play. */
-    isLoaded: boolean;
-    isPlaying: boolean;
-    /** Tempo of the player's metronome (it also drives the score playback). */
+    /** The exercise's tempo: the header metronome plays it and the lick playback follows it. */
     metronomeBpm?: number | null;
     /** What the player plays per beat; with the line input on, metronome runs are evaluated against it. */
     perBeat: number;
     onPerBeatChange: (perBeat: number) => void;
+    /** The lick is playing: its written tempo waits until it stops (rewriting reloads the score). */
+    isScorePlaying?: boolean;
 }
 
-export function SpeedPanel({ apiRef, isApiReady, isLoaded, isPlaying, metronomeBpm = null, perBeat, onPerBeatChange }: SpeedPanelProps) {
+export function SpeedPanel({ apiRef, isApiReady, metronomeBpm = null, perBeat, onPerBeatChange, isScorePlaying = false }: SpeedPanelProps) {
     const t = useTranslations('SpeedPanel');
     const format = useFormatter();
     const [kind, setKind] = useState<LickKind>('chromatic');
@@ -42,26 +42,21 @@ export function SpeedPanel({ apiRef, isApiReady, isLoaded, isPlaying, metronomeB
     const notesPerSecond = (bpm * current.value) / 60;
     const scoreTitle = t('title');
 
-    // The score's written tempo is the metronome's at render time; later tempo changes
-    // only change the playback speed (header BPM), so they don't reload the lick.
-    const bpmRef = useRef(bpm);
-    useEffect(() => { bpmRef.current = bpm; }, [bpm]);
+    // The tab shows the metronome's tempo: rewritten once it settles, never mid-playback.
+    const writtenTempo = useWrittenTempo(bpm, isScorePlaying);
 
-    // Render the lick into the score whenever its shape or subdivision changes.
+    // Render the lick into the score whenever its shape, subdivision or written tempo changes
+    // (same seed, so a new tempo keeps the same lick).
     useEffect(() => {
         const api = apiRef.current;
         if (!isApiReady || !api) return;
         try { api.stop(); } catch { /* player not ready yet */ }
-        api.tex(buildLickTex({ kind, perBeat: current.value, seed, tempo: bpmRef.current, title: scoreTitle }));
-    }, [kind, current.value, seed, isApiReady, apiRef, scoreTitle]);
+        api.tex(buildLickTex({ kind, perBeat: current.value, seed, tempo: writtenTempo, title: scoreTitle }));
+    }, [kind, current.value, seed, writtenTempo, isApiReady, apiRef, scoreTitle]);
 
     const chooseKind = (next: LickKind) => {
         setKind(next);
         setSeed(newLickSeed());
-    };
-
-    const togglePlay = () => {
-        try { apiRef.current?.playPause(); } catch { /* player not ready yet */ }
     };
 
     return (
@@ -151,20 +146,8 @@ export function SpeedPanel({ apiRef, isApiReady, isLoaded, isPlaying, metronomeB
                     </ul>
                 </div>
 
+                {/* Playback is the sidebar's (one Play for every score) */}
                 <div className={styles.actions}>
-                    <button onClick={togglePlay} disabled={!isLoaded} className={styles.playButton}>
-                        {isPlaying ? (
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <rect x="6" y="5" width="4" height="14" rx="1" />
-                                <rect x="14" y="5" width="4" height="14" rx="1" />
-                            </svg>
-                        ) : (
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z" />
-                            </svg>
-                        )}
-                        {isPlaying ? t('pause') : isLoaded ? t('play') : t('loading')}
-                    </button>
                     <button onClick={() => setSeed(newLickSeed())} className={styles.secondaryButton}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <path d="M21 12a9 9 0 1 1-2.64-6.36" />

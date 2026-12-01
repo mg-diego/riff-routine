@@ -18,6 +18,8 @@ export interface OnsetParams {
     channel?: number;
     /** Send the audio itself (for the note model after a pass). */
     capture?: boolean;
+    /** Tuner: post the pitch of whatever sounds, continuously ('tune' messages). */
+    tune?: boolean;
     riseDb?: number;
     gateDb?: number;
 }
@@ -32,6 +34,11 @@ export type OnsetMessage =
     | { type: 'pitch'; time: number; midi: number | null }
     /** While capturing: the channel in use, in chunks; `time` = the first sample's on the input clock. */
     | { type: 'audio'; time: number; samples: Float32Array }
+    /**
+     * While tuning, every TUNE_HOP_S: fundamental of the last TUNE_LEN_S (Hz, null when
+     * no clear period), how clear it is (YIN dip: 0 = perfect, ≥ 0.3 = noise) and the RMS.
+     */
+    | { type: 'tune'; time: number; hz: number | null; clarity: number; rms: number }
     /**
      * peak: of the channel(s) in use; peaks: every channel arriving, to tell them apart;
      * same: whether each channel was sample-for-sample the first one in this window
@@ -107,14 +114,26 @@ const PITCH_MIN_HZ = 60;
 const PITCH_MAX_HZ = 1400;
 const YIN_THRESHOLD = 0.15;
 const YIN_CLEAR = 0.3;
+/** Tuner: a longer window (several periods of the low strings) every 40 ms. */
+const TUNE_LEN_S = 0.1;
+const TUNE_HOP_S = 0.04;
 
 // Scratch buffers, allocated once (no garbage on the audio thread).
 const YIN_D = new Float64Array(Math.ceil(PITCH_RATE / PITCH_MIN_HZ) + 3);
 const YIN_C = new Float64Array(Math.ceil(PITCH_RATE / PITCH_MIN_HZ) + 3);
 const PITCH_BUF = new Float32Array(Math.ceil(PITCH_LEN_S * PITCH_RATE) + 2);
+const TUNE_BUF = new Float32Array(Math.ceil(TUNE_LEN_S * PITCH_RATE) + 2);
+/** Depth of the dip yin() picked last (0 = a perfect period). */
+let yinClarity = 1;
 
-/** YIN on x[0..n): fundamental (Hz) or null when no clear period. */
-function yin(x, n, rate) {
+/**
+ * YIN on x[0..n): fundamental (Hz) or null when no clear period.
+ * octaveFix: also look for a clear dip at 1/2..1/6 of the period found (a short
+ * window right after an attack often shows a multiple first). The tuner, with a
+ * long window on a ringing string, only does it when no dip met the threshold:
+ * otherwise a strong 2nd harmonic could read an octave up.
+ */
+function yin(x, n, rate, octaveFix = true) {
   const tauMin = Math.max(2, Math.floor(rate / PITCH_MAX_HZ));
   const tauMax = Math.min(Math.floor(rate / PITCH_MIN_HZ), Math.floor(n / 2));
   if (tauMax <= tauMin + 2) return null;
@@ -135,20 +154,24 @@ function yin(x, n, rate) {
   for (let t = tauMin; t <= tauMax; t++) {
     if (c[t] < YIN_THRESHOLD) { while (t + 1 <= tauMax && c[t + 1] < c[t]) t++; tau = t; break; }
   }
+  let fallback = false;
   if (tau < 0) {
     let best = tauMin;
     for (let t = tauMin + 1; t <= tauMax; t++) if (c[t] < c[best]) best = t;
+    yinClarity = c[best];
     if (c[best] > YIN_CLEAR) return null;
     tau = best;
+    fallback = true;
   }
   // A dip at 2-6 periods (ringing strings, a weak fundamental) hides the real one: take the shortest clear dip.
-  for (let k = 6; k >= 2; k--) {
+  if (octaveFix || fallback) for (let k = 6; k >= 2; k--) {
     const sub = Math.round(tau / k);
     if (sub < tauMin) continue;
     let m = sub;
     for (let j = Math.max(tauMin, sub - 1); j <= Math.min(tauMax, sub + 1); j++) if (c[j] < c[m]) m = j;
     if (c[m] < YIN_CLEAR) { tau = m; break; }
   }
+  yinClarity = c[tau];
   // Parabolic interpolation around the dip.
   let t = tau;
   if (tau > 1 && tau < tauMax) {
@@ -202,6 +225,8 @@ class OnsetDetector extends AudioWorkletProcessor {
     this.crestPk = 0; // slowly decaying peak
     this.crestDb = CREST_CLEAN_DB;
     this.capture = false;
+    this.tune = false;
+    this.tuneNext = 0; // ringCount at which the tuner analyses next
     this.capBuf = null; // chunk being filled while capturing
     this.capPos = 0;
     this.capTime = 0;
@@ -210,6 +235,7 @@ class OnsetDetector extends AudioWorkletProcessor {
       if (typeof d.channel === 'number') this.channel = d.channel;
       if (typeof d.riseDb === 'number') this.riseDb = d.riseDb;
       if (typeof d.gateDb === 'number') this.gateDb = d.gateDb;
+      if (typeof d.tune === 'boolean') this.tune = d.tune;
       if (typeof d.capture === 'boolean') {
         this.capture = d.capture;
         if (!d.capture) { this.flushCapture(); this.capBuf = null; }
@@ -258,6 +284,20 @@ class OnsetDetector extends AudioWorkletProcessor {
   /** Decimated sample index of a context time (the ring ends at now). */
   ringIndex(t, now) {
     return this.ringCount - Math.round((now - t) * PITCH_RATE);
+  }
+
+  /** Tuner: pitch of the last TUNE_LEN_S, every TUNE_HOP_S. */
+  analyseTune(now) {
+    const len = Math.round(TUNE_LEN_S * PITCH_RATE);
+    if (this.ringCount < Math.max(len, this.tuneNext)) return;
+    this.tuneNext = this.ringCount + Math.round(TUNE_HOP_S * PITCH_RATE);
+    const x = TUNE_BUF;
+    const i0 = this.ringCount - len;
+    let sq = 0;
+    for (let k = 0; k < len; k++) { const v = this.ring[(i0 + k) % this.ring.length]; x[k] = v; sq += v * v; }
+    const rms = Math.sqrt(sq / len);
+    const hz = rms > 1e-4 ? yin(x, len, PITCH_RATE, false) : null;
+    this.port.postMessage({ type: 'tune', time: now, hz, clarity: rms > 1e-4 ? yinClarity : 1, rms });
   }
 
   /** Analyse queued onsets whose window has passed (or is cut short by the next attack). */
@@ -394,6 +434,7 @@ class OnsetDetector extends AudioWorkletProcessor {
       this.pending = null;
     }
     this.analysePitches(currentTime + blockS);
+    if (this.tune) this.analyseTune(currentTime + blockS);
 
     this.floorDb = db < this.floorDb ? db : Math.min(this.floorDb + FLOOR_RISE_DB_PER_S * blockS, db);
     if (this.floorDb < -90) this.floorDb = -90;

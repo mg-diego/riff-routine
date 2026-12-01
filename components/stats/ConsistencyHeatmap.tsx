@@ -1,59 +1,57 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useTranslations, useLocale } from 'next-intl';
 import styles from './ConsistencyHeatmap.module.css';
 
-interface HeatmapData {
-  date: string;
-  minutes: number;
+type ActivityLog = { created_at: string; duration_seconds: number | null };
+
+/** Minutes per local day (YYYY-MM-DD). */
+function minutesByDay(logs: ActivityLog[]): Record<string, number> {
+  const activityMap: Record<string, number> = {};
+  logs.forEach(({ created_at, duration_seconds }) => {
+    if (!duration_seconds) return;
+    const d = new Date(created_at);
+    const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    activityMap[dateKey] = (activityMap[dateKey] || 0) + (duration_seconds / 60);
+  });
+  return activityMap;
 }
 
-export function ConsistencyHeatmap() {
+interface ConsistencyHeatmapProps {
+  /** Logs already loaded (one exercise's history): drawn as they are, nothing is fetched. */
+  logs?: ActivityLog[];
+  /** Heading instead of the default one ("Practice consistency"). */
+  title?: string;
+}
+
+export function ConsistencyHeatmap({ logs, title }: ConsistencyHeatmapProps = {}) {
   const t = useTranslations('ConsistencyHeatmap');
   const locale = useLocale();
-  const [data, setData] = useState<Record<string, number>>({});
-  const [loading, setLoading] = useState(true);
+  const [fetched, setFetched] = useState<Record<string, number>>({});
+  const [loading, setLoading] = useState(!logs);
+  const given = useMemo(() => (logs ? minutesByDay(logs) : null), [logs]);
+  const data = given ?? fetched;
 
   useEffect(() => {
+    if (logs) return;
     const fetchActivity = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
 
+      // Every practised minute is in a log; adding the sessions too would count it twice.
       const { data: logsData } = await supabase
         .from('practice_logs')
         .select('created_at, duration_seconds')
         .eq('user_id', user.id);
 
-      const { data: sessionsData } = await supabase
-        .from('practice_sessions')
-        .select('created_at, total_duration_seconds')
-        .eq('user_id', user.id);
-
-      const activityMap: Record<string, number> = {};
-
-      const processRecord = (dateString: string, seconds: number | null) => {
-        if (!seconds) return;
-        const d = new Date(dateString);
-        const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        activityMap[dateKey] = (activityMap[dateKey] || 0) + (seconds / 60);
-      };
-
-      if (logsData) {
-        logsData.forEach(log => processRecord(log.created_at, log.duration_seconds));
-      }
-
-      if (sessionsData) {
-        sessionsData.forEach(session => processRecord(session.created_at, session.total_duration_seconds));
-      }
-
-      setData(activityMap);
+      setFetched(minutesByDay(logsData ?? []));
       setLoading(false);
     };
 
     fetchActivity();
-  }, []);
+  }, [logs]);
 
   const today = new Date();
   const days = [];
@@ -107,9 +105,9 @@ export function ConsistencyHeatmap() {
   if (loading) return null;
 
   return (
-    <div data-onboarding="stats-chart" className={styles.titleBox}>
+    <div data-onboarding={logs ? undefined : 'stats-chart'} className={styles.titleBox}>
       <h3 className={styles.titleSubheading}>
-        {t('title')}
+        {title ?? t('title')}
       </h3>
       
       <div className={styles.monStack}>

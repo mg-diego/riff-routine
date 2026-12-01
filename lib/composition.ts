@@ -20,6 +20,11 @@ export interface Sketch {
   pattern: StrumPattern;
   sevenths: boolean;
   sections: Section[];
+  /**
+   * Shapes picked instead of the first position: chord name ("C", "Bdim") → frets key
+   * (lib/chordVoicing fretsKey). Kept when starting a new song: they are the player's choice.
+   */
+  shapes: Record<string, string>;
 }
 
 export const SECTION_KINDS: SectionKind[] = ['intro', 'verse', 'prechorus', 'chorus', 'bridge', 'solo', 'outro'];
@@ -233,7 +238,20 @@ export const emptySketch = (): Sketch => ({
   pattern: 'strum',
   sevenths: false,
   sections: [{ id: newId(), kind: 'verse', chords: [], lyrics: '' }],
+  shapes: {},
 });
+
+const MAX_SHAPES = 200;
+
+/** Chosen shapes read from storage: string → string entries only. */
+function parseShapes(raw: unknown): Record<string, string> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  return Object.fromEntries(
+    Object.entries(raw as Record<string, unknown>)
+      .filter((e): e is [string, string] => typeof e[1] === 'string' && e[0].length <= 16 && e[1].length <= 40)
+      .slice(0, MAX_SHAPES),
+  );
+}
 
 export const totalBeats = (chords: SketchChord[]) => chords.reduce((n, c) => n + c.beats, 0);
 
@@ -265,6 +283,7 @@ export function parseSketch(raw: unknown): Sketch | null {
     pattern: s.pattern === 'pad' ? 'pad' : 'strum',
     sevenths: !!s.sevenths,
     sections,
+    shapes: parseShapes(s.shapes),
   };
 }
 
@@ -351,4 +370,5 @@ export const sketchFromIncoming = (incoming: IncomingSketch, current: Sketch): S
   mode: incoming.mode,
   sevenths: incoming.sevenths ?? current.sevenths,
   sections: [{ id: newId(), kind: 'verse', chords: incoming.chords.map(c => ({ ...c })), lyrics: '' }],
+  shapes: current.shapes,
 });

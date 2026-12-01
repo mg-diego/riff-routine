@@ -41,10 +41,12 @@ export default function StatsPage() {
 
     setUserTier(await fetchSubscriptionTier(user.id));
 
+    // Finished sessions only (like the home page): one opened and left without practising has no total.
     const { data: sessionsData } = await supabase
       .from('practice_sessions')
-      .select('id, created_at, total_duration_seconds')
-      .eq('user_id', user.id);
+      .select('id, started_at, total_duration_seconds')
+      .eq('user_id', user.id)
+      .not('total_duration_seconds', 'is', null);
 
     const { data: logsData } = await supabase
       .from('practice_logs')
@@ -61,7 +63,7 @@ export default function StatsPage() {
 
     sessionsData?.forEach(s => {
       totalSecs += s.total_duration_seconds || 0;
-      allDates.add(getLocalDateStr(s.created_at));
+      allDates.add(getLocalDateStr(s.started_at));
     });
 
     logsData?.forEach(log => {

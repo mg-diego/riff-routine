@@ -3,6 +3,8 @@ import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 import { PracticeMode, isSpecialMode } from '@/lib/practiceModes';
 import { setBpmGoal } from '@/lib/library';
+import { insertPracticeLog, updatePracticeLog } from '@/lib/practiceLogs';
+import type { PracticeLogDetail } from '@/lib/types';
 
 export function usePracticeSession(mode: PracticeMode, routineId: string | null, activeExerciseId: string | null = null) {
   const [exerciseTimes, setExerciseTimes] = useState<Record<string, number>>({});
@@ -95,7 +97,8 @@ export function usePracticeSession(mode: PracticeMode, routineId: string | null,
     bpmUsed: number | null,
     bpmGoal: number | null,
     routineExerciseId: string | null,
-    overrideSeconds?: number
+    overrideSeconds?: number,
+    detail?: PracticeLogDetail | null
   ) => {
     let finalExerciseId = providedExerciseId;
 
@@ -132,23 +135,21 @@ export function usePracticeSession(mode: PracticeMode, routineId: string | null,
 
     if (fetchError) throw new Error(`Error BD: ${fetchError.message}`);
 
-    if (existingLog) {
-      const { error: updateError } = await supabase.from('practice_logs')
-        .update({ duration_seconds: timeToSave, bpm_used: bpmUsed })
-        .eq('id', existingLog.id);
-
-      if (updateError) throw new Error(`Error BD: ${updateError.message}`);
-    } else {
-      const { error: insertError } = await supabase.from('practice_logs').insert({
-        user_id: user.id,
-        exercise_id: finalExerciseId,
-        session_id: sessionId,
-        duration_seconds: timeToSave,
-        bpm_used: bpmUsed,
-        created_at: new Date().toISOString()
-      });
-
-      if (insertError) throw new Error(`Error BD: ${insertError.message}`);
+    try {
+      if (existingLog) {
+        await updatePracticeLog(existingLog.id, { duration_seconds: timeToSave, bpm_used: bpmUsed }, detail);
+      } else {
+        await insertPracticeLog({
+          user_id: user.id,
+          exercise_id: finalExerciseId,
+          session_id: sessionId,
+          duration_seconds: timeToSave,
+          bpm_used: bpmUsed,
+          created_at: new Date().toISOString()
+        }, detail);
+      }
+    } catch (err) {
+      throw new Error(`Error BD: ${(err as { message?: string })?.message ?? String(err)}`);
     }
 
     if (bpmGoal !== null) {

@@ -4,16 +4,29 @@
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  /* The score is drawn on a white sheet: darker variants of the data colours */
+  /* The score is drawn on the dark surface: the data colours as they are */
+  --mark-hit: var(--gold);
+  --mark-window: color-mix(in srgb, var(--gold) 40%, transparent);
+  --mark-tick: var(--faint);
+  --mark-off: var(--muted);
+  --mark-missed: var(--danger);
+  /* Bar summaries: green went well, orange had slips, red to practise */
+  --bar-good: var(--success);
+  --bar-fair: #e09a45;
+  --bar-weak: var(--danger);
+  --mark-ring: var(--surface);
+}
+
+/* On the light sheet (white): darker variants of the data colours */
+:global(.alphatab-container[data-sheet='light']) .layer {
   --mark-hit: var(--gold-dark);
   --mark-window: color-mix(in srgb, var(--gold-dark) 40%, transparent);
   --mark-tick: #b9b1a6;
   --mark-off: #6f675e;
-  --mark-missed: var(--danger);
-  /* Bar summaries: green went well, orange had slips, red to practise (darkened to read on white) */
   --bar-good: color-mix(in srgb, var(--success) 72%, #000);
   --bar-fair: #c97a1e;
   --bar-weak: color-mix(in srgb, var(--danger) 88%, #000);
+  --mark-ring: #fff;
 }
 
 /* One note: its tolerance window (::before), the exact time (::after) and where the attack landed (.dot) */
@@ -74,7 +87,7 @@
 /* Played, but another note: a red dot where it landed */
 .wrong .dot {
   background: var(--mark-missed);
-  box-shadow: 0 0 0 1.5px #fff;
+  box-shadow: 0 0 0 1.5px var(--mark-ring);
 }
 
 /* Nothing was heard: a ring on the note's time */
@@ -83,7 +96,7 @@
   width: 8px;
   height: 8px;
   margin-left: -4px;
-  background: #fff;
+  background: var(--mark-ring);
   border: 2px solid var(--mark-missed);
 }
 

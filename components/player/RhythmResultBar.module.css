@@ -205,11 +205,19 @@
   border-top: 1px dashed var(--line);
 }
 
+/* One line: kicker, message, action, close (.bar stacks its children in a column) */
 .slim {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px 14px;
   padding: 9px 1.75rem;
+}
+
+.slim .secondary {
+  flex: none;
+  white-space: nowrap;
 }
 
 .kicker {
@@ -225,6 +233,19 @@
   line-height: 1.1;
   color: var(--gold);
   font-variant-numeric: tabular-nums;
+}
+
+/* Earlier passes at the same tempo (saved history) */
+.compare {
+  font-size: 0.7rem;
+  color: var(--faint);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.compareDelta {
+  color: var(--gold);
+  font-weight: 600;
 }
 
 .faint {

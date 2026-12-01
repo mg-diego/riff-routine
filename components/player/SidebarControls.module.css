@@ -140,54 +140,10 @@
   letter-spacing: -0.01em;
 }
 
-.shortcutsRow {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.3rem;
-  margin-top: 0.4rem;
-}
-
-.shortcutsLabel {
-  font-size: 0.6875rem;
-  color: rgba(255,255,255,0.2);
-  margin-right: auto;
-  align-self: center;
-}
-
-.label {
-  font-size: 0.6875rem;
-  color: rgba(255,255,255,0.2);
-}
-
-.bpmBox {
-  text-align: center;
-  background: rgba(var(--gold-rgb), 0.05);
-  padding: 0.5rem;
-  border-radius: 7px;
-}
-
-.bpmLabel {
-  font-size: 0.75rem;
-  color: var(--gold);
-  font-weight: 600;
-}
-
 .toolsStack {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-}
-
-.row {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 0.45rem;
-}
-
-.openLabel {
-  font-size: 0.6875rem;
-  color: rgba(255,255,255,0.2);
-  margin-left: 0.75rem;
 }
 
 .zoomRow { display: grid; grid-template-columns: auto 1fr auto; gap: 0.5rem; align-items: center; }
@@ -203,3 +159,41 @@
 .zoomBtn:hover:not(:disabled), .zoomValue:hover:not(:disabled) { background: var(--surface3); }
 .zoomBtn:disabled { opacity: 0.35; cursor: not-allowed; }
 .zoomValue:disabled { cursor: default; }
+
+/* Sheet colour for the score: two options in one outlined control, the chosen one filled */
+.sheetSwitch {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; padding: 0.2rem;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-control);
+}
+.sheetOption {
+  height: 2rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+  background: none; color: var(--muted); border: none; border-radius: calc(var(--radius-control) - 2px);
+  font-family: var(--font-body), sans-serif; font-size: 0.8125rem; font-weight: 600; cursor: pointer;
+}
+.sheetOption:hover:not(.sheetOptionOn) { color: var(--text); }
+.sheetOptionOn { background: var(--surface3); color: var(--text); }
+.sheetSwatch {
+  width: 0.7rem; height: 0.7rem; border-radius: 50%;
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.sheetSwatchLight { background: #fff; box-shadow: none; }
+/* Guitar tone: "from the score" across the top, the four sounds in a 2×2 grid below */
+.toneSwitch .toneOptionWide { grid-column: 1 / -1; }
+
+/* Keyboard shortcuts under the transport */
+.row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.45rem;
+}
+
+.label {
+  font-size: 0.6875rem;
+  color: rgba(255,255,255,0.2);
+}
+
+.openLabel {
+  font-size: 0.6875rem;
+  color: rgba(255,255,255,0.2);
+  margin-left: 0.75rem;
+}

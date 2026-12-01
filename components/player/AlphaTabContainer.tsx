@@ -3,6 +3,7 @@
 import React, { ReactNode, RefObject, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import styles from './AlphaTabContainer.module.css';
+import { useScoreSheet } from '@/lib/scoreSheet';
 
 interface AlphaTabContainerProps {
     wrapperRef: RefObject<HTMLDivElement | null>;
@@ -15,6 +16,7 @@ interface AlphaTabContainerProps {
 export function AlphaTabContainer({ wrapperRef, hasNoScore, isLoaded, children }: AlphaTabContainerProps) {
     const t = useTranslations('AlphaTabContainer');
     const containerRef = useRef<HTMLDivElement>(null);
+    const sheet = useScoreSheet();
 
     useEffect(() => {
         const container = containerRef.current;
@@ -55,6 +57,7 @@ export function AlphaTabContainer({ wrapperRef, hasNoScore, isLoaded, children }
             >
                 <div
                     className={`alphatab-container ${styles.block2}`}
+                    data-sheet={sheet}
                     style={{ minHeight: isLoaded ? 0 : '300px' }}
                 >
                     <div ref={wrapperRef} className={styles.block3} />

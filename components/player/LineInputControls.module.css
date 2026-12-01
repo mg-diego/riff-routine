@@ -26,8 +26,40 @@
   color: var(--text);
 }
 
+/* Listening: gold-tinted (gold = live data) with a slow halo, so it reads as "on" at a glance. */
 .pillOn {
   color: var(--text);
+  border-color: rgba(var(--gold-rgb), 0.55);
+  background: rgba(var(--gold-rgb), 0.12);
+  animation: pillLive 2.4s ease-in-out infinite;
+}
+
+.pillOn svg {
+  color: var(--gold);
+}
+
+.pillOn:hover,
+.pillOn[aria-expanded='true'] {
+  border-color: rgba(var(--gold-rgb), 0.8);
+  background: rgba(var(--gold-rgb), 0.2);
+}
+
+.pillOn .meterTrack {
+  background: rgba(var(--gold-rgb), 0.18);
+}
+
+.pillOn .badge {
+  background: rgba(var(--gold-rgb), 0.22);
+  color: var(--gold);
+}
+
+@keyframes pillLive {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(var(--gold-rgb), 0); }
+  50% { box-shadow: 0 0 0 3px rgba(var(--gold-rgb), 0.16); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pillOn { animation: none; }
 }
 
 .pillError {
@@ -565,3 +597,18 @@
 .more > .group + .group {
   margin-top: 14px;
 }
+
+/* Header's right side: same size as "Save progress", so the feature is easy to find */
+.rootProminent { align-self: center; }
+.pillProminent {
+  gap: 8px;
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+}
+.pillProminent svg { width: 16px; height: 16px; }
+/* Off: full-contrast text and a firmer outline, a step above the metronome and tuner pills */
+.pillIdle { color: var(--text); border-color: var(--line-strong); }
+.pillIdle svg { color: var(--text); }
+.badgeNew { background: var(--primary); color: var(--on-primary); }
+/* Opens leftwards from a button on the right edge */
+.popoverEnd { left: auto; right: 0; }

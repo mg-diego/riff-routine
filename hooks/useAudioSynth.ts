@@ -69,5 +69,13 @@ export function useAudioSynth() {
         });
     };
 
-    return { playRealSound, playNotesAt, isLoaded };
+    /** One note at an exact frequency (Hz), e.g. a tuner's reference at A4 = 442. */
+    const playFrequency = async (hz: number, duration = 2.5) => {
+        await Tone.start();
+        const sampler = samplerRef.current;
+        if (!sampler || !isLoadedRef.current) return;
+        sampler.triggerAttackRelease(hz, duration, Tone.now(), 0.9);
+    };
+
+    return { playRealSound, playNotesAt, playFrequency, isLoaded };
 }

@@ -131,7 +131,7 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
                 onsets, expected, attacks,
                 // The last attack's pitch may still be on its way: unclear then.
                 pitches: onsets.map(t => heard.get(t) ?? null),
-                // Tempo actually played: the header BPM drives alphaTab's speed (with the sidebar %).
+                // Tempo actually played: alphaTab plays the score at the exercise's tempo (sidebar / header).
                 bpm: Math.round(api.playbackSpeed * (api.score?.tempo ?? 0)),
                 speedPct: 100, trainerOn: false,
             });

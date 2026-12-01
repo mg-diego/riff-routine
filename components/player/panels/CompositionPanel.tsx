@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import * as Tone from 'tone';
 import { MiniFretboard } from '@/components/player/MiniFretboard';
+import { ChordPositionsModal } from '@/components/player/ChordPositionsModal';
 import { useAudioSynth } from '@/hooks/useAudioSynth';
 import { useChordDiagrams, type ChordRef } from '@/hooks/useChordDiagrams';
 import { useProgressionLoop, type StrumPattern as LoopStrum } from '@/hooks/useProgressionLoop';
@@ -16,6 +17,7 @@ import {
   type IncomingSketch, type Mode, type PaletteChord, type Quality, type Section, type SectionKind, type Sketch, type SketchChord,
 } from '@/lib/composition';
 import { SCALE_FOR_MODE, TEMPLATES } from '@/lib/progressions';
+import { fretsKey } from '@/lib/chordVoicing';
 import { openTool, takeToolParams } from '@/lib/toolLinks';
 import { cx } from '@/lib/cx';
 import styles from './CompositionPanel.module.css';
@@ -54,6 +56,9 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
   const [addingSection, setAddingSection] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
   const [copied, setCopied] = useState(false);
+  /** Chord whose positions are open in the modal ("N more positions"). */
+  const [positionsOf, setPositionsOf] = useState<Pick<SketchChord, 'degree' | 'quality'> | null>(null);
+  const closePositions = useCallback(() => setPositionsOf(null), []);
   /** A key / progression sent by another tool while a song is already in progress. */
   const [incoming, setIncoming] = useState<IncomingSketch | null>(null);
   const history = useRef<Sketch[]>([]);
@@ -116,12 +121,35 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
     ensureShapes(sketch.sections.flatMap(sec => sec.chords.map(shapeRef)));
   }, [sketch.sections, shapeRef, ensureShapes]);
 
-  const voicing = useCallback((c: Pick<SketchChord, 'degree' | 'quality'>) => {
+  /** Every position of a chord, and which one the song uses (the picked shape, else the first). */
+  const shapesOf = useCallback((c: Pick<SketchChord, 'degree' | 'quality'>) => {
     const ref = shapeRef(c);
-    const shape = getShapes(ref)?.[0];
+    const positions = getShapes(ref);
+    const picked = sketch.shapes[shapeId(ref.root, c.quality)];
+    const index = picked && positions ? Math.max(0, positions.findIndex(p => fretsKey(p) === picked)) : 0;
+    return { ref, positions, index, shape: positions?.[index] };
+  }, [shapeRef, getShapes, sketch.shapes]);
+
+  const voicing = useCallback((c: Pick<SketchChord, 'degree' | 'quality'>) => {
+    const { ref, shape } = shapesOf(c);
     const midis = shape ? shapeMidis(shape.originalFrets) : fallbackVoicing(notePc(ref.root), c.quality);
     return midis.map(midiToNote);
-  }, [shapeRef, getShapes]);
+  }, [shapesOf]);
+
+  /** Picks the shape a chord is shown and played with; the first position is the default. */
+  const pickShape = (c: Pick<SketchChord, 'degree' | 'quality'>, index: number) => {
+    const { ref, positions } = shapesOf(c);
+    const pos = positions?.[index];
+    if (!pos) return;
+    const id = shapeId(ref.root, c.quality);
+    edit(s => {
+      const shapes = { ...s.shapes };
+      if (index === 0) delete shapes[id];
+      else shapes[id] = fretsKey(pos);
+      return { ...s, shapes };
+    });
+    setPositionsOf(null);
+  };
 
   // ── Playback ──
   const steps = useMemo(() => {
@@ -265,15 +293,9 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
     openTool('harmonization', { key: sketch.key, scale: SCALE_FOR_MODE[sketch.mode], size: sketch.sevenths ? 'tetrads' : 'triads' });
   };
 
-  const openInDictionary = (c: Pick<SketchChord, 'degree' | 'quality'>) => {
-    stop();
-    const { root, suffix } = shapeRef(c);
-    openTool('chords', { root, type: suffix });
-  };
-
   const startNewSong = () => {
     stop();
-    const fresh = { ...emptySketch(), key: sketch.key, mode: sketch.mode, bpm: sketch.bpm };
+    const fresh = { ...emptySketch(), key: sketch.key, mode: sketch.mode, bpm: sketch.bpm, shapes: sketch.shapes };
     edit(() => fresh);
     setActiveId(fresh.sections[0].id);
     setSelected(null);
@@ -638,9 +660,7 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
             {uniqueChords.length ? (
               <div className={styles.shapes}>
                 {uniqueChords.map(c => {
-                  const ref = shapeRef(c);
-                  const positions = getShapes(ref);
-                  const shape = positions?.[0];
+                  const { ref, positions, shape } = shapesOf(c);
                   return (
                     <div key={shapeId(ref.root, c.quality)} className={styles.shape}>
                       <span className={styles.shapeName}>{chordName(sketch, c)}</span>
@@ -649,8 +669,8 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
                       ) : (
                         <span className={styles.hint}>{positions ? t('noShape') : '…'}</span>
                       )}
-                      {allowLeave && positions && positions.length > 1 && (
-                        <button type="button" className={styles.linkButton} onClick={() => openInDictionary(c)}>
+                      {positions && positions.length > 1 && (
+                        <button type="button" className={styles.linkButton} onClick={() => setPositionsOf(c)}>
                           {t('morePositions', { count: positions.length - 1 })}
                         </button>
                       )}
@@ -706,6 +726,21 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
           </section>
         </aside>
       </div>
+
+      {positionsOf && (() => {
+        const { ref, positions, index } = shapesOf(positionsOf);
+        return positions?.length ? (
+          <ChordPositionsModal
+            name={chordName(sketch, positionsOf)}
+            rootNote={ref.root}
+            positions={positions}
+            selected={index}
+            onSelect={i => pickShape(positionsOf, i)}
+            playRealSound={playRealSound}
+            onClose={closePositions}
+          />
+        ) : null;
+      })()}
     </div>
   );
 }

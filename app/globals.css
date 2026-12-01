@@ -166,12 +166,18 @@ button:disabled {
 }
 
 .alphatab-container {
-  background-color: #fff;
+  /* Dark sheet: alphaTab's ink colours are set from the tokens in useAlphaTab */
+  background-color: var(--surface);
   border-radius: var(--radius-inner);
   overflow: hidden;
   /* Own stacking context: alphaTab gives its cursors z-index 1000, which must not cover popovers outside the score */
   isolation: isolate;
   flex: 1; /* Para que ocupe el alto disponible */
+}
+
+/* Light sheet (sidebar switch): black on white, only the score changes */
+.alphatab-container[data-sheet="light"] {
+  background-color: #fff;
 }
 
 /* Selección de compases con el ratón */
@@ -182,7 +188,7 @@ button:disabled {
 
 /* El fondo del compás que está sonando actualmente */
 .at-cursor-bar {
-  background: rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--gold) 7%, transparent);
 }
 
 /* La línea vertical que marca la nota exacta sonando */

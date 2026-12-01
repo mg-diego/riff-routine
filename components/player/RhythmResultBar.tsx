@@ -11,6 +11,7 @@ import { BAR_PCT, weakSections, type BarLevel, type BarStat } from '@/lib/scoreR
 import { noteTip, signedMs, spreadText } from './rhythmTips';
 import { beatProfile, positionLeans, type BeatProfile } from '@/lib/rhythmInsights';
 import { coachTips, type CoachTip } from '@/lib/coach';
+import type { PassComparison } from '@/lib/passHistory';
 import styles from './RhythmResultBar.module.css';
 
 /** Below this average lean the player is "on the click". */
@@ -254,6 +255,8 @@ interface RhythmResultBarProps {
     onStrictness?: (s: Strictness) => void;
     /** Guitar Pro runs: how far the note check got (0–1) while it runs. */
     analysisProgress?: number | null;
+    /** Earlier passes of this exercise at the same tempo (saved history), to put this one in context. */
+    comparison?: PassComparison | null;
     /** Guitar Pro runs: the pass bar by bar; weak sections can be selected on the score. */
     bars?: {
         stats: BarStat[]; barOf: (n: NoteResult) => number | undefined; onSelect: (from: number, to: number) => void;
@@ -267,7 +270,7 @@ const MAX_SECTIONS = 3;
 /** Below this share of notes with a heard pitch, say the pitch was only partly checked. */
 const PITCH_CHECKED_SHARE = 0.8;
 
-export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, analysisProgress, onStrictness }: RhythmResultBarProps) {
+export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, analysisProgress, onStrictness, comparison }: RhythmResultBarProps) {
     const t = useTranslations('LineInput.result');
     const tl = useTranslations('LineInput');
     // The numbers behind the summary (strip, spread, legend, sync), folded away until asked for.
@@ -423,6 +426,16 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
                 <div className={styles.score}>
                     <span className={styles.kicker}>{t('title')} · {sourceLabel(run.source)}</span>
                     <strong className={styles.pct}>{r.pct} %</strong>
+                    {comparison && comparison.lastPct !== null && (() => {
+                        const delta = Math.round(r.pct) - comparison.lastPct;
+                        return (
+                            <span className={styles.compare} title={t('compareTitle', { count: comparison.count, bpm: comparison.bpm })}>
+                                {t('compareLast', { bpm: comparison.bpm, pct: comparison.lastPct })}
+                                {delta !== 0 && <span className={styles.compareDelta}> {delta > 0 ? `+${delta}` : delta}</span>}
+                                {comparison.count > 1 && <> · {t('compareBest', { pct: comparison.bestPct ?? 0 })}</>}
+                            </span>
+                        );
+                    })()}
                 </div>
 
                 <div className={styles.breakdown}>

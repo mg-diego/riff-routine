@@ -1,737 +1,346 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import { supabase } from '@/lib/supabase';
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Legend
-} from 'recharts';
-import { useTranslations, useLocale } from 'next-intl';
-import { SortableHeader } from '@/components/ui/SortableHeader';
-import { TablePagination } from '@/components/ui/TablePagination';
-import { formatClock, formatKpiTime } from '@/lib/utils';
+import { cx } from '@/lib/cx';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { fetchExerciseForUser } from '@/lib/library';
+import { isTempoTool } from '@/lib/practiceModes';
+import { isMissingColumnError, isMissingTableError } from '@/lib/dbErrors';
+import { fetchPasses, playedBpm, type PassRow } from '@/lib/passHistory';
+import { insertPracticeLog, updatePracticeLog } from '@/lib/practiceLogs';
+import { findSubdivision } from '@/lib/speedLicks';
+import {
+    HISTORY_RANGES, dailyAccuracy, dailyCleanRuns, dailyPoints, notesPerSecond, rangeStart, startOfDay, weeklyMinutes,
+    type HistoryLog, type HistoryRange, type TempoMetric,
+} from '@/lib/exerciseHistory';
+import type { Exercise, PracticeLogDetail } from '@/lib/types';
+import { PassHistoryPanel } from '@/components/stats/PassHistoryPanel';
+import { ConsistencyHeatmap } from '@/components/stats/ConsistencyHeatmap';
+import { DeleteConfirmModal } from '@/components/ui/DeleteConfirmModal';
+import { HistoryKpis, type BestClean } from '@/components/history/HistoryKpis';
+import { AccuracyChart, TempoChart, WeeklyMinutesChart } from '@/components/history/HistoryCharts';
+import { LogDayList, type LogOrigin } from '@/components/history/LogDayList';
+import { LogFormModal, type LogDetailKind, type LogFormValues } from '@/components/history/LogFormModal';
+import { ImportHistoryPanel, type ImportedLog } from '@/components/history/ImportHistoryPanel';
 import styles from './page.module.css';
+import hs from '@/components/history/History.module.css';
 import ui from '@/components/ui/ui.module.css';
 
-interface PracticeLog {
-  id: string;
-  created_at: string;
-  bpm_used: number;
-  duration_seconds: number;
+type Tab = 'stats' | 'history' | 'passes';
+
+const LOG_COLUMNS = 'id, created_at, bpm_used, duration_seconds, session_id';
+const DETAIL_COLUMNS = ', per_beat, rhythm_level';
+const DAY_MS = 86_400_000;
+
+/** Ids in chunks, so an `in (...)` filter never makes the request URL too long. */
+const chunks = <T,>(items: T[], size = 150) =>
+    Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, (i + 1) * size));
+
+/** Where each session's logs came from: the routine it ran, or a single practice. */
+async function fetchOrigins(sessionIds: string[]): Promise<Map<string, LogOrigin>> {
+    const origins = new Map<string, LogOrigin>();
+    if (!sessionIds.length) return origins;
+    const sessions: { id: string; routine_id: string | null }[] = [];
+    for (const ids of chunks(sessionIds)) {
+        const { data } = await supabase.from('practice_sessions').select('id, routine_id').in('id', ids);
+        sessions.push(...(data ?? []));
+    }
+    const routineIds = [...new Set(sessions.map(s => s.routine_id).filter((id): id is string => !!id))];
+    const names = new Map<string, string>();
+    for (const ids of chunks(routineIds)) {
+        const { data } = await supabase.from('routines').select('id, title').in('id', ids);
+        (data ?? []).forEach(r => names.set(r.id, r.title));
+    }
+    sessions.forEach(s => {
+        const name = s.routine_id ? names.get(s.routine_id) : undefined;
+        origins.set(s.id, name ? { kind: 'routine', name } : { kind: 'single' });
+    });
+    return origins;
 }
 
-type SortKey = 'date' | 'bpm' | 'duration';
+/** Clean and failed runs of this exercise's tempo goals (empty before that migration). */
+async function fetchGoalRuns(exerciseId: string): Promise<{ created_at: string; bpm: number; clean: boolean }[]> {
+    const { data: goals, error } = await supabase.from('tempo_goals').select('id').eq('exercise_id', exerciseId);
+    if (error || !goals?.length) return [];
+    const { data: runs } = await supabase.from('tempo_goal_runs')
+        .select('created_at, bpm, clean').in('goal_id', goals.map(g => g.id));
+    return runs ?? [];
+}
 
 export default function ExerciseHistoryPage() {
-  const params = useParams();
-  const router = useRouter();
-  const locale = useLocale();
-  const t = useTranslations('ExerciseHistoryPage');
-  const exerciseId = params.id as string;
+    const params = useParams();
+    const router = useRouter();
+    const locale = useLocale();
+    const t = useTranslations('ExerciseHistoryPage');
+    const ts = useTranslations('SpeedPanel');
+    const { formatExercise } = useTranslatedExercise();
+    const exerciseId = params.id as string;
 
-  const [exerciseName, setExerciseName] = useState<string>('');  
-  const { formatExercise } = useTranslatedExercise();
-        
-  const [targetBpm, setTargetBpm] = useState<number | null>(null);
-  const [hasBpm, setHasBpm] = useState<boolean>(true);
-  const [logs, setLogs] = useState<PracticeLog[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+    const [exercise, setExercise] = useState<Exercise | null>(null);
+    const [logs, setLogs] = useState<HistoryLog[]>([]);
+    const [origins, setOrigins] = useState<Map<string, LogOrigin>>(new Map());
+    const [passes, setPasses] = useState<PassRow[]>([]);
+    const [goalRuns, setGoalRuns] = useState<{ created_at: string; bpm: number; clean: boolean }[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<'stats' | 'history'>('stats');
+    const [tab, setTab] = useState<Tab>('stats');
+    const [range, setRange] = useState<HistoryRange>('90d');
+    const [showImport, setShowImport] = useState(false);
+    const [form, setForm] = useState<{ log?: HistoryLog } | null>(null);
+    const [toDelete, setToDelete] = useState<HistoryLog | null>(null);
+    const [deleting, setDeleting] = useState(false);
 
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editForm, setEditForm] = useState<{ date: string; bpm: number | string; durationMinutes: number | string }>({
-    date: '',
-    bpm: '',
-    durationMinutes: ''
-  });
+    const loadLogs = useCallback(async () => {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) throw new Error(t('errors.auth'));
+        const query = (columns: string) => supabase.from('practice_logs').select(columns)
+            .eq('exercise_id', exerciseId).eq('user_id', user.id).order('created_at', { ascending: false });
+        let { data, error: logsError } = await query(LOG_COLUMNS + DETAIL_COLUMNS);
+        // Before the practice-log detail migration: the same logs without per_beat / rhythm_level.
+        if (logsError && isMissingColumnError(logsError)) ({ data, error: logsError } = await query(LOG_COLUMNS));
+        if (logsError) throw logsError;
+        const rows = (data ?? []) as unknown as HistoryLog[];
+        setLogs(rows);
+        const sessionIds = [...new Set(rows.map(l => l.session_id).filter((id): id is string => !!id))];
+        setOrigins(await fetchOrigins(sessionIds));
+    }, [exerciseId, t]);
 
-  const [showHistoryImport, setShowHistoryImport] = useState(false);
-  const [historyText, setHistoryText] = useState('');
-  const [importingHistory, setImportingHistory] = useState(false);
+    useEffect(() => {
+        if (!exerciseId) return;
+        let alive = true;
+        (async () => {
+            try {
+                setLoading(true);
+                setError(null);
+                // Own exercise, saved catalog score (with the user's goal) or a catalog row/tool.
+                const ex = await fetchExerciseForUser(exerciseId);
+                if (!ex) throw new Error(t('errors.loadFailed'));
+                if (!alive) return;
+                setExercise(ex);
+                await loadLogs();
+                const [passRows, runs] = await Promise.all([
+                    fetchPasses(exerciseId).catch(err => { if (isMissingTableError(err)) return []; throw err; }),
+                    fetchGoalRuns(exerciseId),
+                ]);
+                if (!alive) return;
+                setPasses(passRows);
+                setGoalRuns(runs);
+            } catch (err) {
+                if (alive) setError((err as { message?: string })?.message ?? String(err));
+            } finally {
+                if (alive) setLoading(false);
+            }
+        })();
+        return () => { alive = false; };
+        // formatExercise is recreated every render; loading once per exercise is enough.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [exerciseId]);
 
-  const [showManualEntry, setShowManualEntry] = useState(false);
-  const [manualEntryForm, setManualEntryForm] = useState({ date: '', bpm: '', durationMinutes: '' });
-  const [submittingManual, setSubmittingManual] = useState(false);
+    // ── What this exercise measures ──────────────────────────────────────────
+    const slug = exercise?.slug ?? null;
+    const isTool = exercise?.kind === 'tool';
+    const tempoTool = isTool && isTempoTool(slug);
+    const hasBpmField = exercise?.has_bpm !== false || tempoTool;
+    const hasTempoLogs = logs.some(l => (l.bpm_used ?? 0) > 0);
+    const metric: TempoMetric | null = !hasBpmField && !hasTempoLogs ? null : slug === 'speed' ? 'nps' : 'bpm';
+    const detailKind: LogDetailKind = slug === 'speed' ? 'speed' : slug === 'rhythm' ? 'rhythm' : null;
+    const target = metric === 'bpm' ? exercise?.bpm_goal ?? null : null;
+    const subLabel = useCallback((perBeat: number) => ts(`sub.${findSubdivision(perBeat).key}`), [ts]);
 
-  const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: 'asc' | 'desc' }>({ key: 'date', direction: 'desc' });
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
-
-  useEffect(() => {
-    if (exerciseId) {
-      fetchData();
-    }
-  }, [exerciseId]);
-
-  const fetchData = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error(t('errors.auth'));
-
-      // Own exercise, saved catalog score (with the user's goal) or a catalog row/tool.
-      const exerciseData = await fetchExerciseForUser(exerciseId);
-      if (!exerciseData) throw new Error(t('errors.loadFailed'));
-      setExerciseName(formatExercise(exerciseData).title);
-      setTargetBpm(exerciseData.bpm_goal);
-      setHasBpm(exerciseData.has_bpm !== false);
-
-      const { data: logsData, error: logsError } = await supabase
-        .from('practice_logs')
-        .select('id, created_at, bpm_used, duration_seconds')
-        .eq('exercise_id', exerciseId)
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false });
-
-      if (logsError) throw logsError;
-      setLogs(logsData || []);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDelete = async (id: string) => {
-    if (!window.confirm(t('errors.deleteConfirm'))) return;
-    try {
-      const { error: deleteError } = await supabase
-        .from('practice_logs')
-        .delete()
-        .eq('id', id);
-
-      if (deleteError) throw deleteError;
-      setLogs(logs.filter(log => log.id !== id));
-    } catch (err) {
-      alert(`${t('errors.deleteFailed')} ` + (err instanceof Error ? err.message : String(err)));
-    }
-  };
-
-  const startEditing = (log: PracticeLog) => {
-    setEditingId(log.id);
-    const dateObj = new Date(log.created_at);
-    const tzOffset = dateObj.getTimezoneOffset() * 60000;
-    const localISOTime = (new Date(dateObj.getTime() - tzOffset)).toISOString().slice(0, 16);
-    
-    setEditForm({
-      date: localISOTime,
-      bpm: log.bpm_used || 0,
-      durationMinutes: Math.floor((log.duration_seconds || 0) / 60)
-    });
-  };
-
-  const cancelEditing = () => {
-    setEditingId(null);
-  };
-
-  const handleSave = async (id: string) => {
-    try {
-      const dateObj = new Date(editForm.date);
-      if (isNaN(dateObj.getTime())) throw new Error(t('errors.invalidDate'));
-      
-      const bpm = hasBpm ? parseInt(String(editForm.bpm), 10) : 0;
-      if (hasBpm && (isNaN(bpm) || bpm <= 0)) throw new Error(t('errors.invalidBpm'));
-
-      const minutes = parseInt(String(editForm.durationMinutes), 10);
-      const durationSeconds = isNaN(minutes) ? 0 : minutes * 60;
-
-      const { error: updateError } = await supabase
-        .from('practice_logs')
-        .update({
-          created_at: dateObj.toISOString(),
-          bpm_used: bpm,
-          duration_seconds: durationSeconds
-        })
-        .eq('id', id);
-
-      if (updateError) throw updateError;
-
-      setLogs(logs.map(log => 
-        log.id === id 
-          ? { ...log, created_at: dateObj.toISOString(), bpm_used: bpm, duration_seconds: durationSeconds } 
-          : log
-      ).sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()));
-      setEditingId(null);
-    } catch (err) {
-      alert(`${t('errors.saveFailed')} ` + (err instanceof Error ? err.message : String(err)));
-    }
-  };
-
-  const handleOpenManualEntry = () => {
-    const now = new Date();
-    const tzOffset = now.getTimezoneOffset() * 60000;
-    const localISOTime = (new Date(now.getTime() - tzOffset)).toISOString().slice(0, 16);
-    setManualEntryForm({ date: localISOTime, bpm: '', durationMinutes: '' });
-    setShowManualEntry(true);
-  };
-
-  const handleManualSubmit = async () => {
-    try {
-      setSubmittingManual(true);
-      setError(null);
-
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error(t('errors.auth'));
-
-      const dateObj = new Date(manualEntryForm.date);
-      if (isNaN(dateObj.getTime())) throw new Error(t('errors.invalidDate'));
-
-      const bpm = hasBpm ? parseInt(manualEntryForm.bpm, 10) : 0;
-      if (hasBpm && (isNaN(bpm) || bpm <= 0)) throw new Error(t('errors.invalidBpm'));
-
-      const minutes = parseInt(manualEntryForm.durationMinutes, 10);
-      const durationSeconds = isNaN(minutes) ? 0 : minutes * 60;
-
-      const { error: insertError } = await supabase
-        .from('practice_logs')
-        .insert({
-          user_id: user.id,
-          exercise_id: exerciseId,
-          bpm_used: bpm,
-          duration_seconds: durationSeconds,
-          created_at: dateObj.toISOString()
-        });
-
-      if (insertError) throw insertError;
-
-      setShowManualEntry(false);
-      fetchData();
-    } catch (err) {
-      alert(err instanceof Error ? err.message : String(err));
-    } finally {
-      setSubmittingManual(false);
-    }
-  };
-
-  const handleImportHistory = async () => {
-    if (!historyText.trim()) return setError(t('errors.emptyImport'));
-    
-    try {
-      setImportingHistory(true);
-      setError(null);
-      const { data: { user }, error: authError } = await supabase.auth.getUser();
-      if (authError || !user) throw new Error(t('errors.auth'));
-
-      const lines = historyText.split('\n').filter(l => l.trim() !== '');
-      const logsToInsert = [];
-
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const parts = line.split('--').map(p => p.trim());
-        
-        if (parts.length < 2 || parts.length > 3) {
-          throw new Error(t('errors.invalidLine', { line: i + 1 }));
+    // ── Curves for the chosen period ─────────────────────────────────────────
+    const now = Date.now();
+    const points = useMemo(() => dailyPoints(logs, metric ?? 'bpm'), [logs, metric]);
+    const domain = useMemo<[number, number]>(() => {
+        const end = startOfDay(now);
+        const start = rangeStart(range, now) ?? (points[0]?.t ?? end - 29 * DAY_MS);
+        return [Math.min(start, end - 6 * DAY_MS), end];
+        // `now` moves every render; the day is what matters.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [range, points]);
+    const weeks = useMemo(() => weeklyMinutes(logs, domain[0], now), [logs, domain, now]);
+    const accuracyDays = useMemo(() => dailyAccuracy(passes), [passes]);
+    const cleanRuns = useMemo(() => (metric === 'bpm' ? dailyCleanRuns(goalRuns) : new Map<number, number>()), [goalRuns, metric]);
+    const bestClean = useMemo<BestClean | null>(() => {
+        if (metric !== 'nps') return null;
+        let best: BestClean | null = null;
+        for (const p of passes) {
+            const bpm = playedBpm(p);
+            if (!p.clean || p.source !== 'pattern' || !p.per_beat || bpm === null) continue;
+            const nps = notesPerSecond(bpm, p.per_beat);
+            if (!best || nps > best.nps) best = { nps, bpm, perBeat: p.per_beat };
         }
+        return best;
+    }, [passes, metric]);
 
-        const dateStr = parts[0];
-        const bpmStr = parts[1];
-        const durationStr = parts[2];
-
-        let dateObj = new Date(dateStr);
-        if (dateStr.length === 10) {
-           dateObj = new Date(`${dateStr}T12:00:00`);
+    // ── Writes ───────────────────────────────────────────────────────────────
+    const submitForm = async (values: LogFormValues) => {
+        const fields = { created_at: values.createdAt, bpm_used: values.bpm, duration_seconds: values.durationSeconds };
+        // Editing: a log left without a tempo drops the detail that described it.
+        const cleared: PracticeLogDetail | null = detailKind === 'speed' ? { per_beat: null }
+            : detailKind === 'rhythm' ? { rhythm_level: null } : null;
+        if (form?.log) {
+            await updatePracticeLog(form.log.id, fields, values.detail ?? cleared);
+        } else {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user) throw new Error(t('errors.auth'));
+            await insertPracticeLog({ ...fields, user_id: user.id, exercise_id: exerciseId }, values.detail);
         }
-
-        if (isNaN(dateObj.getTime())) throw new Error(t('errors.invalidLineDate', { line: i + 1, date: dateStr }));
-
-        const bpm = parseInt(bpmStr, 10);
-        if (hasBpm && isNaN(bpm)) throw new Error(t('errors.invalidLineBpm', { line: i + 1, bpm: bpmStr }));
-
-        let durationSeconds = 0;
-        if (durationStr) {
-          const minutes = parseInt(durationStr, 10);
-          if (isNaN(minutes)) throw new Error(t('errors.invalidLineDuration', { line: i + 1, duration: durationStr }));
-          durationSeconds = minutes * 60;
-        }
-
-        logsToInsert.push({
-          user_id: user.id,
-          exercise_id: exerciseId,
-          bpm_used: hasBpm ? bpm : 0,
-          duration_seconds: durationSeconds,
-          created_at: dateObj.toISOString(),
-        });
-      }
-
-      const { error: insertError } = await supabase.from('practice_logs').insert(logsToInsert);
-      if (insertError) throw insertError;
-
-      setHistoryText('');
-      setShowHistoryImport(false);
-      fetchData();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setImportingHistory(false);
-    }
-  };
-
-  const handleSort = (key: SortKey) => {
-    let direction: 'asc' | 'desc' = 'asc';
-    if (sortConfig.key === key && sortConfig.direction === 'asc') {
-      direction = 'desc';
-    }
-    setSortConfig({ key, direction });
-    setCurrentPage(1);
-  };
-
-  const renderSortableHeader = (label: string, key: SortKey) => (
-    <SortableHeader label={label} sortKey={key} sortConfig={sortConfig} onSort={handleSort} />
-  );
-
-  const getTableData = () => {
-    return logs.map(log => {
-      const dateObj = new Date(log.created_at);
-      return {
-        ...log,
-        timestamp: dateObj.getTime(),
-        dateTimeStr: `${dateObj.toLocaleDateString(locale === 'es' ? 'es-ES' : 'en-US', { day: '2-digit', month: '2-digit', year: 'numeric' })} ${dateObj.toLocaleTimeString(locale === 'es' ? 'es-ES' : 'en-US', { hour: '2-digit', minute: '2-digit' })}`,
-        minutos: Math.floor((log.duration_seconds || 0) / 60)
-      };
-    });
-  };
-
-  const sortedTableData = [...getTableData()].sort((a, b) => {
-    let valA, valB;
-    switch(sortConfig.key) {
-      case 'date': valA = a.timestamp; valB = b.timestamp; break;
-      case 'bpm': valA = a.bpm_used; valB = b.bpm_used; break;
-      case 'duration': valA = a.duration_seconds; valB = b.duration_seconds; break;
-      default: valA = a.timestamp; valB = b.timestamp;
-    }
-    if (valA < valB) return sortConfig.direction === 'asc' ? -1 : 1;
-    if (valA > valB) return sortConfig.direction === 'asc' ? 1 : -1;
-    return 0;
-  });
-
-  const totalPages = Math.ceil(sortedTableData.length / itemsPerPage);
-  const paginatedData = sortedTableData.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
-
-  const maxBpm = logs.length > 0 ? Math.max(...logs.map(l => l.bpm_used)) : 0;
-  const totalSessions = logs.length;
-  const totalSeconds = logs.reduce((acc, curr) => acc + (curr.duration_seconds || 0), 0);
-  const progressPercentage = targetBpm ? Math.min(Math.round((maxBpm / targetBpm) * 100), 100) : 0;
-
-  const formatKpi = (totalSecs: number) => formatKpiTime(totalSecs, t('table.min'));
-
-  const chartLogs = [...logs].sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
-  let lastYear: number | null = null;
-  
-  const chartData = chartLogs.map(log => {
-    const d = new Date(log.created_at);
-    const year = d.getFullYear();
-    const monthDay = d.toLocaleDateString(locale === 'es' ? 'es-ES' : 'en-US', { day: 'numeric', month: 'short' });
-    const timeStr = d.toLocaleTimeString(locale === 'es' ? 'es-ES' : 'en-US', { hour: '2-digit', minute: '2-digit' });
-    
-    let xAxisLabel = monthDay;
-    if (lastYear !== year) {
-      xAxisLabel = `${monthDay} '${year.toString().slice(-2)}`;
-      lastYear = year;
-    }
-
-    return {
-      uniqueKey: log.id,
-      exactTime: `${monthDay} ${year}, ${timeStr}`,
-      xAxisLabel: xAxisLabel,
-      BPM: log.bpm_used,
-      Objetivo: targetBpm,
-      Minutos: Math.floor((log.duration_seconds || 0) / 60)
+        setForm(null);
+        await loadLogs();
     };
-  });
 
-  if (loading) {
-    return (
-      <div className="loader-container">
-        <span className="loader" />
-      </div>
+    const importLogs = async (rows: ImportedLog[]) => {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) throw new Error(t('errors.auth'));
+        const { error: insertError } = await supabase.from('practice_logs').insert(rows.map(r => ({
+            user_id: user.id, exercise_id: exerciseId, bpm_used: r.bpm, duration_seconds: r.durationSeconds, created_at: r.createdAt,
+        })));
+        if (insertError) throw insertError;
+        setShowImport(false);
+        await loadLogs();
+    };
+
+    const confirmDelete = async () => {
+        if (!toDelete) return;
+        setDeleting(true);
+        try {
+            const { error: deleteError } = await supabase.from('practice_logs').delete().eq('id', toDelete.id);
+            if (deleteError) throw deleteError;
+            setLogs(prev => prev.filter(l => l.id !== toDelete.id));
+        } catch (err) {
+            setError(`${t('errors.deleteFailed')} ${(err as { message?: string })?.message ?? String(err)}`);
+        } finally {
+            setDeleting(false);
+            setToDelete(null);
+        }
+    };
+
+    if (loading) return <div className="loader-container"><span className="loader" /></div>;
+
+    const title = exercise ? formatExercise(exercise).title : '';
+    const fmtDateTime = (iso: string) => new Date(iso).toLocaleString(locale, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+    const tabButton = (value: Tab, label: string, icon: React.ReactNode) => (
+        <button type="button" role="tab" aria-selected={tab === value}
+            className={cx(styles.tab, tab === value && styles.tabActive)} onClick={() => setTab(value)}>
+            {icon}{label}
+        </button>
     );
-  }
 
-  return (
-    <div className={styles.back}>
-      <button
-        onClick={() => router.back()}
-        className={ui.backLink}
-      >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" />
-        </svg>
-        {t('back')}
-      </button>
-
-      <div className={styles.performanceInRow}>
-        <div>
-          <h1 className={styles.performanceInTitle}>
-            {t('performanceIn')} <span className={styles.label}>{exerciseName}</span>
-          </h1>
-          <p className={styles.practiceLogsText}>
-            {totalSessions} {t('practiceLogs')}
-          </p>
-        </div>
-
-        <div className={styles.addLogRow}>
-          <button
-            onClick={handleOpenManualEntry}
-            className={styles.addLogButton}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
-            {t('buttons.addLog')}
-          </button>
-
-          {!showHistoryImport && (
-            <button
-              onClick={() => { setShowHistoryImport(true); setError(null); }}
-              className={styles.importHistoryButton}
-            >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
-              </svg>
-              {t('buttons.importHistory')}
+    return (
+        <div className={styles.page}>
+            <button onClick={() => router.back()} className={ui.backLink}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <line x1="19" y1="12" x2="5" y2="12" /><polyline points="12 19 5 12 12 5" />
+                </svg>
+                {t('back')}
             </button>
-          )}
-        </div>
-      </div>
 
-      {error && (
-        <div className={`alert-error ${styles.block}`}>
-          ⚠ {error}
-        </div>
-      )}
-
-      {showHistoryImport && (
-        <div className={styles.formatRequiredStack}>
-          <div className={styles.formatRequiredBox}>
-            <p className={styles.formatRequiredText}>{t('import.formatRequired')}</p>
-            <code className={styles.formatExampleCode}>{t('import.formatExample')}</code>
-            <p className={styles.exampleText}>{t('import.example')}<br/>2024-03-01 -- 120<br/>2024-03-02 -- 125 -- 15</p>
-          </div>
-
-          <textarea
-            value={historyText}
-            onChange={e => setHistoryText(e.target.value)}
-            placeholder={t('import.placeholder')}
-            rows={8}
-            className={styles.placeholderTextarea}
-          />
-
-          <div className={styles.cancelRow}>
-            <button
-              onClick={() => { setShowHistoryImport(false); setError(null); }}
-              className={styles.cancelButton}
-            >
-              {t('import.cancel')}
-            </button>
-            <button
-              onClick={handleImportHistory}
-              disabled={importingHistory}
-              className={styles.savingButton} style={{ cursor: importingHistory ? 'not-allowed' : 'pointer', opacity: importingHistory ? 0.7 : 1 }}
-            >
-              {importingHistory ? t('import.saving') : t('import.save')}
-            </button>
-          </div>
-        </div>
-      )}
-
-      <div className={styles.statsRow}>
-        <button
-          onClick={() => setActiveTab('stats')}
-          className={styles.statsButton} style={{ background: activeTab === 'stats' ? 'var(--surface3)' : 'transparent', color: activeTab === 'stats' ? 'var(--text)' : 'var(--muted)' }}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-          {t('buttons.stats')}
-        </button>
-        <button
-          onClick={() => setActiveTab('history')}
-          className={styles.detailedHistoryButton} style={{ background: activeTab === 'history' ? 'rgba(255,255,255,0.1)' : 'transparent', color: activeTab === 'history' ? 'var(--text)' : 'var(--muted)' }}
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-          {t('buttons.detailedHistory')}
-        </button>
-      </div>
-
-      {logs.length === 0 ? (
-        <div className="empty-state">
-          <div className={styles.backBlock}><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /><polyline points="16 7 22 7 22 13" /></svg></div>
-          <p className={styles.titleText}>{t('noData.title')}</p>
-          <p className={styles.descriptionText}>{t('noData.description')}</p>
-        </div>
-      ) : activeTab === 'stats' ? (
-        <div className={styles.goalProgressStack}>
-          
-          <div className={styles.goalProgressGrid}>
-
-            {hasBpm && (
-              <div className={styles.goalProgressBox}>
-                <div className={styles.goalProgressRow}>
-                  <span className={styles.goalProgressLabel}>
-                    {t('stats.goalProgress')}
-                  </span>
-                  <span className={styles.bpmFormatLabel}>
-                    {t('stats.bpmFormat', { current: maxBpm, target: targetBpm || '--' })}
-                  </span>
+            <header className={styles.header}>
+                <div>
+                    <h1 className={styles.title}>{t('performanceIn')} {title}</h1>
+                    <p className={styles.subtitle}>{t('kpi.logs', { count: logs.length })}</p>
                 </div>
-                
-                <div className={styles.row}>
-                  <p className={styles.text}>
-                    {progressPercentage}%
-                  </p>
+                <div className={styles.headerActions}>
+                    <button type="button" className={styles.primaryButton} onClick={() => setForm({})}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                        {t('buttons.addLog')}
+                    </button>
+                    {!showImport && (
+                        <button type="button" className={styles.secondaryButton} onClick={() => setShowImport(true)}>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
+                            </svg>
+                            {t('buttons.importHistory')}
+                        </button>
+                    )}
                 </div>
+            </header>
 
-                <div className={styles.box}>
-                  <div className={styles.goalProgressBoxInner} style={{ width: `${progressPercentage}%` }} />
+            {error && <div className={cx('alert-error', styles.block)}>{error}</div>}
+
+            {showImport && (
+                <div className={styles.block}>
+                    <ImportHistoryPanel hasBpm={hasBpmField}onImport={importLogs} onClose={() => setShowImport(false)} />
                 </div>
-              </div>
             )}
 
-            <div className={styles.logsBox}>
-              <span className={styles.goalProgressLabel}>{t('stats.logs')}</span>
-              <p className={styles.totalSessionsText}>{totalSessions}</p>
+            <div className={styles.tabs} role="tablist">
+                {tabButton('stats', t('buttons.stats'),
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /><polyline points="16 7 22 7 22 13" /></svg>)}
+                {tabButton('history', t('buttons.detailedHistory'),
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>)}
+                {tabButton('passes', t('buttons.passes'),
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></svg>)}
             </div>
-            <div className={styles.logsBox}>
-              <span className={styles.goalProgressLabel}>{t('stats.totalTime')}</span>
-              <p className={styles.totalSessionsText}>{formatKpi(totalSeconds)}</p>
-            </div>
-          </div>
 
-          <div className={styles.targetBpmBox}>
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={chartData} margin={{ top: 5, right: 20, bottom: 25, left: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                <XAxis 
-                  dataKey="uniqueKey" 
-                  tickFormatter={(value) => {
-                    const item = chartData.find(d => d.uniqueKey === value);
-                    return item ? item.xAxisLabel : '';
-                  }}
-                  stroke="var(--muted)" 
-                  fontSize={12} 
-                  tickMargin={15} 
-                  axisLine={true} 
-                  tickLine={true} 
-                  tick={{ fill: 'var(--muted)' }}
-                />
-                <YAxis 
-                  stroke="var(--muted)" 
-                  fontSize={12} 
-                  tickMargin={10} 
-                  axisLine={false} 
-                  tickLine={false} 
-                  domain={[0, 'dataMax + 10']}
-                />
-                <Tooltip 
-                  labelFormatter={(value) => {
-                    const item = chartData.find(d => d.uniqueKey === value);
-                    return item ? item.exactTime : value;
-                  }}
-                  contentStyle={{ background: '#111', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: 'var(--text)' }}
-                />
-                <Legend verticalAlign="top" height={36} iconType="plainline" />
-                
-                {hasBpm ? (
-                  <>
-                    {targetBpm && (
-                      <Line 
-                        type="stepAfter" 
-                        name={t('chart.targetBpm')}
-                        dataKey="Objetivo" 
-                        stroke="#a78bfa" 
-                        strokeWidth={2} 
-                        strokeDasharray="5 5" 
-                        dot={false} 
-                        activeDot={false}
-                      />
-                    )}
-                    <Line 
-                      type="monotone" 
-                      name={t('chart.achievedBpm')}
-                      dataKey="BPM" 
-                      stroke="var(--gold)" 
-                      strokeWidth={3} 
-                      dot={{ fill: 'var(--surface)', stroke: 'var(--gold)', strokeWidth: 2, r: 4 }} 
-                      activeDot={{ r: 6, fill: 'var(--gold)' }} 
-                    />
-                  </>
-                ) : (
-                  <Line 
-                    type="monotone" 
-                    name={`${t('table.time')} (min)`}
-                    dataKey="Minutos" 
-                    stroke="var(--gold)" 
-                    strokeWidth={3} 
-                    dot={{ fill: 'var(--surface)', stroke: 'var(--gold)', strokeWidth: 2, r: 4 }} 
-                    activeDot={{ r: 6, fill: 'var(--gold)' }} 
-                  />
-                )}
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      ) : (
-        <div className={styles.dateTimeBox}>
-          <table className={styles.dateTimeTable}>
-            <thead>
-              <tr className={styles.dateTimeTr}>
-                {renderSortableHeader(t('table.dateTime'), 'date')}
-                {hasBpm && renderSortableHeader(t('table.bpm'), 'bpm')}
-                {renderSortableHeader(t('table.time'), 'duration')}
-                <th className={styles.actionsTh}>{t('table.actions')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {paginatedData.map((log) => (
-                <tr key={log.id} className={styles.minTr}>
-                  {editingId === log.id ? (
-                    <>
-                      <td className={styles.td}>
-                        <input 
-                          type="datetime-local" 
-                          value={editForm.date} 
-                          onChange={e => setEditForm({...editForm, date: e.target.value})}
-                          className={styles.input}
-                        />
-                      </td>
-                      {hasBpm && (
-                        <td className={styles.td}>
-                          <input 
-                            type="number" 
-                            value={editForm.bpm} 
-                            onChange={e => setEditForm({...editForm, bpm: e.target.value})}
-                            className={styles.minTrInput}
-                          />
-                        </td>
-                      )}
-                      <td className={styles.td}>
-                        <div className={styles.minRow}>
-                          <input 
-                            type="number" 
-                            value={editForm.durationMinutes} 
-                            onChange={e => setEditForm({...editForm, durationMinutes: e.target.value})}
-                            className={styles.minRowInput}
-                          />
-                          <span className={styles.minLabel}>{t('table.min')}</span>
-                        </div>
-                      </td>
-                      <td className={styles.minTrTd}>
-                        <div className={styles.minTrRow}>
-                          <button onClick={cancelEditing} className={styles.button} title="Cancelar">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                          </button>
-                          <button onClick={() => handleSave(log.id)} className={styles.minTrButton} title="Guardar">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                          </button>
-                        </div>
-                      </td>
-                    </>
-                  ) : (
-                    <>
-                      <td className={styles.dateTimeStrTd}>{log.dateTimeStr}</td>
-                      {hasBpm && <td className={styles.bpmUsedTd}>{log.bpm_used}</td>}
-                      <td className={styles.minTd}>{log.minutos} {t('table.min')}</td>
-                      <td className={styles.td5}>
-                        <div className={styles.minTrRow}>
-                          <button onClick={() => startEditing(log)} className={styles.minTrRowButton} title="Editar">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                          </button>
-                          <button onClick={() => handleDelete(log.id)} className={styles.button4} title="Eliminar">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2-2v2"/></svg>
-                          </button>
-                        </div>
-                      </td>
-                    </>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          
-          <TablePagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={setCurrentPage}
-            labels={{ page: t('table.page'), of: t('table.of'), prev: t('table.prev'), next: t('table.next') }}
-          />
-        </div>
-      )}
-
-      {showManualEntry && (
-        <div className={ui.overlayBlur}>
-          <div className={styles.titleBox}>
-            <h2 className={styles.titleHeading}>{t('manualEntry.title')}</h2>
-            <p className={styles.subtitleText}>{t('manualEntry.subtitle')}</p>
-            
-            <div className={styles.dateTimeStack}>
-              <div>
-                <label className={styles.dateTimeFieldLabel}>{t('manualEntry.dateTime')}</label>
-                <input 
-                  type="datetime-local" 
-                  value={manualEntryForm.date}
-                  onChange={e => setManualEntryForm({...manualEntryForm, date: e.target.value})}
-                  className={styles.dateTimeStackInput}
-                />
-              </div>
-              
-              <div className={styles.maxBpmGrid} style={{ gridTemplateColumns: hasBpm ? '1fr 1fr' : '1fr' }}>
-                {hasBpm && (
-                  <div>
-                    <label className={styles.dateTimeFieldLabel}>{t('manualEntry.maxBpm')}</label>
-                    <input 
-                      type="number" 
-                      placeholder="Ej. 120"
-                      value={manualEntryForm.bpm}
-                      onChange={e => setManualEntryForm({...manualEntryForm, bpm: e.target.value})}
-                      className={styles.maxBpmGridInput}
-                    />
-                  </div>
-                )}
-                <div>
-                  <label className={styles.dateTimeFieldLabel}>{t('manualEntry.minutes')}</label>
-                  <input 
-                    type="number" 
-                    placeholder="Ej. 15"
-                    value={manualEntryForm.durationMinutes}
-                    onChange={e => setManualEntryForm({...manualEntryForm, durationMinutes: e.target.value})}
-                    className={styles.dateTimeStackInput}
-                  />
+            {tab === 'passes' ? (
+                <PassHistoryPanel exerciseId={exerciseId} />
+            ) : logs.length === 0 ? (
+                <div className="empty-state">
+                    <div className={styles.emptyIcon}>
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /><polyline points="16 7 22 7 22 13" /></svg>
+                    </div>
+                    <p className={styles.emptyTitle}>{t('noData.title')}</p>
+                    <p className={styles.emptyText}>{tempoTool ? t('noData.toolDescription') : t('noData.description')}</p>
                 </div>
-              </div>
-            </div>
+            ) : tab === 'stats' ? (
+                <div className={hs.stack}>
+                    <HistoryKpis logs={logs} points={points} metric={metric} target={target} bestClean={bestClean} subLabel={subLabel} />
 
-            <div className={styles.cancelRow2}>
-              <button 
-                onClick={() => setShowManualEntry(false)}
-                disabled={submittingManual}
-                className={styles.cancelButton2}
-              >
-                {t('manualEntry.cancel')}
-              </button>
-              <button 
-                onClick={handleManualSubmit}
-                disabled={submittingManual || !manualEntryForm.date || (hasBpm && !manualEntryForm.bpm)}
-                className={styles.savingButton2} style={{ cursor: (submittingManual || !manualEntryForm.date || (hasBpm && !manualEntryForm.bpm)) ? 'not-allowed' : 'pointer', opacity: (submittingManual || !manualEntryForm.date || (hasBpm && !manualEntryForm.bpm)) ? 0.5 : 1 }}
-              >
-                {submittingManual ? t('manualEntry.saving') : t('manualEntry.save')}
-              </button>
-            </div>
-          </div>
+                    <div className={hs.filters}>
+                        <div className={hs.segmented} role="group" aria-label={t('range.label')}>
+                            {HISTORY_RANGES.map(r => (
+                                <button key={r} type="button" aria-pressed={range === r}
+                                    className={cx(hs.segment, range === r && hs.segmentActive)} onClick={() => setRange(r)}>
+                                    {t(`range.${r}`)}
+                                </button>
+                            ))}
+                        </div>
+                        {tempoTool && !hasTempoLogs && <span className={hs.cardHint}>{t('chart.toolNoTempoYet')}</span>}
+                    </div>
+
+                    {metric && <TempoChart points={points} domain={domain} metric={metric} target={target} cleanRuns={cleanRuns} />}
+
+                    <div className={hs.columns}>
+                        {passes.length > 0 && <AccuracyChart days={accuracyDays} domain={domain} />}
+                        <WeeklyMinutesChart weeks={weeks} />
+                    </div>
+
+                    <ConsistencyHeatmap logs={logs} title={t('heatmapTitle')} />
+                </div>
+            ) : (
+                <LogDayList logs={logs} origins={origins} showTempo={hasBpmField || hasTempoLogs} subLabel={subLabel}
+                    onEdit={log => setForm({ log })} onDelete={setToDelete} />
+            )}
+
+            {form && (
+                <LogFormModal
+                    initial={form.log}
+                    hasBpm={hasBpmField}
+                    bpmRequired={hasBpmField && !isTool}
+                    detailKind={detailKind}
+                    onSubmit={submitForm}
+                    onClose={() => setForm(null)}
+                />
+            )}
+
+            {toDelete && (
+                <DeleteConfirmModal
+                    title={t('deleteTitle')}
+                    itemName={fmtDateTime(toDelete.created_at)}
+                    warningMessage={t('deleteWarning')}
+                    isDeleting={deleting}
+                    onConfirm={() => void confirmDelete()}
+                    onCancel={() => setToDelete(null)}
+                />
+            )}
         </div>
-      )}
-
-
-    </div>
-  );
+    );
 }

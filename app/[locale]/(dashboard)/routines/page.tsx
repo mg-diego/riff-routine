@@ -12,6 +12,7 @@ import { RoutineCard } from '@/components/routines/RoutineCard';
 import { DeleteConfirmModal } from '@/components/ui/DeleteConfirmModal';
 import { useTranslations } from 'next-intl';
 import { BecomeProModal } from '@/components/ui/BecomeProModal';
+import { PlanCard } from '@/components/routines/PlanCard';
 import styles from './page.module.css';
 import ui from '@/components/ui/ui.module.css';
 
@@ -90,7 +91,10 @@ export default function RoutinesPage() {
     }
   };
 
-  const canCreateRoutine = !isFreeTier(userTier) || routines.length < FREE_TIER_LIMITS.routines;
+  // The automatic plan's routine has its own card and never counts against the free limit.
+  const planRoutine = routines.find(r => r.kind === 'plan') ?? null;
+  const ownRoutines = routines.filter(r => r.kind !== 'plan');
+  const canCreateRoutine = !isFreeTier(userTier) || ownRoutines.length < FREE_TIER_LIMITS.routines;
 
   const handleCreateClick = () => {
     if (canCreateRoutine) {
@@ -104,7 +108,7 @@ export default function RoutinesPage() {
   return (
     <div>
       <RoutinesPageHeader
-        count={routines.length}
+        count={ownRoutines.length}
         loading={loading}
         canCreateRoutine={canCreateRoutine}
         onCreateClick={handleCreateClick}
@@ -117,11 +121,13 @@ export default function RoutinesPage() {
         </div>
       )}
 
+      {!loading && <PlanCard routine={planRoutine} />}
+
       {loading ? (
         <div className="loader-container">
           <span className="loader" />
         </div>
-      ) : routines.length === 0 ? (
+      ) : ownRoutines.length === 0 ? (
         <div className="empty-state">
           <div className={styles.block}>⏱️</div>
           <p className={styles.titleText}>{t('emptyState.title')}</p>
@@ -129,7 +135,7 @@ export default function RoutinesPage() {
         </div>
       ) : (
         <div data-onboarding="routines-05" className={styles.stack}>
-          {routines.map((routine, index) => {
+          {ownRoutines.map((routine, index) => {
             const isReadonly = isFreeTier(userTier) && index >= FREE_TIER_LIMITS.routines;
             
             return (

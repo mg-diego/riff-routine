@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import type { AlphaTabApiRef } from '@/hooks/useAlphaTab';
+import { useWrittenTempo } from '@/hooks/useWrittenTempo';
 import styles from './RhythmPanel.module.css';
 import { cx } from '@/lib/cx';
 
@@ -10,9 +11,12 @@ interface RhythmPanelProps {
     apiRef: AlphaTabApiRef;
     /** The alphaTab instance exists, so a pattern can be loaded into it. */
     isApiReady: boolean;
-    /** A pattern is rendered and ready to play. */
-    isLoaded: boolean;
-    isPlaying: boolean;
+    /** Level of the generated pattern (null while building bars by hand), for the practice log. */
+    onLevelChange?: (level: number | null) => void;
+    /** The exercise's tempo (header metronome): the pattern is written at it. */
+    metronomeBpm?: number | null;
+    /** The pattern is playing: its written tempo waits until it stops (rewriting reloads the score). */
+    isScorePlaying?: boolean;
 }
 
 type Mode = 'random' | 'manual';
@@ -100,7 +104,7 @@ const TupletIcon = ({ note, num }: { note: string; num?: number }) => (
     </span>
 );
 
-export function RhythmPanel({ apiRef, isApiReady, isLoaded, isPlaying }: RhythmPanelProps) {
+export function RhythmPanel({ apiRef, isApiReady, onLevelChange, metronomeBpm = null, isScorePlaying = false }: RhythmPanelProps) {
     const t = useTranslations('RhythmPanel');
     const [mode, setMode] = useState<Mode>('random');
     const [level, setLevel] = useState<Level>(1);
@@ -108,6 +112,12 @@ export function RhythmPanel({ apiRef, isApiReady, isLoaded, isPlaying }: RhythmP
     // (the panel only mounts client-side, after the player context is ready).
     const [sequence, setSequence] = useState<SequenceMeasure[]>(() => generatePattern(1));
     const scoreTitle = t('title').replace(/"/g, "'");
+
+    useEffect(() => { onLevelChange?.(mode === 'random' ? level : null); }, [mode, level, onLevelChange]);
+
+    // The tab shows the metronome's tempo. The first pattern is written at SCORE_TEMPO, which
+    // the header then takes as the tool's starting tempo (unless it restored the last one).
+    const writtenTempo = useWrittenTempo(metronomeBpm && metronomeBpm > 0 ? metronomeBpm : SCORE_TEMPO, isScorePlaying, SCORE_TEMPO);
 
     // Render the sequence into the score whenever it changes.
     useEffect(() => {
@@ -118,8 +128,8 @@ export function RhythmPanel({ apiRef, isApiReady, isLoaded, isPlaying }: RhythmP
             ? sequence.map(m => m.customTex ?? SUBDIVISION_TEX[m.kind] ?? '')
             : [':1 r'];
         try { api.stop(); } catch { /* player not ready yet */ }
-        api.tex(`\\title "${scoreTitle}"\n\\tempo ${SCORE_TEMPO}\n.\n${bars.join(' | ')}`);
-    }, [sequence, isApiReady, apiRef, scoreTitle]);
+        api.tex(`\\title "${scoreTitle}"\n\\tempo ${writtenTempo}\n.\n${bars.join(' | ')}`);
+    }, [sequence, writtenTempo, isApiReady, apiRef, scoreTitle]);
 
     const chooseLevel = (lvl: Level) => {
         setLevel(lvl);
@@ -133,12 +143,6 @@ export function RhythmPanel({ apiRef, isApiReady, isLoaded, isPlaying }: RhythmP
     const removeMeasure = (uid: string) => {
         setSequence(prev => prev.filter(m => m.uid !== uid));
     };
-
-    const togglePlay = () => {
-        try { apiRef.current?.playPause(); } catch { /* player not ready yet */ }
-    };
-
-    const canPlay = isLoaded && sequence.length > 0;
 
     return (
         <section className={styles.panel}>
@@ -237,19 +241,6 @@ export function RhythmPanel({ apiRef, isApiReady, isLoaded, isPlaying }: RhythmP
                 )}
 
                 <div className={styles.actions}>
-                    <button onClick={togglePlay} disabled={!canPlay} className={styles.playButton}>
-                        {isPlaying ? (
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <rect x="6" y="5" width="4" height="14" rx="1" />
-                                <rect x="14" y="5" width="4" height="14" rx="1" />
-                            </svg>
-                        ) : (
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z" />
-                            </svg>
-                        )}
-                        {isPlaying ? t('pause') : !isLoaded && sequence.length > 0 ? t('loading') : t('play')}
-                    </button>
                     {mode === 'random' && (
                         <button onClick={() => setSequence(generatePattern(level))} className={styles.secondaryButton}>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

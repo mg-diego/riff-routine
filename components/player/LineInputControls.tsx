@@ -112,11 +112,23 @@ interface LineInputControlsProps {
     context?: 'grid' | 'pattern' | 'score';
     /** Called before calibrating, to silence other playback (the score). */
     onBeforeCalibrate?: () => void;
+    /** Full-size button (header's right side) instead of a small pill. */
+    prominent?: boolean;
+    /** Which edge the panel lines up with (end = it opens leftwards, for a button on the right). */
+    align?: 'start' | 'end';
 }
 
-export function LineInputControls({ input, metronome, context = 'grid', onBeforeCalibrate }: LineInputControlsProps) {
+const SEEN_KEY = 'riff-routine:line-input-seen';
+const readSeen = () => {
+    try { return window.localStorage.getItem(SEEN_KEY) === '1'; } catch { return true; }
+};
+
+export function LineInputControls({ input, metronome, context = 'grid', onBeforeCalibrate, prominent = false, align = 'start' }: LineInputControlsProps) {
     const t = useTranslations('LineInput');
     const [supported] = useState(isAudioInputSupported);
+    // "New" until the panel is opened once. Read at first render like `supported` above (on the
+    // server there is no window: readSeen says seen, and nothing renders there anyway).
+    const [seen, setSeen] = useState(readSeen);
     const rootRef = useRef<HTMLDivElement>(null);
     const {
         status, error, devices, activeDeviceId, activeLabel, channelCount, channel, sensitivity,
@@ -168,18 +180,28 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
     const outcome = calibrationState.phase === 'done' ? calibrationState.outcome : null;
 
     return (
-        <div ref={rootRef} className={styles.root}>
-            <button type="button" className={cx(styles.pill, on && styles.pillOn, status === 'error' && styles.pillError)}
-                onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="dialog" title={t('buttonTitle')}>
+        <div ref={rootRef} className={cx(styles.root, prominent && styles.rootProminent)}>
+            <button type="button"
+                className={cx(styles.pill, prominent && styles.pillProminent, !on && status !== 'error' && styles.pillIdle,
+                    on && styles.pillOn, status === 'error' && styles.pillError)}
+                onClick={() => {
+                    if (!seen) {
+                        setSeen(true);
+                        try { window.localStorage.setItem(SEEN_KEY, '1'); } catch { /* storage blocked */ }
+                    }
+                    setOpen(!open);
+                }}
+                aria-expanded={open} aria-haspopup="dialog" title={t('buttonTitle')}>
                 <JackIcon />
                 {/* Off: what it does for you; on: that it's listening. */}
                 <span>{on ? t('buttonOn') : t('button')}</span>
                 {on && <InputMeter input={input} compact />}
                 {on && !calibration && <span className={styles.badge}>{t('needsCalibration')}</span>}
+                {!on && !seen && <span className={cx(styles.badge, styles.badgeNew)}>{t('new')}</span>}
             </button>
 
             {open && (
-                <div className={styles.popover} role="dialog" aria-label={t('title')}>
+                <div className={cx(styles.popover, align === 'end' && styles.popoverEnd)} role="dialog" aria-label={t('title')}>
                     <div className={styles.head}>
                         <span className={styles.title}>{t('title')}</span>
                         {on && <button type="button" className={styles.link} onClick={input.disconnect}>{t('disconnect')}</button>}

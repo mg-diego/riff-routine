@@ -330,27 +330,6 @@
   padding-top: 0.35rem;
 }
 
-.playButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  background: var(--primary);
-  color: var(--on-primary);
-  border: none;
-  border-radius: 999px;
-  padding: 0.55rem 1.2rem;
-  font-size: 0.9rem;
-  font-weight: 600;
-  font-family: var(--font-body), sans-serif;
-  cursor: pointer;
-  transition: opacity 0.15s;
-}
-
-.playButton:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
 @media (max-width: 1100px) {
   .panel { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
   .play {

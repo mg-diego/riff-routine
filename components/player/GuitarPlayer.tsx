@@ -7,7 +7,7 @@ import { PlayerHeader } from './PlayerHeader';
 import { SidebarControls } from './SidebarControls';
 import { ScalesPanel } from './panels/ScalesPanel';
 import { ImprovPanel } from './panels/ImprovPanel';
-import { BackingTrack } from '@/lib/types';
+import type { BackingTrack, PracticeLogDetail, SessionLogDraft } from '@/lib/types';
 import { AlphaTabContainer } from './AlphaTabContainer';
 import { usePlayerContext } from '@/hooks/usePlayerContext';
 import { useAlphaTab } from '@/hooks/useAlphaTab';
@@ -18,7 +18,7 @@ import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { ChordsPanel } from './panels/ChordsPanel';
 import { supabase } from '@/lib/supabase';
 import { ALPHATAB_SCRIPT_URL, CHROMATIC_NOTES } from '@/lib/constants';
-import { matchesSpecialMode, resolveSpecialMode, supportsRhythmEval } from '@/lib/practiceModes';
+import { matchesSpecialMode, resolveSpecialMode, supportsHeaderMetronome, supportsRhythmEval } from '@/lib/practiceModes';
 import { BackingTracksLibrary } from '@/components/backing-tracks/BackingTracksLibrary';
 import { RhythmPanel } from './panels/RhythmPanel';
 import { EarTrainingPanel } from './panels/EarTrainingPanel';
@@ -30,6 +30,7 @@ import type { MetronomeTarget } from '@/hooks/useRhythmEval';
 import type { ScoreRhythmView } from '@/lib/scoreRhythm';
 import { ScoreRhythmOverlay } from './ScoreRhythmOverlay';
 import { FreePracticeEmpty } from './FreePracticeEmpty';
+import { AudioPlayerPanel } from './panels/AudioPlayerPanel';
 import styles from './GuitarPlayer.module.css';
 
 const NEW_TRACK: BackingTrack = { id: 'new', title: '', youtube_url: '', tonality_note: '', tonality_type: '', chords: [], user_id: '', bpm: null };
@@ -47,13 +48,17 @@ export default function GuitarPlayer() {
     const wrapperRef = useRef<HTMLDivElement>(null);
     const mainScrollRef = useRef<HTMLDivElement>(null);
     const [scriptReady, setScriptReady] = useState(false);
-    const [currentPlaybackBpm, setCurrentPlaybackBpm] = useState<number | null>(null);
     const [originalPlaybackBpm, setOriginalPlaybackBpm] = useState<number | null>(null);
 
-    /** Tempo the header metronome plays at (the speed tab's calculator starts from it). */
+    /**
+     * The exercise's one tempo, set only in the header (logged BPM or the metronome's field): the
+     * metronome plays it, the score plays at it (sidebar) and the speed tab calculates from it.
+     */
     const [metronomeBpm, setMetronomeBpm] = useState<number | null>(null);
     /** Notes per beat chosen on the speed tab: what its metronome runs are evaluated against. */
     const [speedPerBeat, setSpeedPerBeat] = useState(DEFAULT_SPEED_PER_BEAT);
+    /** Level of the rhythm tab's generated pattern (null = bars built by hand). */
+    const [rhythmLevel, setRhythmLevel] = useState<number | null>(null);
     /** Result of the last evaluated score playback, drawn on the tab. */
     const [scoreRhythm, setScoreRhythm] = useState<ScoreRhythmView | null>(null);
 
@@ -183,7 +188,12 @@ export default function GuitarPlayer() {
     const specialPanel = (() => {
         switch (specialMode) {
             case 'scales': return <ScalesPanel />;
-            case 'rhythm': return <RhythmPanel apiRef={apiRef} isApiReady={isApiReady} isLoaded={isLoaded} isPlaying={isPlaying} />;
+            case 'rhythm': return (
+                <RhythmPanel
+                    apiRef={apiRef} isApiReady={isApiReady} onLevelChange={setRhythmLevel}
+                    metronomeBpm={metronomeBpm} isScorePlaying={isPlaying}
+                />
+            );
             case 'earTraining': return <EarTrainingPanel />;
             case 'improvisation': return renderImprovPanel();
             case 'composition': return <CompositionPanel allowLeave={mode !== 'routine'} />;
@@ -191,10 +201,12 @@ export default function GuitarPlayer() {
             case 'harmonization': return <HarmonizationPanel allowLeave={mode !== 'routine'} />;
             case 'speed': return (
                 <SpeedPanel
-                    apiRef={apiRef} isApiReady={isApiReady} isLoaded={isLoaded} isPlaying={isPlaying}
+                    apiRef={apiRef} isApiReady={isApiReady}
                     metronomeBpm={metronomeBpm} perBeat={speedPerBeat} onPerBeatChange={setSpeedPerBeat}
+                    isScorePlaying={isPlaying}
                 />
             );
+            case 'audio': return <AudioPlayerPanel />;
             default: return null;
         }
     })();
@@ -213,7 +225,7 @@ export default function GuitarPlayer() {
     const isSidebarDisabled = (isSpecialMode && !hasGeneratedScore) || !!hasNoScore || isPdf;
     const isBpmDisabled = mode === 'free' && !isLoaded;
 
-    const [localSessionLogs, setLocalSessionLogs] = useState<Record<string, { bpm: number | null, seconds: number }>>({});
+    const [localSessionLogs, setLocalSessionLogs] = useState<Record<string, SessionLogDraft>>({});
 
     if (!isReady) {
         return (
@@ -252,7 +264,6 @@ export default function GuitarPlayer() {
                         elapsedSeconds={elapsedSeconds}
                         isTimerRunning={isTimerRunning}
                         onToggleTimer={toggleTimer}
-                        onBpmChange={setCurrentPlaybackBpm}
                         originalBpm={originalPlaybackBpm}
                         routineName={routineName}
                         fileName={fileName}
@@ -261,20 +272,29 @@ export default function GuitarPlayer() {
                         disableBpmInputs={isBpmDisabled}
                         localSessionLogs={localSessionLogs}
                         isScoreLoaded={isLoaded}
+                        isScorePlaying={isPlaying}
                         metronomeTarget={metronomeTarget}
                         rhythmEvalEnabled={supportsRhythmEval(specialMode)}
+                        metronomeEnabled={supportsHeaderMetronome(specialMode)}
                         onMetronomeTempo={setMetronomeBpm}
                         apiRef={apiRef}
                         onScoreRhythm={setScoreRhythm}
                         onSaveExerciseLog={async (bpmCurrent, bpmGoal, secs = 0) => {
+                            // What the tool's tempo means: notes per beat (speed) or the pattern level (rhythm).
+                            const detail: PracticeLogDetail | null = bpmCurrent == null ? null
+                                : specialMode === 'speed' ? { per_beat: speedPerBeat }
+                                : specialMode === 'rhythm' ? { rhythm_level: rhythmLevel }
+                                : null;
                             if (mode === 'routine' && activeExercise) {
                                 setLocalSessionLogs(prev => {
                                     const existing = prev[activeExercise.id] || { bpm: null, seconds: 0 };
                                     return {
                                         ...prev,
                                         [activeExercise.id]: {
-                                            bpm: bpmCurrent,
-                                            seconds: existing.seconds + secs
+                                            // A visit without a tempo (tool not played to) keeps the earlier one.
+                                            bpm: bpmCurrent ?? existing.bpm,
+                                            seconds: existing.seconds + secs,
+                                            detail: bpmCurrent != null ? detail : existing.detail,
                                         }
                                     };
                                 });
@@ -284,7 +304,8 @@ export default function GuitarPlayer() {
                                     bpmCurrent,
                                     bpmGoal,
                                     routineList[currentIndex]?.id || null,
-                                    secs
+                                    secs,
+                                    detail
                                 );
                             }
                         }}
@@ -343,7 +364,7 @@ export default function GuitarPlayer() {
                     isPlaying={isPlaying}
                     tracks={tracks}
                     setTracks={setTracks}
-                    currentPlaybackBpm={currentPlaybackBpm}
+                    tempoBpm={metronomeBpm}
                     originalBpm={originalPlaybackBpm}
                     forceDisabled={isSidebarDisabled}
                 />

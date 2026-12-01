@@ -137,11 +137,22 @@ export function useLineInput(getAudioContext: () => AudioContext) {
 
     // Audio capture for the note model: on only during a score pass.
     const captureRef = useRef(false);
+    // Tuner analysis: on while a tuner is open (counted, several views may open one).
+    const tuneUsersRef = useRef(0);
     const sendParams = useCallback(() => {
         const g = graphRef.current;
         if (!g) return;
         const s = storedRef.current;
-        g.node.port.postMessage({ channel: s.channel, ...SENSITIVITY[s.sensitivity], capture: captureRef.current });
+        g.node.port.postMessage({ channel: s.channel, ...SENSITIVITY[s.sensitivity], capture: captureRef.current, tune: tuneUsersRef.current > 0 });
+    }, []);
+    /** The tuner wants 'tune' messages; returns the release. */
+    const requestTuning = useCallback(() => {
+        tuneUsersRef.current++;
+        graphRef.current?.node.port.postMessage({ tune: true });
+        return () => {
+            tuneUsersRef.current = Math.max(0, tuneUsersRef.current - 1);
+            if (tuneUsersRef.current === 0) graphRef.current?.node.port.postMessage({ tune: false });
+        };
     }, []);
     /** Start/stop sending the input audio itself ('audio' messages). */
     const setCapture = useCallback((on: boolean) => {
@@ -429,7 +440,7 @@ export function useLineInput(getAudioContext: () => AudioContext) {
         calibration: calibrationFor,
         calibrationState: calibration,
         panelOpen, setPanelOpen,
-        connect, disconnect, selectDevice, setChannel, setSensitivity, setStrictness, setScoreOffset, setScoreSyncAuto, setCapture,
+        connect, disconnect, selectDevice, setChannel, setSensitivity, setStrictness, setScoreOffset, setScoreSyncAuto, setCapture, requestTuning,
         startCalibration, cancelCalibration, subscribe,
     };
 }

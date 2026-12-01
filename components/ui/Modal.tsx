@@ -9,14 +9,16 @@ interface ModalProps {
   subtitle: string;
   onClose: () => void;
   children: React.ReactNode;
+  /** Wider box for content laid out in a grid (e.g. chord diagrams), not a form. */
+  wide?: boolean;
 }
 
-export function Modal({ title, subtitle, onClose, children }: ModalProps) {
+export function Modal({ title, subtitle, onClose, children, wide = false }: ModalProps) {
   const t = useTranslations('Modal');
 
   return (
     <div className={styles.closeOverlay} onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className={styles.closeBox}>
+      <div className={wide ? `${styles.closeBox} ${styles.wide}` : styles.closeBox}>
         <div className={styles.closeRow}>
           <div>
             <h2 className={styles.heading}>{title}</h2>

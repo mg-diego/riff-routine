@@ -1,12 +1,21 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { SpeedSelect } from '@/components/player/SpeedSelect';
 import { useTranslations } from 'next-intl';
 import type { model } from '@coderline/alphatab';
 import type { AlphaTabApiRef } from '@/hooks/useAlphaTab';
 import styles from './SidebarControls.module.css';
 import { cx } from '@/lib/cx';
+import { setScoreSheet, useScoreSheet } from '@/lib/scoreSheet';
+import { GUITAR_TONES, setGuitarTone, useGuitarTone, type GuitarTone } from '@/lib/guitarTone';
+
+const TONE_LABELS = {
+  score: 'labels.toneScore',
+  clean: 'labels.toneClean',
+  crunch: 'labels.toneCrunch',
+  distortion: 'labels.toneDistortion',
+  acoustic: 'labels.toneAcoustic',
+} as const satisfies Record<GuitarTone, string>;
 
 interface SidebarControlsProps {
   apiRef: AlphaTabApiRef;
@@ -16,7 +25,9 @@ interface SidebarControlsProps {
   // Llamarlo manualmente desincronizaba el estado React con el estado interno de AlphaTab.
   tracks: model.Track[];
   setTracks: React.Dispatch<React.SetStateAction<model.Track[]>>;
-  currentPlaybackBpm?: number | null;
+  /** The exercise's tempo, set in the header (shared with its metronome): the score plays at it. */
+  tempoBpm?: number | null;
+  /** Tempo written in the score. */
   originalBpm?: number | null;
   forceDisabled: boolean;
 }
@@ -27,7 +38,12 @@ interface ShortcutToast {
   label: string;
 }
 
-const SPEEDS = ['0.25', '0.5', '0.75', '1', '1.25', '1.5'];
+/**
+ * Gain of alphaTab's click (track click and count-in). Its soundfont tick at volume 1 is much
+ * quieter than the header metronome (an oscillator peaking near full scale); alphaTab applies
+ * this as a plain linear gain on the metronome channel, so above 1 just makes it louder.
+ */
+const TRACK_CLICK_VOLUME = 3;
 const ZOOMS = [0.5, 0.6, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
 const ZOOM_STORAGE_KEY = 'rr.tabZoom';
 
@@ -44,13 +60,14 @@ export function SidebarControls({
   isPlaying,
   tracks,
   setTracks,
-  currentPlaybackBpm,
+  tempoBpm,
   originalBpm,
   forceDisabled
 }: SidebarControlsProps) {
   const t = useTranslations('SidebarControls');
 
-  const [speed, setSpeed] = useState('1');
+  // The tempo the score plays at: the exercise's, else the score's own.
+  const tempo = tempoBpm && tempoBpm > 0 ? tempoBpm : originalBpm ?? null;
   const [isMetronomeOn, setIsMetronomeOn] = useState(false);
   const [isCountIn, setIsCountIn] = useState(false);
   const [isLooping, setIsLooping] = useState(false);
@@ -58,6 +75,8 @@ export function SidebarControls({
   const [hasSelection, setHasSelection] = useState(false);
   const [activeTrackIndex, setActiveTrackIndex] = useState(0);
   const [zoom, setZoom] = useState(1);
+  const sheet = useScoreSheet();
+  const tone = useGuitarTone();
   const [toast, setToast] = useState<ShortcutToast | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastId = useRef(0);
@@ -90,7 +109,7 @@ export function SidebarControls({
     if (!apiRef.current) return;
     setIsMetronomeOn(prev => {
       const next = !prev;
-      if (apiRef.current) apiRef.current.metronomeVolume = next ? 1 : 0;
+      if (apiRef.current) apiRef.current.metronomeVolume = next ? TRACK_CLICK_VOLUME : 0;
       return next;
     });
   }, [apiRef]);
@@ -104,19 +123,6 @@ export function SidebarControls({
     });
   }, [apiRef]);
 
-  const handleSpeedUp = useCallback(() => {
-    setSpeed(prev => {
-      const idx = SPEEDS.indexOf(prev);
-      return idx < SPEEDS.length - 1 ? SPEEDS[idx + 1] : prev;
-    });
-  }, []);
-
-  const handleSpeedDown = useCallback(() => {
-    setSpeed(prev => {
-      const idx = SPEEDS.indexOf(prev);
-      return idx > 0 ? SPEEDS[idx - 1] : prev;
-    });
-  }, []);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -150,7 +156,7 @@ export function SidebarControls({
           e.preventDefault();
           handleMetronome();
           setIsMetronomeOn(prev => {
-            showToast('', prev ? t('toasts.metronomeOff') : t('toasts.metronomeOn'));
+            showToast('', prev ? t('toasts.trackClickOff') : t('toasts.trackClickOn'));
             return prev;
           });
           break;
@@ -163,26 +169,12 @@ export function SidebarControls({
             return prev;
           });
           break;
-
-        case 'Equal':
-        case 'NumpadAdd':
-          e.preventDefault();
-          handleSpeedUp();
-          showToast('', t('toasts.speedUp'));
-          break;
-
-        case 'Minus':
-        case 'NumpadSubtract':
-          e.preventDefault();
-          handleSpeedDown();
-          showToast('', t('toasts.speedDown'));
-          break;
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isLoaded, isPlaying, handlePlayPause, handleStop, handleMetronome, handleLooping, handleSpeedUp, handleSpeedDown, showToast, t]);
+  }, [isLoaded, isPlaying, handlePlayPause, handleStop, handleMetronome, handleLooping, showToast, t]);
 
   // Stored zoom is read after mount (localStorage is not available during SSR).
   useEffect(() => { setZoom(readStoredZoom()); }, []);
@@ -213,11 +205,11 @@ export function SidebarControls({
     if (isLoaded) setActiveTrackIndex(0);
   }, [isLoaded]);
 
+  // The score plays at the exercise's tempo, whatever it says itself.
   useEffect(() => {
-    if (!apiRef.current || !originalBpm || !isLoaded) return;
-    const baseBpm = (currentPlaybackBpm && currentPlaybackBpm > 0) ? currentPlaybackBpm : originalBpm;
-    apiRef.current.playbackSpeed = (baseBpm * parseFloat(speed)) / originalBpm;
-  }, [currentPlaybackBpm, speed, originalBpm, isLoaded, apiRef]);
+    if (!apiRef.current || !originalBpm || !tempo || !isLoaded) return;
+    apiRef.current.playbackSpeed = tempo / originalBpm;
+  }, [tempo, originalBpm, isLoaded, apiRef]);
 
   useEffect(() => {
     if (!apiRef.current || !isLoaded) return;
@@ -239,7 +231,7 @@ export function SidebarControls({
     if (!apiRef.current) return;
     const next = !isCountIn;
     setIsCountIn(next);
-    apiRef.current.countInVolume = next ? 1 : 0;
+    apiRef.current.countInVolume = next ? TRACK_CLICK_VOLUME : 0;
   };
 
   const handleTrackView = (track: any, index: number) => {
@@ -267,8 +259,6 @@ export function SidebarControls({
     apiRef.current?.changeTrackVolume([track], parseFloat(volume));
   };
 
-  const baseBpmToDisplay = (currentPlaybackBpm && currentPlaybackBpm > 0) ? currentPlaybackBpm : originalBpm;
-  const effectiveBpm = baseBpmToDisplay ? Math.round(baseBpmToDisplay * parseFloat(speed)) : null;
   const actuallyOpen = isOpen && !forceDisabled;
 
   return (
@@ -305,80 +295,35 @@ export function SidebarControls({
           </div>
 
           <div>
-            <p className={styles['sb-section-label']}>{t('sections.speed')}</p>
-            <SpeedSelect value={speed} onChange={setSpeed} disabled={!isLoaded} />
-            <div className={styles.shortcutsRow}>
-              <span className={styles.shortcutsLabel}>{t('labels.shortcuts')}</span>
-              <span className={styles['sb-kbd']}>−</span>
-              <span className={styles.label}>/</span>
-              <span className={styles['sb-kbd']}>+</span>
+            <p className={styles['sb-section-label']}>{t('sections.playback')}</p>
+            <div className={styles['sb-transport']}>
+              <button className={styles['sb-play']} onClick={handlePlayPause} disabled={!isLoaded} title={t('labels.playShortcut')}>
+                {isPlaying ? `⏸ ${t('labels.pause')}` : `▶ ${t('labels.play')}`}
+              </button>
+              <button className={styles['sb-stop']} onClick={handleStop} disabled={!isLoaded} title={t('labels.stopShortcut')} aria-label={t('labels.stopShortcut')}>⏹</button>
             </div>
-          </div>
-
-          {effectiveBpm !== null && (
-            <div className={styles.bpmBox}>
-              <span className={styles.bpmLabel}>{t('labels.bpm', { value: effectiveBpm })}</span>
-            </div>
-          )}
-
-          <div>
-            <p className={styles['sb-section-label']}>{t('sections.zoom')}</p>
-            <div className={styles.zoomRow}>
-              <button
-                className={styles.zoomBtn}
-                onClick={() => changeZoom(ZOOMS[zoomIdx - 1])}
-                disabled={!isLoaded || zoomIdx <= 0}
-                aria-label={t('labels.zoomOut')}
-                title={t('labels.zoomOut')}
-              >−</button>
-              <button
-                className={styles.zoomValue}
-                onClick={() => changeZoom(1)}
-                disabled={!isLoaded || zoom === 1}
-                title={t('labels.zoomReset')}
-              >{Math.round(zoom * 100)}%</button>
-              <button
-                className={styles.zoomBtn}
-                onClick={() => changeZoom(ZOOMS[zoomIdx + 1])}
-                disabled={!isLoaded || zoomIdx >= ZOOMS.length - 1}
-                aria-label={t('labels.zoomIn')}
-                title={t('labels.zoomIn')}
-              >+</button>
+            <div className={styles.row}>
+              <span className={styles.label}>{t('labels.shortcutPlay')}</span>
+              <span className={styles['sb-kbd']}>{t('labels.keySpace')}</span>
+              <span className={styles.openLabel}>{t('labels.shortcutStop')}</span>
+              <span className={styles['sb-kbd']}>Esc</span>
             </div>
           </div>
 
           <div className={styles.toolsStack}>
             <p className={styles['sb-section-label']}>{t('sections.tools')}</p>
-            <button className={`${styles['sb-toggle-btn']} ${isMetronomeOn ? styles.on : ''}`} onClick={handleMetronome} disabled={!isLoaded}>
-              <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.metronome')} <span className={styles['sb-kbd']}>M</span>
-            </button>
-            <button className={`${styles['sb-toggle-btn']} ${isCountIn ? styles.on : ''}`} onClick={handleCountIn} disabled={!isLoaded}>
-              <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.countIn')}
-            </button>
             <button className={`${styles['sb-toggle-btn']} ${styles.loop} ${isLooping ? styles.on : ''}`} onClick={handleLooping} disabled={!isLoaded}>
               <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.loop')} <span className={styles['sb-kbd']}>L</span>
             </button>
             <button className={`${styles['sb-toggle-btn']} ${styles.sel} ${hasSelection ? styles.on : ''}`} onClick={clearSelection} disabled={!isLoaded || !hasSelection}>
               <span className={styles['sb-dot']} aria-hidden="true" /> {hasSelection ? t('labels.clearSelection') : t('labels.dragToSelect')}
             </button>
-          </div>
-
-          <hr className={styles['sb-divider']} />
-
-          <div>
-            <p className={styles['sb-section-label']}>{t('sections.playback')}</p>
-            <div className={styles['sb-transport']}>
-              <button className={styles['sb-play']} onClick={handlePlayPause} disabled={!isLoaded}>
-                {isPlaying ? `⏸ ${t('labels.pause')}` : `▶ ${t('labels.play')}`}
-              </button>
-              <button className={styles['sb-stop']} onClick={handleStop} disabled={!isLoaded}>⏹</button>
-            </div>
-            <div className={styles.row}>
-              <span className={styles.label}>Play / Pause</span>
-              <span className={styles['sb-kbd']}>Espacio</span>
-              <span className={styles.openLabel}>Stop</span>
-              <span className={styles['sb-kbd']}>Esc</span>
-            </div>
+            <button className={`${styles['sb-toggle-btn']} ${isMetronomeOn ? styles.on : ''}`} onClick={handleMetronome} disabled={!isLoaded} title={t('labels.trackClickHint')}>
+              <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.trackClick')} <span className={styles['sb-kbd']}>M</span>
+            </button>
+            <button className={`${styles['sb-toggle-btn']} ${isCountIn ? styles.on : ''}`} onClick={handleCountIn} disabled={!isLoaded}>
+              <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.countIn')}
+            </button>
           </div>
 
           {tracks.length > 0 && (
@@ -409,6 +354,69 @@ export function SidebarControls({
               </div>
             </>
           )}
+
+          <hr className={styles['sb-divider']} />
+
+          <div>
+            <p className={styles['sb-section-label']} id="sb-tone-label">{t('sections.tone')}</p>
+            <div className={cx(styles.sheetSwitch, styles.toneSwitch)} role="group" aria-labelledby="sb-tone-label" title={t('labels.toneHint')}>
+              {GUITAR_TONES.map(option => (
+                <button
+                  key={option}
+                  type="button"
+                  className={cx(styles.sheetOption, option === 'score' && styles.toneOptionWide, tone === option && styles.sheetOptionOn)}
+                  aria-pressed={tone === option}
+                  onClick={() => setGuitarTone(option)}
+                >
+                  {t(TONE_LABELS[option])}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <p className={styles['sb-section-label']}>{t('sections.zoom')}</p>
+            <div className={styles.zoomRow}>
+              <button
+                className={styles.zoomBtn}
+                onClick={() => changeZoom(ZOOMS[zoomIdx - 1])}
+                disabled={!isLoaded || zoomIdx <= 0}
+                aria-label={t('labels.zoomOut')}
+                title={t('labels.zoomOut')}
+              >−</button>
+              <button
+                className={styles.zoomValue}
+                onClick={() => changeZoom(1)}
+                disabled={!isLoaded || zoom === 1}
+                title={t('labels.zoomReset')}
+              >{Math.round(zoom * 100)}%</button>
+              <button
+                className={styles.zoomBtn}
+                onClick={() => changeZoom(ZOOMS[zoomIdx + 1])}
+                disabled={!isLoaded || zoomIdx >= ZOOMS.length - 1}
+                aria-label={t('labels.zoomIn')}
+                title={t('labels.zoomIn')}
+              >+</button>
+            </div>
+          </div>
+
+          <div>
+            <p className={styles['sb-section-label']} id="sb-sheet-label">{t('sections.sheet')}</p>
+            <div className={styles.sheetSwitch} role="group" aria-labelledby="sb-sheet-label">
+              {(['dark', 'light'] as const).map(option => (
+                <button
+                  key={option}
+                  type="button"
+                  className={cx(styles.sheetOption, sheet === option && styles.sheetOptionOn)}
+                  aria-pressed={sheet === option}
+                  onClick={() => setScoreSheet(option)}
+                >
+                  <span className={cx(styles.sheetSwatch, option === 'light' && styles.sheetSwatchLight)} aria-hidden="true" />
+                  {t(option === 'dark' ? 'labels.sheetDark' : 'labels.sheetLight')}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </aside>
     </>

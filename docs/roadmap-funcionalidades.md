@@ -16,16 +16,28 @@ Cada bloque tiene: qué hace la app de referencia, cómo adaptarlo aquí, qué d
 | 3 | Rotación ("mantenlo en tus manos") | Alta | ✅ Hecho (requiere migración SQL) |
 | T | Taxonomía de ejercicios (área · técnicas · formato) — ver [taxonomia-ejercicios.md](taxonomia-ejercicios.md) | **Alta (en curso)** | Fases 1–3 hechas; siguiente: plan automático (fase 4) |
 | TM | Teoría musical por niveles — ver [teoria-musical.md](teoria-musical.md) | **Alta** | Niveles I–IX escritos (VIII y parte del IX sin escaneo, escritos para la app) con análisis de standards |
-| 4 | Plan automático por tiempo disponible | Media | Pendiente (tras taxonomía) |
+| 4 | Plan automático por tiempo disponible | **Alta** | ✅ Hecho (requiere migración SQL 20261204) |
 | 5 | Entrenador de tempo en el metrónomo (rampa / lento-rápido) | Media | ✅ Hecho |
 | 6 | Registro manual de práctica (sin temporizador) | Media | Pendiente |
 | 7 | Reparto por categorías en Estadísticas | Media | ✅ Hecho (fase 3 de la taxonomía) |
 | 8 | Exportar CSV (sesiones, canciones, resumen) | Baja | Descartado por ahora |
 | 9 | Retos diarios | Baja | Pendiente |
-| 10 | Afinador por micrófono | Baja | Pendiente |
+| 10 | Afinador (micro o interfaz) | Media | ✅ Hecho |
 | 11 | Apuestas grandes (puntuación por micro, modo espera, social) | Exploratorio | — |
 | 12 | Entrada de audio por línea (interfaz) + evaluación rítmica | Media | Fase 1 hecha + evaluación por notas esperadas (tab de velocidad y Guitar Pro); falta probar con interfaz real; siguiente: afinador (fase 2) |
 | 13 | Ejercicios base en la biblioteca de todos + sección Entrenamiento | **Alta** | Hecho (requiere migraciones SQL 20261130 y 20261201); siguiente: colecciones y rutinas plantilla |
+| 14 | Practicar sobre la grabación original (MP3: ralentizar, cambiar tono, bucle A-B) | **Alta** | ✅ Hecho (requiere migración SQL 20261205 para que salga en Entrenamiento) |
+| 15 | Historial de pasadas evaluadas | **Alta** | ✅ Hecho (requiere migración SQL 20261203) |
+| 16 | Grabarte y escucharte (guardar el audio de las pasadas) | Media | Pendiente |
+| 17 | Importar MusicXML (y tabs en texto → alphaTex) | Media | Pendiente |
+| 18 | Uso en tablet: pantalla siempre encendida, reproductor en horizontal | Media | Pendiente |
+| 19 | Notas por sesión o por pasada | Baja | Pendiente |
+| 20 | Notas del mástil con la guitarra (la app pide una nota y te escucha) | Baja | Pendiente |
+| 21 | Landing: vender la evaluación del toque como lo principal | **Alta** | Pendiente |
+
+Los puntos 14–21 salen del [análisis de mercado](#análisis-de-mercado-diciembre-2026). Con él, el plan automático (4) pasa a prioridad alta y el afinador (10) a media.
+
+**Migraciones pendientes de aplicar (en orden):** `20261202_tool_descriptions.sql`, `20261203_rhythm_passes.sql`, `20261204_auto_plan.sql`, `20261205_audio_tool.sql`, `20261206_audio_cloud.sql`.
 
 ---
 
@@ -93,7 +105,17 @@ UI en [components/player/MetronomeControls.tsx](../components/player/MetronomeCo
 
 **Hecho cuando:** hay una vista de rotación ordenada por antigüedad de práctica y se puede añadir/quitar desde la biblioteca.
 
-## 4. Plan automático
+## 4. Plan automático ✅
+
+**Implementado (2026-12-01)** — [lib/autoPlan.ts](../lib/autoPlan.ts), página [/routines/plan](../app/[locale]/(dashboard)/routines/plan/page.tsx):
+- **BD:** [20261204_auto_plan.sql](../supabase/migrations/20261204_auto_plan.sql) → `routines.kind` (`custom` | `plan`) con índice único parcial: una sola rutina "Plan de hoy" por usuario, que cada plan nuevo sobrescribe (se borran y se vuelven a insertar sus `routine_exercises`). Se practica con el flujo normal de rutinas (`/practice?routine=<id>`). No cuenta para el límite gratuito de rutinas. Sin la migración el plan se genera pero "Empezar" avisa de que falta.
+- **Ajustes:** minutos (15/30/45/60/90/120), áreas (todas = equilibrado), calentamiento al principio, incluir actividades de Entrenamiento. Se recuerdan en `localStorage` (`riff-routine:auto-plan`).
+- **Candidatos** (`loadPlanCandidates`): la biblioteca (`library_exercises`) + las herramientas, con sus señales: última práctica y último BPM (`practice_logs`), minutos de los últimos 30 días, rotación, objetivo de tempo activo, precisión media de las 5 últimas pasadas y compases que fallan una y otra vez (`rhythm_passes`, punto 15). Las tablas opcionales sin migración cuentan como vacías.
+- **Puntuación** (`scoreCandidate`, sin IA): objetivo de tempo +50; precisión por debajo del 85 % +1 por punto; compases que fallan +10 +2 por compás (hasta 5); rotación hasta +30 (nunca tocado = 30, si no 6 + días); olvidado (≥ 7 días) hasta +15; nunca practicado +6 (propio) / +2 (catálogo); área por debajo de su parte del mes hasta +15; tocado hoy −20; un poco de azar (0–8) para que "Generar otro" varíe. Lo que estás trabajando pasa por delante del equilibrio: en la primera versión el área pesaba 25 y en 30 minutos dejaba fuera un objetivo de tempo y un ejercicio con precisión del 62 %.
+- **Construcción** (`buildPlan`): calentamiento (formato `warmup`) primero si se pidió; después el mejor candidato penalizando cada elegido ya del mismo área (−18) y repetir área seguida (−10; el calentamiento no cuenta). Minutos por elemento según formato (5; objetivo de tempo 6; estudio/solo 8; canción 10; improvisación/composición 10; otras herramientas 6), ×1–2 en planes largos; los restos de menos de 3 minutos se absorben y si la biblioteca no llega se reparten. Orden de sesión: calentamiento, técnica, ritmo, teoría, oído, creatividad, repertorio. BPM objetivo: el hito del objetivo de tempo o el último tocado. Probado en Node con una biblioteca simulada: 15/30/60/120 minutos suman exacto y equilibran áreas.
+- **Pantalla:** cada elemento con su motivo ("Objetivo de tempo: hito a 120 BPM", "Precisión reciente 62 %", "3 compases fallan una y otra vez", "En rotación: hace 15 días", "Ritmo: poco practicada este mes"…), minutos ±1, subir/bajar, cambiar por otro (el mejor libre del mismo área) y quitar. "Empezar" guarda y abre el reproductor; "Guardar como rutina" hace una copia con nombre (respeta el límite gratuito).
+- **Entradas:** tarjeta "Plan automático / Plan de hoy" arriba en Rutinas ([PlanCard](../components/routines/PlanCard.tsx)) y acceso en Inicio.
+- **Ideas:** filtro por dificultad; recordar planes anteriores para no repetir el mismo dos días; tener en cuenta la duración real de las sesiones recientes.
 
 **Referencia:** slider de minutos disponibles (pasos de 15, por defecto 30) + matriz Categoría × Dificultad (Técnica / Teoría / Creatividad / Oído × Principiante / Fácil / Medio / Difícil), contador "N ejercicios coinciden". "Generar" crea una lista con duración por ejercicio, categoría, dificultad y miniatura de la partitura; se puede reordenar arrastrando, regenerar y cambiar ejercicios uno a uno; luego "Empezar".
 
@@ -139,7 +161,14 @@ Tres exportaciones: sesiones, canciones y resumen. Generar en cliente desde los 
 
 **Adaptación:** decidir primero si RiffRoutine quiere gamificación. Si sí, empezar por retos calculables con datos existentes (minutos del día, objetivos de tempo del punto 1).
 
-## 10. Afinador
+## 10. Afinador ✅
+
+**Implementado (2026-12-01):** píldora "Afinador" en la cabecera del reproductor, junto a "Evaluar mi toque" (y en la fila de partitura), con la misma entrada ([TunerControls](../components/player/TunerControls.tsx), [useTuner](../hooks/useTuner.ts), [lib/tuner.ts](../lib/tuner.ts)).
+- **Worklet:** modo `tune` en [onsetWorklet.ts](../lib/onsetWorklet.ts): cada 40 ms, YIN sobre los últimos 100 ms de la señal diezmada a ~12 kHz que ya existía, con nitidez y RMS (mensaje `tune`). Para afinar, la corrección de octava de YIN (pensada para ventanas cortas tras un ataque) solo se aplica si ningún mínimo pasó el umbral: si no, un 2.º armónico fuerte leería una octava arriba. `requestTuning()` en `useLineInput` (con contador, se reenvía al reconectar). Coste ~0,3 ms por análisis en el hilo de audio.
+- **Probado en Node** con el worklet real: armónicos exactos (2.º armónico más fuerte que el fundamental) a 48 y 44,1 kHz, de Si1 a Mi4, desafinados −23/0/+7 cents → error ≤ 0,5 cents, dispersión ≤ 0,2 cents, sin errores de octava; Mi5 ±3 cents.
+- **Suavizado:** mediana de 5 lecturas que coinciden en la nota (un salto de más de medio tono empieza nota nueva); nitidez ≤ 0,2 y RMS ≥ −54 dBFS; sin lecturas 1,5 s → la última queda atenuada.
+- **Pantalla:** nota objetivo grande, cents, aguja sobre ±50 cents con zona de ±3 (afinada), "Baja: tensa la cuerda" / "Alta: afloja la cuerda", Hz. Afinaciones: cromático, estándar, Drop D, medio tono y un tono abajo, Drop C#, Drop C, Open G/D/E, DADGAD, 7 cuerdas. La cuerda se detecta sola (la más cercana de la afinación); pulsar una cuerda la fija (útil si está muy desafinada) y suena su nota de referencia (sampler de guitarra, `playFrequency`). La4 ajustable 430–450 Hz. Sin entrada conectada: botón para conectarla, y los tonos de referencia funcionan igual.
+- **Pendiente:** probar con guitarra real y micro; modo bajo (necesita bajar `PITCH_MIN_HZ`).
 
 Afinador por micrófono con lectura en cents; guitarra, bajo, ukelele…; afinaciones estándar, Drop D, Open G, DADGAD y más; tonos de referencia. Web Audio + detección de pitch (autocorrelación/YIN).
 
@@ -220,6 +249,28 @@ Afinador por micrófono con lectura en cents; guitarra, bajo, ukelele…; afinac
 
 **Siguiente:** colecciones o "sets" dentro de cada área y rutinas plantilla (al usarlas se crea una rutina propia con ejercicios base). Más adelante, gestionar el catálogo desde el panel de admin.
 
+## 14. Practicar sobre la grabación original ✅
+
+**Implementado (2026-12-01):** actividad de Entrenamiento (área Repertorio), modo del reproductor `audio` (`/practice?mode=audio`), panel [AudioPlayerPanel](../components/player/panels/AudioPlayerPanel.tsx). Decisión del usuario: **los archivos se quedan en el navegador**, no se suben.
+- **BD:** [20261205_audio_tool.sql](../supabase/migrations/20261205_audio_tool.sql) solo crea la fila del catálogo (`slug = 'audio'`, `kind = 'tool'`) para que salga en Entrenamiento, pueda ir en rutinas y registre el tiempo como las demás herramientas.
+- **Motor** ([lib/stretchWorklet.ts](../lib/stretchWorklet.ts)): AudioWorklet propio cargado desde un Blob, con toda la canción decodificada (acceso aleatorio). **WSOLA** como SoundTouch: secuencias de 40–90 ms (más largas cuanto más lento) solapadas 8 ms; cada secuencia empieza donde manda el tempo ± una ventana de búsqueda (15–20 ms) donde gana el inicio que mejor continúa la anterior (correlación sobre una mezcla mono a media frecuencia), así el fundido une ondas en fase. Ratio de estiramiento = velocidad / tono, y después un remuestreo Hermite de 4 puntos lee `tono` muestras por muestra de salida (cambia el tono y devuelve la velocidad). A ratio 1 las secuencias van seguidas sin búsqueda: reproduce el original exacto. El bucle termina exactamente en B (fundido de 8 ms, pausa opcional, fundido de entrada desde A); reproducir, pausar y saltar funden 4 ms.
+- **Probado en Node** con el worklet real: identidad a 1× (diferencia 0); tono medido 220 → 261,61 Hz a +3 semitonos, 164,82 a −5, 440,11 a +12 con 60 %; avance de la posición correcto a 25–125 %; envolvente igual que la de la señal original (sin huecos en las uniones); bucle con pausa de 0,5 s: 4 vueltas en 6,2 s y nunca pasa de B; sin chasquidos al saltar, pausar o repetir; 0,3 % de CPU (10 s de audio en 32 ms).
+- **Reproductor** ([useAudioPlayer](../hooks/useAudioPlayer.ts)): AudioContext propio; forma de onda con mínimo/máximo cada 256 muestras (permite ampliar el bucle); posición desde el worklet cada ~21 ms, extrapolada en cada fotograma. Límite de 15 minutos por archivo (memoria).
+- **Pantalla:** soltar o elegir archivo (MP3, WAV, M4A, OGG, FLAC, audio de MP4); forma de onda (pulsar = ir, arrastrar = bucle, bordes arrastrables, ±50 ms por borde, ampliar al bucle); transporte (inicio, −5 s, reproducir, +5 s); velocidad 25–150 % sin cambiar el tono (atajos 50…100); tono ±12 semitonos y ±50 cents (temas en Mi bemol, grabaciones que no están a 440); pausa al repetir (0/1/2/4 s); **subir la velocidad en cada vuelta** (+2/5/10 % cada 1/2/4 vueltas hasta un objetivo); canal estéreo/izquierdo/derecho/mono/quitar centro; volumen; **marcas** con nombre (ir, bucle hasta la siguiente). Atajos: Espacio, ←/→ (Mayús), [ y ], L, −/+, M, Inicio; se capturan antes que los del metrónomo de la cabecera.
+- **Recientes** ([lib/audioLibrary.ts](../lib/audioLibrary.ts)): IndexedDB (`riff-routine-audio`), 12 archivos, cada uno con su estado (velocidad, tono, bucle, marcas, posición) para volver donde lo dejaste. Si el navegador bloquea el almacenamiento, funciona igual sin recordar.
+- **Guardar en tu cuenta (Pro, 2026-12-01):** [20261206_audio_cloud.sql](../supabase/migrations/20261206_audio_cloud.sql) + [lib/audioCloud.ts](../lib/audioCloud.ts). El archivo va a un bucket privado `audio_tracks` (carpeta `<user id>/`, 50 MB por archivo) y su estado (marcas, bucle, velocidad, tono, canal, pausa, posición) a la tabla `audio_tracks`, que se sincroniza sola mientras practicas (1,5 s después del último cambio). Subir exige Pro también en las políticas (`public.is_pro()`, lee `profiles.subscription_tier` pro/lifetime), no solo en la interfaz; hasta 100 grabaciones por usuario. Leer, sincronizar y borrar no exigen Pro: quien deja de serlo conserva lo guardado. El mismo archivo (nombre, tamaño, fecha) no se sube dos veces y, al abrirlo desde el disco o desde recientes, se enlaza solo con su copia en la cuenta, cuyo estado gana (es lo que ven los otros dispositivos). Abrir una guardada usa la copia en caché de IndexedDB si existe; si no, la descarga y la guarda en caché. En el panel: "Guardar en mi cuenta" (con insignia Pro y ventana de Pro para el plan gratuito), estado "Guardada en tu cuenta / Guardando cambios…", lista "En tu cuenta" con borrar. Gratis sigue siendo solo navegador.
+- **Pendiente:** probar en el navegador con archivos reales (el motor solo se ha probado en Node); ligar una grabación a un ejercicio de la biblioteca; separación de pistas (necesita servidor); sincronizar con la partitura de Guitar Pro.
+
+## 15. Historial de pasadas evaluadas ✅
+
+**Implementado (2026-12-01):** cada pasada que evalúa "Evaluar mi toque" se guarda sola.
+- **BD:** [20261203_rhythm_passes.sql](../supabase/migrations/20261203_rhythm_passes.sql) → `rhythm_passes`: ejercicio, contra qué se evaluó (rejilla / N por pulso / partitura), BPM, % de velocidad, entrenador, exigencia, %, limpia, recuentos (bien, adelantadas, retrasadas, no sonaron, equivocadas, de más), desvío medio y dispersión, y en partituras los compases (`[{b, p, n}]`). RLS por usuario. Sin la migración el reproductor sigue evaluando y la pestaña avisa.
+- **Guardado** ([usePassHistory](../hooks/usePassHistory.ts), en `PlayerHeader`): al tener el resultado definitivo (cuando el modelo de notas termina); si la pasada se recalcula (exigencia, sincronía) se actualiza la misma fila a los 800 ms. No guarda en práctica libre ni pasadas que siguen en pantalla tras cambiar de ejercicio en una rutina (los ids de pasada solo crecen).
+- **Barra de resultado:** "Anterior a 120 BPM: 78 % +6 · mejor 91 %" (mismo tipo de evaluación y mismo tempo real).
+- **Historial del ejercicio → pestaña Precisión** ([PassHistoryPanel](../components/stats/PassHistoryPanel.tsx)): pasadas, mejor, media de las 5 últimas, limpias; gráfico de precisión y tempo pasada a pasada; tabla por tempo (pasadas, mejor, media de las 3 últimas, limpias); **compases que fallan una y otra vez** (flojos, < 60 %, en ≥ 2 y ≥ la mitad de las 10 últimas pasadas con partitura); lista paginada con borrar.
+- **Lógica pura** en [lib/passHistory.ts](../lib/passHistory.ts) (`tempoLadder`, `stubbornBars`, `compareWithHistory`, `recentAccuracy`), probada en Node. El plan automático (punto 4) usa la precisión y los compases que fallan.
+- **Ideas:** marcar en la tablatura los compases que fallan de forma persistente al abrir el ejercicio; sugerir subir el BPM cuando las 3 últimas a un tempo son limpias.
+
 ## Otras ideas sueltas vistas en la referencia
 
 - Reproductor de ejercicio: selector de afinación, pista de acompañamiento on/off, vista Tab/partitura, zoom, progreso por compases (0/13), panel de instrucciones + consejos + "por qué importa", dificultad y recompensa por ejercicio, aviso "si usas altavoces el micro oye el acompañamiento".
@@ -228,6 +279,53 @@ Afinador por micrófono con lectura en cents; guitarra, bajo, ukelele…; afinac
 - Mapa de escalas por cajas; árbol de habilidades.
 - Calendario, favoritos y "mis planes / mis ejercicios" agrupados en una sección "Mis cosas".
 - Buscador global con `Ctrl+K`.
+
+---
+
+## Análisis de mercado (diciembre 2026)
+
+Hecho a partir de las webs y fichas públicas de las apps, comparativas de 2026 y el código actual. Usuario objetivo decidido: **guitarrista intermedio o avanzado, web, global**, sin gamificación ni funciones sociales. Proyecto personal serio: los ingresos son un extra. Los precios son orientativos (USD, tal como los publican).
+
+### Contra quién se compite
+
+Nadie hace exactamente lo mismo; se compite con cinco tipos de producto, cada uno cubre una parte:
+
+| Tipo | Ejemplos | Precio aprox. | Qué hacen mejor | Qué hace mejor RiffRoutine |
+|---|---|---|---|---|
+| Tablaturas con reproductor | Songsterr, Soundslice, Guitar Pro 8 | Songsterr 9,99 $/mes; GP8 ~70 $ pago único; Soundslice Plus de pago | Catálogo enorme de canciones (Songsterr); audio original sincronizado con la tab (Songsterr, Soundslice); Soundslice importa MusicXML y escanea PDF | Rutinas, objetivos de tempo, evaluación del toque |
+| Registro de práctica y metrónomo | Soundbrenner y varias apps gratis o de pago único | 0–8 $ | Móvil, recordatorios, registro manual | Mucho más completos en todo lo demás |
+| Apps que te escuchan | Yousician, Rocksmith+, la app de Gibson | Yousician 14,99 $/mes | Catálogo con licencia, cursos guiados | Evaluación sobre **los archivos del usuario** y por interfaz de audio, no solo micro; ellas están pensadas para principiantes |
+| "Coach IA" (en auge en 2026) | Guitarly y otras | ~15 $/mes | **Te arman el plan del día según el tiempo que tienes** | Análisis del toque mucho más profundo (pulso, compases, consejos) |
+| Herramientas para canciones | Moises, Chordify | Moises 5,99 $/mes | Practicar sobre la grabación real: ralentizar, bucle A-B, separar pistas, acordes | — |
+
+### Ventaja propia y mensaje
+
+Lo diferencial: **subes tu Guitar Pro, tocas con la guitarra enchufada y la app te dice qué compases fallas, qué notas van a destiempo y por qué**, con consejos tipo profesor. Solo lo hacen las apps con catálogo propio y para principiantes; ninguna sobre los archivos del usuario en el navegador. La landing (`LandingPage` en `messages/*.json`) vende "tabs + metrónomo + rutinas + BPM", lo mismo que media docena de apps gratis → punto 21: que la evaluación sea lo primero.
+
+### Huecos detectados (por prioridad)
+
+**Alta (el usuario lo nota):**
+1. **Practicar sobre la grabación original** (punto 14): un intermedio saca canciones de discos. Hasta ahora solo había el sintetizador de alphaTab y backing tracks de YouTube. Es lo que se paga en Moises y Songsterr. La separación de pistas por IA queda fuera (necesita servidor).
+2. **Historial de pasadas evaluadas** (punto 15): convertir el análisis en progreso visible ("a 120 BPM pasaste del 70 % al 92 %", "el compás 12 sigue en rojo"). Nadie lo tiene sobre archivos propios.
+3. **Grabarte y escucharte** (punto 16): el audio de cada pasada ya se captura para el modelo de notas; guardarlo y comparar con semanas atrás.
+4. **Plan automático** (punto 4): lo que venden los "coach IA". Aquí, con reglas y mejores datos: rotación, objetivos de tempo, áreas menos practicadas y resultados de las pasadas. Sin LLM.
+
+**Media (lo dan por hecho):**
+5. **Afinador** (punto 10): todos lo tienen; YIN y la entrada de audio ya existen.
+6. **Registro manual** (punto 6): sin él las estadísticas no cuentan la práctica fuera de la app.
+7. **Más formatos** (punto 17): alphaTab lee MusicXML; las tabs en texto se podrían convertir a alphaTex.
+8. **Tablet** (punto 18): mucha gente practica con el iPad en el atril; los CSS del reproductor casi no tienen media queries y no se usa Wake Lock.
+
+**Baja:** notas por sesión (punto 19), notas del mástil con la guitarra (punto 20), buscador con `Ctrl+K` y favoritos.
+
+**Descartado:** licenciar un catálogo de canciones (caro y no es la ventaja), modo profesor por ahora (los grandes ya lo tienen), separar pistas con servidor propio.
+
+### Competitividad
+
+- **Funciones:** muy competitiva en su nicho; pocas apps combinan rutinas, objetivos de tempo, 8 herramientas, curso de teoría y evaluación del toque.
+- **Precio:** barata (4,99 €/mes frente a 10–15 $). Hay margen si algún día se buscan ingresos. Los 119 € de por vida son caros frente a los ~70 $ de GP8, pero cuadran con el resto.
+- **Punto débil:** sin catálogo, el usuario trae sus archivos. Para el perfil intermedio o avanzado es razonable, pero limita: por eso importan los puntos 14 y 17.
+- **Debilidad estructural:** solo web y de escritorio, mientras que casi todo el mercado de práctica vive en el móvil.
 
 ---
 

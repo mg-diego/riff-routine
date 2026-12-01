@@ -31,6 +31,22 @@ export interface Exercise {
 }
 
 export type ExerciseKind = 'score' | 'tool';
+
+/** What a tempo tool's log adds to its BPM (supabase/migrations/20261206_practice_log_detail.sql). */
+export interface PracticeLogDetail {
+  /** Speed tool: notes per beat the tempo was played at. */
+  per_beat?: number | null;
+  /** Rhythm tool: generator level of the pattern. */
+  rhythm_level?: number | null;
+}
+
+/** A routine exercise's practice, kept in the player until the routine ends (EndSessionModal saves it). */
+export interface SessionLogDraft {
+  bpm: number | null;
+  seconds: number;
+  detail?: PracticeLogDetail | null;
+}
+
 export type ExerciseTranslations = Record<string, { title?: string; notes?: string }>;
 
 /** A row of the `library_exercises` view: own exercises and saved catalog scores. */
@@ -45,6 +61,8 @@ export interface Routine {
   title: string;
   description: string | null;
   created_at: string;
+  /** 'plan' = the single routine the automatic plan writes into (lib/autoPlan.ts); undefined before its migration. */
+  kind?: 'custom' | 'plan';
 }
 
 export interface RoutineExercise {

@@ -1,0 +1,497 @@
+/* Exercise history: KPIs, charts and the log list (same surfaces as PassHistoryPanel). */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ── KPIs ─────────────────────────────────────────────────────────────── */
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem;
+}
+
+.kpi,
+.card {
+  background: var(--surface);
+  border-radius: var(--radius-inner);
+  padding: 1.25rem 1.4rem;
+  min-width: 0;
+}
+
+.kpiLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.kpiValue {
+  margin: 0.3rem 0 0;
+  font-size: 1.75rem;
+  line-height: 1;
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.kpiValueData {
+  color: var(--gold);
+}
+
+.kpiUnit {
+  margin-left: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.kpiSub {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress {
+  margin-top: 0.75rem;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface3);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--gold);
+  transition: width 0.6s ease-out;
+}
+
+/* ── Filters and cards ────────────────────────────────────────────────── */
+
+.filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+.segment {
+  width: auto;
+  white-space: nowrap;
+  padding: 0.35rem 0.8rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.segment:hover {
+  color: var(--text);
+}
+
+.segmentActive {
+  background: var(--surface3);
+  color: var(--text);
+}
+
+.segment:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  flex-wrap: wrap;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.cardHint {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--faint);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* ── Charts ───────────────────────────────────────────────────────────── */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatchLine,
+.swatchStep,
+.swatchGoal {
+  width: 14px;
+  height: 0;
+  border-top: 2px solid var(--gold);
+}
+
+.swatchStep {
+  border-top: 1.5px solid var(--faint);
+}
+
+.swatchGoal {
+  border-top: 1.5px dashed var(--muted);
+}
+
+.swatchRing {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text);
+}
+
+.chart {
+  width: 100%;
+  height: 300px;
+  margin-top: 0.75rem;
+}
+
+.chartSmall {
+  width: 100%;
+  height: 180px;
+  margin-top: 0.75rem;
+}
+
+.chartEmpty {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--faint);
+}
+
+.tooltip {
+  min-width: 150px;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-control);
+  background: var(--surface2);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font-size: 0.8rem;
+  box-shadow: var(--shadow-float);
+}
+
+.tooltipTitle {
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+}
+
+.tooltipRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltipRow strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ── Log list (detailed history) ──────────────────────────────────────── */
+
+.listCard {
+  background: var(--surface);
+  border-radius: var(--radius-inner);
+  overflow: hidden;
+}
+
+.listHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem 1.4rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.day {
+  border-bottom: 1px solid var(--line);
+}
+
+.day:last-of-type {
+  border-bottom: none;
+}
+
+.dayHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.4rem 0.35rem;
+}
+
+.dayDate {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  text-transform: capitalize;
+}
+
+.dayTotal {
+  font-size: 0.8rem;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.logRow {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(7rem, 1.1fr) 5rem minmax(8rem, 1.4fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 1.4rem;
+  font-size: 0.85rem;
+}
+
+.logRow:last-child {
+  padding-bottom: 0.85rem;
+}
+
+.logTime {
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.logTempo {
+  color: var(--gold);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.logTempoDetail {
+  margin-left: 0.4rem;
+  color: var(--faint);
+  font-weight: 400;
+}
+
+.logEmpty {
+  color: var(--faint);
+}
+
+.logDuration {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.logOrigin {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.logActions {
+  display: flex;
+  gap: 0.25rem;
+  justify-content: flex-end;
+}
+
+.listFoot {
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 640px) {
+  .logRow {
+    grid-template-columns: 3.75rem 1fr auto;
+    row-gap: 0.15rem;
+  }
+
+  .logDuration {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .logOrigin {
+    grid-column: 2 / 4;
+    grid-row: 3;
+  }
+
+  .logActions {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+
+  .listHead,
+  .dayHead,
+  .logRow {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+
+/* ── Forms (add / edit log, import) ───────────────────────────────────── */
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.fieldLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.input {
+  width: 100%;
+  height: 40px;
+  padding: 0 0.75rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line-strong);
+  background: var(--surface2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.input:focus-visible {
+  border-color: var(--gold);
+}
+
+.formError {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--danger);
+}
+
+.importCard {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background: var(--surface);
+  border-radius: var(--radius-inner);
+  padding: 1.25rem 1.4rem;
+}
+
+.formatBox {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-control);
+  background: var(--surface2);
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.formatBox code {
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.textarea {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line-strong);
+  background: var(--surface2);
+  color: var(--text);
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+  resize: vertical;
+  outline: none;
+}
+
+.textarea:focus-visible {
+  border-color: var(--gold);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+.secondaryButton,
+.primaryButton {
+  width: auto;
+  height: var(--control-height);
+  padding: 0 1rem;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondaryButton {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text);
+}
+
+.secondaryButton:hover {
+  background: var(--surface2);
+}
+
+.primaryButton {
+  border: none;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

@@ -102,22 +102,24 @@ export function scorePass(pass: RhythmPass, latencyMs: number | null, strictness
  * Onsets are collected from the moment the pulse starts and compared with the
  * clicks the metronome actually scheduled (count-in excluded), so tempo
  * trainer changes are part of the grid.
+ * `enabled` false: the metronome is just a click (runs are neither collected nor scored).
  */
-export function useRhythmEval(metronome: MetronomeState, input: LineInputState, target: MetronomeTarget) {
+export function useRhythmEval(metronome: MetronomeState, input: LineInputState, target: MetronomeTarget, enabled = true) {
     const [pass, setPass] = useState<RhythmPass | null>(null);
     const onsetsRef = useRef<number[]>([]);
     const startedRef = useRef<number | null>(null);
 
     const { subscribeRuns, getClickLog } = metronome;
     const { status, subscribe, strictness } = input;
-    const listening = status === 'on';
+    const listening = enabled && status === 'on';
     const latencyMs = input.calibration?.latencyMs ?? null;
 
-    const run = useMemo(() => (pass ? scorePass(pass, latencyMs, strictness) : null), [pass, latencyMs, strictness]);
+    // Turned off: no result (a pass from before stays hidden).
+    const run = useMemo(() => (enabled && pass ? scorePass(pass, latencyMs, strictness) : null), [enabled, pass, latencyMs, strictness]);
 
     // Latest values read when a run ends, without re-subscribing.
-    const latest = useRef({ input, metronome, target });
-    useEffect(() => { latest.current = { input, metronome, target }; });
+    const latest = useRef({ input, metronome, target, enabled });
+    useEffect(() => { latest.current = { input, metronome, target, enabled }; });
 
     useEffect(() => {
         if (!listening) return;
@@ -127,9 +129,9 @@ export function useRhythmEval(metronome: MetronomeState, input: LineInputState, 
     }, [listening, subscribe]);
 
     useEffect(() => subscribeRuns(e => {
-        const { input: inp, metronome: met, target: source } = latest.current;
+        const { input: inp, metronome: met, target: source, enabled: on } = latest.current;
         if (e.type === 'start') {
-            startedRef.current = inp.status === 'on' ? e.time : null;
+            startedRef.current = on && inp.status === 'on' ? e.time : null;
             onsetsRef.current = [];
             if (startedRef.current != null) setPass(null);
             return;
@@ -139,7 +141,8 @@ export function useRhythmEval(metronome: MetronomeState, input: LineInputState, 
         startedRef.current = null;
         const onsets = onsetsRef.current;
         onsetsRef.current = [];
-        if (startedAt == null || e.time - startedAt < MIN_RUN_S) return;
+        // Turned off mid-run: nothing to score.
+        if (!on || startedAt == null || e.time - startedAt < MIN_RUN_S) return;
 
         // Clicks queued ahead of the stop never sounded.
         const clicks = getClickLog();

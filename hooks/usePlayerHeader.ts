@@ -6,7 +6,7 @@ import { useMetronome, clampBpm, isValidBpm } from './useMetronome';
 import { useTempoGoal } from './useTempoGoal';
 import { Exercise } from '@/lib/types';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
-import { PracticeMode } from '@/lib/practiceModes';
+import { PracticeMode, isTempoTool } from '@/lib/practiceModes';
 import { useTranslations } from 'next-intl';
 
 interface UsePlayerHeaderOptions {
@@ -23,6 +23,10 @@ interface UsePlayerHeaderOptions {
     sessionId: string | null | undefined;
     disableBpmInputs: boolean;
     initialSessionBpm?: number | null;
+    /** A score is loaded (its tempo, originalBpm, is the real one). */
+    isScoreLoaded?: boolean;
+    /** alphaTab is playing (a tempo tool's generated score counts as playing to its tempo). */
+    isScorePlaying?: boolean;
 }
 
 function playTimerAlert() {
@@ -46,7 +50,7 @@ export function usePlayerHeader({
     mode, exercise, routineTargetBpm, routineTargetDuration,
     elapsedSeconds: propElapsedSeconds, isTimerRunning, onToggleTimer,
     onSaveExerciseLog, onBpmChange, originalBpm, sessionId, disableBpmInputs,
-    initialSessionBpm
+    initialSessionBpm, isScoreLoaded = false, isScorePlaying = false,
 }: UsePlayerHeaderOptions) {
     const t = useTranslations('PlayerHeader');
 
@@ -74,12 +78,24 @@ export function usePlayerHeader({
     const [metronomeBpm, setMetronomeBpm] = useState<number>(100);
     const showBpmInputs = exercise?.has_bpm !== false;
     const showMetronome = exercise?.has_bpm === false || (mode === 'library' && !exercise?.file_url);
+    // The exercise's one tempo: the metronome plays it and the score follows it (see GuitarPlayer).
+    // With BPM tracking it is the logged BPM; without, the metronome's own field.
     const activeMetronomeBpm = showBpmInputs
-        ? (parseInt(bpmCurrent) || exercise?.bpm_goal || exercise?.bpm_suggested || 100)
+        ? (parseInt(bpmCurrent) || originalBpm || exercise?.bpm_goal || exercise?.bpm_suggested || 100)
         : metronomeBpm;
     const metronome = useMetronome(activeMetronomeBpm);
     const { setIsMetronomePlaying, updateSettings: updateMetronomeSettings, updateTrainer } = metronome;
     const bpmEditable = showBpmInputs && !disableBpmInputs;
+
+    // Tempo tools (speed, rhythm, scales) have no logged-BPM field: their log keeps the
+    // metronome's tempo instead, once something was actually played to it in this exercise.
+    const logsToolTempo = !showBpmInputs && exercise?.kind === 'tool' && isTempoTool(exercise?.slug);
+    const tempoPlayedRef = useRef(false);
+    useEffect(() => { tempoPlayedRef.current = false; }, [exercise?.id]);
+    useEffect(() => {
+        if (metronome.isMetronomePlaying || isScorePlaying) tempoPlayedRef.current = true;
+    }, [metronome.isMetronomePlaying, isScorePlaying]);
+    const toolTempo = (): number | null => (logsToolTempo && tempoPlayedRef.current ? metronome.baseBpm : null);
 
     // Tempo goal of this exercise: while one is active, the player sits on its milestone tempo.
     const goalEnabled = bpmEditable && !!exercise?.id && !isFree;
@@ -152,8 +168,21 @@ export function usePlayerHeader({
         setBpmGoal(goal?.toString() || '');
     }, [exercise?.id, routineTargetBpm, mode, disableBpmInputs, showBpmInputs]);
 
+    // Logged BPM taken from the score's tempo (no log, goal or edit yet): it follows the score
+    // once that loads. Holds the value put there, so any other value means someone chose it.
+    const bpmFromScoreRef = useRef<string | null>(null);
+    const originalBpmRef = useRef(originalBpm);
+    useEffect(() => { originalBpmRef.current = originalBpm; }, [originalBpm]);
+    const fillBpmFromScore = (bpm: number | null | undefined) => {
+        if (!bpm) { bpmFromScoreRef.current = null; setBpmCurrent(''); return; }
+        bpmFromScoreRef.current = String(bpm);
+        setBpmCurrent(String(bpm));
+        onBpmChange(bpm);
+    };
+
     useEffect(() => {
         let mounted = true;
+        bpmFromScoreRef.current = null;
         if (disableBpmInputs || !exercise?.id || !showBpmInputs) {
             setBpmCurrent(''); onBpmChange(null); return;
         }
@@ -174,7 +203,8 @@ export function usePlayerHeader({
             // An active tempo goal already set the tempo: the last logged BPM must not override it.
             if (!mounted || goalBpmRef.current != null) return;
             if (data?.bpm_used) { setBpmCurrent(data.bpm_used.toString()); onBpmChange(data.bpm_used); }
-            else setBpmCurrent('');
+            // Never logged: the score's tempo (the score may still be loading; see below).
+            else fillBpmFromScore(originalBpmRef.current);
         })();
         return () => { mounted = false; };
     }, [exercise?.id, disableBpmInputs, showBpmInputs, initialSessionBpm]);
@@ -183,18 +213,57 @@ export function usePlayerHeader({
     useEffect(() => {
         goalBpmRef.current = goalBpm;
         if (goalBpm == null) return;
+        bpmFromScoreRef.current = null;
         setBpmCurrent(String(goalBpm));
         onBpmChange(goalBpm);
         // onBpmChange is a state setter from the parent; re-running on it would be redundant.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [goalId, goalBpm]);
 
+    // A score loaded: an empty BPM, or one only taken from the previous score, becomes its tempo.
     useEffect(() => {
-        if (originalBpm && !bpmCurrent && !disableBpmInputs && showBpmInputs) {
-            setBpmCurrent(originalBpm.toString());
-            onBpmChange(originalBpm);
-        }
+        if (!originalBpm || disableBpmInputs || !showBpmInputs) return;
+        if (!bpmCurrent || bpmCurrent === bpmFromScoreRef.current) fillBpmFromScore(originalBpm);
+        // Only when the score's tempo arrives; bpmCurrent is read, not followed (typing must not refill it).
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [originalBpm, disableBpmInputs, showBpmInputs]);
+
+    // Tempo tools pick up where the last log left off (this session's first, then the last saved).
+    const restoredTempoRef = useRef<string | null>(null);
+    useEffect(() => {
+        if (!logsToolTempo || !exercise?.id) return;
+        const key = exercise.id;
+        let alive = true;
+        const restore = (bpm: number) => {
+            if (!alive || !isValidBpm(bpm)) return;
+            restoredTempoRef.current = key;
+            setMetronomeBpm(clampBpm(bpm));
+        };
+        if (initialSessionBpm != null) { restore(initialSessionBpm); return; }
+        (async () => {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (!user || !alive) return;
+            const { data } = await supabase
+                .from('practice_logs').select('bpm_used')
+                .eq('exercise_id', key).eq('user_id', user.id).not('bpm_used', 'is', null)
+                .order('created_at', { ascending: false }).limit(1).maybeSingle();
+            if (data?.bpm_used) restore(data.bpm_used);
+        })();
+        return () => { alive = false; };
+        // initialSessionBpm is read when the exercise changes, not followed.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [exercise?.id, logsToolTempo]);
+
+    // No BPM tracking: the tempo starts at the score's own once it is loaded (once per exercise),
+    // unless a tempo tool already restored its last tempo.
+    const tempoFromScoreRef = useRef<string | null>(null);
+    useEffect(() => {
+        if (showBpmInputs || !isScoreLoaded || !originalBpm) return;
+        const key = exercise?.id || 'free-mode';
+        if (tempoFromScoreRef.current === key || restoredTempoRef.current === key) return;
+        tempoFromScoreRef.current = key;
+        setMetronomeBpm(clampBpm(originalBpm));
+    }, [showBpmInputs, isScoreLoaded, originalBpm, exercise?.id]);
 
     useEffect(() => {
         const onBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -223,7 +292,7 @@ export function usePlayerHeader({
         const bpmUsed = !isNaN(parsedCur) && parsedCur > 0 ? parsedCur : (originalBpm || exercise.bpm_goal || null);
         const bpmGoalVal = goal ? parseInt(goal) : null;
         await onSaveExerciseLog(
-            disableBpmInputs || !showBpmInputs ? null : bpmUsed,
+            !showBpmInputs ? toolTempo() : disableBpmInputs ? null : bpmUsed,
             disableBpmInputs || !showBpmInputs || isNaN(bpmGoalVal as number) ? null : bpmGoalVal,
             secs,
         ).catch(err => { console.error('Error auto-saving exercise log:', err); });
@@ -259,9 +328,12 @@ export function usePlayerHeader({
         try {
             let cur: number | null = null, goal: number | null = null;
             if (!disableBpmInputs && showBpmInputs) {
-                cur = parseInt(bpmCurrent);
+                // Left empty: the tempo the metronome and the score play at.
+                cur = bpmCurrent.trim() ? parseInt(bpmCurrent) : activeMetronomeBpm;
                 if (isNaN(cur) || cur <= 0) throw new Error(t('errors.invalidBpm'));
                 goal = bpmGoal ? parseInt(bpmGoal) : null;
+            } else if (!showBpmInputs) {
+                cur = toolTempo();
             }
 
             let secondsToSave = displaySeconds;
@@ -289,6 +361,16 @@ export function usePlayerHeader({
             return true;
         }
         return false;
+    };
+
+    /** Sets the exercise's tempo from elsewhere (the score's tempo control). */
+    const setTempo = (bpm: number) => {
+        const next = clampBpm(bpm);
+        if (!showBpmInputs) { setMetronomeBpm(next); return; }
+        if (!bpmEditable) return;
+        bpmFromScoreRef.current = null;
+        setBpmCurrent(String(next));
+        onBpmChange(next);
     };
 
     /** Back to full speed (trainer off) and, when the exercise has one, its suggested tempo. */
@@ -321,7 +403,7 @@ export function usePlayerHeader({
         metronomeBpm, setMetronomeBpm,
         isRoutine, isFree,
         showBpmInputs, showMetronome, bpmSuggested,
-        metronome, nudgeMetronomeBpm, resetMetronomeTempo,
+        metronome, nudgeMetronomeBpm, resetMetronomeTempo, setTempo,
         tempoGoal, goalEnabled, goToGoalTempo,
         handleNext, handlePrev,
         handleCloseClick, handleSave,

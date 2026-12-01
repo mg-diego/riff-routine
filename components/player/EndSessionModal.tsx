@@ -5,6 +5,9 @@ import { supabase } from '@/lib/supabase';
 import { useTranslations } from 'next-intl';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
+import { insertPracticeLog } from '@/lib/practiceLogs';
+import { isTempoTool } from '@/lib/practiceModes';
+import type { SessionLogDraft } from '@/lib/types';
 import styles from './EndSessionModal.module.css';
 import ui from '@/components/ui/ui.module.css';
 
@@ -14,7 +17,7 @@ interface EndSessionModalProps {
     onToggleTimer: () => void;
     onClose: () => void;
     onEndSession: (overrideTotalSeconds?: number) => void;
-    localSessionLogs: Record<string, { bpm: number | null, seconds: number }>;
+    localSessionLogs: Record<string, SessionLogDraft>;
     routineList: any[];
 }
 
@@ -63,8 +66,10 @@ export function EndSessionModal({
             grouped[exerciseId] = {
                 exercise_id: exerciseId,
                 title: translatedEx?.title || t('exerciseLabel'),
-                hasBpm: exerciseData?.has_bpm !== false,
+                // Tempo tools log the metronome's tempo, so it can be checked here too.
+                hasBpm: exerciseData?.has_bpm !== false || isTempoTool(exerciseData?.slug),
                 bpm_used: bpmUsed,
+                detail: localLog?.detail ?? null,
                 duration_seconds: localSecs
             };
         });
@@ -115,14 +120,15 @@ export function EndSessionModal({
 
                 totalRoutineSeconds += totalSecs;
 
-                await supabase.from('practice_logs').insert({
+                // The detail only means something next to the tempo it was played at.
+                await insertPracticeLog({
                     user_id: user.id,
                     session_id: sessionId,
                     exercise_id: log.exercise_id,
                     bpm_used: bpmVal,
                     duration_seconds: totalSecs,
                     created_at: new Date().toISOString()
-                });
+                }, bpmVal != null ? log.detail : null);
             }
             emitAppEvent(APP_EVENTS.END_ROUTINE_PRACTICE);
             onEndSession(totalRoutineSeconds);
