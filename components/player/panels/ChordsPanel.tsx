@@ -436,7 +436,6 @@ export function ChordsPanel() {
                                             chordDisplayMode={chordDisplayMode}
                                             absoluteBarres={current?.absoluteBarres}
                                             playRealSound={playRealSound}
-                                            t={t}
                                         />
                                     </div>
                                 </>

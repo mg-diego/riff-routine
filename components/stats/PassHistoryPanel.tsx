@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { isMissingTableError } from '@/lib/dbErrors';
 import {
-    deletePass, fetchPasses, playedBpm, recentAccuracy, stubbornBars, tempoLadder, type PassRow,
+    deletePass, fetchPasses, isWholePass, passDays, playedBpm, recentAccuracy, stubbornBars, tempoLadder, type PassRow,
 } from '@/lib/passHistory';
 import { TablePagination } from '@/components/ui/TablePagination';
 import { DeleteConfirmModal } from '@/components/ui/DeleteConfirmModal';
@@ -14,8 +14,10 @@ import styles from './PassHistoryPanel.module.css';
 const PAGE_SIZE = 10;
 
 /**
- * Exercise history → "Accuracy": every evaluated pass (rhythm_passes): accuracy over
- * time next to the tempo, tempo by tempo, the bars that keep failing and the passes.
+ * Exercise history → "Accuracy": every evaluated pass (rhythm_passes): accuracy day by
+ * day next to the tempo, tempo by tempo, the bars that keep failing and the passes.
+ * The day-by-day chart, the best and the ladder use whole passes (a section played on its
+ * own is in the list and the bars, not in the exercise's accuracy).
  */
 export function PassHistoryPanel({ exerciseId }: { exerciseId: string }) {
     const t = useTranslations('PassHistory');
@@ -42,15 +44,28 @@ export function PassHistoryPanel({ exerciseId }: { exerciseId: string }) {
         return () => { alive = false; };
     }, [exerciseId]);
 
-    const chronological = useMemo(() => [...passes].reverse(), [passes]);
-    const ladder = useMemo(() => tempoLadder(passes), [passes]);
+    // Whole passes when there are any (an exercise practised only in sections still shows them).
+    const whole = useMemo(() => {
+        const w = passes.filter(isWholePass);
+        return w.length ? w : passes;
+    }, [passes]);
+    const days = useMemo(() => passDays(whole), [whole]);
+    const ladder = useMemo(() => tempoLadder(whole), [whole]);
     const stubborn = useMemo(() => stubbornBars(passes), [passes]);
 
     const fmtDate = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+    // A local YYYY-MM-DD day, at noon so no time zone moves it.
+    const fmtDay = (day: string, opts: Intl.DateTimeFormatOptions) => new Date(`${day}T12:00:00`).toLocaleDateString(locale, opts);
     const fmtDateTime = (iso: string) => new Date(iso).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-    const sourceLabel = (p: PassRow) => (p.source === 'pattern' ? t('source.pattern', { count: p.per_beat ?? 0 })
-        : p.source === 'score' ? t('source.score') : t('source.grid'));
+    const sourceLabel = (p: PassRow) => {
+        const source = p.source === 'pattern' ? t('source.pattern', { count: p.per_beat ?? 0 })
+            : p.source === 'score' ? t('source.score') : t('source.grid');
+        if (p.bar_from == null || p.bar_to == null) return source;
+        return p.bar_from === p.bar_to
+            ? t('source.sectionOne', { source, bar: p.bar_from + 1 })
+            : t('source.section', { source, from: p.bar_from + 1, to: p.bar_to + 1 });
+    };
     const tempoLabel = (p: PassRow) => {
         const bpm = playedBpm(p);
         if (bpm === null) return t('tempoTrainer', { bpm: p.bpm });
@@ -82,10 +97,13 @@ export function PassHistoryPanel({ exerciseId }: { exerciseId: string }) {
         );
     }
 
-    const best = Math.max(...passes.map(p => p.pct));
-    const recent = recentAccuracy(passes) ?? 0;
+    const best = Math.max(...whole.map(p => p.pct));
+    const recent = recentAccuracy(whole) ?? 0;
     const clean = passes.filter(p => p.clean).length;
-    const chartData = chronological.map((p, i) => ({ i, pct: p.pct, bpm: playedBpm(p), date: fmtDateTime(p.created_at), label: fmtDate(p.created_at) }));
+    const chartData = days.map((d, i) => ({
+        i, form: d.form, best: d.best, bpm: d.bpm, passes: d.passes,
+        date: fmtDay(d.day, { weekday: 'short', day: 'numeric', month: 'short' }), label: fmtDay(d.day, { day: 'numeric', month: 'short' }),
+    }));
     const totalPages = Math.ceil(passes.length / PAGE_SIZE);
     const pageRows = passes.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
@@ -104,10 +122,12 @@ export function PassHistoryPanel({ exerciseId }: { exerciseId: string }) {
                 <div className={styles.cardHead}>
                     <h2 className={styles.cardTitle}>{t('chart.title')}</h2>
                     <span className={styles.legend}>
-                        <span className={styles.legendItem}><span className={styles.swatchGold} />{t('chart.accuracy')}</span>
+                        <span className={styles.legendItem}><span className={styles.swatchGold} />{t('chart.form')}</span>
+                        <span className={styles.legendItem}><span className={styles.swatchGoldFaint} />{t('chart.best')}</span>
                         <span className={styles.legendItem}><span className={styles.swatchMuted} />{t('chart.tempo')}</span>
                     </span>
                 </div>
+                <p className={styles.cardHint}>{t('chart.hint')}</p>
                 <div className={styles.chart}>
                     <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 8, left: -8 }}>
@@ -116,12 +136,19 @@ export function PassHistoryPanel({ exerciseId }: { exerciseId: string }) {
                             <YAxis yAxisId="pct" domain={[0, 100]} stroke="var(--muted)" fontSize={11} axisLine={false} tickLine={false} unit=" %" width={52} />
                             <YAxis yAxisId="bpm" orientation="right" domain={['dataMin - 10', 'dataMax + 10']} stroke="var(--faint)" fontSize={11} axisLine={false} tickLine={false} width={40} allowDecimals={false} />
                             <Tooltip
-                                labelFormatter={i => chartData[Number(i)]?.date ?? ''}
-                                formatter={(value, name) => (name === 'pct' ? [`${value} %`, t('chart.accuracy')] : [`${value} BPM`, t('chart.tempo')])}
+                                labelFormatter={i => {
+                                    const d = chartData[Number(i)];
+                                    return d ? `${d.date} · ${t('chart.passes', { count: d.passes })}` : '';
+                                }}
+                                formatter={(value, name) => (name === 'form' ? [`${value} %`, t('chart.form')]
+                                    : name === 'best' ? [`${value} %`, t('chart.best')]
+                                    : [`${value} BPM`, t('chart.tempo')])}
                                 contentStyle={{ background: 'var(--surface2)', border: '1px solid var(--line-strong)', borderRadius: 8, color: 'var(--text)' }}
                             />
                             <Line yAxisId="bpm" type="stepAfter" dataKey="bpm" stroke="var(--faint)" strokeWidth={1.5} strokeDasharray="4 4" dot={false} connectNulls isAnimationActive={false} />
-                            <Line yAxisId="pct" type="monotone" dataKey="pct" stroke="var(--gold)" strokeWidth={2.5}
+                            <Line yAxisId="pct" type="monotone" dataKey="best" stroke="var(--gold)" strokeOpacity={0.4} strokeWidth={1.5}
+                                dot={{ fill: 'var(--gold)', fillOpacity: 0.4, stroke: 'none', r: 2.5 }} activeDot={{ r: 4, fill: 'var(--gold)' }} isAnimationActive={false} />
+                            <Line yAxisId="pct" type="monotone" dataKey="form" stroke="var(--gold)" strokeWidth={2.5}
                                 dot={{ fill: 'var(--surface)', stroke: 'var(--gold)', strokeWidth: 2, r: 3 }} activeDot={{ r: 5, fill: 'var(--gold)' }} isAnimationActive={false} />
                         </LineChart>
                     </ResponsiveContainer>

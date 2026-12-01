@@ -1,8 +1,11 @@
 import React from 'react';
 import { useTranslations } from 'next-intl';
-import { CHROMATIC_NOTES, INTERVAL_NAMES, MARKED_FRETS, STANDARD_BASES, STANDARD_TUNING } from '@/lib/constants';
+import { CHROMATIC_NOTES, INTERVAL_NAMES, STANDARD_BASES, STANDARD_TUNING } from '@/lib/constants';
+import { Neck, type NeckBarre, type NeckDot } from './Neck';
 import styles from './Fretboard.module.css';
-import { cx } from '@/lib/cx';
+
+/** Frets drawn after the nut: the whole neck. */
+const FRETS = 24;
 
 const FINGER_COLORS: Record<number, string> = {
   1: '#3b82f6',
@@ -11,12 +14,15 @@ const FINGER_COLORS: Record<number, string> = {
   4: '#ef4444'
 };
 
+/** A spot of a position or chord shape: string 0 is high E; fret -1 = string not played. */
+export type FretNote = { string: number; fret: number; finger?: number };
+
 export interface FretboardProps {
-  activeNotesList?: { string: number; fret: number; finger?: number }[];
+  activeNotesList?: FretNote[];
   title?: string;
   positionIndex?: number | string;
   rootNote: string;
-  scaleData: any;
+  scaleData?: { intervalAliases?: Record<number, string> } | null;
   scaleNotes?: string[];
 
   leftyMode?: boolean;
@@ -26,7 +32,6 @@ export interface FretboardProps {
   chordDisplayMode?: 'notes' | 'fingers';
   absoluteBarres?: number[];
   getIntervalColor?: (interval: number) => string;
-  t?: any;
 
   // Compare mode
   compareMode?: boolean;
@@ -41,8 +46,8 @@ export interface FretboardProps {
   getNoteFrequency?: (noteName: string, octave: number) => number;
 
   isEditingPos?: number | string | null;
-  draftPosNotes?: { string: number; fret: number; finger?: number }[];
-  setDraftPosNotes?: React.Dispatch<React.SetStateAction<any[]>>;
+  draftPosNotes?: FretNote[];
+  setDraftPosNotes?: React.Dispatch<React.SetStateAction<FretNote[]>>;
   setIsEditingPos?: (val: string | number | null) => void;
   handleExportCustomPosition?: () => void;
 }
@@ -74,8 +79,7 @@ export function Fretboard({
   compareMode = false,
   scaleNotesB = [],
   colorA = '#3b82f6',
-  colorB = '#f43f5e',
-  t = (key: string) => key
+  colorB = '#f43f5e'
 }: FretboardProps) {
 
   const rootIndexGlobal = CHROMATIC_NOTES.indexOf(rootNote);
@@ -105,14 +109,14 @@ export function Fretboard({
     if (!initAudio || !playFreq || !audioCtx) return;
     initAudio();
 
-    const sortedNotes = [...playableNotes].sort((a: any, b: any) =>
+    const sortedNotes = [...playableNotes].sort((a, b) =>
       (STANDARD_BASES[a.string] + a.fret) - (STANDARD_BASES[b.string] + b.fret)
     );
 
     const currentTime = audioCtx.currentTime;
     const strumDelay = isChordMode ? 0.04 : 0.3;
 
-    sortedNotes.forEach((n: any, i: number) => {
+    sortedNotes.forEach((n, i) => {
       const pitch = STANDARD_BASES[n.string] + n.fret;
       const freq = 440 * Math.pow(2, (pitch - 69) / 12);
       playFreq(freq, currentTime + i * strumDelay, 0.8, 0.2);
@@ -121,9 +125,9 @@ export function Fretboard({
 
   const handleCellClick = (stringIndex: number, fret: number, currentNote: string, currentOctave: number) => {
     if (isCurrentlyEditing && setDraftPosNotes) {
-      setDraftPosNotes((prev: any) => {
-        const exists = prev.find((n: any) => n.string === stringIndex && n.fret === fret);
-        if (exists) return prev.filter((n: any) => !(n.string === stringIndex && n.fret === fret));
+      setDraftPosNotes((prev) => {
+        const exists = prev.find((n) => n.string === stringIndex && n.fret === fret);
+        if (exists) return prev.filter((n) => !(n.string === stringIndex && n.fret === fret));
         return [...prev, { string: stringIndex, fret }];
       });
     } else {
@@ -139,12 +143,126 @@ export function Fretboard({
     }
   };
 
-  const fretCols = Array.from({ length: 24 }, (_, i) => {
-    const minWidth = 6;
-    const maxWidth = 10;
-    const width = maxWidth - (i * ((maxWidth - minWidth) / 23));
-    return `${width}fr`;
-  }).join(' ');
+  // ─── What each spot of the neck shows (fret 0 = open string) ──────────────
+  const dots: NeckDot[] = [];
+  const mutedRows: number[] = [];
+
+  STANDARD_TUNING.forEach((openNote, stringIndex) => {
+    const stringRootIndex = CHROMATIC_NOTES.indexOf(openNote);
+
+    if (isChordMode) {
+      const stringData = (displayedNotes || []).find((n) => n.string === stringIndex);
+      if (!stringData || stringData.fret === -1) mutedRows.push(stringIndex);
+    }
+
+    for (let fret = 0; fret <= FRETS; fret++) {
+      const currentNote = CHROMATIC_NOTES[(stringRootIndex + fret) % 12];
+      const currentNoteIndex = CHROMATIC_NOTES.indexOf(currentNote);
+      const interval = (currentNoteIndex - rootIndexGlobal + 12) % 12;
+      const intervalNameStr = aliases[interval] || INTERVAL_NAMES[interval];
+
+      const isNoteInScale = scaleNotes?.includes(currentNote);
+      let isInActiveList = false;
+      let currentFinger = 0;
+
+      if (isCurrentlyEditing || activeNotesList) {
+        const activeNote = (displayedNotes || []).find((n) => n.string === stringIndex && n.fret === fret);
+        if (activeNote) { isInActiveList = true; currentFinger = activeNote.finger || 0; }
+      }
+
+      // ─── Visibility & opacity logic ───────────────────────────────
+      let isActive = false;
+      let noteOpacity = 1;
+      let isCompareShared = false;
+      let isCompareOnlyA = false;
+      let isCompareOnlyB = false;
+
+      if (isCurrentlyEditing) {
+        isActive = isInActiveList;
+        noteOpacity = isNoteInScale ? 1 : 0.4;
+      } else if (compareMode) {
+        const inA = scaleNotes?.includes(currentNote) ?? false;
+        const inB = scaleNotesB?.includes(currentNote) ?? false;
+        isActive = inA || inB;
+        if (inA && inB) { isCompareShared = true; noteOpacity = 0.3; }
+        else if (inA) { isCompareOnlyA = true; }
+        else if (inB) { isCompareOnlyB = true; }
+      } else if (activeNotesList && activeNotesList.length > 0) {
+        if (showGhostNotes && !isChordMode) {
+          isActive = isNoteInScale;
+          noteOpacity = isInActiveList ? 1 : 0.15;
+        } else {
+          isActive = isInActiveList;
+          noteOpacity = 1;
+        }
+      } else {
+        isActive = isNoteInScale;
+        noteOpacity = 1;
+      }
+
+      if (!isActive) continue;
+
+      // ─── Color logic ──────────────────────────────────────────────
+      let bgColor = getIntervalColor ? getIntervalColor(interval) : '#c4b5fd';
+      let textColor = (bgColor === '#f1c40f' || bgColor === '#2ecc71') ? '#000' : '#fff';
+      // In compare mode, interval colors are overridden by A/B colors
+      if (compareMode) {
+        if (isCompareOnlyA) { bgColor = colorA; textColor = '#fff'; }
+        else if (isCompareOnlyB) { bgColor = colorB; textColor = '#fff'; }
+      }
+
+      let displayText = labelMode === 'notes' ? currentNote : intervalNameStr;
+      // In compare mode always show note names for clarity
+      if (compareMode) displayText = currentNote;
+
+      if (isChordMode && isInActiveList) {
+        if (currentFinger > 0) {
+          bgColor = FINGER_COLORS[currentFinger] || bgColor;
+          textColor = '#fff';
+          displayText = chordDisplayMode === 'fingers' ? currentFinger.toString() : currentNote;
+        } else {
+          displayText = currentNote;
+        }
+      }
+
+      dots.push({
+        row: stringIndex,
+        fret,
+        label: displayText,
+        // Notes in both scales: half A, half B
+        background: isCompareShared ? `linear-gradient(90deg, ${colorA} 50%, ${colorB} 50%)` : bgColor,
+        textColor: isCompareShared ? '#fff' : textColor,
+        opacity: noteOpacity,
+      });
+    }
+  });
+
+  // ─── Barres: from the top string of the chord down to the last note on that fret ──
+  const barres: NeckBarre[] = [];
+  if (isChordMode) {
+    const chordNotes = (displayedNotes || []).filter((n) => n.fret >= 0);
+    for (const fret of absoluteBarres || []) {
+      const atFret = chordNotes.filter((n) => n.fret === fret);
+      if (atFret.length === 0) continue;
+      barres.push({
+        fret,
+        fromRow: Math.min(...chordNotes.map((n) => n.string)),
+        toRow: Math.max(...atFret.map((n) => n.string)),
+      });
+    }
+  }
+
+  const canClick = isCurrentlyEditing || !!initAudio || !!playRealSound;
+  const onCellClick = canClick ? (stringIndex: number, fret: number) => {
+    const stringRootIndex = CHROMATIC_NOTES.indexOf(STANDARD_TUNING[stringIndex]);
+    const baseOctave = Math.floor(STANDARD_BASES[stringIndex] / 12) - 1;
+    handleCellClick(
+      stringIndex,
+      fret,
+      CHROMATIC_NOTES[(stringRootIndex + fret) % 12],
+      baseOctave + Math.floor((stringRootIndex + fret) / 12),
+    );
+  } : undefined;
 
   const showHeader = title || (displayedNotes && displayedNotes.length > 0 && !isCurrentlyEditing && (playRealSound || initAudio));
 
@@ -191,166 +309,15 @@ export function Fretboard({
         </div>
       ) : null}
 
-      <div className={styles.openNoteBlock}>
-        <div className={styles.grid} style={{ gridTemplateColumns: `minmax(40px, 6%) ${fretCols}`, border: isCurrentlyEditing ? '2px dashed #34d399' : '2px solid #8b5a2b', transform: leftyMode ? 'scaleX(-1)' : 'none' }}>
-          <div></div>
-          {Array.from({ length: 24 }).map((_, i) => (
-            <div key={`header-${i}`} className={styles.openNoteBlockRow} style={{ transform: leftyMode ? 'scaleX(-1)' : 'none' }}>
-              {i + 1}
-            </div>
-          ))}
-
-          {STANDARD_TUNING.map((openNote, stringIndex) => {
-            const stringRootIndex = CHROMATIC_NOTES.indexOf(openNote);
-            const baseOctave = Math.floor(STANDARD_BASES[stringIndex] / 12) - 1;
-
-            let nutSymbol = null;
-            let nutColor = 'inherit';
-
-            if (isChordMode) {
-              const stringData = (displayedNotes || []).find((n: any) => n.string === stringIndex);
-              if (!stringData || stringData.fret === -1) { nutSymbol = '✕'; nutColor = '#ef4444'; }
-              else if (stringData.fret === 0) { nutSymbol = '○'; nutColor = '#10b981'; }
-            }
-
-            return (
-              <React.Fragment key={`string-${stringIndex}`}>
-                <div className={styles.openNoteRow} style={{ transform: leftyMode ? 'scaleX(-1)' : 'none' }}>
-                  <span>{openNote}</span>
-                  <span className={styles.label} style={{ color: nutColor, fontSize: nutSymbol === '✕' ? '1.4em' : '2.5em' }}>{nutSymbol}</span>
-                </div>
-
-                {Array.from({ length: 24 }).map((_, fretIndex) => {
-                  const fret = fretIndex + 1;
-                  const currentNote = CHROMATIC_NOTES[(stringRootIndex + fret) % 12];
-                  const currentNoteIndex = CHROMATIC_NOTES.indexOf(currentNote);
-                  const interval = (currentNoteIndex - rootIndexGlobal + 12) % 12;
-                  const intervalNameStr = aliases[interval] || INTERVAL_NAMES[interval];
-                  const currentOctave = baseOctave + Math.floor((stringRootIndex + fret) / 12);
-
-                  const isNoteInScale = scaleNotes?.includes(currentNote);
-                  let isInActiveList = false;
-                  let currentFinger = 0;
-
-                  if (isCurrentlyEditing || activeNotesList) {
-                    const activeNote = (displayedNotes || []).find((n: any) => n.string === stringIndex && n.fret === fret);
-                    if (activeNote) { isInActiveList = true; currentFinger = activeNote.finger || 0; }
-                  }
-
-                  // ─── Visibility & opacity logic ───────────────────────────────
-                  let isActive = false;
-                  let noteOpacity = 1;
-                  let isCompareShared = false;
-                  let isCompareOnlyA = false;
-                  let isCompareOnlyB = false;
-
-                  if (isCurrentlyEditing) {
-                    isActive = isInActiveList;
-                    noteOpacity = isNoteInScale ? 1 : 0.4;
-                  } else if (compareMode) {
-                    const inA = scaleNotes?.includes(currentNote) ?? false;
-                    const inB = scaleNotesB?.includes(currentNote) ?? false;
-                    isActive = inA || inB;
-                    if (inA && inB) { isCompareShared = true; noteOpacity = 0.3; }
-                    else if (inA) { isCompareOnlyA = true; }
-                    else if (inB) { isCompareOnlyB = true; }
-                  } else if (activeNotesList && activeNotesList.length > 0) {
-                    if (showGhostNotes && !isChordMode) {
-                      isActive = isNoteInScale;
-                      noteOpacity = isInActiveList ? 1 : 0.15;
-                    } else {
-                      isActive = isInActiveList;
-                      noteOpacity = 1;
-                    }
-                  } else {
-                    isActive = isNoteInScale;
-                    noteOpacity = 1;
-                  }
-
-                  // ─── Color logic ──────────────────────────────────────────────
-                  let bgColor = getIntervalColor ? getIntervalColor(interval) : '#c4b5fd';
-                  let textColor = (bgColor === '#f1c40f' || bgColor === '#2ecc71') ? '#000' : '#fff';
-                  // In compare mode, interval colors are overridden by A/B colors
-                  if (compareMode && isActive) {
-                    if (isCompareOnlyA) { bgColor = colorA; textColor = '#fff'; }
-                    else if (isCompareOnlyB) { bgColor = colorB; textColor = '#fff'; }
-                    // isCompareShared handled via gradient below
-                  }
-
-                  let displayText = labelMode === 'notes' ? currentNote : intervalNameStr;
-                  // In compare mode always show note names for clarity
-                  if (compareMode) displayText = currentNote;
-
-                  if (isChordMode && isInActiveList) {
-                    if (currentFinger > 0) {
-                      bgColor = FINGER_COLORS[currentFinger] || bgColor;
-                      textColor = '#fff';
-                      displayText = chordDisplayMode === 'fingers' ? currentFinger.toString() : currentNote;
-                    } else {
-                      displayText = currentNote;
-                    }
-                  }
-
-                  // ─── Barre logic ──────────────────────────────────────────────
-                  let isBarreTop = false, isBarreBottom = false, isBarreMiddle = false;
-
-                  if (isChordMode && absoluteBarres?.includes(fret)) {
-                    const allNotesInChord = displayedNotes || [];
-                    const notesAtBarreFret = allNotesInChord.filter((n: any) => n.fret === fret);
-                    if (notesAtBarreFret.length > 0) {
-                      const maxStr = Math.max(...notesAtBarreFret.map((n: any) => n.string));
-                      const minStr = Math.min(...allNotesInChord.map((n: any) => n.string));
-                      if (stringIndex >= minStr && stringIndex <= maxStr) {
-                        if (stringIndex === minStr) isBarreTop = true;
-                        if (stringIndex === maxStr) isBarreBottom = true;
-                        if (stringIndex > minStr && stringIndex < maxStr) isBarreMiddle = true;
-                      }
-                    }
-                  }
-
-                  // ─── Dot markers ──────────────────────────────────────────────
-                  const isSingleDotFret = [3, 5, 7, 9, 15, 17, 19, 21].includes(fret);
-                  const isDoubleDotFret = fret === 12 || fret === 24;
-                  const hasSingleDot = isSingleDotFret && stringIndex === 2;
-                  const hasDoubleDot = isDoubleDotFret && (stringIndex === 1 || stringIndex === 3);
-                  const isMarked = MARKED_FRETS.includes(fret);
-
-                  // ─── Dot background: gradient for shared notes ────────────────
-                  const dotBackground = isCompareShared
-                    ? `linear-gradient(90deg, ${colorA} 50%, ${colorB} 50%)`
-                    : bgColor;
-
-                  return (
-                    <div key={`cell-${stringIndex}-${fret}`}
-                      onClick={() => handleCellClick(stringIndex, fret, currentNote, currentOctave)}
-                      className={styles.displayTextRow} style={{ backgroundColor: isMarked ? 'rgba(255, 255, 255, 0.03)' : 'transparent', cursor: isCurrentlyEditing || initAudio || playRealSound ? 'pointer' : 'default' }}>
-
-                      {(hasSingleDot || hasDoubleDot) && (
-                        <div className={styles.layer} />
-                      )}
-
-                      <div className={styles.displayTextRowLayer} style={{ height: `${1 + stringIndex * 0.5}px` }} />
-
-                      {(isBarreTop || isBarreMiddle || isBarreBottom) && (
-                        <div className={styles.layer3} style={{ top: isBarreTop ? '15%' : '0', bottom: isBarreBottom ? '15%' : '0', borderTopLeftRadius: isBarreTop ? '999px' : '0', borderTopRightRadius: isBarreTop ? '999px' : '0', borderBottomLeftRadius: isBarreBottom ? '999px' : '0', borderBottomRightRadius: isBarreBottom ? '999px' : '0' }} />
-                      )}
-
-                      {isActive && (
-                        <div
-                          className={cx(styles.row7, leftyMode && styles.lefty, !isCurrentlyEditing && (initAudio || playRealSound) && styles.playable)}
-                          style={{ background: dotBackground, color: isCompareShared ? '#fff' : textColor, opacity: noteOpacity }}
-                        >
-                          {displayText}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </React.Fragment>
-            );
-          })}
-        </div>
-      </div>
+      <Neck
+        frets={FRETS}
+        dots={dots}
+        barres={barres}
+        mutedRows={mutedRows}
+        lefty={leftyMode}
+        editing={isCurrentlyEditing}
+        onCellClick={onCellClick}
+      />
     </div>
   );
 }

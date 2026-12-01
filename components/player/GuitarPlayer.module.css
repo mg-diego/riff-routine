@@ -69,10 +69,15 @@
   gap: 1rem;
 }
 
+/* Bound to the viewport (minus the dashboard's padding and, below 1024px, its 57px top bar) so
+   the score scrolls inside .titleStack, the scrollElement alphaTab moves to follow the cursor.
+   With only a min-height the card grew with the score, the page scrolled instead and the
+   cursor ran off the bottom of long exercises. */
 .titleRow {
   display: flex;
   width: 100%;
-  min-height: calc(100vh - 180px);
+  height: calc(100dvh - 80px);
+  min-height: 480px;
   border-radius: 12px;
   background: var(--surface);
   border: 1px solid rgba(255,255,255,0.06);
@@ -92,6 +97,7 @@
 
 .titleStack {
   flex: 1;
+  min-height: 0; /* lets it shrink below the score's height and scroll */
   overflow-x: hidden;
   overflow-y: auto;
   display: flex;
@@ -178,4 +184,19 @@
 
 .newTrackButton:hover {
   transform: scale(1.01);
+}
+
+/* Tablet: 57px top bar + 24px padding on each side */
+@media (max-width: 1023px) {
+  .titleRow {
+    height: calc(100dvh - 57px - 48px);
+  }
+}
+
+/* Phone: 57px top bar + 20px / 32px padding */
+@media (max-width: 640px) {
+  .titleRow {
+    height: calc(100dvh - 57px - 52px);
+    min-height: 420px;
+  }
 }

@@ -1020,3 +1020,39 @@ button.cell:hover {
   color: var(--faint);
   font-variant-numeric: tabular-nums;
 }
+
+/* Under the %: whether the pass went to the history */
+.saveLine {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  color: var(--faint);
+  white-space: nowrap;
+}
+.savePartial {
+  color: var(--muted);
+  cursor: help;
+}
+/* A partial pass: the % only speaks for what was played */
+.pctPartial {
+  color: var(--muted);
+}
+.discard {
+  width: auto; /* globals.css gives every button width: 100% */
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--faint);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.discard:hover {
+  color: var(--text);
+}
+.discard:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}

@@ -942,7 +942,6 @@
     "libraryTitle": "Backing Tracks",
     "newTrack": "New track",
     "newTrackButton": "+ New Track",
-    "loading": "Loading library...",
     "noThumbnail": "No thumbnail",
     "deleteConfirm": "Delete this track?",
     "backingTrackPlaceholder": "Paste your YouTube backing track link here...",
@@ -967,10 +966,8 @@
     "officialBadge": "Official",
     "analyzerDescription": "Paste a YouTube link to play along. You can also improvise without a video: just pick the key.",
     "noUserTracks": "You haven't saved any tracks yet. Add your first Backing Track to start practicing!",
-    "filtersBtn": "Filters",
     "searchPlaceholder": "Search by title, key, or chords...",
     "filterTonality": "Key",
-    "filterChords": "Contains chord",
     "clearFilters": "Clear filters",
     "foundPlural": "{count} tracks found",
     "foundSingular": "{count} track found",
@@ -1000,7 +997,11 @@
       "major": "Major",
       "minor": "Minor"
     },
-    "noMatchState": "No matches found"
+    "noMatchState": "No matches found",
+    "filterAll": "All",
+    "untitledTrack": "Untitled track",
+    "playVideo": "Play the video",
+    "keyChipTitle": "{key} · {count, plural, one {# track} other {# tracks}}"
   },
   "PlayerHeader": {
     "modes": {
@@ -1140,6 +1141,19 @@
       "compatibility": "Overlap"
     }
   },
+  "ScoreFretboard": {
+    "title": "Fretboard",
+    "capo": "Capo on {fret}",
+    "bar": "Bar {n}",
+    "scopeLabel": "Notes underneath",
+    "scopeBar": "Bar",
+    "scopeBarHint": "Shows the notes of the current bar, dimmed",
+    "scopeAll": "Whole track",
+    "scopeAllHint": "Shows every spot the track uses, dimmed, so the whole shape shows",
+    "close": "Close fretboard",
+    "loading": "Loading score…",
+    "noTab": "This track has no string tab (drums, piano or rhythm without frets)."
+  },
   "SidebarControls": {
     "toasts": {
       "pause": "Pause",
@@ -1148,7 +1162,9 @@
       "trackClickOff": "Track click off",
       "trackClickOn": "Track click on",
       "loopOff": "Loop off",
-      "loopOn": "Loop on"
+      "loopOn": "Loop on",
+      "fretboardOn": "Fretboard on",
+      "fretboardOff": "Fretboard off"
     },
     "sections": {
       "panel": "Panel",
@@ -1176,6 +1192,7 @@
       "pause": "Pause",
       "play": "Play",
       "vol": "VOL",
+      "trackFallback": "Track {n}",
       "mute": "MUTE",
       "solo": "SOLO",
       "zoomIn": "Zoom in",
@@ -1188,7 +1205,9 @@
       "toneCrunch": "Crunch",
       "toneDistortion": "Distortion",
       "toneAcoustic": "Acoustic",
-      "toneHint": "Applies to the guitar tracks"
+      "toneHint": "Applies to the guitar tracks",
+      "fretboard": "Fretboard",
+      "fretboardHint": "Shows the notes being played on a guitar neck"
     }
   },
   "ExercisePicker": {
@@ -3001,7 +3020,17 @@
       "tabBeat": "Beat",
       "tabBars": "Bars",
       "tabNotes": "Note by note",
-      "focusCleanUp": "Clean pass! Try going up 5 BPM."
+      "focusCleanUp": "Clean pass! Try going up 5 BPM.",
+      "focusCleanPartial": "Clean in what you played. Keep going longer for it to count as a pass.",
+      "focusCleanPartialScore": "Clean in what you played. Play it all (or select the section) for it to count.",
+      "partialBars": "Partial · {played} of {total} bars · not saved",
+      "partialBeats": "Short · {played} of {min} beats · not saved",
+      "partialHintScore": "Only passes that cover almost the whole score, or all of the section you selected, are saved. To practise a few bars, select them on the score before pressing play.",
+      "partialHint": "With the metronome, a pass counts from {min} beats played. Shorter ones are scored but don't go to the history.",
+      "saved": "Saved",
+      "discard": "Discard",
+      "discardHint": "Take this pass out of the history: it won't count in your accuracy or the plan.",
+      "discarded": "Discarded · doesn't count"
     },
     "calFailedHearsClick": "The input hears the metronome. Use headphones or turn off the interface loopback.",
     "calExtraHint": "If the dot lights without playing, lower the sensitivity.",
@@ -3043,6 +3072,15 @@
     "description": "Drag a Guitar Pro file here or pick one from your computer. It opens in your browser and is never uploaded.",
     "chooseFile": "Choose file",
     "formats": "GP · GPX · GP5 · GP4 · GP3",
+    "recent": {
+      "title": "Pick up where you left off",
+      "tempoTitle": "Last tempo {bpm} BPM of a {goal} BPM goal"
+    },
+    "routines": {
+      "title": "Your routines",
+      "all": "See all",
+      "count": "{count, plural, one {# exercise} other {# exercises}}"
+    },
     "orStart": "Or start from",
     "shortcuts": {
       "library": {
@@ -3106,19 +3144,23 @@
     "missingMigration": "Apply the migration 20261203_rhythm_passes.sql in Supabase to keep evaluated passes.",
     "empty": {
       "title": "No evaluated passes yet",
-      "description": "Turn on “Evaluate my playing” in the player, play the exercise with your guitar plugged in and every pass is kept here: accuracy, tempo and the bars you miss most."
+      "description": "Turn on “Evaluate my playing” in the player, play the whole exercise with your guitar plugged in and every pass is kept here: accuracy, tempo and the bars you miss most."
     },
     "kpi": {
       "passes": "Evaluated passes",
       "best": "Best accuracy",
       "recent": "Recent average",
-      "recentHint": "Average of your last 5 passes",
+      "recentHint": "How you finished your last 3 practice days: average of each day's last passes",
       "clean": "Clean passes"
     },
     "chart": {
-      "title": "Accuracy and tempo, pass by pass",
+      "title": "Accuracy and tempo, day by day",
+      "hint": "One point per day, so your first warm-up passes don't fill it with spikes.",
+      "form": "End of the day",
+      "best": "Best of the day",
       "accuracy": "Accuracy",
-      "tempo": "Tempo"
+      "tempo": "Tempo",
+      "passes": "{count, plural, one {# pass} other {# passes}}"
     },
     "ladder": {
       "title": "By tempo",
@@ -3158,7 +3200,9 @@
     "source": {
       "grid": "Metronome grid",
       "pattern": "{count} notes per beat",
-      "score": "Score"
+      "score": "Score",
+      "section": "{source} · bars {from}–{to}",
+      "sectionOne": "{source} · bar {bar}"
     },
     "tempo": "{bpm} BPM",
     "tempoSpeed": "{bpm} BPM ({base} at {pct} %)",

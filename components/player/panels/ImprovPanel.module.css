@@ -195,6 +195,59 @@
   border: 0;
 }
 
+/* Thumbnail standing in for the YouTube player until the first click. */
+.videoPoster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: #000;
+  cursor: pointer;
+}
+
+.videoPosterImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.85;
+  transition: opacity 0.15s ease;
+}
+
+.videoPlay {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease;
+}
+
+.videoPlay svg {
+  margin-left: 3px;
+}
+
+.videoPoster:hover .videoPosterImage {
+  opacity: 1;
+}
+
+.videoPoster:hover .videoPlay {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.videoPoster:focus-visible {
+  outline: 2px solid rgba(var(--gold-rgb), 0.6);
+  outline-offset: 2px;
+}
+
 .videoEmpty {
   display: flex;
   flex-direction: column;

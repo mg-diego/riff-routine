@@ -942,7 +942,6 @@
     "libraryTitle": "Backing Tracks",
     "newTrack": "Nuevo track",
     "newTrackButton": "+ Nuevo Track",
-    "loading": "Cargando librería...",
     "noThumbnail": "Sin miniatura",
     "deleteConfirm": "¿Eliminar este track?",
     "backingTrackPlaceholder": "Pega aquí el enlace de YouTube de tu backing track...",
@@ -967,10 +966,8 @@
     "officialBadge": "oficial",
     "analyzerDescription": "Pega un enlace de YouTube para tocar encima. También puedes improvisar sin vídeo: basta con elegir la tonalidad.",
     "noUserTracks": "Aún no has guardado ninguna pista. ¡Añade tu primer Backing Track para empezar a practicar!",
-    "filtersBtn": "Filtros",
     "searchPlaceholder": "Buscar por título, tonalidad o acordes...",
     "filterTonality": "Tonalidad",
-    "filterChords": "Contiene acorde",
     "clearFilters": "Limpiar filtros",
     "foundPlural": "{count} tracks encontrados",
     "foundSingular": "{count} track encontrado",
@@ -1000,7 +997,11 @@
       "major": "Mayor",
       "minor": "Menor"
     },
-    "noMatchState": "No se han encontrado resultados."
+    "noMatchState": "No se han encontrado resultados.",
+    "filterAll": "Todas",
+    "untitledTrack": "Track sin título",
+    "playVideo": "Reproducir el vídeo",
+    "keyChipTitle": "{key} · {count, plural, one {# track} other {# tracks}}"
   },
   "PlayerHeader": {
     "modes": {
@@ -1140,6 +1141,19 @@
       "compatibility": "Compatibilidad"
     }
   },
+  "ScoreFretboard": {
+    "title": "Mástil",
+    "capo": "Cejilla en el {fret}",
+    "bar": "Compás {n}",
+    "scopeLabel": "Notas de fondo",
+    "scopeBar": "Compás",
+    "scopeBarHint": "Muestra en tenue las notas del compás actual",
+    "scopeAll": "Toda la pista",
+    "scopeAllHint": "Muestra en tenue todas las posiciones que usa la pista, para ver el dibujo completo",
+    "close": "Cerrar mástil",
+    "loading": "Cargando partitura…",
+    "noTab": "Esta pista no tiene tablatura de cuerda (batería, piano o ritmo sin trastes)."
+  },
   "SidebarControls": {
     "toasts": {
       "pause": "Pausar",
@@ -1148,7 +1162,9 @@
       "trackClickOff": "Click de la pista off",
       "trackClickOn": "Click de la pista on",
       "loopOff": "Bucle off",
-      "loopOn": "Bucle on"
+      "loopOn": "Bucle on",
+      "fretboardOn": "Mástil on",
+      "fretboardOff": "Mástil off"
     },
     "sections": {
       "panel": "Panel",
@@ -1176,6 +1192,7 @@
       "pause": "Pausar",
       "play": "Reproducir",
       "vol": "VOL",
+      "trackFallback": "Pista {n}",
       "mute": "MUTE",
       "solo": "SOLO",
       "zoomIn": "Acercar",
@@ -1188,7 +1205,9 @@
       "toneCrunch": "Crunch",
       "toneDistortion": "Distorsión",
       "toneAcoustic": "Acústica",
-      "toneHint": "Se aplica a las pistas de guitarra"
+      "toneHint": "Se aplica a las pistas de guitarra",
+      "fretboard": "Mástil",
+      "fretboardHint": "Muestra en un mástil las notas que suenan"
     }
   },
   "ExercisePicker": {
@@ -3001,7 +3020,17 @@
       "tabBeat": "Pulso",
       "tabBars": "Compases",
       "tabNotes": "Nota a nota",
-      "focusCleanUp": "¡Pasada limpia! Prueba a subir 5 BPM."
+      "focusCleanUp": "¡Pasada limpia! Prueba a subir 5 BPM.",
+      "focusCleanPartial": "Limpio en lo que has tocado. Aguanta más rato para que cuente como pasada.",
+      "focusCleanPartialScore": "Limpio en lo que has tocado. Tócalo entero (o selecciona el tramo) para que cuente.",
+      "partialBars": "Parcial · {played} de {total} compases · no se guarda",
+      "partialBeats": "Corta · {played} de {min} pulsos · no se guarda",
+      "partialHintScore": "Solo se guardan las pasadas que cubren casi toda la partitura, o todo el tramo que hayas seleccionado. Para practicar unos compases, selecciónalos en la partitura antes de darle a reproducir.",
+      "partialHint": "Con el metrónomo, una pasada cuenta a partir de {min} pulsos tocados. Las más cortas se evalúan pero no van al historial.",
+      "saved": "Guardada",
+      "discard": "Descartar",
+      "discardHint": "Quitar esta pasada del historial: no cuenta en la precisión ni en el plan.",
+      "discarded": "Descartada · no cuenta"
     },
     "calFailedHearsClick": "La entrada oye el metrónomo. Usa auriculares o desactiva el loopback de la interfaz.",
     "calExtraHint": "Si el punto se enciende sin tocar, baja la sensibilidad.",
@@ -3043,6 +3072,15 @@
     "description": "Arrastra aquí un archivo Guitar Pro o elígelo desde tu equipo. Se abre en tu navegador: no se sube a ningún sitio.",
     "chooseFile": "Elegir archivo",
     "formats": "GP · GPX · GP5 · GP4 · GP3",
+    "recent": {
+      "title": "Sigue donde lo dejaste",
+      "tempoTitle": "Último tempo {bpm} BPM de un objetivo de {goal} BPM"
+    },
+    "routines": {
+      "title": "Tus rutinas",
+      "all": "Ver todas",
+      "count": "{count, plural, one {# ejercicio} other {# ejercicios}}"
+    },
     "orStart": "O empieza desde",
     "shortcuts": {
       "library": {
@@ -3106,19 +3144,23 @@
     "missingMigration": "Falta aplicar la migración 20261203_rhythm_passes.sql en Supabase para guardar las pasadas evaluadas.",
     "empty": {
       "title": "Aún no hay pasadas evaluadas",
-      "description": "Activa «Evaluar mi toque» en el reproductor, toca el ejercicio con la guitarra enchufada y cada pasada se guardará aquí: precisión, tempo y los compases que más fallas."
+      "description": "Activa «Evaluar mi toque» en el reproductor, toca el ejercicio entero con la guitarra enchufada y cada pasada se guardará aquí: precisión, tempo y los compases que más fallas."
     },
     "kpi": {
       "passes": "Pasadas evaluadas",
       "best": "Mejor precisión",
       "recent": "Media reciente",
-      "recentHint": "Media de tus 5 últimas pasadas",
+      "recentHint": "Cómo terminaste tus 3 últimos días de práctica: media de las últimas pasadas de cada día",
       "clean": "Pasadas limpias"
     },
     "chart": {
-      "title": "Precisión y tempo, pasada a pasada",
+      "title": "Precisión y tempo, día a día",
+      "hint": "Un punto por día, para que las primeras pasadas de calentamiento no lo llenen de picos.",
+      "form": "Al final del día",
+      "best": "Mejor del día",
       "accuracy": "Precisión",
-      "tempo": "Tempo"
+      "tempo": "Tempo",
+      "passes": "{count, plural, one {# pasada} other {# pasadas}}"
     },
     "ladder": {
       "title": "Por tempo",
@@ -3158,7 +3200,9 @@
     "source": {
       "grid": "Rejilla del metrónomo",
       "pattern": "{count} notas por pulso",
-      "score": "Partitura"
+      "score": "Partitura",
+      "section": "{source} · compases {from}–{to}",
+      "sectionOne": "{source} · compás {bar}"
     },
     "tempo": "{bpm} BPM",
     "tempoSpeed": "{bpm} BPM ({base} al {pct} %)",

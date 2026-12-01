@@ -33,8 +33,8 @@
 
 .sidebar-content {
   width: 300px; height: 100%; overflow-y: auto; overflow-x: hidden;
-  padding: 1.4rem 1.25rem 2rem; box-sizing: border-box;
-  display: flex; flex-direction: column; gap: 1.75rem;
+  padding: 1.1rem 1.25rem 1.25rem; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 1.25rem;
   opacity: 1; transition: opacity 0.2s;
   scrollbar-width: thin; scrollbar-color: var(--surface3) transparent;
 }
@@ -66,7 +66,7 @@
 .sb-toast-icon:empty { display: none; }
 
 .sb-section-label {
-  font-size: 0.8125rem; font-weight: 600; color: var(--text); margin: 0 0 0.75rem;
+  font-size: 0.8125rem; font-weight: 600; color: var(--text); margin: 0 0 0.5rem;
 }
 .sb-select {
   width: 100%; padding: 0.6rem 0.8rem;
@@ -78,7 +78,7 @@
   background-repeat: no-repeat; background-position: right 0.75rem center; padding-right: 2rem;
 }
 .sb-toggle-btn {
-  width: 100%; padding: 0.6rem 0.8rem; border-radius: var(--radius-control);
+  width: 100%; padding: 0.45rem 0.8rem; border-radius: var(--radius-control);
   font-size: 0.875rem; font-weight: 500;
   cursor: pointer;
   border: none; background: var(--surface2);
@@ -94,20 +94,26 @@
 .sb-play { padding: 0.65rem; background: var(--primary); color: var(--on-primary); border: none; border-radius: 999px; cursor: pointer; font-weight: 600; }
 .sb-stop { padding: 0.65rem 0.85rem; background: var(--surface2); border: none; border-radius: 999px; cursor: pointer; color: var(--text); }
 .sb-divider { border: none; border-top: 1px solid var(--line); margin: 0; }
-.sb-track { background: var(--surface2); border: none; border-radius: var(--radius-control); padding: 0.75rem 0.85rem; display: flex; flex-direction: column; gap: 0.55rem; }
+.sb-track { background: var(--surface2); border: none; border-radius: var(--radius-control); padding: 0.6rem 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
 .sb-track.active { background: var(--surface3); box-shadow: inset 2px 0 0 var(--gold); }
 .sb-track-header { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
 .sb-track-name { font-size: 0.82rem; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-.sb-track-eye { background: none; border: none; color: var(--faint); cursor: pointer; padding: 0.15rem; display: flex; align-items: center; }
-.sb-track-vol { display: flex; align-items: center; gap: 0.6rem; }
-.sb-vol-label { font-size: 0.6875rem; font-weight: 500; color: var(--faint); width: 22px; font-variant-numeric: tabular-nums; }
-.sb-vol-slider { flex: 1; accent-color: var(--gold); cursor: pointer; height: 3px; }
-.sb-track-actions { display: flex; gap: 0.4rem; }
-.sb-mute, .sb-solo { flex: 1; padding: 0.25rem; font-size: 0.6875rem; font-weight: 600; border: none; border-radius: 4px; cursor: pointer; }
-.sb-mute { background: var(--surface3); color: var(--muted); }
-.sb-mute.on { background: var(--danger); color: #fff; }
-.sb-solo { background: var(--surface3); color: var(--muted); }
-.sb-solo.on { background: var(--gold); color: var(--on-primary); }
+.sb-track-eye { background: none; border: none; color: var(--faint); cursor: pointer; padding: 0.15rem; display: flex; align-items: center; margin-left: auto; flex-shrink: 0; }
+.sb-track-eye:hover { color: var(--text); }
+.sb-track-vol { display: flex; align-items: center; gap: 0.5rem; }
+.sb-vol-label { font-size: 0.6875rem; font-weight: 500; color: var(--faint); width: 22px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+/* min-width: 0 — a range input otherwise keeps its ~130px intrinsic width and pushes mute/solo out */
+.sb-vol-slider { flex: 1; min-width: 0; margin: 0; accent-color: var(--gold); cursor: pointer; height: 3px; }
+/* Mute / solo sit at the end of the volume row */
+.sb-track-actions { display: flex; gap: 0.3rem; flex-shrink: 0; }
+.sb-mute, .sb-solo {
+  padding: 0.2rem 0.4rem; font-size: 0.625rem; font-weight: 600; letter-spacing: 0.02em;
+  background: none; color: var(--muted); border: none; border-radius: 4px; cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.sb-mute:hover:not(.on), .sb-solo:hover:not(.on) { color: var(--text); }
+.sb-mute.on { background: var(--danger); color: #fff; box-shadow: none; }
+.sb-solo.on { background: var(--gold); color: var(--on-primary); box-shadow: none; }
 
 .sb-shortcuts-card {
   background: var(--surface2); border: none;
@@ -123,12 +129,14 @@
   transition: right 0.35s cubic-bezier(.4,0,.2,1);
 }
 
+/* Title sits beside the collapse toggle (top right), not under it */
 .panel {
-  padding-top: 2.4rem;
+  padding-right: 2.75rem;
 }
 
 .panelText {
   opacity: 0.5;
+  margin-bottom: 0.15rem;
 }
 
 .controlsHeading {
@@ -143,17 +151,25 @@
 .toolsStack {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.3rem;
 }
+.toolsStack > .sb-section-label { margin-bottom: 0.2rem; }
 
-.zoomRow { display: grid; grid-template-columns: auto 1fr auto; gap: 0.5rem; align-items: center; }
+/* Zoom and sheet: one row each, label on the left and the control on the right */
+.settingsStack { display: flex; flex-direction: column; gap: 0.6rem; }
+.inlineSetting { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.inlineSetting > .sb-section-label { margin: 0; }
+.inlineSetting > .zoomRow { width: 9.5rem; }
+.inlineSetting > .sheetSwitch { width: 11.5rem; }
+
+.zoomRow { display: grid; grid-template-columns: auto 1fr auto; gap: 0.4rem; align-items: center; }
 .zoomBtn {
-  width: 2.25rem; height: 2.25rem; display: inline-flex; align-items: center; justify-content: center;
+  width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center;
   background: var(--surface2); color: var(--text); border: none; border-radius: 999px;
   font-size: 1rem; font-weight: 600; cursor: pointer;
 }
 .zoomValue {
-  height: 2.25rem; background: none; border: 1px solid var(--line-strong); border-radius: var(--radius-control);
+  height: 2rem; background: none; border: 1px solid var(--line-strong); border-radius: var(--radius-control);
   color: var(--text); font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer;
 }
 .zoomBtn:hover:not(:disabled), .zoomValue:hover:not(:disabled) { background: var(--surface3); }
@@ -166,7 +182,7 @@
   border: 1px solid var(--line-strong); border-radius: var(--radius-control);
 }
 .sheetOption {
-  height: 2rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+  height: 1.875rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
   background: none; color: var(--muted); border: none; border-radius: calc(var(--radius-control) - 2px);
   font-family: var(--font-body), sans-serif; font-size: 0.8125rem; font-weight: 600; cursor: pointer;
 }

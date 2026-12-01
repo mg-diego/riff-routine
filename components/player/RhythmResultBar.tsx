@@ -12,6 +12,7 @@ import { noteTip, signedMs, spreadText } from './rhythmTips';
 import { beatProfile, positionLeans, type BeatProfile } from '@/lib/rhythmInsights';
 import { coachTips, type CoachTip } from '@/lib/coach';
 import type { PassComparison } from '@/lib/passHistory';
+import type { PassStatus } from '@/hooks/usePassHistory';
 import { formatTakeTime } from '@/lib/take';
 import styles from './RhythmResultBar.module.css';
 
@@ -263,6 +264,9 @@ interface RhythmResultBarProps {
     analysisProgress?: number | null;
     /** Earlier passes of this exercise at the same tempo (saved history), to put this one in context. */
     comparison?: PassComparison | null;
+    /** Whether the pass went to the history (a partial one doesn't), and taking it out again. */
+    saveStatus?: PassStatus;
+    onDiscard?: () => void;
     /** Metronome runs: the recorded take, to hear the pass back against the click. */
     take?: {
         playing: boolean;
@@ -288,7 +292,7 @@ const MAX_SECTIONS = 3;
 /** Below this share of notes with a heard pitch, say the pitch was only partly checked. */
 const PITCH_CHECKED_SHARE = 0.8;
 
-export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, analysisProgress, onStrictness, comparison, take }: RhythmResultBarProps) {
+export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, analysisProgress, onStrictness, comparison, take, saveStatus = 'none', onDiscard }: RhythmResultBarProps) {
     const t = useTranslations('LineInput.result');
     const tl = useTranslations('LineInput');
     // The numbers behind the summary (strip, spread, legend, sync), folded away until asked for.
@@ -406,11 +410,15 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
         }
     };
     const clean = r.pct >= cleanPct;
+    const scope = run.scope;
+    const partial = !scope.complete;
     const lead = !clean && tips.length && tips[0].id !== 'tempoUp' && tips[0].id !== 'tempoDown' ? tips[0] : null;
     // A clean pass already says "go up 5 BPM" in its headline.
     const allTips = clean ? tips.filter(tp => tp.id !== 'tempoUp') : tips;
 
     const focus = lead ? tipText(lead) : (() => {
+        // Clean, but over a bar or two: no "go up 5 BPM" until the whole thing is played.
+        if (clean && partial) return t(scope.bars ? 'focusCleanPartialScore' : 'focusCleanPartial');
         if (clean) return t('focusCleanUp');
         const worst = [
             { kind: 'wrong', count: r.wrong },
@@ -472,15 +480,37 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
         <div className={styles.bar} role="status">
             <div className={styles.top}>
                 <div className={styles.score}>
-                    <span className={styles.kicker}>{t('title')} · {sourceLabel(run.source)}</span>
+                    <span className={styles.kicker}>
+                        {t('title')} · {sourceLabel(run.source)}
+                        {scope.bars?.section && ` · ${where(scope.bars.from, scope.bars.to)}`}
+                    </span>
                     <span className={styles.pctRow}>
-                        <strong className={styles.pct}>{r.pct} %</strong>
+                        <strong className={cx(styles.pct, partial && styles.pctPartial)}>{r.pct} %</strong>
                         {compare && (
                             <span className={styles.compare} title={compare.detail} aria-label={compare.detail}>
                                 {compare.delta === 0 ? '=' : <span className={styles.compareDelta}>{compare.delta > 0 ? `+${compare.delta}` : compare.delta}</span>}
                             </span>
                         )}
                     </span>
+                    {saveStatus === 'partial' && (
+                        <span className={cx(styles.saveLine, styles.savePartial)}
+                            title={t(scope.bars ? 'partialHintScore' : 'partialHint', { min: scope.beats?.min ?? 0 })}>
+                            {scope.bars
+                                ? t('partialBars', { played: scope.bars.played, total: scope.bars.total })
+                                : t('partialBeats', { played: scope.beats?.played ?? 0, min: scope.beats?.min ?? 0 })}
+                        </span>
+                    )}
+                    {saveStatus === 'saved' && (
+                        <span className={styles.saveLine}>
+                            {t('saved')}
+                            {onDiscard && (
+                                <button type="button" className={styles.discard} onClick={onDiscard} title={t('discardHint')}>
+                                    {t('discard')}
+                                </button>
+                            )}
+                        </span>
+                    )}
+                    {saveStatus === 'discarded' && <span className={styles.saveLine}>{t('discarded')}</span>}
                 </div>
 
                 <div className={cx(styles.focusRow, styles.focusInline)}>

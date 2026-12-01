@@ -8,6 +8,7 @@ import type { PitchFrames } from '@/lib/pitchModel';
 import type { MetronomeState } from '@/hooks/useMetronome';
 import type { LineInputState } from '@/hooks/useLineInput';
 import { TakeRecorder, type Take } from '@/lib/take';
+import { metronomeScope, type PassScope } from '@/lib/passScope';
 
 /** Runs shorter than this (a quick start/stop) produce no result. */
 export const MIN_RUN_S = 3;
@@ -43,6 +44,8 @@ export type RhythmRun =
         syncMs: number;
         /** Notes are still being checked (the result will update). */
         analysing?: boolean;
+        /** How much of the exercise the pass covered: only complete passes are kept (lib/passScope). */
+        scope: PassScope;
     }
     /** analysing: the note model is still working on this pass (score passes); the result comes next. */
     | { id: number; kind: 'tooFew' | 'uncalibrated' | 'analysing'; source: RhythmSource };
@@ -70,6 +73,10 @@ export interface RhythmPass {
     bpm: number;
     speedPct: number;
     trainerOn: boolean;
+    /** Score passes: how much of the part (or the selected section) the playback covered. */
+    scope?: PassScope;
+    /** Metronome runs: when each beat sounded (count-in left out), to measure how long the run was. */
+    beatTimes?: number[];
 }
 
 /**
@@ -91,8 +98,10 @@ export function scorePass(pass: RhythmPass, latencyMs: number | null, strictness
         ? bestSyncBy(pass.expected, latencyMs, evaluateAt)
         : { syncMs: sync, result: evaluateAt((latencyMs + sync) / 1000) };
     if (result.matched < MIN_NOTES) return { id, kind: 'tooFew', source };
+    const scope = pass.scope
+        ?? metronomeScope(pass.beatTimes ?? [], result.notes, source.kind === 'grid');
     return {
-        id, kind: 'result', source, result, strictness, syncMs, analysing: pass.analysing,
+        id, kind: 'result', source, result, strictness, syncMs, analysing: pass.analysing, scope,
         clean: rhythmVerdict(result, strictness),
         bpm: pass.bpm, speedPct: pass.speedPct, trainerOn: pass.trainerOn,
     };
@@ -164,9 +173,10 @@ export function useRhythmEval(metronome: MetronomeState, input: LineInputState, 
         const expected = source.kind === 'pattern'
             ? patternNotes(clicks, e.time, source.perBeat)
             : gridNotes(clicks, e.time);
+        const beatTimes = clicks.filter(c => !c.countIn && c.onBeat && c.time <= e.time).map(c => c.time);
         const id = nextRunId();
         setPass({
-            id, source, onsets, expected,
+            id, source, onsets, expected, beatTimes,
             bpm: met.baseBpm, speedPct: met.settings.speedPct, trainerOn: met.trainerOn,
         });
         setTake(recorderRef.current.finish(id, met.getAudioContext().sampleRate, clicks, e.time));

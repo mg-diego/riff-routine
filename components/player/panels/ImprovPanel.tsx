@@ -3,9 +3,9 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { CHROMATIC_NOTES, BASIC_SUFFIXES } from '@/lib/constants';
 import { useTranslations } from 'next-intl';
-import { getChordDictionaries } from '@/app/actions/chords';
 import { SmartFretboard } from '@/components/player/SmartFretboard';
 import { supabase } from '@/lib/supabase';
+import { rememberBackingTrack } from '@/lib/backingTracks';
 import { getYoutubeId } from '@/lib/utils';
 import { BackingTrack, ChordDefinition } from '@/lib/types';
 import {
@@ -16,6 +16,8 @@ import styles from './ImprovPanel.module.css';
 import { cx } from '@/lib/cx';
 
 const TONALITY_TYPES = ['major', 'minor'] as const;
+/** Chord roots, sharps and flats (the names the chord database uses), in pitch order. */
+const CHORD_ROOTS = ['C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B'];
 
 interface ImprovPanelProps {
   initialTrack: BackingTrack | null;
@@ -38,8 +40,6 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
   const [chords, setChords] = useState<ChordDefinition[]>(initialTrack?.chords || []);
   const [bpm, setBpm] = useState<number | ''>(initialTrack?.bpm || '');
 
-  const [chordDictKeys, setChordDictKeys] = useState<string[]>([]);
-  const [chordDictSuffixes, setChordDictSuffixes] = useState<string[]>([]);
   const [activeScale, setActiveScale] = useState<ScaleSuggestion | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
@@ -48,28 +48,18 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
   const isSystemTrack = initialTrack ? initialTrack.user_id === null : false;
   const canEdit = !isSystemTrack;
 
-  useEffect(() => {
-    getChordDictionaries().then(data => {
-      if (data) {
-        setChordDictKeys(data.keys);
-        setChordDictSuffixes(data.suffixes);
-      }
-    }).catch(err => console.error('Error loading chord dictionaries:', err));
-    return () => { if (savedTimer.current) clearTimeout(savedTimer.current); };
-  }, []);
+  useEffect(() => () => { if (savedTimer.current) clearTimeout(savedTimer.current); }, []);
 
+  // The basic chord types, plus any other a saved track already uses (e.g. a 9 from a link).
   const suffixOptions = useMemo(() => {
-    const used = chords.map(c => c.type);
-    const base = chordDictSuffixes.length ? chordDictSuffixes : BASIC_SUFFIXES;
-    return base
-      .filter(s => BASIC_SUFFIXES.includes(s) || used.includes(s))
-      .sort((a, b) => {
-        const ia = BASIC_SUFFIXES.indexOf(a), ib = BASIC_SUFFIXES.indexOf(b);
-        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
-      });
-  }, [chordDictSuffixes, chords]);
+    const extra = chords.map(c => c.type).filter(s => s && !BASIC_SUFFIXES.includes(s));
+    return [...BASIC_SUFFIXES, ...new Set(extra)];
+  }, [chords]);
 
   const ytVideoId = useMemo(() => getYoutubeId(ytLink), [ytLink]);
+  // The YouTube player (~1 MB of scripts) loads on the first click; until then, its thumbnail.
+  const [videoStarted, setVideoStarted] = useState(false);
+  useEffect(() => { setVideoStarted(false); }, [ytVideoId]);
   const scaleName = (name: string) => (mc.has(`scales.${name}.name`) ? mc(`scales.${name}.name`) : name);
   const keyName = (root: string, type: string) => `${root} ${type ? t(`tonalityTypes.${type}`).toLowerCase() : ''}`.trim();
 
@@ -133,12 +123,13 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
         chords: chords.filter(c => c.note && c.type),
         bpm: bpm || null,
       };
-      if (activeTrackId && activeTrackId !== 'new') {
-        await supabase.from('backing_tracks').update(payload).eq('id', activeTrackId);
-      } else {
-        const { data } = await supabase.from('backing_tracks').insert(payload).select().single();
-        if (data) setActiveTrackId(data.id);
-      }
+      const { data, error } = activeTrackId && activeTrackId !== 'new'
+        ? await supabase.from('backing_tracks').update(payload).eq('id', activeTrackId).select().single()
+        : await supabase.from('backing_tracks').insert(payload).select().single();
+      if (error || !data) return;
+      setActiveTrackId(data.id);
+      // The library shows it on the way back without waiting for its refetch.
+      rememberBackingTrack(data as BackingTrack);
       setJustSaved(true);
       if (savedTimer.current) clearTimeout(savedTimer.current);
       savedTimer.current = setTimeout(() => setJustSaved(false), 2000);
@@ -180,12 +171,22 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
           <section className={styles.card}>
             {ytVideoId ? (
               <div className={styles.video}>
-                <iframe src={`https://www.youtube.com/embed/${ytVideoId}`}
-                  className={styles.iframe}
-                  title={trackTitle || t('defaultTrackTitle')}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
+                {videoStarted ? (
+                  <iframe src={`https://www.youtube.com/embed/${ytVideoId}?autoplay=1`}
+                    className={styles.iframe}
+                    title={trackTitle || t('defaultTrackTitle')}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <button type="button" className={styles.videoPoster} onClick={() => setVideoStarted(true)}
+                    aria-label={t('playVideo')}>
+                    <img src={`https://i.ytimg.com/vi/${ytVideoId}/hqdefault.jpg`} alt="" className={styles.videoPosterImage} />
+                    <span className={styles.videoPlay} aria-hidden>
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8V4z" /></svg>
+                    </span>
+                  </button>
+                )}
               </div>
             ) : (
               <div className={styles.videoEmpty}>
@@ -297,7 +298,7 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
                         <select value={chord.note} onChange={e => handleUpdateChord(idx, 'note', e.target.value)}
                           className={styles.chordSelect} aria-label={t('noteLabel')}>
                           <option value="" disabled>{t('noteLabel')}</option>
-                          {chordDictKeys.map(note => <option key={note} value={note}>{note}</option>)}
+                          {CHORD_ROOTS.map(note => <option key={note} value={note}>{note}</option>)}
                         </select>
                         <select value={chord.type} onChange={e => handleUpdateChord(idx, 'type', e.target.value)}
                           className={styles.chordSelect} aria-label={t('typeLabel')}>

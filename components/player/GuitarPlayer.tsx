@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Script from 'next/script';
+import dynamic from 'next/dynamic';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { PlayerHeader } from './PlayerHeader';
 import { SidebarControls } from './SidebarControls';
@@ -16,13 +17,12 @@ import { useTranslations } from 'next-intl';
 import { CompositionPanel } from './panels/CompositionPanel';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { ChordsPanel } from './panels/ChordsPanel';
-import { supabase } from '@/lib/supabase';
+import { cachedBackingTrack, fetchBackingTrack } from '@/lib/backingTracks';
 import { ALPHATAB_SCRIPT_URL, CHROMATIC_NOTES } from '@/lib/constants';
-import { matchesSpecialMode, resolveSpecialMode, supportsHeaderMetronome, supportsRhythmEval } from '@/lib/practiceModes';
+import { resolveSpecialMode, supportsHeaderMetronome, supportsRhythmEval } from '@/lib/practiceModes';
 import { BackingTracksLibrary } from '@/components/backing-tracks/BackingTracksLibrary';
 import { RhythmPanel } from './panels/RhythmPanel';
 import { EarTrainingPanel } from './panels/EarTrainingPanel';
-import { PdfViewer } from './PdfViewer';
 import { Spinner } from '@/components/ui/Spinner';
 import { HarmonizationPanel } from './panels/HarmonizationPanel';
 import { DEFAULT_SPEED_PER_BEAT, SpeedPanel } from './panels/SpeedPanel';
@@ -31,7 +31,12 @@ import type { ScoreRhythmView } from '@/lib/scoreRhythm';
 import { ScoreRhythmOverlay } from './ScoreRhythmOverlay';
 import { FreePracticeEmpty } from './FreePracticeEmpty';
 import { AudioPlayerPanel } from './panels/AudioPlayerPanel';
+import { ScoreFretboard } from './ScoreFretboard';
+import { setScoreFretboardPrefs, useScoreFretboardPrefs } from '@/lib/scoreFretboard';
 import styles from './GuitarPlayer.module.css';
+
+// pdf.js only loads when a PDF exercise is opened.
+const PdfViewer = dynamic(() => import('./PdfViewer').then(m => m.PdfViewer), { ssr: false });
 
 const NEW_TRACK: BackingTrack = { id: 'new', title: '', youtube_url: '', tonality_note: '', tonality_type: '', chords: [], user_id: '', bpm: null };
 
@@ -64,8 +69,12 @@ export default function GuitarPlayer() {
     /** Result of the last evaluated score playback, drawn on the tab. */
     const [scoreRhythm, setScoreRhythm] = useState<ScoreRhythmView | null>(null);
 
-    const [improvTrack, setImprovTrack] = useState<BackingTrack | null>(null);
-    const [isLoadingTrack, setIsLoadingTrack] = useState(false);
+    // Opened from the library: the track is already in its cache, so it shows with no request.
+    const [improvTrack, setImprovTrack] = useState<BackingTrack | null>(() => cachedBackingTrack(trackIdFromUrl));
+    // A direct link: loader (not the library) until the track arrives.
+    const [isLoadingTrack, setIsLoadingTrack] = useState(
+        () => !!trackIdFromUrl && trackIdFromUrl !== 'new' && !cachedBackingTrack(trackIdFromUrl));
+    const searchKey = searchParams.toString();
 
     const {
         isReady,
@@ -87,14 +96,16 @@ export default function GuitarPlayer() {
     // file_type may be missing (e.g. routine exercises), so fall back to the URL extension
     const isPdf = activeExercise?.file_type === 'pdf' || !!(activeExercise?.file_url?.toLowerCase().includes('.pdf'));
 
+    // ?trackId= only comes with the improvisation tool, so this runs on mount, alongside the
+    // player context instead of after it.
     useEffect(() => {
         const fetchTrack = async () => {
-            if (!matchesSpecialMode('improvisation', mode, activeExercise?.slug)) return;
-
             if (trackIdFromUrl && trackIdFromUrl !== 'new') {
+                const cached = cachedBackingTrack(trackIdFromUrl);
+                if (cached) { setImprovTrack(cached); setIsLoadingTrack(false); return; }
                 setIsLoadingTrack(true);
-                const { data } = await supabase.from('backing_tracks').select('*').eq('id', trackIdFromUrl).single();
-                if (data) setImprovTrack(data);
+                const track = await fetchBackingTrack(trackIdFromUrl);
+                if (track) setImprovTrack(track);
                 setIsLoadingTrack(false);
             } else if (trackIdFromUrl === 'new') {
                 // Links from the theory lessons can preset the key: ?key=A&tonality=minor
@@ -116,7 +127,9 @@ export default function GuitarPlayer() {
             }
         };
         fetchTrack();
-    }, [mode, trackIdFromUrl, activeExercise, searchParams]);
+        // searchKey stands for searchParams (a new object on every navigation).
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [trackIdFromUrl, searchKey]);
 
     // Never send PDFs to alphaTab
     useEffect(() => {
@@ -138,6 +151,14 @@ export default function GuitarPlayer() {
     const isSpecialMode = specialMode !== null;
     // Rhythm and speed generate their own score (alphaTex) and show it under the panel.
     const hasGeneratedScore = specialMode === 'rhythm' || specialMode === 'speed';
+
+    // alphaTab (script, fonts, ~2.5 MB of soundfonts) only once a score is shown: tools such as
+    // improvisation or ear training never use it. Sticky, so a routine moving on keeps it.
+    const needsScoreEngine = !isSpecialMode || hasGeneratedScore;
+    const [scoreEngineWanted, setScoreEngineWanted] = useState(false);
+    useEffect(() => {
+        if (isReady && needsScoreEngine) setScoreEngineWanted(true);
+    }, [isReady, needsScoreEngine]);
 
     const renderImprovPanel = () => {
         if (isLoadingTrack) {
@@ -228,6 +249,9 @@ export default function GuitarPlayer() {
     const isBpmDisabled = mode === 'free' && !isLoaded;
 
     const [localSessionLogs, setLocalSessionLogs] = useState<Record<string, SessionLogDraft>>({});
+    // The neck under the score (opened from the sidebar): only where an alphaTab score shows.
+    const { open: isFretboardOpen } = useScoreFretboardPrefs();
+    const showFretboard = isFretboardOpen && !isSidebarDisabled && !showFreeEmpty;
 
     if (!isReady) {
         return (
@@ -241,16 +265,19 @@ export default function GuitarPlayer() {
 
     return (
         <>
-            <Script
-                src={ALPHATAB_SCRIPT_URL}
-                strategy="afterInteractive"
-                onReady={() => setScriptReady(true)}
-            />
+            {scoreEngineWanted && (
+                <Script
+                    src={ALPHATAB_SCRIPT_URL}
+                    strategy="afterInteractive"
+                    onReady={() => setScriptReady(true)}
+                />
+            )}
 
             {/* CAJA PRINCIPAL UNIFICADA Y EXPANDIDA */}
             <div className={styles.titleRow}>
                 <main className={`main-panel ${styles.titleMain}`}>
-                    <PlayerHeader
+                    {/* Nothing open in free practice: the empty screen is the whole panel, no blank header. */}
+                    {!showFreeEmpty && <PlayerHeader
                         mode={mode}
                         routineList={routineList}
                         routineLength={routineList.length}
@@ -312,7 +339,7 @@ export default function GuitarPlayer() {
                                 );
                             }
                         }}
-                    />
+                    />}
 
                     <div ref={mainScrollRef} className={styles.titleStack}>
                         {isSpecialMode && (
@@ -359,6 +386,10 @@ export default function GuitarPlayer() {
                             )}
                         </div>
                     </div>
+
+                    {showFretboard && (
+                        <ScoreFretboard apiRef={apiRef} isLoaded={isLoaded} onClose={() => setScoreFretboardPrefs({ open: false })} />
+                    )}
                 </main>
 
                 <SidebarControls
@@ -370,6 +401,7 @@ export default function GuitarPlayer() {
                     tempoBpm={metronomeBpm}
                     originalBpm={originalPlaybackBpm}
                     forceDisabled={isSidebarDisabled}
+                    hidden={showFreeEmpty}
                 />
             </div>
         </>

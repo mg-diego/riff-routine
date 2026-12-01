@@ -282,13 +282,13 @@ export function PlayerHeader({
     const { stop: stopTake } = takePlayer;
     // Another take, or the metronome or the score start: the playback stops.
     useEffect(() => { stopTake(); }, [take, isMetronomePlaying, isScorePlaying, stopTake]);
-    // Every evaluated pass is kept (exercise history, automatic plan) and compared with the earlier ones.
+    // Every complete evaluated pass is kept (exercise history, automatic plan) and compared with the earlier ones.
     const passHistory = usePassHistory(!isFree && exercise?.id ? exercise.id : null, rhythmRun,
         rhythmRun?.source.kind === 'score' ? scoreView?.bars : null);
-    // Offer the measured verdict to the tempo goal only for a run at its tempo, full speed, trainer off.
+    // Offer the measured verdict to the tempo goal only for a whole run at its tempo, full speed, trainer off.
     const goalBpm = tempoGoal.goal?.current_bpm;
-    const rhythmSuggestion = rhythmRun?.kind === 'result' && rhythmRun.clean !== null
-        && rhythmRun.bpm === goalBpm && rhythmRun.speedPct === 100 && !rhythmRun.trainerOn
+    const rhythmSuggestion = rhythmRun?.kind === 'result' && rhythmRun.clean !== null && rhythmRun.scope.complete
+        && passHistory.status !== 'discarded' && rhythmRun.bpm === goalBpm && rhythmRun.speedPct === 100 && !rhythmRun.trainerOn
         ? { id: rhythmRun.id, pct: rhythmRun.result.pct, clean: rhythmRun.clean }
         : null;
 
@@ -418,6 +418,8 @@ export function PlayerHeader({
                 {!isFree && rhythmRun && (
                     <RhythmResultBar run={rhythmRun} onDismiss={dismissRhythmRun} onStrictness={lineInput.setStrictness}
                         comparison={passHistory.comparison}
+                        saveStatus={passHistory.status}
+                        onDiscard={passHistory.discard}
                         take={take ? {
                             playing: takePlayer.playing,
                             position: takePlayer.position,

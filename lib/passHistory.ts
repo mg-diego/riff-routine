@@ -1,9 +1,11 @@
 // History of evaluated passes (table rhythm_passes, supabase/migrations/20261203_rhythm_passes.sql).
-// Every pass the line input scores is kept: the exercise history shows accuracy over time,
-// tempo by tempo and the bars that keep failing; the result bar compares with earlier passes;
-// the automatic plan (lib/autoPlan.ts) uses it to find what is weak.
+// Every complete pass the line input scores is kept (a partial one isn't, see lib/passScope):
+// the exercise history shows accuracy day by day, tempo by tempo and the bars that keep
+// failing; the result bar compares with earlier passes; the automatic plan (lib/autoPlan.ts)
+// uses it to find what is weak.
 
 import { supabase } from '@/lib/supabase';
+import { isMissingColumnError } from '@/lib/dbErrors';
 import type { RhythmRun } from '@/hooks/useRhythmEval';
 import type { BarStat } from '@/lib/scoreRhythm';
 import type { Strictness } from '@/lib/rhythm';
@@ -35,18 +37,37 @@ export interface PassRow {
     mean_offset_ms: number | null;
     spread_ms: number | null;
     bars: PassBar[] | null;
+    /**
+     * Share of the target played (0–1) and, for a selected section of a score, its bars
+     * (0-based, inclusive; null = the whole exercise). Rows from before
+     * 20261208_pass_scope.sql have none of them (undefined) and count as whole passes.
+     */
+    coverage?: number | null;
+    bar_from?: number | null;
+    bar_to?: number | null;
 }
 
 /** What a pass writes (the database fills id, user and date). */
 export type PassFields = Omit<PassRow, 'id' | 'exercise_id' | 'created_at'>;
 
-const COLUMNS = 'id, exercise_id, created_at, source, per_beat, bpm, speed_pct, trainer_on, strictness, pct, clean, total, hit, early, late, missed, wrong, extra, mean_offset_ms, spread_ms, bars';
+// Every column: the scope columns come back once their migration is applied, and nothing breaks before.
+const COLUMNS = '*';
+/** Columns added by 20261208_pass_scope.sql: left out of writes until it is applied. */
+const SCOPE_COLUMNS = ['coverage', 'bar_from', 'bar_to'] as const;
+let scopeColumns = true;
+const writable = (fields: Partial<PassFields>) => {
+    if (scopeColumns) return fields;
+    const rest = { ...fields };
+    for (const k of SCOPE_COLUMNS) delete rest[k];
+    return rest;
+};
 
 type ResultRun = Extract<RhythmRun, { kind: 'result' }>;
 
 /** The row for a scored pass; `bars` only for score passes. */
 export function passFieldsFrom(run: ResultRun, bars?: BarStat[] | null): PassFields {
     const r = run.result;
+    const section = run.scope.bars?.section ? run.scope.bars : null;
     const round1 = (v: number) => Math.round(v * 10) / 10;
     return {
         source: run.source.kind,
@@ -69,16 +90,24 @@ export function passFieldsFrom(run: ResultRun, bars?: BarStat[] | null): PassFie
         bars: run.source.kind === 'score' && bars?.length
             ? bars.filter(b => b.notes > 0).map(b => ({ b: b.bar, p: Math.round(b.pct), n: b.notes }))
             : null,
+        coverage: Math.round(run.scope.coverage * 1000) / 1000,
+        bar_from: section ? section.from : null,
+        bar_to: section ? section.to : null,
     };
 }
+
+/** A pass of the whole exercise (not a selected section of its score). */
+export const isWholePass = (p: Pick<PassRow, 'bar_from'>) => p.bar_from == null;
 
 /** Tempo the pass actually sounded at (BPM × speed), null with the tempo trainer (the tempo moved). */
 export const playedBpm = (p: Pick<PassRow, 'bpm' | 'speed_pct' | 'trainer_on'>): number | null =>
     p.trainer_on ? null : Math.round((p.bpm * p.speed_pct) / 100);
 
-/** Two passes are comparable: same kind of target and the same tempo. */
+/** Two passes are comparable: same kind of target, the same bars and the same tempo. */
 export const sameConditions = (a: PassFields, b: PassFields) =>
-    a.source === b.source && a.per_beat === b.per_beat && playedBpm(a) !== null && playedBpm(a) === playedBpm(b);
+    a.source === b.source && a.per_beat === b.per_beat
+    && (a.bar_from ?? null) === (b.bar_from ?? null) && (a.bar_to ?? null) === (b.bar_to ?? null)
+    && playedBpm(a) !== null && playedBpm(a) === playedBpm(b);
 
 export interface PassComparison {
     bpm: number;
@@ -167,11 +196,70 @@ export function stubbornBars(passes: PassRow[], recent = 10): StubbornBar[] {
         .sort((a, b) => a.avgPct - b.avgPct || a.bar - b.bar);
 }
 
-/** Recent accuracy of an exercise: average of its last (up to) 5 passes, null without passes. */
-export function recentAccuracy(passes: Pick<PassRow, 'pct' | 'created_at'>[]): number | null {
-    if (!passes.length) return null;
-    const last = [...passes].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 5);
-    return Math.round(last.reduce((s, p) => s + p.pct, 0) / last.length);
+// ── Day by day ───────────────────────────────────────────────────────────────
+// The first passes of a day are the warm-up: a chart point per pass zigzags between them
+// and the good ones. One point per day reads the trend: the best pass, and the form at the
+// end of the session (its last few passes).
+
+/** Passes that make the day's closing form. */
+const FORM_PASSES = 3;
+/** Practice days the recent accuracy looks at. */
+const RECENT_DAYS = 3;
+
+export interface PassDay {
+    /** Local calendar day, YYYY-MM-DD. */
+    day: string;
+    passes: number;
+    best: number;
+    /** Average of the day's last (up to) FORM_PASSES passes. */
+    form: number;
+    /** Tempo of the day's last pass (null with the tempo trainer). */
+    bpm: number | null;
+    clean: number;
+    lastAt: string;
+}
+
+type DayPass = Pick<PassRow, 'pct' | 'created_at'> & Partial<Pick<PassRow, 'clean' | 'bpm' | 'speed_pct' | 'trainer_on'>>;
+
+const localDay = (iso: string) => {
+    const d = new Date(iso);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+/** Passes grouped by local day, oldest first. */
+export function passDays(passes: DayPass[]): PassDay[] {
+    const byDay = new Map<string, DayPass[]>();
+    for (const p of passes) {
+        const day = localDay(p.created_at);
+        const list = byDay.get(day);
+        if (list) list.push(p);
+        else byDay.set(day, [p]);
+    }
+    return [...byDay.entries()].map(([day, list]) => {
+        const sorted = [...list].sort((a, b) => a.created_at.localeCompare(b.created_at));
+        const tail = sorted.slice(-FORM_PASSES);
+        const last = sorted[sorted.length - 1];
+        return {
+            day,
+            passes: list.length,
+            best: Math.max(...list.map(p => p.pct)),
+            form: Math.round(tail.reduce((s, p) => s + p.pct, 0) / tail.length),
+            bpm: last.bpm != null ? playedBpm({ bpm: last.bpm, speed_pct: last.speed_pct ?? 100, trainer_on: !!last.trainer_on }) : null,
+            clean: list.filter(p => p.clean).length,
+            lastAt: last.created_at,
+        };
+    }).sort((a, b) => a.day.localeCompare(b.day));
+}
+
+/**
+ * Recent accuracy of an exercise: the closing form of its last (up to) RECENT_DAYS practice
+ * days, whole passes only (a section played on its own says little about the exercise);
+ * null without passes.
+ */
+export function recentAccuracy(passes: (DayPass & Partial<Pick<PassRow, 'bar_from'>>)[]): number | null {
+    const days = passDays(passes.filter(p => p.bar_from == null)).slice(-RECENT_DAYS);
+    if (!days.length) return null;
+    return Math.round(days.reduce((s, d) => s + d.form, 0) / days.length);
 }
 
 // ── Data access ──────────────────────────────────────────────────────────────
@@ -183,24 +271,36 @@ export async function fetchPasses(exerciseId: string, limit = 300): Promise<Pass
     return (data ?? []) as PassRow[];
 }
 
+export type RecentPass = Pick<PassRow, 'exercise_id' | 'created_at' | 'pct' | 'source' | 'bars' | 'bar_from'>;
+
 /** The user's passes since `sinceIso` (every exercise), for the automatic plan. */
-export async function fetchRecentPasses(sinceIso: string): Promise<Pick<PassRow, 'exercise_id' | 'created_at' | 'pct' | 'source' | 'bars'>[]> {
-    const { data, error } = await supabase.from('rhythm_passes').select('exercise_id, created_at, pct, source, bars')
+export async function fetchRecentPasses(sinceIso: string): Promise<RecentPass[]> {
+    // Every column: bar_from only exists once the scope migration is applied.
+    const { data, error } = await supabase.from('rhythm_passes').select('*')
         .gte('created_at', sinceIso).order('created_at', { ascending: false }).limit(1000);
     if (error) throw error;
-    return (data ?? []) as Pick<PassRow, 'exercise_id' | 'created_at' | 'pct' | 'source' | 'bars'>[];
+    return (data ?? []) as RecentPass[];
+}
+
+/** Runs a write; without the scope migration, once more without its columns (and stops sending them). */
+async function withScopeFallback<T>(write: () => PromiseLike<{ data: T; error: unknown }>): Promise<T> {
+    let { data, error } = await write();
+    if (error && scopeColumns && isMissingColumnError(error)) {
+        scopeColumns = false;
+        ({ data, error } = await write());
+    }
+    if (error) throw error;
+    return data;
 }
 
 export async function insertPass(exerciseId: string, fields: PassFields): Promise<PassRow> {
-    const { data, error } = await supabase.from('rhythm_passes')
-        .insert({ exercise_id: exerciseId, ...fields }).select(COLUMNS).single();
-    if (error) throw error;
-    return data as PassRow;
+    const row = await withScopeFallback(() => supabase.from('rhythm_passes')
+        .insert({ exercise_id: exerciseId, ...writable(fields) }).select(COLUMNS).single());
+    return row as unknown as PassRow;
 }
 
 export async function updatePass(id: string, fields: PassFields): Promise<void> {
-    const { error } = await supabase.from('rhythm_passes').update(fields).eq('id', id);
-    if (error) throw error;
+    await withScopeFallback(() => supabase.from('rhythm_passes').update(writable(fields)).eq('id', id));
 }
 
 export async function deletePass(id: string): Promise<void> {

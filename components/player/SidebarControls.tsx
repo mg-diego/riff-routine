@@ -8,6 +8,7 @@ import styles from './SidebarControls.module.css';
 import { cx } from '@/lib/cx';
 import { setScoreSheet, useScoreSheet } from '@/lib/scoreSheet';
 import { GUITAR_TONES, setGuitarTone, useGuitarTone, type GuitarTone } from '@/lib/guitarTone';
+import { getScoreFretboardPrefs, toggleScoreFretboard, useScoreFretboardPrefs } from '@/lib/scoreFretboard';
 
 const TONE_LABELS = {
   score: 'labels.toneScore',
@@ -30,6 +31,8 @@ interface SidebarControlsProps {
   /** Tempo written in the score. */
   originalBpm?: number | null;
   forceDisabled: boolean;
+  /** Not shown at all (free practice before a file is open); stays mounted to keep its settings. */
+  hidden?: boolean;
 }
 
 interface ShortcutToast {
@@ -62,7 +65,8 @@ export function SidebarControls({
   setTracks,
   tempoBpm,
   originalBpm,
-  forceDisabled
+  forceDisabled,
+  hidden = false
 }: SidebarControlsProps) {
   const t = useTranslations('SidebarControls');
 
@@ -77,6 +81,7 @@ export function SidebarControls({
   const [zoom, setZoom] = useState(1);
   const sheet = useScoreSheet();
   const tone = useGuitarTone();
+  const { open: isFretboardOpen } = useScoreFretboardPrefs();
   const [toast, setToast] = useState<ShortcutToast | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastId = useRef(0);
@@ -159,6 +164,12 @@ export function SidebarControls({
             showToast('', prev ? t('toasts.trackClickOff') : t('toasts.trackClickOn'));
             return prev;
           });
+          break;
+
+        case 'KeyF':
+          e.preventDefault();
+          toggleScoreFretboard();
+          showToast('', getScoreFretboardPrefs().open ? t('toasts.fretboardOn') : t('toasts.fretboardOff'));
           break;
 
         case 'KeyL':
@@ -261,6 +272,8 @@ export function SidebarControls({
 
   const actuallyOpen = isOpen && !forceDisabled;
 
+  if (hidden) return null;
+
   return (
     <>
 
@@ -324,6 +337,9 @@ export function SidebarControls({
             <button className={`${styles['sb-toggle-btn']} ${isCountIn ? styles.on : ''}`} onClick={handleCountIn} disabled={!isLoaded}>
               <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.countIn')}
             </button>
+            <button className={`${styles['sb-toggle-btn']} ${isFretboardOpen ? styles.on : ''}`} onClick={toggleScoreFretboard} disabled={!isLoaded} aria-pressed={isFretboardOpen} title={t('labels.fretboardHint')}>
+              <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.fretboard')} <span className={styles['sb-kbd']}>F</span>
+            </button>
           </div>
 
           {tracks.length > 0 && (
@@ -335,7 +351,7 @@ export function SidebarControls({
                   {tracks.map((track, index) => (
                     <div key={index} className={`${styles['sb-track']} ${activeTrackIndex === index ? styles.active : ''}`}>
                       <div className={styles['sb-track-header']}>
-                        <span className={styles['sb-track-name']}>{track.name}</span>
+                        <span className={styles['sb-track-name']}>{track.name?.trim() || t('labels.trackFallback', { n: index + 1 })}</span>
                         <button className={styles['sb-track-eye']} onClick={() => handleTrackView(track, index)}>
                           <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" strokeWidth="2" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
                         </button>
@@ -343,10 +359,10 @@ export function SidebarControls({
                       <div className={styles['sb-track-vol']}>
                         <span className={styles['sb-vol-label']}>{t('labels.vol')}</span>
                         <input type="range" className={styles['sb-vol-slider']} min="0" max="2" step="0.1" defaultValue="1" onChange={(e) => changeVolume(track, e.target.value)} />
-                      </div>
-                      <div className={styles['sb-track-actions']}>
-                        <button className={`${styles['sb-mute']} ${track.playbackInfo?.isMute ? styles.on : ''}`} onClick={() => toggleMute(track)}>{t('labels.mute')}</button>
-                        <button className={`${styles['sb-solo']} ${track.playbackInfo?.isSolo ? styles.on : ''}`} onClick={() => toggleSolo(track)}>{t('labels.solo')}</button>
+                        <div className={styles['sb-track-actions']}>
+                          <button className={`${styles['sb-mute']} ${track.playbackInfo?.isMute ? styles.on : ''}`} onClick={() => toggleMute(track)}>{t('labels.mute')}</button>
+                          <button className={`${styles['sb-solo']} ${track.playbackInfo?.isSolo ? styles.on : ''}`} onClick={() => toggleSolo(track)}>{t('labels.solo')}</button>
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -374,47 +390,49 @@ export function SidebarControls({
             </div>
           </div>
 
-          <div>
-            <p className={styles['sb-section-label']}>{t('sections.zoom')}</p>
-            <div className={styles.zoomRow}>
-              <button
-                className={styles.zoomBtn}
-                onClick={() => changeZoom(ZOOMS[zoomIdx - 1])}
-                disabled={!isLoaded || zoomIdx <= 0}
-                aria-label={t('labels.zoomOut')}
-                title={t('labels.zoomOut')}
-              >−</button>
-              <button
-                className={styles.zoomValue}
-                onClick={() => changeZoom(1)}
-                disabled={!isLoaded || zoom === 1}
-                title={t('labels.zoomReset')}
-              >{Math.round(zoom * 100)}%</button>
-              <button
-                className={styles.zoomBtn}
-                onClick={() => changeZoom(ZOOMS[zoomIdx + 1])}
-                disabled={!isLoaded || zoomIdx >= ZOOMS.length - 1}
-                aria-label={t('labels.zoomIn')}
-                title={t('labels.zoomIn')}
-              >+</button>
-            </div>
-          </div>
-
-          <div>
-            <p className={styles['sb-section-label']} id="sb-sheet-label">{t('sections.sheet')}</p>
-            <div className={styles.sheetSwitch} role="group" aria-labelledby="sb-sheet-label">
-              {(['dark', 'light'] as const).map(option => (
+          <div className={styles.settingsStack}>
+            <div className={styles.inlineSetting}>
+              <p className={styles['sb-section-label']}>{t('sections.zoom')}</p>
+              <div className={styles.zoomRow}>
                 <button
-                  key={option}
-                  type="button"
-                  className={cx(styles.sheetOption, sheet === option && styles.sheetOptionOn)}
-                  aria-pressed={sheet === option}
-                  onClick={() => setScoreSheet(option)}
-                >
-                  <span className={cx(styles.sheetSwatch, option === 'light' && styles.sheetSwatchLight)} aria-hidden="true" />
-                  {t(option === 'dark' ? 'labels.sheetDark' : 'labels.sheetLight')}
-                </button>
-              ))}
+                  className={styles.zoomBtn}
+                  onClick={() => changeZoom(ZOOMS[zoomIdx - 1])}
+                  disabled={!isLoaded || zoomIdx <= 0}
+                  aria-label={t('labels.zoomOut')}
+                  title={t('labels.zoomOut')}
+                >−</button>
+                <button
+                  className={styles.zoomValue}
+                  onClick={() => changeZoom(1)}
+                  disabled={!isLoaded || zoom === 1}
+                  title={t('labels.zoomReset')}
+                >{Math.round(zoom * 100)}%</button>
+                <button
+                  className={styles.zoomBtn}
+                  onClick={() => changeZoom(ZOOMS[zoomIdx + 1])}
+                  disabled={!isLoaded || zoomIdx >= ZOOMS.length - 1}
+                  aria-label={t('labels.zoomIn')}
+                  title={t('labels.zoomIn')}
+                >+</button>
+              </div>
+            </div>
+
+            <div className={styles.inlineSetting}>
+              <p className={styles['sb-section-label']} id="sb-sheet-label">{t('sections.sheet')}</p>
+              <div className={styles.sheetSwitch} role="group" aria-labelledby="sb-sheet-label">
+                {(['dark', 'light'] as const).map(option => (
+                  <button
+                    key={option}
+                    type="button"
+                    className={cx(styles.sheetOption, sheet === option && styles.sheetOptionOn)}
+                    aria-pressed={sheet === option}
+                    onClick={() => setScoreSheet(option)}
+                  >
+                    <span className={cx(styles.sheetSwatch, option === 'light' && styles.sheetSwatchLight)} aria-hidden="true" />
+                    {t(option === 'dark' ? 'labels.sheetDark' : 'labels.sheetLight')}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>

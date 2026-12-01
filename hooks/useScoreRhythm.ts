@@ -6,6 +6,7 @@ import { analysePitch, resampleChunks, type PitchFrames } from '@/lib/pitchModel
 import type { LineInputState } from '@/hooks/useLineInput';
 import type { AlphaTabApiRef } from '@/hooks/useAlphaTab';
 import { makeTake, type Take } from '@/lib/take';
+import { scoreScope } from '@/lib/passScope';
 
 /** alphaTab's PlayerState.Playing (the runtime enum lives on the CDN global). */
 const PLAYING = 1;
@@ -28,7 +29,8 @@ type ScorePass = RhythmPass & { attacks: ScoreAttack[] };
  * pass against the notes of the score: the first non-percussion track on
  * screen, every pick attack required, legato/grace/ghost notes optional.
  * Repeats, loops, seeks and the playback speed are all taken from what
- * alphaTab actually played (see ScoreClock). The pass is re-scored when the
+ * alphaTab actually played (see ScoreClock). Its scope says how much of the part
+ * (or of the selected section) it covered: only complete passes are kept. The pass is re-scored when the
  * calibration, strictness or Guitar Pro sync change; on auto, the sync is the
  * best fit for each pass (see bestSync).
  */
@@ -126,13 +128,16 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
             if (!track || !lookup) return;
             const attacks = scoreAttacks(lookup, track);
             const expected = clock.expected(attacks);
+            // How much of the part (or of the section selected on the score) this playback covered.
+            const range = api.playbackRange;
+            const scope = scoreScope(attacks, expected.map(e => e.key), range ? { startTick: range.startTick, endTick: range.endTick } : null);
             const id = nextRunId();
             const analysing = audio.length > 0 && expected.some(e => e.pitches?.length);
             setPass({
                 id,
                 analysing,
                 source: { kind: 'score', trackName: track.name || undefined },
-                onsets, expected, attacks,
+                onsets, expected, attacks, scope,
                 // The last attack's pitch may still be on its way: unclear then.
                 pitches: onsets.map(t => heard.get(t) ?? null),
                 // Tempo actually played: alphaTab plays the score at the exercise's tempo (sidebar / header).

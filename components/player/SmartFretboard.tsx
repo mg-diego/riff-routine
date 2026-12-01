@@ -88,7 +88,6 @@ export function SmartFretboard({
     leftyMode,
     getIntervalColor,
     playRealSound,
-    t,
     isEditingPos: null,
     draftPosNotes: [],
     setDraftPosNotes: () => {},
