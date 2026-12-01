@@ -7,6 +7,7 @@ import { evaluateWithModel } from '@/lib/modelRhythm';
 import type { PitchFrames } from '@/lib/pitchModel';
 import type { MetronomeState } from '@/hooks/useMetronome';
 import type { LineInputState } from '@/hooks/useLineInput';
+import { TakeRecorder, type Take } from '@/lib/take';
 
 /** Runs shorter than this (a quick start/stop) produce no result. */
 export const MIN_RUN_S = 3;
@@ -103,10 +104,13 @@ export function scorePass(pass: RhythmPass, latencyMs: number | null, strictness
  * clicks the metronome actually scheduled (count-in excluded), so tempo
  * trainer changes are part of the grid.
  * `enabled` false: the metronome is just a click (runs are neither collected nor scored).
+ * The input's audio is kept too (the last MAX_TAKE_S), to hear the pass back: `take`.
  */
 export function useRhythmEval(metronome: MetronomeState, input: LineInputState, target: MetronomeTarget, enabled = true) {
     const [pass, setPass] = useState<RhythmPass | null>(null);
+    const [take, setTake] = useState<Take | null>(null);
     const onsetsRef = useRef<number[]>([]);
+    const recorderRef = useRef(new TakeRecorder());
     const startedRef = useRef<number | null>(null);
 
     const { subscribeRuns, getClickLog } = metronome;
@@ -124,7 +128,9 @@ export function useRhythmEval(metronome: MetronomeState, input: LineInputState, 
     useEffect(() => {
         if (!listening) return;
         return subscribe(m => {
-            if (m.type === 'onset' && startedRef.current != null) onsetsRef.current.push(m.time);
+            if (startedRef.current == null) return;
+            if (m.type === 'onset') onsetsRef.current.push(m.time);
+            else if (m.type === 'audio') recorderRef.current.push(m, latest.current.metronome.getAudioContext().sampleRate);
         });
     }, [listening, subscribe]);
 
@@ -133,7 +139,12 @@ export function useRhythmEval(metronome: MetronomeState, input: LineInputState, 
         if (e.type === 'start') {
             startedRef.current = on && inp.status === 'on' ? e.time : null;
             onsetsRef.current = [];
-            if (startedRef.current != null) setPass(null);
+            recorderRef.current.reset();
+            if (startedRef.current != null) {
+                inp.setCapture(true);
+                setPass(null);
+                setTake(null);
+            }
             return;
         }
 
@@ -141,23 +152,29 @@ export function useRhythmEval(metronome: MetronomeState, input: LineInputState, 
         startedRef.current = null;
         const onsets = onsetsRef.current;
         onsetsRef.current = [];
+        if (startedAt != null) inp.setCapture(false);
         // Turned off mid-run: nothing to score.
-        if (!on || startedAt == null || e.time - startedAt < MIN_RUN_S) return;
+        if (!on || startedAt == null || e.time - startedAt < MIN_RUN_S) {
+            recorderRef.current.reset();
+            return;
+        }
 
         // Clicks queued ahead of the stop never sounded.
         const clicks = getClickLog();
         const expected = source.kind === 'pattern'
             ? patternNotes(clicks, e.time, source.perBeat)
             : gridNotes(clicks, e.time);
+        const id = nextRunId();
         setPass({
-            id: nextRunId(), source, onsets, expected,
+            id, source, onsets, expected,
             bpm: met.baseBpm, speedPct: met.settings.speedPct, trainerOn: met.trainerOn,
         });
+        setTake(recorderRef.current.finish(id, met.getAudioContext().sampleRate, clicks, e.time));
     }), [subscribeRuns, getClickLog]);
 
-    const dismiss = useCallback(() => setPass(null), []);
+    const dismiss = useCallback(() => { setPass(null); setTake(null); }, []);
 
-    return { run, dismiss, listening };
+    return { run, dismiss, listening, take: enabled ? take : null };
 }
 
 export type RhythmEvalState = ReturnType<typeof useRhythmEval>;

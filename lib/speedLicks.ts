@@ -133,8 +133,8 @@ function barCount(cycleLength: number, notesPerBar: number): number {
 }
 
 /** alphaTex for a lick in 4/4, every note marked with alternate pick strokes. */
-export function buildLickTex({ kind, perBeat, seed, tempo, title }: {
-    kind: LickKind; perBeat: number; seed: number; tempo: number; title: string;
+export function buildLickTex({ kind, perBeat, seed, tempo }: {
+    kind: LickKind; perBeat: number; seed: number; tempo: number;
 }): string {
     const sub = findSubdivision(perBeat);
     const cycle = lickCycle(kind, sub.value, seed);
@@ -155,6 +155,6 @@ export function buildLickTex({ kind, perBeat, seed, tempo, title }: {
         return beats.join(' ');
     });
 
-    const safeTitle = title.replace(/"/g, "'");
-    return `\\title "${safeTitle}"\n\\tempo ${Math.round(tempo)}\n.\n${barTex.join(' | ')}`;
+    // No \\title: the header already names the tool, and alphaTab would draw it again above the tab.
+    return `\\tempo ${Math.round(tempo)}\n.\n${barTex.join(' | ')}`;
 }

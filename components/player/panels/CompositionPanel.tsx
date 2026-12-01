@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { ToolInfoButton, ToolInfoPanel, useToolInfo } from './ToolHeader';
 import * as Tone from 'tone';
 import { MiniFretboard } from '@/components/player/MiniFretboard';
 import { ChordPositionsModal } from '@/components/player/ChordPositionsModal';
@@ -43,6 +44,8 @@ const romansOf = (chords: Pick<SketchChord, 'degree' | 'quality'>[]) =>
 
 export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
   const t = useTranslations('CompositionPanel');
+  // The intro: first visit, then behind ⓘ.
+  const info = useToolInfo('composition');
   const mc = useTranslations('MusicConstants');
   const pn = useTranslations('Progressions');
   const { playRealSound, playNotesAt } = useAudioSynth();
@@ -397,7 +400,10 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
       {/* ── Toolbar: song, key, tempo, play ── */}
       <div className={styles.toolbar}>
         <div className={styles.titleBlock}>
-          <span className={styles.eyebrow}>{t('title')}</span>
+          <span className={styles.eyebrowRow}>
+            <span className={styles.eyebrow}>{t('title')}</span>
+            <ToolInfoButton state={info} />
+          </span>
           <input
             className={styles.titleInput}
             value={sketch.title}
@@ -406,7 +412,12 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
             aria-label={t('titleLabel')}
             maxLength={80}
           />
-          <p className={styles.intro}>{t('intro')}</p>
+          <ToolInfoPanel state={info}>
+            <p>{t('intro')}</p>
+            <p>{t('paletteHint')}</p>
+            <p>{t('insertHint')}</p>
+            <p>{t('templatesHint')}</p>
+          </ToolInfoPanel>
         </div>
         <div className={styles.toolbarControls}>
           <label className={styles.field}>
@@ -602,7 +613,6 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
                     </div>
                   </div>
                 )}
-                <p className={styles.hint}>{t('insertHint')}</p>
               </div>
             )}
           </section>
@@ -611,11 +621,12 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
             <div className={styles.cardHead}>
               <div>
                 <h3 className={styles.cardTitle}>{t('paletteTitle', { key: keyLabel })}</h3>
-                <p className={styles.cardSub}>
-                  {reference && suggestedChords.length
-                    ? t('nextHint', { chord: chordName(sketch, reference), list: suggestedChords.map(p => chordName(sketch, p)).join(', ') })
-                    : t('paletteHint')}
-                </p>
+                {/* What tends to come next: content, so it stays (how the palette works is in the ⓘ) */}
+                {reference && suggestedChords.length > 0 && (
+                  <p className={styles.cardSub}>
+                    {t('nextHint', { chord: chordName(sketch, reference), list: suggestedChords.map(p => chordName(sketch, p)).join(', ') })}
+                  </p>
+                )}
               </div>
               <div className={styles.headActions}>
                 <label className={styles.toggle}>
@@ -648,7 +659,6 @@ export function CompositionPanel({ allowLeave = true }: CompositionPanelProps) {
                   </button>
                 ))}
               </div>
-              <p className={styles.hint}>{t('templatesHint')}</p>
             </div>
           </section>
         </div>

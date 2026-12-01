@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { ToolHeader } from './ToolHeader';
 import { useSearchParams } from 'next/navigation';
 import { Fretboard } from '@/components/player/Fretboard';
 import { MiniFretboard } from '@/components/player/MiniFretboard';
@@ -204,10 +205,7 @@ export function ChordsPanel() {
 
     return (
         <section className={styles.panel}>
-            <header className={styles.header}>
-                <h2 className={styles.title}>{t('title')}</h2>
-                <p className={styles.subtitle}>{t('subtitle')}</p>
-            </header>
+            <ToolHeader tool="chords" as="h2" title={t('title')} info={<p>{t('subtitle')}</p>} />
 
             {/* ── What chord ── */}
             <div className={styles.picker}>

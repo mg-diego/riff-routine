@@ -1,0 +1,72 @@
+# Sala de práctica: menos información en pantalla
+
+Guía para ordenar la UI de la sala de práctica (cabecera, resultado de la pasada, paneles de cada herramienta, partitura y panel lateral) con una solución común a todos los paneles.
+
+## Diagnóstico (diciembre 2026)
+
+Cinco capas apiladas que pesan lo mismo, y lo que se toca queda abajo: título de página → cabecera (3 filas) → resultado de la pasada → panel de la herramienta → partitura (que además repetía el título). A la derecha, el panel lateral (reproducción, herramientas, pistas, sonido, zoom, hoja). En el entrenador de velocidad, la tablatura quedaba por debajo del pliegue a 1080p.
+
+Patrones repetidos en los 9 paneles:
+
+- Cada panel resuelve su cabecera a su manera (7 `.title` / `.description` / `.subtitle` / `.hint` distintos).
+- Explicaciones largas siempre visibles: velocidad `evalHint` (296 car.), armonía `practice.hint` (201) y `modalHint` (174), audio `dropText` (199) y `shortcuts` (151), composición `intro` (147) y un texto de ayuda en cada tarjeta, ritmo `playHint` (102).
+- La misma instrucción en dos sitios ("Dale al Play del panel lateral…" en ritmo y velocidad).
+- Información de consulta tratada como principal: equivalencias de figuras, descripciones de niveles, avisos por canal.
+- Selectores en fichas grandes de dos líneas.
+- Duplicados entre zonas: "Click de la pista" (lateral) y el metrónomo de la cabecera.
+
+## Dos familias de panel
+
+- **A. Generador + partitura** (velocidad, ritmo, escalas): el panel configura; lo principal es la partitura. Sobra altura → barra de controles compacta encima de la partitura.
+- **B. Herramienta a pantalla completa** (oído, acordes, armonía, improvisación, composición, audio): el panel es lo principal. Sobran textos → quitar ruido, no espacio.
+
+## Reglas
+
+1. **Una línea de título por herramienta**: nombre + ⓘ. Dentro del ⓘ, la descripción, el "cómo se usa" y los atajos. Se abre sola la primera vez; al cerrarla queda tras el ⓘ (por herramienta y navegador).
+2. **Ningún texto de ayuda visible de más de una línea** (~90 car.). Lo largo va al ⓘ; lo contextual solo aparece cuando aplica. Los estados vacíos (sin archivo, sin vídeo) sí pueden explicar.
+3. **Controles en una barra horizontal**: grupos con etiqueta y controles segmentados compactos; el nombre largo solo en la opción elegida.
+4. **La información de consulta, plegada** ("Ver más", recuerda su estado por herramienta).
+5. **Modo foco al tocar** (familia A): con Play o el metrónomo en marcha, la barra de controles se reduce a una línea resumen; al parar vuelve.
+6. **El resultado de la pasada, plegado en una línea**; análisis, exigencia y sincronía bajo demanda.
+
+Objetivo medible: familia A, la partitura empieza a menos de ~350 px del borde superior a 1080p; familia B, ningún párrafo de ayuda visible por defecto.
+
+## Piezas comunes
+
+| Pieza | Dónde | Sustituye a |
+|---|---|---|
+| `ToolHeader`, `useToolInfo`, `ToolInfoButton`, `ToolInfoPanel` | [components/player/panels/ToolHeader.tsx](../components/player/panels/ToolHeader.tsx) | cabeceras propias de cada panel, descripciones y ayudas largas |
+| `ControlBar`, `ControlGroup`, `Segmented`, `ControlHint`, `ControlFoot` | [components/player/panels/PanelControls.tsx](../components/player/panels/PanelControls.tsx) | filas de fichas de cada panel |
+| `useReference`, `ReferenceToggle`, `ReferencePanel` (plegable con estado guardado) | ídem | equivalencias, compases del patrón, teoría de la escala |
+| `useFocusMode` + `FocusLine` | [PanelControls.tsx](../components/player/panels/PanelControls.tsx) | panel completo visible mientras se toca |
+
+## Panel a panel
+
+| Panel | Barra de controles | Al ⓘ | Plegado |
+|---|---|---|---|
+| Velocidad | notas por pulso · lick · notas/s · otro lick | descripción, `evalHint` | equivalencias |
+| Ritmo | modo · nivel · regenerar | descripción, `playHint` | explicaciones de nivel (una línea con la elegida) |
+| Escalas | tónica · escala · ver notas/intervalos/acordes/colores | — | — (además usa colores fijos en vez de tokens) |
+| Oído | modo · nivel · dirección | descripción del modo, atajos | — (el aviso de confusiones se queda: es un resultado) |
+| Acordes | buscador | subtítulo | — |
+| Armonía | tonalidad · modo | subtítulo, `practice.hint`, `modalHint` | siguientes pasos |
+| Improvisación | tonalidad · BPM | — (la descripción es estado vacío) | escalas por acorde (ya plegadas) |
+| Composición | título · tonalidad | introducción, ayudas de las tarjetas | plantillas, melodía, letra |
+| Audio | transporte · velocidad · tono | ayuda de la onda, atajos, privacidad, avisos de tono y canal | nube, canales |
+
+## Decisiones
+
+- **Explicaciones**: abiertas la primera vez, luego tras el ⓘ.
+- **Guardar progreso + Cerrar ejercicio → una sola acción**: "Terminar" guarda y cierra; lo hecho sin cerrar se guarda solo cada minuto mientras corre el tiempo.
+
+## Fases
+
+1. ✅ **Lo básico**: fuera el título de página (queda para lectores de pantalla) y el `\title` de las partituras generadas (velocidad, ritmo); resultado plegado en una línea (%, diferencia con la anterior, qué mejorar, Escuchar, Análisis); el desglose, la comparación completa, la exigencia y la sincronía dentro del análisis; `ToolHeader` + ⓘ en velocidad, ritmo, oído, acordes y armonía, y el ⓘ suelto en audio y composición.
+2. ✅ **`ControlBar` + `Segmented` + `Reference`** en velocidad, ritmo, escalas y oído. Velocidad y ritmo pasan a una columna (barra de controles · ayuda de una línea · consulta plegada: equivalencias, compases generados); escalas, el selector en una barra (la escala B solo al comparar, sin las notas exclusivas repetidas bajo cada selector), la teoría plegable y tokens en lugar de colores fijos; oído, nivel y dirección segmentados con la ayuda del nivel en una línea. Fuera el CSS que quedó sin usar en los paneles.
+3. ✅ **Cabecera en una fila**: tipo de sesión y nivel en una línea pequeña sobre el título (fuera la pastilla y el separador); tempo y metrónomo; entrada + afinador (solo icono); tiempo en pequeño (el estado va en el tooltip); **Terminar** (guarda y cierra). Fuera "Guardar progreso": mientras corre el tiempo se guarda solo cada minuto (fuera de rutinas), actualizando el mismo registro de la sesión, y el aviso al salir cuenta solo lo no guardado desde el último guardado. En rutinas desaparece la barra de progreso (el contador «2 / 5» ya lo dice).
+4. ✅ **Modo foco** en velocidad y ritmo: con la partitura o el metrónomo sonando, el panel se reduce a una línea resumen ("Semicorcheas · Cromático · 6,7 notas/s") con "Cambiar"; al parar vuelve. La cabecera avisa del metrónomo con `onMetronomePlaying`.
+5. ✅ **Editores grandes**: composición (paleta, insertar y plantillas al ⓘ; se quedan las sugerencias de "después de X suele sonar"), audio (ayuda de tono al ⓘ; velocidad y canal se quedan: cortas o sobre la opción elegida), armonía ("primero en bucle, después compón" al ⓘ; se quedan la nota de los modos, que es contenido, y el aviso de por qué no hay "componer").
+
+Además: el título de cada panel repetía el nombre que ya da la cabecera ("Velocidad" / "Entrenador de velocidad"). `ToolHeader` lo deja solo para lectores de pantalla y el ⓘ pasa a pastilla "Cómo funciona"; en velocidad va en la fila de la ayuda y desaparece la fila de título.
+
+Pendiente aparte: panel lateral. Ya se pliega solo donde no hay partitura (herramientas sin partitura generada, PDF). Queda decidir si "Click de la pista" (sigue los cambios de tempo de la partitura) y el metrónomo de la cabecera deben convivir junto a una partitura Guitar Pro.

@@ -1,109 +1,27 @@
-/* ── Card ─────────────────────────────────────────── */
+/* ── Card: one column (header · controls · hint · bars); the pattern renders in the score below ── */
 .panel {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  padding: 1.25rem 1.5rem;
+  padding: 1rem 1.25rem;
   width: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 1.5rem;
-}
-
-/* Left column: pick or build the pattern */
-.choose {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  min-width: 0;
+  gap: 0.85rem;
 }
 
-/* Right column: the resulting bars and the play action */
-.play {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  min-width: 0;
-  padding-left: 1.5rem;
-  border-left: 1px solid var(--line);
-}
-
-/* Global styles stretch every button to 100%; chips here size to their content. */
+/* Global styles stretch every button to 100%; buttons here size to their content. */
 .panel button {
   width: auto;
 }
 
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.title {
-  color: var(--text);
-  margin: 0 0 0.25rem;
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  font-family: var(--font-body), sans-serif;
-}
-
-.description {
-  color: var(--muted);
-  font-size: 0.875rem;
-  line-height: 1.5;
-  margin: 0;
-  max-width: 560px;
-}
-
-/* ── Mode switch ──────────────────────────────────── */
-.segmented {
-  display: inline-flex;
-  background: var(--surface2);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 3px;
-  flex-shrink: 0;
-}
-
-.segment {
-  background: transparent;
-  border: none;
-  color: var(--muted);
-  padding: 0.35rem 0.9rem;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  font-family: var(--font-body), sans-serif;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-
-.segment:hover:not(.segmentActive) {
-  color: var(--text);
-}
-
-.segmentActive {
-  background: var(--surface3);
-  color: var(--text);
-}
-
-/* ── Controls (level chips / figure palette) ─────── */
-.controls {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
+/* ── Manual mode: one button per figure ───────────── */
 .chips {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
 }
 
-.levelChip,
 .figureButton {
   display: inline-flex;
   align-items: center;
@@ -112,7 +30,8 @@
   border: 1px solid var(--line-strong);
   color: var(--text);
   border-radius: 999px;
-  padding: 0.4rem 0.85rem 0.4rem 0.45rem;
+  padding: 0.35rem 0.85rem 0.35rem 0.6rem;
+  min-height: 2.25rem;
   font-size: 0.85rem;
   font-weight: 500;
   font-family: var(--font-body), sans-serif;
@@ -121,43 +40,12 @@
   transition: background 0.15s, border-color 0.15s;
 }
 
-.figureButton {
-  padding: 0.35rem 0.85rem 0.35rem 0.6rem;
-  min-height: 2.25rem;
-}
-
-.levelChip:hover:not(.levelChipActive),
 .figureButton:hover {
   background: var(--surface3);
 }
 
 .figureButton:active {
   transform: translateY(1px);
-}
-
-.levelNum {
-  display: inline-grid;
-  place-items: center;
-  width: 1.35rem;
-  height: 1.35rem;
-  border-radius: 50%;
-  background: var(--surface3);
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.levelChipActive {
-  border-color: rgba(var(--gold-rgb), 0.55);
-  background: rgba(var(--gold-rgb), 0.1);
-  color: var(--text);
-  font-weight: 600;
-}
-
-.levelChipActive .levelNum {
-  background: var(--gold);
-  color: var(--bg);
 }
 
 .secondaryButton {
@@ -168,8 +56,8 @@
   border: 1px solid var(--line-strong);
   color: var(--text);
   border-radius: 999px;
-  padding: 0.45rem 0.95rem;
-  font-size: 0.85rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.82rem;
   font-weight: 600;
   font-family: var(--font-body), sans-serif;
   cursor: pointer;
@@ -179,13 +67,6 @@
 
 .secondaryButton:hover {
   background: var(--surface3);
-}
-
-.hint {
-  margin: 0;
-  color: var(--faint);
-  font-size: 0.8rem;
-  line-height: 1.4;
 }
 
 /* ── Tuplet glyph ─────────────────────────────────── */
@@ -226,7 +107,13 @@
   font-size: 1.05rem;
 }
 
-/* ── Timeline ─────────────────────────────────────── */
+/* ── Timeline: the bars of the pattern ────────────── */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
 .timelineHead {
   display: flex;
   align-items: center;
@@ -320,26 +207,6 @@
   color: var(--danger);
 }
 
-/* ── Next step ────────────────────────────────────── */
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  margin-top: auto;
-  padding-top: 0.35rem;
-}
-
-@media (max-width: 1100px) {
-  .panel { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
-  .play {
-    padding-left: 0;
-    border-left: none;
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
-  }
-}
-
 @media (max-width: 640px) {
-  .panel { padding: 1rem; }
+  .panel { padding: 0.9rem; }
 }

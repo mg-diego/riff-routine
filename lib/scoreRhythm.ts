@@ -280,6 +280,16 @@ export function scoreAttacks(lookup: midi.MidiTickLookup, track: model.Track): S
     return out.sort((a, b) => a.tick - b.tick);
 }
 
+/** The beats of every bar in playback order (repeats unrolled), by its time signature: to replay a take with a click. */
+export function scoreBeats(lookup: midi.MidiTickLookup): { tick: number; accent: boolean; required: true; pitches: number[] }[] {
+    const out: { tick: number; accent: boolean; required: true; pitches: number[] }[] = [];
+    for (const mb of lookup.masterBars) {
+        const step = (960 * 4) / Math.max(1, mb.masterBar.timeSignatureDenominator || 4);
+        for (let tick = mb.start, i = 0; tick < mb.end; tick += step, i++) out.push({ tick, accent: i === 0, required: true, pitches: [] });
+    }
+    return out;
+}
+
 /** Beat ids → beats of a track, to find their bounds on the rendered score. */
 export function beatsById(track: model.Track): Map<number, model.Beat> {
     const map = new Map<number, model.Beat>();
@@ -364,7 +374,7 @@ export class ScoreClock {
     }
 
     /** Expected notes on the input's clock for every attack played, once per pass (loops, repeats); key = index in `attacks`. */
-    expected(attacks: ScoreAttack[]): ExpectedNote[] {
+    expected(attacks: Pick<ScoreAttack, 'tick' | 'required' | 'pitches'>[]): ExpectedNote[] {
         if (!Number.isFinite(this.ctxOffset)) return [];
         const out: ExpectedNote[] = [];
         for (const seg of this.segments) {

@@ -28,7 +28,7 @@ Cada bloque tiene: qué hace la app de referencia, cómo adaptarlo aquí, qué d
 | 13 | Ejercicios base en la biblioteca de todos + sección Entrenamiento | **Alta** | Hecho (requiere migraciones SQL 20261130 y 20261201); siguiente: colecciones y rutinas plantilla |
 | 14 | Practicar sobre la grabación original (MP3: ralentizar, cambiar tono, bucle A-B) | **Alta** | ✅ Hecho (requiere migración SQL 20261205 para que salga en Entrenamiento) |
 | 15 | Historial de pasadas evaluadas | **Alta** | ✅ Hecho (requiere migración SQL 20261203) |
-| 16 | Grabarte y escucharte (guardar el audio de las pasadas) | Media | Pendiente |
+| 16 | Grabarte y escucharte (guardar el audio de las pasadas) | Media | En curso: escuchar la última pasada con metrónomo, con su clic (solo en memoria, `lib/take.ts`); falta Guitar Pro y guardarla |
 | 17 | Importar MusicXML (y tabs en texto → alphaTex) | Media | Pendiente |
 | 18 | Uso en tablet: pantalla siempre encendida, reproductor en horizontal | Media | Pendiente |
 | 19 | Notas por sesión o por pasada | Baja | Pendiente |

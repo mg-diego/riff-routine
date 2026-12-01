@@ -59,6 +59,8 @@ export default function GuitarPlayer() {
     const [speedPerBeat, setSpeedPerBeat] = useState(DEFAULT_SPEED_PER_BEAT);
     /** Level of the rhythm tab's generated pattern (null = bars built by hand). */
     const [rhythmLevel, setRhythmLevel] = useState<number | null>(null);
+    /** The header metronome is playing: with the score playing, the tool panels fold (focus mode). */
+    const [isMetronomePlaying, setIsMetronomePlaying] = useState(false);
     /** Result of the last evaluated score playback, drawn on the tab. */
     const [scoreRhythm, setScoreRhythm] = useState<ScoreRhythmView | null>(null);
 
@@ -191,7 +193,7 @@ export default function GuitarPlayer() {
             case 'rhythm': return (
                 <RhythmPanel
                     apiRef={apiRef} isApiReady={isApiReady} onLevelChange={setRhythmLevel}
-                    metronomeBpm={metronomeBpm} isScorePlaying={isPlaying}
+                    metronomeBpm={metronomeBpm} isScorePlaying={isPlaying} focus={isPlaying || isMetronomePlaying}
                 />
             );
             case 'earTraining': return <EarTrainingPanel />;
@@ -203,7 +205,7 @@ export default function GuitarPlayer() {
                 <SpeedPanel
                     apiRef={apiRef} isApiReady={isApiReady}
                     metronomeBpm={metronomeBpm} perBeat={speedPerBeat} onPerBeatChange={setSpeedPerBeat}
-                    isScorePlaying={isPlaying}
+                    isScorePlaying={isPlaying} focus={isPlaying || isMetronomePlaying}
                 />
             );
             case 'audio': return <AudioPlayerPanel />;
@@ -279,6 +281,7 @@ export default function GuitarPlayer() {
                         onMetronomeTempo={setMetronomeBpm}
                         apiRef={apiRef}
                         onScoreRhythm={setScoreRhythm}
+                        onMetronomePlaying={setIsMetronomePlaying}
                         onSaveExerciseLog={async (bpmCurrent, bpmGoal, secs = 0) => {
                             // What the tool's tempo means: notes per beat (speed) or the pattern level (rhythm).
                             const detail: PracticeLogDetail | null = bpmCurrent == null ? null

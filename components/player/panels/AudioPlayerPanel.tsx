@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { ToolInfoButton, ToolInfoPanel, useToolInfo } from './ToolHeader';
 import { cx } from '@/lib/cx';
 import { useAudioPlayer, MAX_DURATION_S } from '@/hooks/useAudioPlayer';
 import { CHANNEL_MODES, type ChannelMode } from '@/lib/stretchWorklet';
@@ -58,6 +59,8 @@ type CloudStatus = 'idle' | 'uploading' | 'syncing' | 'saved' | 'error';
  */
 export function AudioPlayerPanel() {
     const t = useTranslations('AudioPractice');
+    // How to use the player (seeking, loops, keys, where the file lives): first visit, then behind ⓘ.
+    const info = useToolInfo('audio');
     const player = useAudioPlayer();
     const { track, playing, status, setParams, seek, livePosition, play, pause, onLoop } = player;
 
@@ -448,6 +451,7 @@ export function AudioPlayerPanel() {
             <div className={styles.head}>
                 <div className={styles.headText}>
                     <h2 className={styles.title} title={track.name}>{track.name}</h2>
+                    <ToolInfoButton state={info} />
                     <span className={styles.meta}>{clock(player.position)} / {clock(duration)}</span>
                 </div>
                 <div className={styles.headActions}>
@@ -468,12 +472,17 @@ export function AudioPlayerPanel() {
                     <button type="button" className={styles.secondary} onClick={() => inputRef.current?.click()}>{t('openOther')}</button>
                 </div>
             </div>
+            <ToolInfoPanel state={info}>
+                <p>{t('waveformHint')}</p>
+                <p>{t('pitchHint')}</p>
+                <p>{t('shortcuts')}</p>
+                <p>{cloudId ? t('cloud.privacy') : t('privacy')}</p>
+            </ToolInfoPanel>
             {errorText && <p className={styles.error} role="alert">{errorText}</p>}
             {cloudErrorText && <p className={styles.error} role="alert">{cloudErrorText}</p>}
 
             <Waveform peaks={track.peaks} duration={duration} view={view} loop={loop} markers={markers}
                 livePosition={livePosition} onSeek={seek} onLoopChange={onLoopDrawn} ariaLabel={t('waveform')} />
-            <p className={styles.hint}>{t('waveformHint')}</p>
 
             <div className={styles.transport}>
                 <div className={styles.group}>
@@ -559,7 +568,6 @@ export function AudioPlayerPanel() {
                     {(semitones !== 0 || cents !== 0) && (
                         <button type="button" className={styles.link} onClick={() => { setSemitones(0); setCents(0); }}>{t('pitchReset')}</button>
                     )}
-                    <span className={styles.hint}>{t('pitchHint')}</span>
                 </section>
 
                 <section className={styles.card}>
@@ -670,8 +678,6 @@ export function AudioPlayerPanel() {
             )}
             </div>
 
-            <p className={styles.hint}>{t('shortcuts')}</p>
-            <p className={styles.hint}>{cloudId ? t('cloud.privacy') : t('privacy')}</p>
             {proModal}
         </div>
     );

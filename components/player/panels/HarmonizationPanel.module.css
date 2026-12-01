@@ -23,38 +23,6 @@
   border-bottom: 1px solid var(--line);
 }
 
-.headerTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.title {
-  color: var(--text);
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  font-family: var(--font-body), sans-serif;
-}
-
-.titleBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  min-width: 0;
-}
-
-.subtitle {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.85rem;
-  line-height: 1.45;
-  max-width: 62ch;
-}
-
 .body {
   display: flex;
   flex-direction: column;

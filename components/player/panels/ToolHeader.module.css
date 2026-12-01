@@ -1,0 +1,114 @@
+/* One line per tool: name + ⓘ, controls on the right; the explanations fold away under it. */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  min-width: 0;
+}
+
+.infoBtn {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+}
+.infoBtn:hover {
+  color: var(--text);
+  background: var(--surface2);
+}
+.infoBtnOn {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+.infoBtn:focus-visible,
+.gotIt:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.info {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  background: var(--surface2);
+}
+
+.infoBody {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 0.4rem 2rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+.infoBody p {
+  margin: 0;
+}
+
+.gotIt {
+  width: auto;
+  flex-shrink: 0;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.72rem var(--font-body), sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.gotIt:hover {
+  color: var(--text);
+}
+
+/* Standing alone: the ⓘ with its label, as a pill. */
+.infoBtnLabelled {
+  width: auto;
+  height: auto;
+  gap: 6px;
+  display: inline-flex;
+  padding: 0.25rem 0.7rem 0.25rem 0.5rem;
+  border-radius: 999px;
+  border-color: var(--line-strong);
+  font: 600 0.72rem var(--font-body), sans-serif;
+  white-space: nowrap;
+}
+
+/* The player header already names the tool: the panel's title is for screen readers only. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

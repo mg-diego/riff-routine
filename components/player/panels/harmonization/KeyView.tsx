@@ -218,7 +218,8 @@ export function KeyView({ rootPc, scaleKey, scaleName, chords, size, selectedDeg
                         </button>
                     )}
                 </div>
-                <p className={styles.hint}>{composeMode || !allowLeave ? t('nextSteps.hint') : t('nextSteps.modalHint')}</p>
+                {/* Why there is no "compose" here (the how-to is in the panel's ⓘ) */}
+                {allowLeave && !composeMode && <p className={styles.hint}>{t('nextSteps.modalHint')}</p>}
             </div>
         </div>
     );

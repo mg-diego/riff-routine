@@ -9,6 +9,15 @@ import { APP_EVENTS, emitAppEvent } from '@/lib/events';
 import { PracticeMode, isTempoTool } from '@/lib/practiceModes';
 import { useTranslations } from 'next-intl';
 
+/**
+ * While the timer runs, what was practised is saved this often (outside routines, which save on
+ * every step): "Finish" saves and closes, so there is no separate "save and keep going".
+ * Saving updates the session's one log of the exercise, so it never counts time twice.
+ */
+const AUTOSAVE_MS = 60_000;
+/** Unsaved practice below this (seconds) leaves without asking. */
+const UNSAVED_PROMPT_S = 5;
+
 interface UsePlayerHeaderOptions {
     mode: PracticeMode;
     exercise: Exercise | null | undefined;
@@ -265,16 +274,22 @@ export function usePlayerHeader({
         setMetronomeBpm(clampBpm(originalBpm));
     }, [showBpmInputs, isScoreLoaded, originalBpm, exercise?.id]);
 
+    // Seconds of this exercise already saved (by the autosave or "Finish").
+    const savedSecondsRef = useRef(0);
+    useEffect(() => { savedSecondsRef.current = 0; }, [currentExerciseKey]);
+    const hasUnsaved = () => {
+        const { displaySeconds, saved } = latestRef.current;
+        return !saved && displaySeconds - savedSecondsRef.current >= UNSAVED_PROMPT_S;
+    };
+
     useEffect(() => {
         const onBeforeUnload = (e: BeforeUnloadEvent) => {
-            const { displaySeconds, saved } = latestRef.current;
-            if (displaySeconds >= 5 && !saved) { e.preventDefault(); e.returnValue = ''; }
+            if (hasUnsaved()) { e.preventDefault(); e.returnValue = ''; }
         };
         const onLinkClick = (e: MouseEvent) => {
             const anchor = (e.target as HTMLElement).closest('a');
             if (!anchor || anchor.target === '_blank' || anchor.href === window.location.href) return;
-            const { displaySeconds, saved } = latestRef.current;
-            if (displaySeconds >= 5 && !saved) {
+            if (hasUnsaved()) {
                 if (!window.confirm(t('alerts.unsavedTime'))) { e.preventDefault(); e.stopPropagation(); }
             }
         };
@@ -288,6 +303,7 @@ export function usePlayerHeader({
 
     const _autoSave = async (secs: number, cur: string, goal: string) => {
         if (!exercise || secs < 5) return;
+        if (!isRoutine) savedSecondsRef.current = secs;
         const parsedCur = parseInt(cur);
         const bpmUsed = !isNaN(parsedCur) && parsedCur > 0 ? parsedCur : (originalBpm || exercise.bpm_goal || null);
         const bpmGoalVal = goal ? parseInt(goal) : null;
@@ -308,10 +324,23 @@ export function usePlayerHeader({
         onPrev();
     };
 
+    // Autosave while practising (not in routines: their steps add up locally and save at the end).
+    const autoSaveRef = useRef(_autoSave);
+    useEffect(() => { autoSaveRef.current = _autoSave; });
+    useEffect(() => {
+        if (isRoutine || isFree || !isTimerRunning) return;
+        const id = window.setInterval(() => {
+            const { displaySeconds, bpmCurrent, bpmGoal } = latestRef.current;
+            if (displaySeconds - savedSecondsRef.current < UNSAVED_PROMPT_S) return;
+            void autoSaveRef.current(displaySeconds, bpmCurrent, bpmGoal);
+        }, AUTOSAVE_MS);
+        return () => window.clearInterval(id);
+    }, [isRoutine, isFree, isTimerRunning]);
+
     const handleCloseClick = async (onEndSession: (secs?: number) => void) => {
         if (isFree) { onEndSession(); return; }
         if (!isRoutine) {
-            if (displaySeconds >= 5 && !saved)
+            if (displaySeconds - savedSecondsRef.current >= UNSAVED_PROMPT_S && !saved)
                 await _autoSave(displaySeconds, bpmCurrent, bpmGoal);
             onEndSession(); return;
         }

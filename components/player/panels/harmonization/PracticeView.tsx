@@ -300,7 +300,6 @@ export function PracticeView({ rootPc, scaleKey, scaleName, size, chords, settin
                         <button onClick={composeWithIt} className={styles.secondaryButton}>{t('compose')}</button>
                     )}
                 </div>
-                <p className={styles.hint}>{t('hint')}</p>
             </div>
         </div>
     );

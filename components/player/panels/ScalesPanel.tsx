@@ -7,6 +7,7 @@ import { useScaleLogic } from '@/hooks/useScaleLogic';
 import { SmartFretboard } from '@/components/player/SmartFretboard';
 import styles from './ScalesPanel.module.css';
 import { cx } from '@/lib/cx';
+import { ControlBar, ControlGroup, ReferencePanel, ReferenceToggle, Segmented, useReference } from './PanelControls';
 
 const COLOR_KEYS: Record<string, string> = {
   '#7f8c8d': 'grey', '#e74c3c': 'red', '#3498db': 'blue', '#2ecc71': 'green',
@@ -32,7 +33,6 @@ export function ScalesPanel() {
   const [compareMode, setCompareMode] = useState(false);
   const [chordType, setChordType] = useState<'triads' | 'tetrads'>('triads');
   const [userColors, setUserColors] = useState<Record<number, string>>({});
-  const [showTheory, setShowTheory] = useState(false);
 
   const { scaleData, scaleNotes } = useScaleLogic(rootNote, scaleKey, 'full', t);
   const { scaleNotes: scaleNotesB } = useScaleLogic(rootNoteB, scaleKeyB, 'full', t);
@@ -84,100 +84,55 @@ export function ScalesPanel() {
   const onlyInB = compareMode ? scaleNotesB.filter((n: string) => !scaleNotes.includes(n)) : [];
   const totalUnion = [...new Set([...scaleNotes, ...scaleNotesB])].length;
 
+  const theory = useReference('scales-theory');
+
+  const scaleOptions = sortedGroupedEntries.map(([categoryKey, keys]) => (
+    <optgroup key={categoryKey} label={mc(`categories.${categoryKey}`)}>
+      {keys.map(k => (
+        <option key={k} value={k}>{mc(`scales.${k}.name`)}</option>
+      ))}
+    </optgroup>
+  ));
+
+  const picker = (root: string, setRoot: (v: string) => void, scale: string, setScale: (v: string) => void, accent?: string) => (
+    <div className={styles.row}>
+      <select value={root} onChange={e => setRoot(e.target.value)} aria-label={t('compare.root')}
+        className={cx(styles.select, styles.rootSelect)} style={accentStyle(accent)}>
+        {CHROMATIC_NOTES.map(n => <option key={n} value={n}>{n}</option>)}
+      </select>
+      <select value={scale} onChange={e => setScale(e.target.value)} aria-label={t('compare.scale')}
+        className={styles.select} style={accentStyle(accent)}>
+        {scaleOptions}
+      </select>
+    </div>
+  );
+
+  const dotLabel = (text: string, color: string) => (
+    <span className={styles.scaleLabel}><span className={styles.label} style={{ background: color }} />{text}</span>
+  );
+
   return (
     <div className={styles.scaleAStack}>
 
-      {/* ── Scale selector ──────────────────────────────────────────────── */}
+      {/* ── Scale selector: one bar (scale B appears when comparing) ──── */}
       <div className={styles.scaleAStack2}>
+        <ControlBar>
+          <ControlGroup label={compareMode ? dotLabel(t('compare.scaleA'), COMPARE_COLOR_A) : t('compare.scale')}>
+            {picker(rootNote, setRootNote, scaleKey, setScaleKey, compareMode ? `${COMPARE_COLOR_A}66` : undefined)}
+          </ControlGroup>
+          {compareMode && (
+            <ControlGroup label={dotLabel(t('compare.scaleB'), COMPARE_COLOR_B)}>
+              {picker(rootNoteB, setRootNoteB, scaleKeyB, setScaleKeyB, `${COMPARE_COLOR_B}66`)}
+            </ControlGroup>
+          )}
+          <button type="button" onClick={() => setCompareMode(v => !v)} aria-pressed={compareMode}
+            className={cx(styles.compareButton, compareMode && styles.compareButtonOn)}>
+            <span aria-hidden="true">{compareMode ? '✕' : '⇄'}</span>
+            {compareMode ? t('compare.deactivate') : t('compare.activate')}
+          </button>
+        </ControlBar>
 
-        {/* Three-column grid: A panel | toggle | B panel */}
-        <div className={styles.scaleAGrid}>
-
-          {/* ── Panel A ──────────────────────────────────────────────────── */}
-          <div className={styles.scaleAStack3} style={{ border: compareMode ? `1.5px solid ${COMPARE_COLOR_A}44` : '1px solid #252525', background: compareMode ? `${COMPARE_COLOR_A}08` : '#111' }}>
-            <span className={styles.scaleALabel} style={{ color: compareMode ? COMPARE_COLOR_A : '#555' }}>
-              {compareMode && <span className={styles.label} style={{ background: COMPARE_COLOR_A }} />}
-              {compareMode ? t('compare.scaleA') : t('compare.scale')}
-            </span>
-            <div className={styles.row}>
-              <select value={rootNote} onChange={e => setRootNote(e.target.value)}
-                className={cx(styles.select, styles.rootSelect)} style={accentStyle(compareMode ? `${COMPARE_COLOR_A}66` : undefined)}>
-                {CHROMATIC_NOTES.map(n => <option key={n} value={n}>{n}</option>)}
-              </select>
-              <select
-                value={scaleKey}
-                onChange={e => setScaleKey(e.target.value)}
-                className={styles.select} style={accentStyle(compareMode ? `${COMPARE_COLOR_A}66` : undefined)}
-              >
-                {sortedGroupedEntries.map(([categoryKey, keys]) => (
-                  <optgroup key={categoryKey} label={mc(`categories.${categoryKey}`)}>
-                    {keys.map(k => (
-                      <option key={k} value={k}>{mc(`scales.${k}.name`)}</option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </div>
-            {compareMode && (
-              <div className={styles.exclusive} style={{ color: `${COMPARE_COLOR_A}cc` }}>
-                {onlyInA.length > 0 ? <><span className={styles.exclusiveLabel}>{t('compare.exclusive')}: </span><strong>{onlyInA.join(' · ')}</strong></> : <span className={styles.noExclusiveLabel}>{t('compare.noExclusive')}</span>}
-              </div>
-            )}
-          </div>
-
-          {/* ── Center toggle ─────────────────────────────────────────────── */}
-          <div className={styles.deactivateStack}>
-            <button
-              onClick={() => setCompareMode(v => !v)}
-              title={compareMode ? t('compare.deactivate') : t('compare.activate')}
-              className={styles.deactivateButton} style={{ border: compareMode ? 'none' : '1.5px dashed #333', background: compareMode
-                  ? `conic-gradient(${COMPARE_COLOR_A} 0deg 180deg, ${COMPARE_COLOR_B} 180deg 360deg)`
-                  : '#161616', color: compareMode ? '#fff' : '#555' }}
-            >
-              {compareMode ? '✕' : '⇄'}
-            </button>
-            <span className={styles.onLabel} style={{ color: compareMode ? 'var(--gold)' : '#444' }}>
-              {compareMode ? t('compare.on') : 'vs'}
-            </span>
-          </div>
-
-          {/* ── Panel B ──────────────────────────────────────────────────── */}
-          <div
-            onClick={() => { if (!compareMode) setCompareMode(true); }}
-            className={styles.scaleAStack3} style={{ border: compareMode ? `1.5px solid ${COMPARE_COLOR_B}44` : '1.5px dashed #252525', background: compareMode ? `${COMPARE_COLOR_B}08` : 'transparent', cursor: compareMode ? 'default' : 'pointer', opacity: compareMode ? 1 : 0.45 }}
-          >
-            <span className={styles.scaleALabel} style={{ color: compareMode ? COMPARE_COLOR_B : '#555' }}>
-              {compareMode && <span className={styles.label} style={{ background: COMPARE_COLOR_B }} />}
-              {compareMode ? t('compare.scaleB') : t('compare.addScale')}
-            </span>
-            <div className={styles.row} style={{ pointerEvents: compareMode ? 'auto' : 'none' }}>
-              <select value={rootNoteB} onChange={e => setRootNoteB(e.target.value)}
-                className={cx(styles.select, styles.rootSelect)} style={accentStyle(compareMode ? `${COMPARE_COLOR_B}66` : undefined)}>
-                {CHROMATIC_NOTES.map(n => <option key={n} value={n}>{n}</option>)}
-              </select>
-              <select
-                value={scaleKeyB}
-                onChange={e => setScaleKeyB(e.target.value)}
-                className={styles.select} style={accentStyle(compareMode ? `${COMPARE_COLOR_B}66` : undefined)}
-              >
-                {sortedGroupedEntries.map(([categoryKey, keys]) => (
-                  <optgroup key={categoryKey} label={mc(`categories.${categoryKey}`)}>
-                    {keys.map(k => (
-                      <option key={k} value={k}>{mc(`scales.${k}.name`)}</option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </div>
-            {compareMode && (
-              <div className={styles.exclusive} style={{ color: `${COMPARE_COLOR_B}cc` }}>
-                {onlyInB.length > 0 ? <><span className={styles.exclusiveLabel}>{t('compare.exclusive')}: </span><strong>{onlyInB.join(' · ')}</strong></> : <span className={styles.noExclusiveLabel}>{t('compare.noExclusive')}</span>}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* ── Legend bar (only in compare mode) ─────────────────────────── */}
+        {/* ── Legend (only when comparing) ─────────────────────────────── */}
         {compareMode && (
           <div className={styles.onlyARow}>
             <LegendItem color={COMPARE_COLOR_A} label={t('compare.onlyA')} notes={commonNotes.length === scaleNotes.length && onlyInA.length === 0 ? [] : onlyInA} />
@@ -204,26 +159,14 @@ export function ScalesPanel() {
         />
       </div>
 
-      {/* ── Theory panel ──────────────────────────────────────────────── */}
+      {/* ── Theory: reference, folded ─────────────────────────────────── */}
       <div className={styles.scaleConfigBox}>
-        <button
-          onClick={() => setShowTheory(!showTheory)}
-          className={styles.scaleConfigButton}
-        >
-          <div className={styles.scaleConfigRow}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" /></svg>
-            {t('scaleConfig')}
-          </div>
-          <span className={styles.scaleConfigButtonLabel} style={{ transform: showTheory ? 'rotate(180deg)' : 'rotate(0deg)' }}>▼</span>
-        </button>
-
-        {showTheory && (
+        <ReferenceToggle state={theory}>{t('scaleConfig')}</ReferenceToggle>
+        <ReferencePanel state={theory}>
           <div className={styles.triads}>
             <div className={styles.triadsRow}>
-              <div className={styles.triadsRow2}>
-                <button onClick={() => setChordType('triads')} className={styles.triadsButton} style={{ background: chordType === 'triads' ? '#333' : 'transparent', color: chordType === 'triads' ? '#fff' : '#888' }}>{t('chordType.triads')}</button>
-                <button onClick={() => setChordType('tetrads')} className={styles.triadsButton} style={{ background: chordType === 'tetrads' ? '#333' : 'transparent', color: chordType === 'tetrads' ? '#fff' : '#888' }}>{t('chordType.tetrads')}</button>
-              </div>
+              <Segmented ariaLabel={t('labels.chords')} value={chordType} onChange={setChordType}
+                options={[{ value: 'triads', label: t('chordType.triads') }, { value: 'tetrads', label: t('chordType.tetrads') }]} />
             </div>
 
             <div className={styles.notesRow}>
@@ -280,7 +223,7 @@ export function ScalesPanel() {
               </div>
             </div>
           </div>
-        )}
+        </ReferencePanel>
       </div>
     </div>
   );
@@ -299,7 +242,7 @@ function TheoryRow({ label, children }: { label: string; children: React.ReactNo
 
 function TheoryCell({ children, gold }: { children: React.ReactNode; gold?: boolean }) {
   return (
-    <div className={styles.block} style={{ color: gold ? 'var(--gold)' : '#fff' }}>
+    <div className={cx(styles.block, gold && styles.blockGold)}>
       {children}
     </div>
   );
@@ -325,7 +268,7 @@ function LegendItem({ color, colorA, colorB, isShared, label, notes }: LegendIte
 
 function SimilarityBar({ shared, total }: { shared: number; total: number }) {
   const pct = total > 0 ? Math.round((shared / total) * 100) : 0;
-  const col = pct >= 70 ? '#2ecc71' : pct >= 40 ? '#f1c40f' : '#e74c3c';
+  const col = pct >= 70 ? 'var(--success)' : pct >= 40 ? 'var(--gold)' : 'var(--danger)';
   return (
     <div className={styles.row3}>
       <div className={styles.box2}>

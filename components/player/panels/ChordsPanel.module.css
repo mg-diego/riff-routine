@@ -17,29 +17,6 @@
   width: auto;
 }
 
-.header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.title {
-  margin: 0;
-  color: var(--text);
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  font-family: var(--font-body), sans-serif;
-}
-
-.subtitle {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.85rem;
-  line-height: 1.45;
-  max-width: 62ch;
-}
-
 /* ── Picker: root / type / bass ──────────────────── */
 .picker {
   display: flex;

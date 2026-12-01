@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { synth } from '@coderline/alphatab';
-import { barStats, pickTrack, ScoreClock, scoreAttacks, selectBars, type ScoreAttack, type ScoreRhythmView } from '@/lib/scoreRhythm';
+import { barStats, pickTrack, ScoreClock, scoreAttacks, scoreBeats, selectBars, type ScoreAttack, type ScoreRhythmView } from '@/lib/scoreRhythm';
 import { MIN_RUN_S, nextRunId, scorePass, type RhythmPass } from '@/hooks/useRhythmEval';
 import { analysePitch, resampleChunks, type PitchFrames } from '@/lib/pitchModel';
 import type { LineInputState } from '@/hooks/useLineInput';
 import type { AlphaTabApiRef } from '@/hooks/useAlphaTab';
+import { makeTake, type Take } from '@/lib/take';
 
 /** alphaTab's PlayerState.Playing (the runtime enum lives on the CDN global). */
 const PLAYING = 1;
@@ -33,6 +34,8 @@ type ScorePass = RhythmPass & { attacks: ScoreAttack[] };
  */
 export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseScoreRhythmOptions) {
     const [pass, setPass] = useState<ScorePass | null>(null);
+    /** The pass's audio, with the score's beats as the click, to hear it back. */
+    const [take, setTake] = useState<Take | null>(null);
     /** How far the note model got on the last pass (0–1), null when not analysing. */
     const [analysisProgress, setAnalysisProgress] = useState<number | null>(null);
     const clockRef = useRef<ScoreClock | null>(null);
@@ -101,6 +104,7 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
             inp.setCapture(true);
             startedRef.current = ctx.currentTime;
             setPass(null);
+            setTake(null);
         };
 
         const finish = () => {
@@ -135,6 +139,9 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
                 bpm: Math.round(api.playbackSpeed * (api.score?.tempo ?? 0)),
                 speedPct: 100, trainerOn: false,
             });
+            const beats = scoreBeats(lookup);
+            setTake(makeTake(id, audio, ctx.sampleRate,
+                clock.expected(beats).map(n => ({ time: n.time, kind: beats[n.key!].accent ? 'accent' : 'beat' })), ctx.currentTime));
             if (!analysing) return;
             // The note model analyses the pass; then every expected note is looked for in it (see lib/modelRhythm).
             void (async () => {
@@ -178,10 +185,11 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
             latest.current.input.setCapture(false);
             // Another score (routine step) or none: the last result belonged to the old one.
             setPass(null);
+            setTake(null);
         };
     }, [active, apiRef, getAudioContext]);
 
-    const dismiss = useCallback(() => setPass(null), []);
+    const dismiss = useCallback(() => { setPass(null); setTake(null); }, []);
 
     /** Select bars `from`–`to` on the score (to replay or loop a weak section). */
     const select = useCallback((from: number, to: number) => {
@@ -190,5 +198,5 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
         if (api && track) selectBars(api, track, from, to);
     }, [apiRef]);
 
-    return { run, view, dismiss, select, analysisProgress };
+    return { run, view, dismiss, select, analysisProgress, take };
 }

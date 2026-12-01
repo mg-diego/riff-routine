@@ -97,10 +97,14 @@ function TaskMark({ n, done = false }: { n: number; done?: boolean }) {
     );
 }
 
-function JackIcon() {
+/** "Rate my playing": a sound wave and a check (it listens to you and grades it), not the cable. */
+function ListenCheckIcon() {
     return (
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M3 21l5-5" /><rect x="7" y="9" width="6" height="8" rx="1" transform="rotate(-45 10 13)" /><path d="M14 10l4-4" /><path d="M17 3l4 4" />
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <line x1="2.5" y1="10" x2="2.5" y2="14" />
+            <line x1="6.5" y1="5.5" x2="6.5" y2="18.5" />
+            <line x1="10.5" y1="8.5" x2="10.5" y2="15.5" />
+            <polyline points="14 12.5 17.25 15.75 22 9" />
         </svg>
     );
 }
@@ -192,7 +196,7 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
                     setOpen(!open);
                 }}
                 aria-expanded={open} aria-haspopup="dialog" title={t('buttonTitle')}>
-                <JackIcon />
+                <ListenCheckIcon />
                 {/* Off: what it does for you; on: that it's listening. */}
                 <span>{on ? t('buttonOn') : t('button')}</span>
                 {on && <InputMeter input={input} compact />}

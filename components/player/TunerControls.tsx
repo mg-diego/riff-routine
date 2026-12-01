@@ -22,7 +22,7 @@ function ForkIcon() {
 const pitchClass = (midi: number, names: string[]) => names[((Math.round(midi) % 12) + 12) % 12] ?? '?';
 
 /** The open panel: listens only while mounted, so a closed tuner costs nothing. */
-function TunerPanel({ input }: { input: LineInputState }) {
+function TunerPanel({ input, alignEnd = false }: { input: LineInputState; alignEnd?: boolean }) {
     const t = useTranslations('Tuner');
     const tl = useTranslations('LineInput');
     const names = t('noteNames').split(',');
@@ -44,7 +44,7 @@ function TunerPanel({ input }: { input: LineInputState }) {
     };
 
     return (
-        <div className={styles.popover} role="dialog" aria-label={t('title')}>
+        <div className={cx(styles.popover, alignEnd && styles.popoverEnd)} role="dialog" aria-label={t('title')}>
             <div className={styles.head}>
                 <span className={styles.title}>{t('title')}</span>
                 <div className={styles.stepper} title={t('a4Hint')}>
@@ -137,7 +137,7 @@ function TunerPanel({ input }: { input: LineInputState }) {
 }
 
 /** "Tuner" pill for the player header; the panel uses the same input as "Evaluate my playing". */
-export function TunerControls({ input }: { input: LineInputState }) {
+export function TunerControls({ input, compact = false }: { input: LineInputState; compact?: boolean }) {
     const t = useTranslations('Tuner');
     const [open, setOpen] = useState(false);
     const [supported] = useState(isAudioInputSupported);
@@ -164,12 +164,13 @@ export function TunerControls({ input }: { input: LineInputState }) {
 
     return (
         <div ref={rootRef} className={styles.root}>
-            <button type="button" className={cx(styles.pill, ready && styles.pillReady)} onClick={() => setOpen(!open)}
-                aria-expanded={open} aria-haspopup="dialog" title={ready ? t('buttonTitle') : t('buttonTitleNoInput')}>
+            <button type="button" className={cx(styles.pill, ready && styles.pillReady, compact && styles.pillCompact)} onClick={() => setOpen(!open)}
+                aria-expanded={open} aria-haspopup="dialog" aria-label={t('button')} title={ready ? t('buttonTitle') : t('buttonTitleNoInput')}>
                 <ForkIcon />
-                <span>{t('button')}</span>
+                {!compact && <span>{t('button')}</span>}
             </button>
-            {open && <TunerPanel input={input} />}
+            {/* In the header (compact) it sits at the right end: open leftwards, or the sidebar covers it. */}
+            {open && <TunerPanel input={input} alignEnd={compact} />}
         </div>
     );
 }

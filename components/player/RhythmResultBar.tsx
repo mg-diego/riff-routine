@@ -12,6 +12,7 @@ import { noteTip, signedMs, spreadText } from './rhythmTips';
 import { beatProfile, positionLeans, type BeatProfile } from '@/lib/rhythmInsights';
 import { coachTips, type CoachTip } from '@/lib/coach';
 import type { PassComparison } from '@/lib/passHistory';
+import { formatTakeTime } from '@/lib/take';
 import styles from './RhythmResultBar.module.css';
 
 /** Below this average lean the player is "on the click". */
@@ -130,9 +131,12 @@ function BarMap({ stats, onSelect, tipFor, title, legend }: {
  * extra attacks crosses on the line; the dashed line is the average lean.
  * Score runs also show the bar lines, each bar tinted by how it went.
  */
-function OffsetStrip({ result, label, earlyLabel, lateLabel, bandLabel, barsLabel, tip, bars }: {
+function OffsetStrip({ result, label, earlyLabel, lateLabel, bandLabel, barsLabel, tip, bars, onPlayAt, playTip }: {
     result: RhythmResult; label: string; earlyLabel: string; lateLabel: string; bandLabel: string; barsLabel: string; tip: Tip; bars?: StripBars;
+    /** A recorded take: clicking a mark plays it from just before (the Listen button is the keyboard path). */
+    onPlayAt?: (time: number) => void; playTip?: string;
 }) {
+    const withPlay = (text: string) => (onPlayAt && playTip ? `${text} · ${playTip}` : text);
     const events: { time: number; note: NoteResult | null }[] = [
         ...result.notes.map(note => ({ time: note.time, note })),
         ...result.extras.map(time => ({ time, note: null })),
@@ -188,12 +192,14 @@ function OffsetStrip({ result, label, earlyLabel, lateLabel, bandLabel, barsLabe
                     <span className={styles.mean} style={{ top: `${y(mean)}%` }} />
                 )}
                 {events.map((e, i) => (e.note ? (
-                    <span key={i} title={tip(e.note)}
+                    <span key={i} title={withPlay(tip(e.note))} onClick={onPlayAt && (() => onPlayAt(e.time))}
                         className={cx(styles.dot, e.note.status === 'missed' ? styles.dotMissed
-                            : e.note.status === 'wrong' ? styles.dotWrong : e.note.status !== 'hit' && styles.dotOut)}
+                            : e.note.status === 'wrong' ? styles.dotWrong : e.note.status !== 'hit' && styles.dotOut,
+                            onPlayAt && styles.playable)}
                         style={{ left: `${x(i)}%`, top: `${e.note.offsetMs === null ? 50 : y(units(e.note))}%` }} />
                 ) : (
-                    <span key={i} title={tip(null)} className={styles.cross} style={{ left: `${x(i)}%` }} />
+                    <span key={i} title={withPlay(tip(null))} onClick={onPlayAt && (() => onPlayAt(e.time))}
+                        className={cx(styles.cross, onPlayAt && styles.playable)} style={{ left: `${x(i)}%` }} />
                 )))}
             </span>
             </span>
@@ -257,6 +263,18 @@ interface RhythmResultBarProps {
     analysisProgress?: number | null;
     /** Earlier passes of this exercise at the same tempo (saved history), to put this one in context. */
     comparison?: PassComparison | null;
+    /** Metronome runs: the recorded take, to hear the pass back against the click. */
+    take?: {
+        playing: boolean;
+        /** Seconds into the take, and its length. */
+        position: number;
+        duration: number;
+        withClick: boolean;
+        onToggle: () => void;
+        onToggleClick: () => void;
+        /** Play from just before this moment of the pass (AudioContext time). */
+        onPlayAt: (time: number) => void;
+    };
     /** Guitar Pro runs: the pass bar by bar; weak sections can be selected on the score. */
     bars?: {
         stats: BarStat[]; barOf: (n: NoteResult) => number | undefined; onSelect: (from: number, to: number) => void;
@@ -270,7 +288,7 @@ const MAX_SECTIONS = 3;
 /** Below this share of notes with a heard pitch, say the pitch was only partly checked. */
 const PITCH_CHECKED_SHARE = 0.8;
 
-export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, analysisProgress, onStrictness, comparison }: RhythmResultBarProps) {
+export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, analysisProgress, onStrictness, comparison, take }: RhythmResultBarProps) {
     const t = useTranslations('LineInput.result');
     const tl = useTranslations('LineInput');
     // The numbers behind the summary (strip, spread, legend, sync), folded away until asked for.
@@ -420,92 +438,105 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
         }
     })();
 
+    // How strict the scoring is: a setting, so it lives with the analysis rather than on the result.
+    const strictnessControl = onStrictness && (() => {
+        const level = STRICTNESS[run.strictness];
+        const hint = tl('strictHint', {
+            fast: Math.round(toleranceFor(level, 0.125)), slow: Math.round(toleranceFor(level, 1)), pct: level.cleanPct,
+        });
+        return (
+            <span className={styles.strictness} title={hint}>
+                <span className={styles.syncLabel}>{tl('strictness')}</span>
+                <span className={styles.syncSeg} role="radiogroup" aria-label={tl('strictness')}>
+                    {STRICTNESS_LEVELS.map(s => (
+                        <button key={s} type="button" role="radio" aria-checked={run.strictness === s}
+                            className={cx(styles.chip, run.strictness === s && styles.chipOn)} onClick={() => onStrictness(s)}>
+                            {tl(`strict.${s}`)}
+                        </button>
+                    ))}
+                </span>
+            </span>
+        );
+    })();
+
+    // Folded: just the difference with the last pass next to the %; the sentence in the analysis.
+    const compare = comparison && comparison.lastPct !== null ? {
+        delta: Math.round(r.pct) - comparison.lastPct,
+        detail: [
+            t('compareLast', { bpm: comparison.bpm, pct: comparison.lastPct }),
+            comparison.count > 1 && t('compareBest', { pct: comparison.bestPct ?? 0 }),
+        ].filter(Boolean).join(' · '),
+    } : null;
+
     return (
         <div className={styles.bar} role="status">
             <div className={styles.top}>
                 <div className={styles.score}>
                     <span className={styles.kicker}>{t('title')} · {sourceLabel(run.source)}</span>
-                    <strong className={styles.pct}>{r.pct} %</strong>
-                    {comparison && comparison.lastPct !== null && (() => {
-                        const delta = Math.round(r.pct) - comparison.lastPct;
-                        return (
-                            <span className={styles.compare} title={t('compareTitle', { count: comparison.count, bpm: comparison.bpm })}>
-                                {t('compareLast', { bpm: comparison.bpm, pct: comparison.lastPct })}
-                                {delta !== 0 && <span className={styles.compareDelta}> {delta > 0 ? `+${delta}` : delta}</span>}
-                                {comparison.count > 1 && <> · {t('compareBest', { pct: comparison.bestPct ?? 0 })}</>}
+                    <span className={styles.pctRow}>
+                        <strong className={styles.pct}>{r.pct} %</strong>
+                        {compare && (
+                            <span className={styles.compare} title={compare.detail} aria-label={compare.detail}>
+                                {compare.delta === 0 ? '=' : <span className={styles.compareDelta}>{compare.delta > 0 ? `+${compare.delta}` : compare.delta}</span>}
                             </span>
-                        );
-                    })()}
-                </div>
-
-                <div className={styles.breakdown}>
-                    <span className={styles.meter} role="img" aria-label={t('meterLabel', { count: r.hit, total: r.notes.length })}>
-                        {groups.map(g => (
-                            <span key={g.key} className={cx(styles.seg, g.cls)} style={{ flexGrow: g.count }} title={g.label} />
-                        ))}
-                    </span>
-                    <span className={styles.counts}>
-                        {groups.map(g => (
-                            <span key={g.key} className={styles.count}><span className={cx(styles.swatch, g.cls)} aria-hidden="true" />{g.label}</span>
-                        ))}
-                        {r.extra > 0 && (
-                            <span className={styles.count}><span className={cx(styles.lg, styles.lgExtra)} aria-hidden="true" />{t('catExtra', { count: r.extra })}</span>
                         )}
                     </span>
                 </div>
 
-                {onStrictness && (() => {
-                    const level = STRICTNESS[run.strictness];
-                    const hint = tl('strictHint', {
-                        fast: Math.round(toleranceFor(level, 0.125)), slow: Math.round(toleranceFor(level, 1)), pct: level.cleanPct,
-                    });
-                    return (
-                        <span className={styles.strictness} title={hint}>
-                            <span className={styles.syncLabel}>{tl('strictness')}</span>
-                            <span className={styles.syncSeg} role="radiogroup" aria-label={tl('strictness')}>
-                                {STRICTNESS_LEVELS.map(s => (
-                                    <button key={s} type="button" role="radio" aria-checked={run.strictness === s}
-                                        className={cx(styles.chip, run.strictness === s && styles.chipOn)} onClick={() => onStrictness(s)}>
-                                        {tl(`strict.${s}`)}
-                                    </button>
-                                ))}
-                            </span>
+                <div className={cx(styles.focusRow, styles.focusInline)}>
+                    <span className={styles.focus}>{focus}</span>
+                    {run.analysing && (
+                        <span className={styles.analysing}>
+                            {t('analysingNotes')}{analysisProgress != null && analysisProgress > 0 && ` ${Math.round(analysisProgress * 100)} %`}
                         </span>
-                    );
-                })()}
+                    )}
+                    {bars && sections.length > 0 && (
+                        <span className={styles.sections}>
+                            <span className={styles.syncLabel}>{t('weakLabel')}</span>
+                            {sections.slice(0, MAX_SECTIONS).map(sec => (
+                                <button key={sec.from} type="button" className={styles.section} title={t('weakHint')}
+                                    onClick={() => bars.onSelect(sec.from, sec.to)}>
+                                    {sec.from === sec.to ? t('weakBar', { bar: sec.from + 1 }) : t('weakBars', { from: sec.from + 1, to: sec.to + 1 })}
+                                    <span className={styles.sectionPct}>{sec.pct} %</span>
+                                </button>
+                            ))}
+                            {sections.length > MAX_SECTIONS && (
+                                <span className={styles.syncLabel}>{t('weakMore', { count: sections.length - MAX_SECTIONS })}</span>
+                            )}
+                        </span>
+                    )}
+                    {bars && bars.stats.length > 1 && goodBars > 0 && goodBars < bars.stats.length && (
+                        <span className={styles.barsGood}>{t('barsGood', { count: goodBars, total: bars.stats.length })}</span>
+                    )}
+                </div>
+
+                {take && (
+                    <span className={styles.listen}>
+                        <button type="button" className={styles.secondary} onClick={take.onToggle} aria-pressed={take.playing}
+                            title={t('listenHint')}>
+                            {take.playing ? (
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" /></svg>
+                            ) : (
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>
+                            )}
+                            {take.playing ? t('listenStop') : t('listen')}
+                            <span className={styles.listenTime}>
+                                {take.playing ? `${formatTakeTime(take.position)} / ${formatTakeTime(take.duration)}` : formatTakeTime(take.duration)}
+                            </span>
+                        </button>
+                        <button type="button" className={cx(styles.chip, take.withClick && styles.chipOn)} aria-pressed={take.withClick}
+                            title={t('listenClickHint')} onClick={take.onToggleClick}>
+                            {t('listenClick')}
+                        </button>
+                    </span>
+                )}
+
                 <button type="button" className={styles.detailsBtn} aria-expanded={open} onClick={() => setOpen(o => !o)}>
                     {open ? t('detailsHide') : t('details')}
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"
                         className={cx(styles.chev, open && styles.chevOpen)} aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
                 </button>
                 {close}
-            </div>
-
-            <div className={styles.focusRow}>
-                <span className={styles.focus}>{focus}</span>
-                {run.analysing && (
-                    <span className={styles.analysing}>
-                        {t('analysingNotes')}{analysisProgress != null && analysisProgress > 0 && ` ${Math.round(analysisProgress * 100)} %`}
-                    </span>
-                )}
-                {bars && sections.length > 0 && (
-                    <span className={styles.sections}>
-                        <span className={styles.syncLabel}>{t('weakLabel')}</span>
-                        {sections.slice(0, MAX_SECTIONS).map(sec => (
-                            <button key={sec.from} type="button" className={styles.section} title={t('weakHint')}
-                                onClick={() => bars.onSelect(sec.from, sec.to)}>
-                                {sec.from === sec.to ? t('weakBar', { bar: sec.from + 1 }) : t('weakBars', { from: sec.from + 1, to: sec.to + 1 })}
-                                <span className={styles.sectionPct}>{sec.pct} %</span>
-                            </button>
-                        ))}
-                        {sections.length > MAX_SECTIONS && (
-                            <span className={styles.syncLabel}>{t('weakMore', { count: sections.length - MAX_SECTIONS })}</span>
-                        )}
-                    </span>
-                )}
-                {bars && bars.stats.length > 1 && goodBars > 0 && (
-                    <span className={styles.barsGood}>{t('barsGood', { count: goodBars, total: bars.stats.length })}</span>
-                )}
             </div>
 
             {open && (() => {
@@ -519,6 +550,23 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
                 const shown = tabs.some(x => x.id === tab) ? tab : tabs[0].id;
                 return (
                 <div className={styles.details}>
+                    <div className={styles.breakdown}>
+                        <span className={styles.meter} role="img" aria-label={t('meterLabel', { count: r.hit, total: r.notes.length })}>
+                            {groups.map(g => (
+                                <span key={g.key} className={cx(styles.seg, g.cls)} style={{ flexGrow: g.count }} title={g.label} />
+                            ))}
+                        </span>
+                        <span className={styles.counts}>
+                            {groups.map(g => (
+                                <span key={g.key} className={styles.count}><span className={cx(styles.swatch, g.cls)} aria-hidden="true" />{g.label}</span>
+                            ))}
+                            {r.extra > 0 && (
+                                <span className={styles.count}><span className={cx(styles.lg, styles.lgExtra)} aria-hidden="true" />{t('catExtra', { count: r.extra })}</span>
+                            )}
+                        </span>
+                        {compare && <span className={styles.compareLine}>{compare.detail}</span>}
+                    </div>
+                    <div className={styles.detailsHead}>
                     <span className={styles.tabs} role="tablist">
                         {tabs.map(x => (
                             <button key={x.id} type="button" role="tab" aria-selected={shown === x.id}
@@ -527,6 +575,8 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
                             </button>
                         ))}
                     </span>
+                    {strictnessControl}
+                    </div>
                     {shown === 'tips' && (
                         <ol className={styles.coach}>
                             {allTips.map(tip => <li key={tip.id}>{tipText(tip)}</li>)}
@@ -546,7 +596,7 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
                     )}
                     {shown === 'notes' && (<>
                     <OffsetStrip result={r} label={t('chartLabel')} earlyLabel={t('early')} lateLabel={t('late')} barsLabel={t('stripBars')}
-                        bandLabel={bandLabel} tip={tip} bars={stripBars} />
+                        bandLabel={bandLabel} tip={tip} bars={stripBars} onPlayAt={take?.onPlayAt} playTip={t('tipListen')} />
                     <div className={styles.foot}>
                         <span className={styles.stats}>
                             <span>{lean}</span>

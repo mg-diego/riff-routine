@@ -327,6 +327,14 @@
       "session": "Session"
     }
   },
+  "PanelControls": {
+    "change": "Change",
+    "changeHint": "Show the controls (they fold while the score or the metronome plays)"
+  },
+  "ToolHeader": {
+    "info": "How it works",
+    "gotIt": "Got it"
+  },
   "PracticePage": {
     "title": "Practice Room",
     "subtitle": "Focus on your technique, follow the metronome, and master the exercise."
@@ -1009,7 +1017,7 @@
       "loading": "Loading...",
       "level": "Lv. {diff}",
       "endRoutine": "End Routine",
-      "closeExercise": "Close Exercise",
+      "closeExercise": "Finish",
       "currentBpm": "Current BPM",
       "targetBpm": "Target",
       "suggestedBpm": "Suggested:",
@@ -1024,6 +1032,7 @@
       "timerAutoStarted": "Session started: Keep the flow. Pause if needed."
     },
     "tooltips": {
+      "finish": "Saves what you practised and closes the exercise. While you practise it saves on its own every minute.",
       "tempoPresets": "Tempo relative to the score's ({bpm} BPM). The tempo up here applies to both the track and the metronome.",
       "tempoPreset": "{pct}% of the score's tempo: {bpm} BPM",
       "pauseMetronome": "Pause metronome",
@@ -1077,7 +1086,7 @@
   "ScalesPanel": {
     "playScale": "Play Scale",
     "leftyMode": "Lefty",
-    "scaleConfig": "Scale Configuration & Theory",
+    "scaleConfig": "Scale theory",
     "positionTitle": "Position {pos}",
     "positionFretTitle": "Position {pos} (fret {fret})",
     "labelMode": {
@@ -1112,6 +1121,7 @@
       "noInfo": "No additional theory information available for this scale."
     },
     "compare": {
+      "root": "Root",
       "scale": "Scale",
       "scaleA": "Scale A",
       "scaleB": "Scale B",
@@ -2885,6 +2895,12 @@
       "tipLate": "Late · {ms} ({out} ms past the margin)",
       "tipMissed": "Missed: not heard",
       "tipExtra": "Extra note: an attack that is no note",
+      "listen": "Listen",
+      "listenStop": "Stop",
+      "listenHint": "Hear the pass with the click as it sounded (the take is only kept until the next pass)",
+      "listenClick": "Click",
+      "listenClickHint": "Hear the click along with the take (the metronome, or the beat of the score)",
+      "tipListen": "click to hear it",
       "tipPass": "pass {n}",
       "tipOptional": "optional",
       "sync": "Sync",

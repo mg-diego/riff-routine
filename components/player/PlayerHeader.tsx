@@ -19,6 +19,8 @@ import { clampBpm } from '@/hooks/useMetronome';
 import { useRhythmEval, type MetronomeTarget } from '@/hooks/useRhythmEval';
 import { useScoreRhythm } from '@/hooks/useScoreRhythm';
 import { usePassHistory } from '@/hooks/usePassHistory';
+import { useTakePlayer } from '@/hooks/useTakePlayer';
+import { takeTimeline } from '@/lib/take';
 import type { AlphaTabApiRef } from '@/hooks/useAlphaTab';
 import type { ScoreRhythmView } from '@/lib/scoreRhythm';
 import { RoutineListItem } from '@/hooks/usePlayerContext';
@@ -64,20 +66,14 @@ interface PlayerHeaderProps {
     apiRef?: AlphaTabApiRef;
     /** Result of the last score playback (null when there is none), to draw on the tab. */
     onScoreRhythm?: (view: ScoreRhythmView | null) => void;
+    /** The header metronome started or stopped (tool panels fold while something plays). */
+    onMetronomePlaying?: (playing: boolean) => void;
 }
 
 const GRID_TARGET: MetronomeTarget = { kind: 'grid' };
 const NOOP = () => { };
 
-function ModeBadge({ label }: { label: string }) {
-    return (
-        <div className={styles['ph-badge']}>
-            {label}
-        </div>
-    );
-}
-
-function TitleSection({ isFree, isRoutine, routineName, exercise, fileName, onFileLoaded, t, isPdf }: any) {
+function TitleSection({ isFree, isRoutine, routineName, modeLabel, exercise, fileName, onFileLoaded, t, isPdf }: any) {
     // Free practice: the drop chip only once a file is open (the body has the big drop target before that)
     if (isFree) return (
         <div className={styles.block}>
@@ -88,31 +84,27 @@ function TitleSection({ isFree, isRoutine, routineName, exercise, fileName, onFi
     const hasFile = !!(exercise?.file_url || fileName);
 
     return (
-        <>
-            <div className={styles['ph-title-stack']}>
-                {isRoutine && routineName && (
-                    <div className={styles['ph-routine-name']}>
-                        {t('labels.routine')} <span className={styles['ph-routine-name-val']}>{routineName}</span>
-                    </div>
+        <div className={styles['ph-title-stack']}>
+            {/* Small line above the name: what kind of session (or which routine) and the level. */}
+            <div className={styles['ph-kicker']}>
+                {isRoutine && routineName
+                    ? <>{t('labels.routine')} <span className={styles['ph-routine-name-val']}>{routineName}</span></>
+                    : modeLabel}
+                {exercise?.difficulty && (
+                    <span style={{ color: DIFFICULTY_COLORS[exercise.difficulty] }}>· {t('labels.level', { diff: exercise.difficulty })}</span>
                 )}
-                <div className={styles.noFileRow}>
-                    <h1 className={styles['ph-title']} title={exercise?.title || fileName || t('labels.noFile')}>
-                        {exercise?.title || fileName || t('labels.loading')}
-                    </h1>
-                    
-                    {hasFile && (
-                        <span className={styles.noFileRowLabel}>
-                            {isPdf ? 'PDF' : 'GP5'}
-                        </span>
-                    )}
-                </div>
             </div>
-            {exercise?.difficulty && (
-                <div className={styles['ph-diff']} style={{ color: DIFFICULTY_COLORS[exercise.difficulty] }}>
-                    {t('labels.level', { diff: exercise.difficulty })}
-                </div>
-            )}
-        </>
+            <div className={styles.noFileRow}>
+                <h1 className={styles['ph-title']} title={exercise?.title || fileName || t('labels.noFile')}>
+                    {exercise?.title || fileName || t('labels.loading')}
+                </h1>
+                {hasFile && (
+                    <span className={styles.noFileRowLabel}>
+                        {isPdf ? 'PDF' : 'GP5'}
+                    </span>
+                )}
+            </div>
+        </div>
     );
 }
 
@@ -200,7 +192,7 @@ export function PlayerHeader({
     onSaveExerciseLog, onBpmChange = NOOP, originalBpm, routineName,
     fileName, onFileLoaded, sessionId, disableBpmInputs = false, localSessionLogs,
     isScoreLoaded = false, isScorePlaying = false, metronomeTarget = GRID_TARGET, rhythmEvalEnabled = true, metronomeEnabled = true, onMetronomeTempo,
-    apiRef, onScoreRhythm,
+    apiRef, onScoreRhythm, onMetronomePlaying,
 }: PlayerHeaderProps) {
     const t = useTranslations('PlayerHeader');
 
@@ -217,7 +209,7 @@ export function PlayerHeader({
 
     const {
         bpmCurrent, setBpmCurrent, bpmGoal, setBpmGoal,
-        isSaving, saved, errorMsg,
+        errorMsg,
         timerDone, showEndModal, setShowEndModal,
         displaySeconds, timerPct, showTimerTooltip,
         metronomeBpm, setMetronomeBpm,
@@ -225,7 +217,7 @@ export function PlayerHeader({
         showBpmInputs, bpmSuggested,
         metronome, nudgeMetronomeBpm, resetMetronomeTempo, setTempo,
         tempoGoal, goalEnabled, goToGoalTempo,
-        handleNext, handlePrev, handleCloseClick, handleSave,
+        handleNext, handlePrev, handleCloseClick,
     } = usePlayerHeader({
         mode, exercise, routineTargetBpm, routineTargetDuration,
         elapsedSeconds, isTimerRunning, onToggleTimer,
@@ -246,6 +238,8 @@ export function PlayerHeader({
     useEffect(() => {
         if (isMetronomePlaying && isScorePlayingRef.current) apiRef?.current?.pause();
     }, [isMetronomePlaying, apiRef]);
+
+    useEffect(() => { onMetronomePlaying?.(isMetronomePlaying); }, [isMetronomePlaying, onMetronomePlaying]);
 
     const metronomeBaseBpm = metronome.baseBpm;
     // Shares of a Guitar Pro file's tempo, where the tempo can be edited (a generated lick's
@@ -278,6 +272,16 @@ export function PlayerHeader({
     const { dismiss: dismissMetronomeRun } = rhythm;
     const { dismiss: dismissScoreRun } = scoreRhythm;
     const dismissRhythmRun = () => { dismissMetronomeRun(); dismissScoreRun(); };
+    // The take of the run on screen, to hear it back with a click (the metronome's, or the score's beats).
+    const takePlayer = useTakePlayer(metronome.getAudioContext);
+    const runTake = rhythmRun?.kind !== 'result' ? null
+        : rhythmRun.source.kind === 'score' ? (scoreActive ? scoreRhythm.take : null) : rhythm.take;
+    const take = rhythmRun && runTake?.id === rhythmRun.id ? runTake : null;
+    // Where the audio sits against the click: the calibrated latency, plus the Guitar Pro sync the pass used.
+    const takeLatencyMs = (lineInput.calibration?.latencyMs ?? 0) + (rhythmRun?.kind === 'result' ? rhythmRun.syncMs : 0);
+    const { stop: stopTake } = takePlayer;
+    // Another take, or the metronome or the score start: the playback stops.
+    useEffect(() => { stopTake(); }, [take, isMetronomePlaying, isScorePlaying, stopTake]);
     // Every evaluated pass is kept (exercise history, automatic plan) and compared with the earlier ones.
     const passHistory = usePassHistory(!isFree && exercise?.id ? exercise.id : null, rhythmRun,
         rhythmRun?.source.kind === 'score' ? scoreView?.bars : null);
@@ -292,10 +296,9 @@ export function PlayerHeader({
         <>
 
             <div data-onboarding="practice-01" className={styles['ph-root']}>
-                <div className={styles['ph-row1']}>
-                    <ModeBadge label={modeLabel} />
-                    {!(isFree && !fileName) && <div className={styles['ph-divider']} />}
-                    <TitleSection isFree={isFree} isRoutine={isRoutine} routineName={routineName}
+                {/* One row: what this is · tempo and metronome · input and tuner · time · finish */}
+                <div className={styles['ph-bar']}>
+                    <TitleSection isFree={isFree} isRoutine={isRoutine} routineName={routineName} modeLabel={modeLabel}
                         exercise={exercise} fileName={fileName} onFileLoaded={onFileLoaded} t={t} isPdf={isPdf} />
 
                     {!isFree && isRoutine && routineLength > 1 && (
@@ -303,18 +306,7 @@ export function PlayerHeader({
                             onPrev={() => handlePrev(onPrev)} onNext={() => handleNext(onNext)} />
                     )}
 
-                    {!(isFree && !fileName) && (
-                        <button data-onboarding="practice-04" className={styles['ph-close-btn']}
-                            onClick={() => handleCloseClick(onEndSession)}>
-                            {isRoutine ? t('labels.endRoutine') : t('labels.closeExercise')}
-                        </button>
-                    )}
-                </div>
-
-                {!isFree && (
-                    <div className={styles['ph-row2']}>
-                        {/* Three columns: tempo and input | timer (always centred) | save / progress */}
-                        <div className={styles['ph-left-section']}>
+                    {!isFree && (<>
                         {showBpmInputs && (
                             <BpmInputs
                                 disableBpmInputs={disableBpmInputs}
@@ -326,61 +318,56 @@ export function PlayerHeader({
                         )}
 
                         {shouldShowMetronome && (
-                            <div className={cx(styles['ph-bpm-section'], styles.metronome)} style={{ paddingLeft: showBpmInputs ? 0 : '1.75rem' }}>
-                                <div className={styles.metronomeRow}>
-                                    {!showBpmInputs && (
-                                        <div className={styles['ph-bpm-block']}>
-                                            <span className={cx(styles['ph-bpm-label'], styles.metronomeLabel)} title={metronomeHint}>{t('labels.metronome')}</span>
-                                            <div className={styles.row}>
-                                                <input type="number" min="30" max="240" className={cx(styles['ph-bpm-input'], styles.metronomeRowInput)} value={metronomeBpm || ''}
-                                                    onChange={e => setMetronomeBpm(isNaN(parseInt(e.target.value)) ? 0 : parseInt(e.target.value))}
-                                                    onBlur={() => setMetronomeBpm(Math.min(240, Math.max(30, metronomeBpm || 30)))}
-                                                />
-                                                <span className={styles.metronomeRowLabel}>BPM</span>
-                                            </div>
+                            <div className={styles.metronomeRow}>
+                                {!showBpmInputs && (
+                                    <div className={styles['ph-bpm-block']}>
+                                        <span className={cx(styles['ph-bpm-label'], styles.metronomeLabel)} title={metronomeHint}>{t('labels.metronome')}</span>
+                                        <div className={styles.row}>
+                                            <input type="number" min="30" max="240" className={cx(styles['ph-bpm-input'], styles.metronomeRowInput)} value={metronomeBpm || ''}
+                                                onChange={e => setMetronomeBpm(isNaN(parseInt(e.target.value)) ? 0 : parseInt(e.target.value))}
+                                                onBlur={() => setMetronomeBpm(Math.min(240, Math.max(30, metronomeBpm || 30)))}
+                                            />
+                                            <span className={styles.metronomeRowLabel}>BPM</span>
                                         </div>
-                                    )}
-                                    {showTempoPresets && (
-                                        <TempoPresets scoreBpm={originalBpm!} tempo={metronomeBaseBpm} onSelect={setTempo} t={t} />
-                                    )}
-                                    <div className={cx(styles['ph-bpm-block'], styles.metronome2)}>
-                                        {showBpmInputs && <span className={cx(styles['ph-bpm-label'], styles.metronomeLabel2)} title={metronomeHint}>{t('labels.metronome')}</span>}
-                                        <button onClick={handleToggleMetronome} title={isMetronomePlaying ? t('tooltips.pauseMetronome') : t('tooltips.startMetronome')}
-                                            className={styles.pauseMetronomeButton} style={{ background: isMetronomePlaying ? 'rgba(var(--danger-rgb),0.15)' : 'var(--primary)', color: isMetronomePlaying ? 'var(--danger)' : 'var(--on-primary)', border: 'none'}}
-                                        >
-                                            {isMetronomePlaying ? (
-                                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                                    <path d="M8.5 3h7l3 18h-13z" /><path d="M12 21l4.5-16" /><circle cx="14.25" cy="13" r="2.5" fill="currentColor" stroke="none" /><path d="M4.5 12.5A8.5 8.5 0 0 1 9 9" opacity="0.7" />
-                                                </svg>
-                                            ) : (
-                                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                                    <path d="M8.5 3h7l3 18h-13z" /><path d="M12 21V4" /><circle cx="12" cy="13" r="2.5" fill="currentColor" stroke="none" />
-                                                </svg>
-                                            )}
-                                        </button>
                                     </div>
-                                    <MetronomeControls
-                                        metronome={metronome}
-                                        onNudgeBpm={nudgeMetronomeBpm}
-                                        onResetTempo={resetMetronomeTempo}
-                                        playbackKeysEnabled={!isScoreLoaded}
-                                        shortcutsEnabled={!showEndModal}
-                                        rampTargetDefault={tempoGoal.goal?.target_bpm ?? (parseInt(bpmGoal) || null)}
-                                    />
-                                    <TunerControls input={lineInput} />
-                                </div>
+                                )}
+                                {showTempoPresets && (
+                                    <TempoPresets scoreBpm={originalBpm!} tempo={metronomeBaseBpm} onSelect={setTempo} t={t} />
+                                )}
+                                <button onClick={handleToggleMetronome} title={isMetronomePlaying ? t('tooltips.pauseMetronome') : t('tooltips.startMetronome')}
+                                    aria-label={isMetronomePlaying ? t('tooltips.pauseMetronome') : t('tooltips.startMetronome')}
+                                    className={cx(styles.pauseMetronomeButton, isMetronomePlaying && styles.pauseMetronomeButtonOn)}>
+                                    {isMetronomePlaying ? (
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                            <path d="M8.5 3h7l3 18h-13z" /><path d="M12 21l4.5-16" /><circle cx="14.25" cy="13" r="2.5" fill="currentColor" stroke="none" /><path d="M4.5 12.5A8.5 8.5 0 0 1 9 9" opacity="0.7" />
+                                        </svg>
+                                    ) : (
+                                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                            <path d="M8.5 3h7l3 18h-13z" /><path d="M12 21V4" /><circle cx="12" cy="13" r="2.5" fill="currentColor" stroke="none" />
+                                        </svg>
+                                    )}
+                                </button>
+                                <MetronomeControls
+                                    metronome={metronome}
+                                    onNudgeBpm={nudgeMetronomeBpm}
+                                    onResetTempo={resetMetronomeTempo}
+                                    playbackKeysEnabled={!isScoreLoaded}
+                                    shortcutsEnabled={!showEndModal}
+                                    rampTargetDefault={tempoGoal.goal?.target_bpm ?? (parseInt(bpmGoal) || null)}
+                                />
                             </div>
                         )}
 
-                        {!metronomeEnabled && (
-                            <div className={cx(styles['ph-bpm-section'], styles.scoreInput)}>
-                                <TunerControls input={lineInput} />
-                            </div>
-                        )}
-                        </div>
+                        <div className={styles['ph-end']}>
+                            {/* Rate my playing (the feature to find) and the tuner, which uses the same input. */}
+                            {showLineInput && (
+                                <LineInputControls input={lineInput} metronome={metronome} context={lineInputContext}
+                                    onBeforeCalibrate={() => apiRef?.current?.pause()} prominent align="end" />
+                            )}
+                            <TunerControls input={lineInput} compact />
 
-                        <div className={cx(styles['ph-timer-section'], styles.timerAutoStarted)}>
-                            <div className={styles.timerAutoStarted2}>
+                            {/* Session time: small, it's looked at far less than the tempo. */}
+                            <div className={styles['ph-timer']}>
                                 {showTimerTooltip && (
                                     <div className={`${styles['ph-timer-tooltip']} ${styles.entering} ${styles.leaving}`}>
                                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -390,74 +377,56 @@ export function PlayerHeader({
                                     </div>
                                 )}
                                 <button
-                                    className={cx(`${styles['ph-timer-btn']}${timerDone ? ` ${styles.done}` : ''}`, styles.button)}
+                                    className={cx(styles['ph-timer-btn'], timerDone ? styles.timerDone : isTimerRunning ? styles.timerRunning : styles.timerPaused)}
                                     onClick={onToggleTimer}
-                                    style={{ color: timerDone ? '#4ade80' : isTimerRunning ? '#e74c3c' : '#4ade80', background: timerDone ? 'rgba(74,222,128,0.12)' : isTimerRunning ? 'rgba(231,76,60,0.1)' : 'rgba(255,255,255,0.05)', border: `1px solid ${timerDone ? 'rgba(74,222,128,0.3)' : isTimerRunning ? 'rgba(231,76,60,0.2)' : 'rgba(255,255,255,0.07)'}` }}
+                                    title={timerDone ? t('labels.timerCompleted') : isTimerRunning ? t('labels.timerRunning') : t('labels.timerPaused')}
+                                    aria-label={timerDone ? t('labels.timerCompleted') : isTimerRunning ? t('labels.timerRunning') : t('labels.timerPaused')}
                                 >
                                     {timerDone ? (
-                                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                                     ) : isTimerRunning ? (
-                                        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="3" width="6" height="18" rx="1" /><rect x="14" y="3" width="6" height="18" rx="1" /></svg>
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="3" width="6" height="18" rx="1" /><rect x="14" y="3" width="6" height="18" rx="1" /></svg>
                                     ) : (
-                                        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" className={styles.icon}><path d="M5 3L19 12L5 21V3Z" /></svg>
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" className={styles.icon}><path d="M5 3L19 12L5 21V3Z" /></svg>
                                     )}
                                 </button>
-                            </div>
-
-                            <div className={styles['ph-timer-display']}>
-                                <span className={styles['ph-timer-status']} style={{ color: timerDone ? 'var(--success)' : isTimerRunning ? 'var(--gold)' : 'var(--faint)' }}>
-                                    {timerDone ? t('labels.timerCompleted') : isTimerRunning ? t('labels.timerRunning') : t('labels.timerPaused')}
+                                <span className={cx(styles['ph-timer-val'], timerDone && styles.timerValDone)}>
+                                    {formatClock(displaySeconds || 0)}
+                                    {routineTargetDuration && <span className={styles['ph-timer-target']}> / {formatClock(routineTargetDuration)}</span>}
                                 </span>
-                                <div className={styles.routineTargetDurationRow}>
-                                    <span className={styles['ph-timer-val']} style={{ color: timerDone ? 'var(--success)' : 'var(--text)' }}>
-                                        {formatClock(displaySeconds || 0)}
-                                    </span>
-                                    {routineTargetDuration && (
-                                        <span className={styles['ph-timer-target']}>/ {formatClock(routineTargetDuration)}</span>
-                                    )}
-                                </div>
                             </div>
-                        </div>
 
-                        <div className={styles['ph-right-section']}>
-                            {/* Rate my playing: the feature to find, next to the main action. */}
-                            {showLineInput && (
-                                <LineInputControls input={lineInput} metronome={metronome} context={lineInputContext}
-                                    onBeforeCalibrate={() => apiRef?.current?.pause()} prominent align="end" />
-                            )}
-                            {isRoutine ? (
-                                <div data-onboarding="practice-03" className={styles.progressStack}>
-                                    <span className={styles.progressLabel}>
-                                        {t('labels.progress')}
-                                    </span>
-                                    <div className={cx(styles['ph-steps'], styles.progressStackBlock)}>
-                                        {Array.from({ length: routineLength }).map((_, i) => (
-                                            <div key={i} className={`${styles['ph-step']} ${i < currentIndex ? styles.done : i === currentIndex ? styles.active : ''}`} />
-                                        ))}
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className={styles.metronomeRow}>
-                                    {errorMsg && <span className={styles.errorMsgLabel}>{errorMsg}</span>}
-                                    <button className={`${styles['ph-save-btn']} ${saved ? styles.saved : styles.normal}`}
-                                        onClick={handleSave} disabled={isSaving || saved}>
-                                        {isSaving ? t('labels.saving') : saved ? t('labels.saved') : t('labels.saveProgress')}
-                                    </button>
-                                </div>
-                            )}
+                            {errorMsg && <span className={styles.errorMsgLabel}>{errorMsg}</span>}
                         </div>
+                    </>)}
 
-                        {timerPct !== null && (
-                            <div className={styles['ph-timer-track']}>
-                                <div className={styles['ph-timer-fill']} style={{ width: `${timerPct}%`, background: timerDone ? 'var(--success)' : 'var(--gold)' }} />
-                            </div>
-                        )}
-                    </div>
-                )}
+                    {!(isFree && !fileName) && (
+                        <button data-onboarding="practice-04" className={styles['ph-finish-btn']}
+                            title={isRoutine ? undefined : t('tooltips.finish')}
+                            onClick={() => handleCloseClick(onEndSession)}>
+                            {isRoutine ? t('labels.endRoutine') : t('labels.closeExercise')}
+                        </button>
+                    )}
+
+                    {!isFree && timerPct !== null && (
+                        <div className={styles['ph-timer-track']}>
+                            <div className={styles['ph-timer-fill']} style={{ width: `${timerPct}%`, background: timerDone ? 'var(--success)' : 'var(--gold)' }} />
+                        </div>
+                    )}
+                </div>
 
                 {!isFree && rhythmRun && (
                     <RhythmResultBar run={rhythmRun} onDismiss={dismissRhythmRun} onStrictness={lineInput.setStrictness}
                         comparison={passHistory.comparison}
+                        take={take ? {
+                            playing: takePlayer.playing,
+                            position: takePlayer.position,
+                            duration: takeTimeline(take, takeLatencyMs / 1000).duration,
+                            withClick: takePlayer.withClick,
+                            onToggle: () => (takePlayer.playing ? stopTake() : takePlayer.play(take, takeLatencyMs)),
+                            onToggleClick: takePlayer.toggleClick,
+                            onPlayAt: time => takePlayer.play(take, takeLatencyMs, time),
+                        } : undefined}
                         analysisProgress={rhythmRun.source.kind === 'score' ? scoreRhythm.analysisProgress : null}
                         onOpenSettings={() => lineInput.setPanelOpen(true)}
                         sync={rhythmRun.source.kind === 'score' && rhythmRun.kind === 'result'

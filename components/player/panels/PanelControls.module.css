@@ -1,0 +1,149 @@
+/* Shared panel controls (see PanelControls.tsx). Tokens only; gold marks the selected option. */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1.5rem;
+  min-width: 0;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.label {
+  color: var(--faint);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ── Segmented ───────────────────────────────────── */
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--surface2);
+  max-width: 100%;
+}
+
+.segment {
+  width: auto; /* globals.css gives every button width: 100% */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 2rem;
+  justify-content: center;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.8rem var(--font-body), sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.segment:hover {
+  color: var(--text);
+}
+.segmentOn {
+  border-color: rgba(var(--gold-rgb), 0.5);
+  background: rgba(var(--gold-rgb), 0.12);
+  color: var(--gold);
+}
+.segmentShort {
+  font-variant-numeric: tabular-nums;
+}
+.segmentOn .segmentShort {
+  opacity: 0.7;
+}
+.segment:focus-visible,
+.refToggle:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* ── Hint and foot row ───────────────────────────── */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  min-width: 0;
+}
+.foot .hint {
+  flex: 1 1 18rem;
+}
+
+.hint {
+  margin: 0;
+  min-width: 0;
+  color: var(--faint);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Reference (folded info) ─────────────────────── */
+.refToggle {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.72rem var(--font-body), sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.refToggle:hover {
+  color: var(--text);
+}
+.chev {
+  transition: transform 0.15s;
+}
+.chevOpen {
+  transform: rotate(180deg);
+}
+
+.refPanel {
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--line);
+}
+
+/* ── Focus mode: the panel folded to one line while playing ── */
+.focusLine {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.focusSummary {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 760px) {
+  .hint {
+    white-space: normal;
+  }
+}

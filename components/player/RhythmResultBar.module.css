@@ -947,12 +947,12 @@ button.cell:hover {
     gap: 10px 12px;
   }
 
-  .breakdown {
+  .focusInline {
     grid-column: 1 / -1;
     grid-row: 2;
   }
 
-  .strictness {
+  .listen {
     grid-column: 1 / -1;
     grid-row: 3;
   }
@@ -964,4 +964,59 @@ button.cell:hover {
   .slim {
     padding: 9px 1rem;
   }
+}
+
+/* Hear the pass back (metronome runs with a recorded take). */
+.listen {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.listen .secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.listenTime {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+/* Strip marks that play the take from there: a bigger target than the 6px dot. */
+.playable {
+  cursor: pointer;
+}
+.dot.playable::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+}
+.dot.playable:hover {
+  box-shadow: 0 0 0 3px rgba(var(--gold-rgb), 0.35);
+}
+
+/* Analysis header: its tabs, and the strictness on the right. */
+.detailsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+/* Folded result: the % with the difference to the last pass beside it. */
+.pctRow {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+/* The one thing to work on, in the top row's wide column. */
+.focusInline {
+  min-width: 0;
+}
+.compareLine {
+  font-size: 0.72rem;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
 }

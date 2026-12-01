@@ -10,15 +10,8 @@ export default function PracticePage() {
 
   return (
     <div className={styles.titleStack} data-layout="wide">
-      {/* Título con un poco de padding lateral para que respire */}
-      <div className={styles.title}>
-        <h1 className="page-title">
-          {t('title')}
-        </h1>
-        <p className="page-subtitle">
-          {t('subtitle')}
-        </p>
-      </div>
+      {/* A tool page: the player header names the exercise, so the page title is for screen readers only. */}
+      <h1 className={styles.srOnly}>{t('title')}</h1>
 
       {/* Wrapper totalmente transparente, cediendo el control a GuitarPlayer */}
       <div className={styles.stack}>

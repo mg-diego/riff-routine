@@ -327,6 +327,14 @@
       "session": "Sesión"
     }
   },
+  "PanelControls": {
+    "change": "Cambiar",
+    "changeHint": "Mostrar los controles (se pliegan mientras suena la partitura o el metrónomo)"
+  },
+  "ToolHeader": {
+    "info": "Cómo funciona",
+    "gotIt": "Entendido"
+  },
   "PracticePage": {
     "title": "Sala de Práctica",
     "subtitle": "Concéntrate en tu técnica, sigue el metrónomo y domina el ejercicio."
@@ -1009,7 +1017,7 @@
       "loading": "Cargando...",
       "level": "Nv. {diff}",
       "endRoutine": "Finalizar Rutina",
-      "closeExercise": "Cerrar Ejercicio",
+      "closeExercise": "Terminar",
       "currentBpm": "BPM Actual",
       "targetBpm": "Objetivo",
       "suggestedBpm": "Sugerido:",
@@ -1024,6 +1032,7 @@
       "timerAutoStarted": "Sesión iniciada: Mantén el ritmo. Pausa si lo necesitas."
     },
     "tooltips": {
+      "finish": "Guarda lo practicado y cierra el ejercicio. Mientras practicas se guarda solo cada minuto.",
       "tempoPresets": "Tempo respecto al de la partitura ({bpm} BPM). El tempo de aquí arriba vale para la pista y para el metrónomo.",
       "tempoPreset": "{pct} % del tempo de la partitura: {bpm} BPM",
       "pauseMetronome": "Pausar metrónomo",
@@ -1077,7 +1086,7 @@
   "ScalesPanel": {
     "playScale": "Reproducir Escala",
     "leftyMode": "Zurdo",
-    "scaleConfig": "Configuración de Escala & Teoría",
+    "scaleConfig": "Teoría de la escala",
     "positionTitle": "Posición {pos}",
     "positionFretTitle": "Posición {pos} (traste {fret})",
     "labelMode": {
@@ -1112,6 +1121,7 @@
       "playPosition": "▶ Reproducir Posición"
     },
     "compare": {
+      "root": "Tónica",
       "scale": "Escala",
       "scaleA": "Escala A",
       "scaleB": "Escala B",
@@ -2885,6 +2895,12 @@
       "tipLate": "Tarde · {ms} ({out} ms fuera del margen)",
       "tipMissed": "Fallada: no se oyó",
       "tipExtra": "Nota de más: ataque que no es ninguna nota",
+      "listen": "Escuchar",
+      "listenStop": "Parar",
+      "listenHint": "Escucha la pasada con el clic tal y como sonó (la toma solo se guarda hasta la siguiente pasada)",
+      "listenClick": "Clic",
+      "listenClickHint": "Oír el clic junto a la toma (el metrónomo, o el pulso de la partitura)",
+      "tipListen": "clic para escucharlo",
       "tipPass": "pasada {n}",
       "tipOptional": "opcional",
       "sync": "Sincronía",

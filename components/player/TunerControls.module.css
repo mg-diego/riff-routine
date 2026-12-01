@@ -27,6 +27,14 @@
 }
 
 /* Input connected: same gold tint as the listening line-input pill, without its pulse. */
+/* Header: icon only, a round button next to the input pill. */
+.pillCompact {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  justify-content: center;
+}
+
 .pillReady {
   color: var(--text);
   border-color: rgba(var(--gold-rgb), 0.45);
@@ -359,4 +367,10 @@
 
 .stringLocked {
   border-color: var(--text);
+}
+
+/* Header: the tuner sits at the right end, so its panel opens leftwards (after .popover so it wins). */
+.popoverEnd {
+  left: auto;
+  right: 0;
 }

@@ -11,6 +11,7 @@ import type { StrumPattern } from '@/hooks/useProgressionLoop';
 import { useAudioSynth } from '@/hooks/useAudioSynth';
 import { useChordDiagrams } from '@/hooks/useChordDiagrams';
 import { cx } from '@/lib/cx';
+import { ToolHeader } from './ToolHeader';
 import { KeyView } from './harmonization/KeyView';
 import { PracticeView } from './harmonization/PracticeView';
 import styles from './HarmonizationPanel.module.css';
@@ -90,11 +91,11 @@ export function HarmonizationPanel({ allowLeave = true }: HarmonizationPanelProp
     return (
         <section className={styles.panel}>
             <header className={styles.header}>
-                <div className={styles.headerTop}>
-                    <div className={styles.titleBlock}>
-                        <h3 className={styles.title}>{t('title')}</h3>
-                        <p className={styles.subtitle}>{t('subtitle')}</p>
-                    </div>
+                <ToolHeader tool="harmonization" title={t('title')} info={<>
+                    <p>{t('subtitle')}</p>
+                    {tab === 'key' && <p>{t('nextSteps.hint')}</p>}
+                    {tab === 'practice' && <p>{t('practice.hint')}</p>}
+                </>}>
                     <div className={styles.tabs} role="tablist" aria-label={t('title')}>
                         {(['key', 'practice'] as Tab[]).map(id => (
                             <button
@@ -108,7 +109,7 @@ export function HarmonizationPanel({ allowLeave = true }: HarmonizationPanelProp
                             </button>
                         ))}
                     </div>
-                </div>
+                </ToolHeader>
 
                 <div className={styles.controls}>
                     <label className={styles.field}>

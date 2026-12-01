@@ -94,6 +94,8 @@ export interface ScheduledClick {
     /** First click of a beat (not a subdivision), and the length of that beat. */
     onBeat: boolean;
     beatDur: number;
+    /** Which sound it made (to replay a recorded take with the same clicks). */
+    kind?: ClickKind;
 }
 
 /** Start/stop of a run, on the AudioContext clock. */
@@ -240,7 +242,7 @@ export function useMetronome(bpm: number) {
                     if (s.trainer !== barTrainer) { barTrainer = s.trainer; barBpm = trainerBpmForBar(bpmRef.current, barTrainer, 0); }
                     const bpmNow = tempoNow(s);
                     scheduleClick(ctx, out, 'count', nextTime);
-                    logClick({ time: nextTime, spacing: 60 / bpmNow, countIn: true, onBeat: true, beatDur: 60 / bpmNow });
+                    logClick({ time: nextTime, spacing: 60 / bpmNow, countIn: true, onBeat: true, beatDur: 60 / bpmNow, kind: 'count' });
                     visualQueue.push({ beat: countInLength - countInLeft, time: nextTime, countIn: true, bpm: bpmNow, upcoming: null });
                     countInLeft -= 1;
                     nextTime += 60 / bpmNow;
@@ -265,8 +267,9 @@ export function useMetronome(bpm: number) {
                 // Bar before a noticeable change: beats 2..n climb in pitch and level (the "1" keeps its accent).
                 const cue = sub === 0 && beat > 0 && upcoming != null && s.trainer.cueSound
                     ? cueClickFor(beat, s.beatsPerMeasure) : undefined;
-                scheduleClick(ctx, out, sub > 0 ? 'sub' : beat === 0 ? 'accent' : 'beat', nextTime, cue);
-                logClick({ time: nextTime, spacing: beatDur / s.subdivision, countIn: false, onBeat: sub === 0, beatDur });
+                const kind: ClickKind = sub > 0 ? 'sub' : beat === 0 ? 'accent' : 'beat';
+                scheduleClick(ctx, out, kind, nextTime, cue);
+                logClick({ time: nextTime, spacing: beatDur / s.subdivision, countIn: false, onBeat: sub === 0, beatDur, kind });
                 if (sub === 0) visualQueue.push({ beat, time: nextTime, countIn: false, bpm: bpmNow, upcoming: s.trainer.mode === 'off' ? null : upcoming });
 
                 nextTime += beatDur / s.subdivision;

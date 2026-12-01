@@ -14,6 +14,8 @@ import {
 } from '@/lib/earTraining';
 import { MiniFretboard } from '@/components/player/MiniFretboard';
 import { cx } from '@/lib/cx';
+import { ToolHeader } from './ToolHeader';
+import { ControlBar, ControlGroup, ControlHint, Segmented } from './PanelControls';
 import styles from './EarTrainingPanel.module.css';
 
 type Status = 'idle' | 'success' | 'error';
@@ -262,45 +264,25 @@ export function EarTrainingPanel() {
     return (
         <section className={styles.panel}>
             <header className={styles.header}>
-                <div className={styles.headerTop}>
-                    <h3 className={styles.title}>{t('title')}</h3>
-                    <div className={styles.tabs} role="tablist" aria-label={t('title')}>
-                        {EAR_MODES.map(m => (
-                            <button key={m} role="tab" aria-selected={mode === m} onClick={() => chooseMode(m)}
-                                className={cx(styles.tab, mode === m && styles.tabActive)}>
-                                {t(`modes.${m}`)}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-                <p className={styles.description}>{t(`modeDescriptions.${mode}`)}</p>
+                <ToolHeader tool="earTraining" title={t('title')} info={<>
+                    <p>{t(`modeDescriptions.${mode}`)}</p>
+                    <p>{t('shortcuts', { max: level.options.length })}</p>
+                </>}>
+                    <Segmented ariaLabel={t('title')} value={mode} onChange={chooseMode}
+                        options={EAR_MODES.map(m => ({ value: m, label: t(`modes.${m}`) }))} />
+                </ToolHeader>
 
-                <div className={styles.controls}>
-                    <div className={styles.group}>
-                        <span className={styles.groupLabel} id="ear-level">{t('levelLabel')}</span>
-                        <div className={styles.chips} role="radiogroup" aria-labelledby="ear-level">
-                            {EAR_LEVELS[mode].map((l, idx) => (
-                                <button key={l.id} role="radio" aria-checked={levelIdx[mode] === idx} onClick={() => chooseLevel(idx)}
-                                    className={cx(styles.chip, levelIdx[mode] === idx && styles.chipActive)}>
-                                    {t('level', { n: l.id })}
-                                </button>
-                            ))}
-                        </div>
-                        <span className={styles.hint}>{t(`levels.${mode}.${level.id}`)}</span>
-                    </div>
+                <ControlBar>
+                    <ControlGroup label={t('levelLabel')} labelId="ear-level">
+                        <Segmented labelledBy="ear-level" value={levelIdx[mode]} onChange={chooseLevel}
+                            options={EAR_LEVELS[mode].map((l, idx) => ({ value: idx, short: String(l.id), label: t('level', { n: l.id }) }))} />
+                    </ControlGroup>
 
                     {mode === 'intervals' && (
-                        <div className={styles.group}>
-                            <span className={styles.groupLabel} id="ear-direction">{t('directionLabel')}</span>
-                            <div className={styles.segmented} role="radiogroup" aria-labelledby="ear-direction">
-                                {DIRECTIONS.map(d => (
-                                    <button key={d} role="radio" aria-checked={direction === d} onClick={() => setDirection(d)}
-                                        className={cx(styles.segment, direction === d && styles.segmentActive)}>
-                                        {t(`directions.${d}`)}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
+                        <ControlGroup label={t('directionLabel')} labelId="ear-direction">
+                            <Segmented labelledBy="ear-direction" value={direction} onChange={setDirection}
+                                options={DIRECTIONS.map(d => ({ value: d, label: t(`directions.${d}`) }))} />
+                        </ControlGroup>
                     )}
 
                     <dl className={styles.stats}>
@@ -319,7 +301,8 @@ export function EarTrainingPanel() {
                             </dd>
                         </div>
                     </dl>
-                </div>
+                </ControlBar>
+                <ControlHint>{t(`levels.${mode}.${level.id}`)}</ControlHint>
             </header>
 
             <div className={styles.body}>
@@ -386,7 +369,6 @@ export function EarTrainingPanel() {
                         {status !== 'idle' && (
                             <button onClick={next} className={styles.nextButton}>{t('next')}</button>
                         )}
-                        <span className={styles.shortcuts}>{t('shortcuts', { max: level.options.length })}</span>
                     </div>
                 </div>
             </div>
