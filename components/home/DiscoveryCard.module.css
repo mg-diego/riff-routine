@@ -1,0 +1,78 @@
+/* One new thing per practice day */
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 28px;
+  background: var(--surface);
+  border-radius: var(--radius-card);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--faint);
+}
+
+.title {
+  margin: 4px 0 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.text {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.secondary,
+.text2 {
+  width: auto;
+  height: var(--control-height);
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  border: none;
+  border-radius: 999px;
+  font: 550 0.875rem var(--font-body), sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.secondary {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.secondary:hover {
+  background: var(--surface3);
+}
+
+.text2 {
+  padding: 0 10px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.text2:hover {
+  color: var(--text);
+}
+
+.secondary:focus-visible,
+.text2:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}

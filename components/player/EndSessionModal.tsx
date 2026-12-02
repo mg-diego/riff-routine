@@ -140,7 +140,7 @@ export function EndSessionModal({
 
     return (
         <div className={ui.overlayBlur}>
-            <div data-onboarding="practice-06" className={styles.titleStack}>
+            <div className={styles.titleStack}>
                 <div className={styles.title}>
                     <h2 className={styles.titleHeading}>{t('title')}</h2>
                     <p className={styles.subtitleText}>{t('subtitle')}</p>
@@ -152,7 +152,7 @@ export function EndSessionModal({
                         <div className={styles.loading}>{t('noData')}</div>
                     ) : (
                         finalLogs.map((log, i) => (
-                            <div data-onboarding="practice-05" key={log.exercise_id} className={styles.bpmFinalLabelBox}>
+                            <div key={log.exercise_id} className={styles.bpmFinalLabelBox}>
                                 <p className={styles.text}>
                                     {log.title}
                                 </p>

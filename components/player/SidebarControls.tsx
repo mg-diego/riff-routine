@@ -284,7 +284,7 @@ export function SidebarControls({
         </div>
       )}
 
-      <aside data-onboarding="practice-02" className={`${styles['sidebar-root']} ${actuallyOpen ? styles.open : styles.closed}`}>
+      <aside className={`${styles['sidebar-root']} ${actuallyOpen ? styles.open : styles.closed}`}>
         {!forceDisabled && (
           <button
             className={cx(styles['sidebar-toggle'], styles.button)}

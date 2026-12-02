@@ -134,7 +134,7 @@ export default function RoutinesPage() {
           <p className={styles.subtitleText}>{t('emptyState.subtitle')}</p>
         </div>
       ) : (
-        <div data-onboarding="routines-05" className={styles.stack}>
+        <div className={styles.stack}>
           {ownRoutines.map((routine, index) => {
             const isReadonly = isFreeTier(userTier) && index >= FREE_TIER_LIMITS.routines;
             

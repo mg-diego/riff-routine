@@ -1,0 +1,123 @@
+# Primera experiencia de usuario
+
+Documento de trabajo (diciembre 2026). Sale de recorrer la app con una cuenta nueva y vacía: landing → registro → home → tutorial de 33 pasos.
+
+**Objetivo:** que la gente use la web. Que en su primera visita toque la guitarra con la app y que vuelva durante la primera semana.
+
+## Estado
+
+**Fase 1 hecha** (diciembre 2026). Requiere ejecutar `supabase/migrations/20261209_first_session.sql`; sin ella todo funciona, pero las respuestas se quedan en el navegador y los eventos se pierden.
+
+- Código: [`/welcome`](../app/[locale]/(dashboard)/welcome/page.tsx), [`/welcome/done`](../app/[locale]/(dashboard)/welcome/done/page.tsx), [`FirstSessionCoach`](../components/player/FirstSessionCoach.tsx) (en `PlayerHeader` con `?first=1`), [`lib/firstSession.ts`](../lib/firstSession.ts), [`lib/track.ts`](../lib/track.ts). La home manda a `/welcome` a las cuentas sin el onboarding hecho y sin ninguna sesión guardada.
+- Probado en navegador headless: preguntas → reproductor al 75 % → escuchar → (sonido → seguir sin evaluación) → tocar encima → cierre con datos reales y objetivo de tempo → home.
+- **Sin probar con guitarra**: los pasos con pasadas evaluadas (primera, segunda, «no te he oído bien»). Necesitan audio real.
+- Fuera el tour de 33 pasos (`useOnboarding`, `OnboardingModal`, los `data-onboarding` y sus textos).
+
+**Fase 2 hecha** (diciembre 2026), en la home ([`lib/firstWeek.ts`](../lib/firstWeek.ts), [`components/home/`](../components/home/)):
+
+- **Plan de hoy** (`TodayPlanCard`) en el hueco principal durante los 7 días siguientes al registro: el plan automático con los minutos y las áreas de la bienvenida (si el área no llena el 60 % del tiempo, usa todas). El objetivo de tempo de la primera sesión sale primero porque el plan ya lo prioriza. «Empezar» lo guarda como la rutina «Plan de hoy» y abre el reproductor; si ya ha practicado hoy, «Otra ronda».
+- **Objetivo semanal** (`WeekGoal`) en lugar de la racha, para todos y no solo la primera semana: días de esta semana (lunes primero), «2 de 3 días», fijar o cambiar el objetivo ahí mismo. Al cumplirlo, un dato en dorado y la frase «Lo que toques hoy es extra». Fuera «Llevas X días seguidos. ¡No lo rompas!».
+- **Una novedad por día practicado** (`DiscoveryCard`) en el hueco de práctica libre, una cada vez, con «Ahora no»:
+  - 1 día: la actividad de su área (técnica → Velocidad, ritmo → Rítmica, teoría → el curso, canciones → practicar con la grabación). Si el plan de hoy ya la trae, se salta.
+  - 2 días: subir su propio Guitar Pro (se salta si ya tiene uno).
+  - 3 días: su propia rutina (se salta si ya tiene una).
+- Cambio sobre lo previsto: el entrenador de tempo no entra como novedad. Vive en el metrónomo de la cabecera, que junto a una partitura de Guitar Pro es solo un clic aparte, así que guiaría mal. La comparación con la pasada anterior ya sale sola en el resultado de cada pasada.
+- Probado en navegador headless con la cuenta de prueba (primera semana, foco en técnica): plan solo de técnica, objetivo semanal guardado, novedad coherente con el plan, «Empezar» abre la rutina del plan.
+
+---
+
+## Diagnóstico
+
+- El tutorial enseñaba **dónde están las pantallas, no a tocar**: 33 pasos de formularios (crear ejercicio, crear rutina, guardar una sesión) sin que sonara una nota. Lo diferencial (la partitura con el mástil, el metrónomo, «Evaluar mi toque») no aparecía.
+- Pedía **subir un Guitar Pro** en el paso 11; quien no tuviera uno a mano se quedaba ahí.
+- Terminaba guardando **una sesión inventada** (130 BPM, 1 min): las estadísticas empezaban con datos falsos.
+- La home de un usuario nuevo era una fila de **KPIs a cero** y una tarjeta «¿Quieres hacer el tutorial?».
+- Lo que sí funciona con la cuenta vacía: las **partituras del catálogo** ya en la biblioteca y el **plan automático**, que arma una sesión de 30 min sin historial.
+
+Arreglado aparte (diciembre 2026): «Empieza gratis» abre el registro, errores de Supabase traducidos, idioma del registro en el perfil, el tutorial ya no dispara el aviso de salir ni se queda colgado.
+
+## Decisiones
+
+- **La primera visita es una sesión real**, no una visita guiada. Se quita el tour.
+- **Evaluación con red de seguridad.** Solo se ha probado por línea (interfaz o pedalera USB); con el micro del portátil no se sabe cómo se comporta. Se enseña en la primera sesión, pero un resultado catastrófico nunca se presenta como un fallo del usuario (ver [La primera pasada](#la-primera-pasada)).
+- **Nada de spam.** Por defecto, cero emails aparte de los de la cuenta. Si llega a haber un recordatorio, será opcional (casilla desmarcada), con datos del usuario, como mucho uno a la semana y con baja en un clic. La fase 1 no envía ninguno.
+- **Objetivo semanal ligero, nunca completacionista.** Lo elige el usuario en días por semana, se reinicia cada lunes sin castigo, cuenta días (no minutos ni puntos), sin medallas ni «no rompas la racha». Sustituye a la racha de la home.
+- **Entrar sin esperar al email de confirmación** y «Continuar con Google»: cada paso entre el registro y la primera nota pierde gente.
+- **Solo escritorio.** El marketing lo hace el autor, para web: no hace falta el paso «sigue en el ordenador». Sí hace falta saber de dónde viene cada registro.
+
+## El recorrido
+
+### 0. Registro
+
+- Google (un clic, email verificado) o email y contraseña.
+- Si Supabase devuelve sesión al registrarse (confirmación de email desactivada), se entra directamente; si no, se muestra «revisa tu bandeja» como hasta ahora. El código acepta las dos configuraciones.
+- Se guarda el origen: `utm_*` y `referrer` de la primera visita a la landing, en el primer evento del usuario.
+
+### 1. Tres preguntas (una pantalla, todas opcionales)
+
+| Pregunta | Opciones | Para qué sirve |
+|---|---|---|
+| ¿Qué quieres mejorar? (varias) | Velocidad y técnica · Ritmo · Improvisación y teoría · Mis canciones | Áreas del plan de mañana; qué se presenta en las sesiones siguientes |
+| ¿Cómo vas a tocar hoy? | Guitarra enchufada (interfaz o pedalera USB) · Micro del ordenador · Sin audio | Si se ofrece la evaluación y cómo se explica |
+| ¿Cuánto tiempo sueles tener? | 10 · 20 · 30+ min | Duración del plan de cada día |
+
+### 2. El primer ejercicio, en el reproductor
+
+- Siempre el mismo para todos en la fase 1: **«4 notas por pulso»** del catálogo (nivel 1, semicorcheas, conocido por cualquiera). Uno solo hace el guía robusto; el interés decide lo que viene después.
+- Se abre `/practice?id=<ejercicio>&first=1`. Con `first=1`, la cabecera muestra una **tarjeta guía** con un paso cada vez, en su sitio, que avanza sola con lo que hace el usuario:
+  1. **Escúchalo**: «Pulsa Play y escucha el ejercicio». Avanza al sonar la partitura.
+  2. **Más lento**: el tempo se deja al 75 % de la partitura antes de empezar («más lento de lo que crees»).
+  3. **Prepara el sonido** (solo con audio): «Abre Evaluar mi toque, elige tu entrada y calibra». Avanza al terminar la calibración. Si falla, «Seguir sin evaluación».
+  4. **Tócalo tú**: «Pulsa Play y toca encima». Avanza al llegar el resultado de la pasada.
+  5. **Otra pasada**: tras la primera, se pide una segunda; la mejora es el momento que engancha.
+  6. **Termina**: «Terminar» lleva al cierre en lugar de a Rutinas.
+- Sin audio: los pasos 3–5 se cambian por «toca encima un par de veces con la partitura» y el cierre usa el tiempo y el tempo.
+- La tarjeta se puede cerrar en cualquier momento («Ya me apaño»). No hay overlay ni spotlight: la pantalla sigue siendo usable.
+
+### La primera pasada
+
+- Exigencia **Relajada** durante la primera sesión.
+- Si la pasada no tiene notas suficientes (`tooFew`) o sale por debajo del **40 %**, la tarjeta no enseña el número: «No te he oído bien. Con micro, usa auriculares y acércalo; con interfaz, revisa la ganancia», y deja repetir. Con micro, casi seguro es eso.
+- Si sale bien, primero lo bueno y después un consejo; en la segunda, la diferencia con la primera.
+
+### 3. Cierre honesto (`/welcome/done`)
+
+- Solo datos reales de la sesión: minutos, pasadas y su porcentaje («78 % → 86 % a 70 BPM»).
+- Se crea un **objetivo de tempo** sobre el ejercicio: del tempo tocado al de la partitura, a pasos de 5 BPM.
+- «¿Cuántos días vas a practicar esta semana?» (1–7). Es el objetivo semanal.
+- Un botón: «Ir a mi página» (la home).
+
+### 4. Primera semana (fase 2)
+
+- **Plan de hoy** en la home: una sesión preparada (plan automático + respuestas + último resultado) que empieza con un clic.
+- **Una novedad por sesión**, solo cuando tiene sentido: comparar con la pasada anterior y el entrenador de tempo; subir tu propio Guitar Pro; tu propia rutina o una actividad de tu área.
+- **Objetivo semanal** en la home en lugar de la racha («2 de 3 días esta semana»).
+
+## Medición
+
+Tabla propia `app_events` (sin terceros). Eventos de la fase 1:
+
+| Evento | Cuándo | Datos |
+|---|---|---|
+| `signup` | primer inicio de sesión del usuario | `utm_*`, `referrer`, `method` (email / google) |
+| `welcome_answered` | envía las tres preguntas (o las salta) | respuestas |
+| `first_play` | primera vez que suena la partitura en la sesión guiada | — |
+| `sound_ready` | calibración terminada | `device` (interfaz / micro, por la etiqueta) |
+| `first_pass` | resultado de una pasada en la sesión guiada | `pct`, `kind`, número de pasada |
+| `first_session_done` | llega al cierre | minutos, pasadas |
+| `session_saved` | cualquier sesión guardada (para medir vueltas en 7 días) | — |
+
+Métricas: **activación** = `first_pass` o `first_session_done` en las primeras 24 h tras `signup`; **primera semana** = 3 días distintos con `session_saved` en 7 días. Todo por canal (`utm_source`).
+
+## Fases
+
+1. **Primera sesión guiada**: registro (Google opcional, entrar sin confirmar, origen), preguntas, guía en el reproductor con la red de seguridad, cierre honesto, quitar el tour y la tarjeta del tutorial, `app_events`.
+2. **Primera semana**: plan de hoy en la home, novedades por sesión, objetivo semanal en lugar de la racha.
+3. **Recordatorio opcional** por email (solo si se decide): casilla en el cierre, días elegidos, con datos.
+4. **Landing**: vender la evaluación del toque (punto 21 del roadmap); botón «Toca tu primera pasada en 2 minutos».
+
+## Pendiente de decidir
+
+- Si la evaluación con micro de portátil es fiable: probar «4 notas por pulso» a 70 BPM con auriculares. Si no lo es, la sesión guiada propone la evaluación solo a quien elija «guitarra enchufada».
+- Google: crear el cliente OAuth en Google Cloud y activarlo en Supabase; el botón sale solo con `NEXT_PUBLIC_GOOGLE_AUTH=1`.
+- Confirmación de email: desactivarla en Supabase (Authentication → Providers → Email → Confirm email).

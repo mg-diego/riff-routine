@@ -60,14 +60,14 @@ export function ExerciseForm({
         <div className={styles.layout}>
             {/* Main column: what the exercise is */}
             <div className={cx('surface-card', styles.main)}>
-                <div data-onboarding="library-03">
+                <div>
                     <label style={labelStyle}>{t('name')}</label>
                     <input type="text" value={name} onChange={e => setName(e.target.value)}
                         placeholder={t('namePlaceholder')}
                         className={cx(styles.input, styles.nameInput)} />
                 </div>
 
-                <div data-onboarding="library-04" className={styles.taxonomy}>
+                <div className={styles.taxonomy}>
                     {/* Area: what skill it trains (one, required) */}
                     <div>
                         <label style={labelStyle}>{t('area')}</label>
@@ -137,7 +137,7 @@ export function ExerciseForm({
                     <CoverPicker title={name} area={classification.area} value={cover} onChange={setCover} />
                 )}
 
-                <div data-onboarding="library-05" className={styles.bpmSuggestedGrid}>
+                <div className={styles.bpmSuggestedGrid}>
                     <div>
                         <label style={labelStyle}>{t('bpmSuggested')}</label>
                         <input type="number" min="20" max="300" value={bpmSuggested} onChange={e => setBpmSuggested(e.target.value)}
@@ -150,7 +150,7 @@ export function ExerciseForm({
                     </div>
                 </div>
 
-                <div data-onboarding="library-06">
+                <div>
                     <label style={labelStyle}>
                         {t('difficulty')}
                         <span className={styles.difficultyLevelLabel} style={{ color: DIFFICULTY_COLORS[difficulty] }}>
@@ -164,7 +164,7 @@ export function ExerciseForm({
                     </div>
                 </div>
 
-                <div data-onboarding="library-07">
+                <div>
                     <label style={labelStyle}>{t('notes')}</label>
                     <textarea value={notes} onChange={e => setNotes(e.target.value)}
                         placeholder={t('notesPlaceholder')}

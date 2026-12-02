@@ -169,21 +169,21 @@ export default function Navbar() {
     };
 
     const studentLinks = [
-        { name: t('links.home'), path: '/home', onboarding: 'navbarHome' },
-        { name: t('links.practice'), path: '/practice', onboarding: 'navbarPractice' },
-        { name: t('links.library'), path: '/library', onboarding: 'navbarLibrary' },
-        { name: t('links.routines'), path: '/routines', onboarding: 'navbarRoutines' },
-        { name: t('links.backingTracks'), path: '/backing-tracks', onboarding: 'navbarBackingTracks' },
-        { name: t('links.training'), path: '/training', onboarding: 'navbarExplore' },
-        { name: t('links.theory'), path: '/theory', onboarding: 'navbarTheory' },
-        { name: t('links.stats'), path: '/stats', onboarding: 'navbarStats' },
+        { name: t('links.home'), path: '/home' },
+        { name: t('links.practice'), path: '/practice' },
+        { name: t('links.library'), path: '/library' },
+        { name: t('links.routines'), path: '/routines' },
+        { name: t('links.backingTracks'), path: '/backing-tracks' },
+        { name: t('links.training'), path: '/training' },
+        { name: t('links.theory'), path: '/theory' },
+        { name: t('links.stats'), path: '/stats' },
     ];
 
     const teacherLinks = [
-        { name: t('links.teacherDashboard'), path: '/teacher/home', onboarding: 'navbar-teacher-home' },
-        { name: t('links.students'), path: '/teacher/students', onboarding: 'navbar-teacher-students' },
-        { name: t('links.assignments'), path: '/teacher/assignments', onboarding: 'navbar-teacher-assignments' },
-        { name: t('links.calendar'), path: '/teacher/calendar', onboarding: 'navbar-teacher-calendar' },
+        { name: t('links.teacherDashboard'), path: '/teacher/home' },
+        { name: t('links.students'), path: '/teacher/students' },
+        { name: t('links.assignments'), path: '/teacher/assignments' },
+        { name: t('links.calendar'), path: '/teacher/calendar' },
     ];
 
     const navLinks = appMode === 'teacher' ? teacherLinks : studentLinks;
@@ -244,7 +244,6 @@ export default function Navbar() {
                             return (
                                 <li key={link.path}>
                                     <Link
-                                        data-onboarding={link.onboarding}
                                         href={link.path}
                                         aria-current={active ? 'page' : undefined}
                                         title={collapsed ? link.name : undefined}

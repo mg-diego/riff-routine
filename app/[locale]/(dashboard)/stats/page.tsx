@@ -163,7 +163,7 @@ export default function StatsPage() {
         </div>
       </div>
 
-      <div data-onboarding="stats-02" className={styles.grid}>
+      <div className={styles.grid}>
         <div className={styles.titleStackBlock}>
           <StatsCarousel dateFilter={dateFilter} />
         </div>

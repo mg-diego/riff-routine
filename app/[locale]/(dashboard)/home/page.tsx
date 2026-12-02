@@ -7,7 +7,15 @@ import { useTranslations } from 'next-intl';
 import { formatKpiTime } from '@/lib/utils';
 import { Exercise } from '@/lib/types';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
-import { useOnboarding } from '@/hooks/useOnboarding'; // Asegúrate de ajustar la ruta si es necesario
+import { isMissingColumnError } from '@/lib/dbErrors';
+import { readAnswers, saveWeeklyDays, type PracticeFocus } from '@/lib/firstSession';
+import {
+  DEFAULT_TODAY_MINUTES, focusToolLink, isFirstWeek, nextDiscovery, practiceDayCount, readSeenDiscoveries, weekDays,
+  type Discovery,
+} from '@/lib/firstWeek';
+import { TodayPlanCard } from '@/components/home/TodayPlanCard';
+import { WeekGoal } from '@/components/home/WeekGoal';
+import { DiscoveryCard } from '@/components/home/DiscoveryCard';
 
 const Icons = {
   Guitar: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18" /></svg>,
@@ -16,11 +24,9 @@ const Icons = {
   Explore: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>,
   Stats: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg>,
   Play: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3" /></svg>,
-  Fire: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></svg>,
   Clock: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>,
   Target: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></svg>,
-  Upload: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>,
-  Info: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>
+  Upload: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
 };
 import styles from './page.module.css';
 import { TEACHER_MODE_ENABLED } from '@/lib/features';
@@ -110,17 +116,22 @@ export default function HomePage() {
   const router = useRouter();
   const t = useTranslations('HomePage');
   const { formatExerciseList } = useTranslatedExercise();
-  const {
-    eligible: onboardingEligible,
-    start: startOnboarding,
-    complete: completeOnboarding
-  } = useOnboarding();
 
   const [userName, setUserName] = useState('');
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const [streak, setStreak] = useState(0);
+  // First week (docs/primera-experiencia.md, phase 2): plan of the day, weekly goal, one new thing a day
+  const [firstWeek, setFirstWeek] = useState(false);
+  const [planMinutesPref, setPlanMinutesPref] = useState(DEFAULT_TODAY_MINUTES);
+  const [focus, setFocus] = useState<PracticeFocus[] | null>(null);
+  const [weekFlags, setWeekFlags] = useState<boolean[]>(() => Array(7).fill(false));
+  const [weeklyTarget, setWeeklyTarget] = useState<number | null>(null);
+  const [todaySeconds, setTodaySeconds] = useState(0);
+  const [discoveryInputs, setDiscoveryInputs] = useState<{ practiceDays: number; ownScore: boolean; ownRoutine: boolean } | null>(null);
+  const [seenDiscoveries, setSeenDiscoveries] = useState<Set<Discovery>>(() => new Set());
+  useEffect(() => { setSeenDiscoveries(readSeenDiscoveries()); }, []);
+  const [planSlugs, setPlanSlugs] = useState<string[] | null>(null);
   const [weekMinutes, setWeekMinutes] = useState(0);
   const [prevWeekMinutes, setPrevWeekMinutes] = useState(0);
   const [lastSession, setLastSession] = useState<{ routineName: string | null; startedAt: string; durationSeconds: number; routineId: string | null } | null>(null);
@@ -149,10 +160,24 @@ export default function HomePage() {
 
     const { data: profile } = await supabase
       .from('profiles')
-      .select('username')
+      .select('username, has_completed_onboarding, is_demo, created_at')
       .eq('id', user.id)
       .single();
     setUserName(profile?.username || user.email?.split('@')[0] || t('defaultUser'));
+
+    // The welcome answers and the weekly goal (migration 20261209; without it, the browser's copy)
+    const { data: prefs, error: prefsError } = await supabase
+      .from('profiles')
+      .select('weekly_days, session_minutes, practice_focus')
+      .eq('id', user.id)
+      .single();
+    const answers = readAnswers();
+    if (prefsError && !isMissingColumnError(prefsError)) console.error('home prefs', prefsError);
+    setWeeklyTarget(prefs?.weekly_days ?? null);
+    setPlanMinutesPref(prefs?.session_minutes ?? answers?.minutes ?? DEFAULT_TODAY_MINUTES);
+    const chosenFocus = (prefs?.practice_focus as PracticeFocus[] | null) ?? answers?.focus ?? null;
+    setFocus(chosenFocus);
+    setFirstWeek(!profile?.is_demo && isFirstWeek(profile?.created_at ?? user.created_at));
 
     // ── Fetch pending invites ──────────────────────────────────────────────
     if (TEACHER_MODE_ENABLED && user.email) {
@@ -181,6 +206,12 @@ export default function HomePage() {
       .order('started_at', { ascending: false })
       .limit(50);
 
+    // A new account (never finished the first session, nothing practised yet) starts at the welcome
+    if (profile && !profile.has_completed_onboarding && !profile.is_demo && sessions && sessions.length === 0) {
+      router.replace('/welcome');
+      return;
+    }
+
     if (sessions && sessions.length > 0) {
       const last = sessions[0];
       const routineData = last.routines as any;
@@ -191,22 +222,22 @@ export default function HomePage() {
         routineId: last.routine_id,
       });
 
-      const getLocalDate = (iso: string) => new Date(iso).toLocaleDateString('en-CA');
-      const practiceDates = new Set(sessions.map(s => getLocalDate(s.started_at)));
-      const today = new Date();
-      let streakCount = 0;
-      let d = 0;
-      const todayStr = getLocalDate(today.toISOString());
-      const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
-      const yesterdayStr = getLocalDate(yesterday.toISOString());
-      if (practiceDates.has(todayStr) || practiceDates.has(yesterdayStr)) {
-        const start = practiceDates.has(todayStr) ? today : yesterday;
-        while (true) {
-          const check = new Date(start); check.setDate(start.getDate() - d);
-          if (practiceDates.has(getLocalDate(check.toISOString()))) { streakCount++; d++; } else break;
-        }
+      // Days of this week with a saved session (the weekly goal, not a streak to keep)
+      const starts = sessions.map(s => s.started_at);
+      setWeekFlags(weekDays(starts));
+      const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+      setTodaySeconds(sessions.filter(s => new Date(s.started_at) >= todayStart)
+        .reduce((a, s) => a + (s.total_duration_seconds || 0), 0));
+
+      // One new thing per practice day, skipping what they already did on their own
+      const practiceDays = practiceDayCount(starts);
+      if (!profile?.is_demo && nextDiscovery(practiceDays, {}, seenDiscoveries)) {
+        const [{ data: ownScore }, { data: ownRoutine }] = await Promise.all([
+          supabase.from('exercises').select('id').eq('user_id', user.id).not('file_url', 'is', null).limit(1),
+          supabase.from('routines').select('id').eq('user_id', user.id).or('kind.is.null,kind.neq.plan').limit(1),
+        ]);
+        setDiscoveryInputs({ practiceDays, ownScore: !!ownScore?.length, ownRoutine: !!ownRoutine?.length });
       }
-      setStreak(streakCount);
 
       const now = Date.now();
       const weekMs = 7 * 24 * 3600 * 1000;
@@ -293,12 +324,27 @@ export default function HomePage() {
   };
   // ──────────────────────────────────────────────────────────────────────────
 
+  const chooseWeeklyTarget = (days: number) => { setWeeklyTarget(days); saveWeeklyDays(days); };
+
+  // The new thing of the day. In the first week it waits for today's plan: an activity the plan
+  // already brings isn't new for today, so the next one shows instead.
+  const focusSlug = focusToolLink(focus).slug;
+  const discovery: Discovery | null = !discoveryInputs || (firstWeek && planSlugs === null) ? null
+    : nextDiscovery(discoveryInputs.practiceDays, {
+      ownScore: discoveryInputs.ownScore,
+      ownRoutine: discoveryInputs.ownRoutine,
+      focusTool: !!focusSlug && !!planSlugs?.includes(focusSlug),
+    }, seenDiscoveries);
+  const dismissDiscovery = () => setSeenDiscoveries(readSeenDiscoveries());
+  const weekDone = weekFlags.filter(Boolean).length;
+  const weekMet = weeklyTarget !== null && weekDone >= weeklyTarget;
+
   const weekDelta = weekMinutes - prevWeekMinutes;
   const greetingHour = new Date().getHours();
   const greeting = greetingHour < 13 ? t('greeting.morning') : greetingHour < 20 ? t('greeting.afternoon') : t('greeting.evening');
 
   return (
-    <div data-onboarding="home" className={styles.page}>
+    <div className={styles.page}>
 
       {/* Title row: the greeting is the screen's h1 */}
       <header className={styles.titleRow}>
@@ -306,7 +352,7 @@ export default function HomePage() {
           {greeting}, <span className={styles.userName}>{loading ? '…' : userName}</span>
         </h1>
         <p className={styles.subline}>
-          {streak > 1 ? t('hero.streakActive', { streak }) : t('hero.noStreak')}
+          {weekMet ? t('hero.weekMet') : t('hero.noStreak')}
         </p>
       </header>
 
@@ -324,32 +370,12 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* ── Onboarding CTA (Conditional) ── */}
-      {onboardingEligible && (
-        <section className={styles.tutorial}>
-          <span className={styles.tutorialIcon}><Icons.Info /></span>
-          <div className={styles.tutorialText}>
-            <h2 className={styles.tutorialTitle}>
-              {t('onboarding.title', { defaultValue: '¿Quieres realizar el tutorial de la aplicación?' })}
-            </h2>
-            <p className={styles.tutorialDesc}>
-              {t('onboarding.desc', { defaultValue: 'Descubre cómo sacarle el máximo partido a todas las herramientas.' })}
-            </p>
-          </div>
-          <div className={styles.tutorialActions}>
-            <button onClick={completeOnboarding} className={styles.textButton}>
-              {t('onboarding.btnSkip', { defaultValue: 'Marcar como completado' })}
-            </button>
-            <button onClick={startOnboarding} className={styles.secondaryButton}>
-              {t('onboarding.btnStart', { defaultValue: 'Comenzar' })}
-            </button>
-          </div>
-        </section>
-      )}
-
       <div className={styles.grid}>
 
-        {/* Lead block: what to practise now */}
+        {/* Lead block: what to practise now. First week: today's prepared plan. */}
+        {firstWeek ? (
+          <TodayPlanCard className={styles.planCard} minutes={planMinutesPref} focus={focus} todaySeconds={todaySeconds} onPlanSlugs={setPlanSlugs} />
+        ) : (
         <section
           className={styles.continueCard}
           onClick={() => lastSession?.routineId ? router.push(`/practice?routine=${lastSession.routineId}`) : router.push('/practice')}
@@ -369,6 +395,7 @@ export default function HomePage() {
             <Icons.Play /> {lastSession?.routineName ? t('mainCta.btnContinue') : t('mainCta.btnOpenPlayer')}
           </button>
         </section>
+        )}
 
         {/* Signature: the exercise closest to its BPM goal */}
         <section
@@ -398,12 +425,7 @@ export default function HomePage() {
 
         {/* KPIs: one container split by a divider */}
         <section className={styles.kpis}>
-          <div className={styles.kpi}>
-            <p className={styles.kpiLabel}><Icons.Fire /> {t('kpis.streak')}</p>
-            <p className={cx(styles.kpiValue, streak > 0 && styles.kpiValueLive)}>
-              {loading ? '—' : (streak === 1 ? t('kpis.days', { count: streak }) : t('kpis.daysPlural', { count: streak }))}
-            </p>
-          </div>
+          <WeekGoal days={weekFlags} target={weeklyTarget} onTarget={chooseWeeklyTarget} loading={loading} />
           <div className={styles.kpi}>
             <p className={styles.kpiLabel}><Icons.Clock /> {t('kpis.thisWeek')}</p>
             <p className={styles.kpiValue}>
@@ -417,7 +439,10 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Free practice */}
+        {/* Free practice, or the new thing of the day while there is one */}
+        {discovery ? (
+          <DiscoveryCard className={styles.discoveryCard} discovery={discovery} focus={focus} onDone={dismissDiscovery} />
+        ) : (
         <section className={styles.freeCard}>
           <div>
             <h2 className={styles.freeTitle}><Icons.Upload /> {t('secondaryCta.title')}</h2>
@@ -427,6 +452,7 @@ export default function HomePage() {
             {t('secondaryCta.btn')}
           </button>
         </section>
+        )}
       </div>
 
       {/* Quick access */}

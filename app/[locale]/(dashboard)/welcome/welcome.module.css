@@ -1,0 +1,240 @@
+/* Welcome (three questions) and the first session's closing screen */
+.page {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 24px 0 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.lead {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.qTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.qHint {
+  font-weight: 500;
+  font-size: 0.8125rem;
+  color: var(--faint);
+  margin-left: 6px;
+}
+
+.text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Multi or single choice pills (same as the automatic plan) */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  width: auto;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.85rem/1 var(--font-body), sans-serif;
+  cursor: pointer;
+}
+
+.chip:hover {
+  color: var(--text);
+}
+
+.dayChip {
+  min-width: 44px;
+  padding: 9px 0;
+}
+
+.chipOn,
+.chipOn:hover,
+.optionOn,
+.optionOn:hover {
+  border-color: transparent;
+  background: rgba(var(--gold-rgb), 0.16);
+  box-shadow: inset 0 0 0 1px rgba(var(--gold-rgb), 0.55);
+  color: var(--gold);
+}
+
+/* Choices with a line of explanation */
+.options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.option:hover {
+  background: var(--surface-hover);
+}
+
+.optionLabel {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.optionDesc {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.optionOn .optionLabel {
+  color: var(--gold);
+}
+
+.chip:focus-visible,
+.option:focus-visible,
+.primaryButton:focus-visible,
+.textButton:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* What the session left */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+}
+
+.stat {
+  padding: 16px 18px;
+  background: var(--surface);
+  border-radius: var(--radius-card);
+}
+
+.statLabel {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.statValue {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.statValue small {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.arrow {
+  color: var(--faint);
+  font-weight: 400;
+}
+
+.data {
+  color: var(--gold);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.primaryButton,
+.textButton {
+  width: auto;
+  height: 44px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 999px;
+  font: 600 0.9rem var(--font-body), sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.primaryButton {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.primaryButton:hover {
+  background: var(--primary-hover);
+}
+
+.textButton {
+  background: transparent;
+  color: var(--muted);
+  padding: 0 12px;
+}
+
+.textButton:hover {
+  color: var(--text);
+}
+
+.primaryButton:disabled,
+.textButton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--faint);
+}
+
+@media (max-width: 760px) {
+  .options {
+    grid-template-columns: 1fr;
+  }
+}

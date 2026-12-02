@@ -45,12 +45,12 @@ function TrackCard({ track, keyLabel, onPlay, onDeleteRequest }: {
                 <span className={styles.playIcon} aria-hidden>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8V4z" /></svg>
                 </span>
-                <div className={styles.thumbTop}>
-                    {isSystem
-                        ? <span className={styles.badge} title={t('officialDisclaimer')}>{t('officialBadge')}</span>
-                        : <DeleteButton onClick={(e: React.MouseEvent<HTMLButtonElement>) => { e.stopPropagation(); onDeleteRequest(track); }} />
-                    }
-                </div>
+                {/* Official tracks sit under their own heading, so only own tracks carry an action here. */}
+                {!isSystem && (
+                    <div className={styles.thumbTop}>
+                        <DeleteButton onClick={(e: React.MouseEvent<HTMLButtonElement>) => { e.stopPropagation(); onDeleteRequest(track); }} />
+                    </div>
+                )}
                 {track.bpm ? <span className={styles.bpm}>{track.bpm} BPM</span> : null}
             </div>
 
@@ -89,11 +89,13 @@ function SkeletonGrid({ count, mini }: { count: number; mini: boolean }) {
 // ── Main component ────────────────────────────────────────────────────────────
 interface BackingTracksLibraryProps {
     onPlayTrack: (track: BackingTrack) => void;
+    /** Opens the editor for a new track; the empty "my tracks" slot uses it. */
+    onNewTrack?: () => void;
     isMiniMode?: boolean;
     refreshTrigger?: number;
 }
 
-export function BackingTracksLibrary({ onPlayTrack, isMiniMode = false, refreshTrigger = 0 }: BackingTracksLibraryProps) {
+export function BackingTracksLibrary({ onPlayTrack, onNewTrack, isMiniMode = false, refreshTrigger = 0 }: BackingTracksLibraryProps) {
     const t = useTranslations('ImprovPanel');
 
     // The list from the last visit shows at once and is refreshed underneath.
@@ -245,7 +247,25 @@ export function BackingTracksLibrary({ onPlayTrack, isMiniMode = false, refreshT
                             </h3>
                             {userTracks.length > 0
                                 ? renderGrid(userTracks)
-                                : !hasOwnTracks && <p className={styles.emptyOwn}>{t('noUserTracks')}</p>}
+                                : !hasOwnTracks && (onNewTrack ? (
+                                    <button type="button" onClick={onNewTrack} className={styles.emptyOwn}>
+                                        <span className={styles.emptyIcon} aria-hidden>
+                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                                        </span>
+                                        <span className={styles.emptyText}>
+                                            <strong>{t('noUserTracks')}</strong>
+                                            <span>{t('addFirstTrackHint')}</span>
+                                        </span>
+                                        <span className={styles.emptyAction}>{t('newTrack')}</span>
+                                    </button>
+                                ) : (
+                                    <p className={styles.emptyOwn}>
+                                        <span className={styles.emptyText}>
+                                            <strong>{t('noUserTracks')}</strong>
+                                            <span>{t('addFirstTrackHint')}</span>
+                                        </span>
+                                    </p>
+                                ))}
                         </section>
                     )}
 

@@ -1,21 +1,22 @@
-.libraryTitleStack {
-  padding: 1rem 0;
+.page {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.75rem;
 }
 
-.libraryTitleRow {
+.header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   flex-wrap: wrap;
   gap: 1rem;
 }
 
 .newTrackButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   width: auto;
-  align-self: flex-end;
   height: var(--control-height);
   padding: 0 18px;
   background: var(--primary);
@@ -24,9 +25,9 @@
   border-radius: 999px;
   font-weight: 550;
   font-size: 0.875rem;
-  cursor: pointer;
+  white-space: nowrap;
 }
 
 .newTrackButton:hover {
-  transform: scale(1.02);
+  background: var(--primary-hover);
 }

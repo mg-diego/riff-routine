@@ -352,7 +352,7 @@ export default function LibraryPage() {
         {tab === 'exercises' && <div className={styles.newExerciseRow}>
           <Tooltip text={t('tooltips.newExercise')}>
             <button
-              data-onboarding="library-01"
+             
               onClick={handleCreateClick}
               className={styles.newExerciseButton} style={{ background: canCreateExercise ? 'var(--primary)' : 'transparent', color: canCreateExercise ? 'var(--on-primary)' : 'var(--gold)', border: canCreateExercise ? 'none' : '1px solid var(--gold)'}}
             >
@@ -623,7 +623,7 @@ export default function LibraryPage() {
         </div>
       ) : (
         <>
-          <div data-onboarding="library-09" className={cx(styles.block2, viewMode === 'rows' && styles.rowsList)} style={{ display: viewMode === 'cards' ? 'grid' : 'flex', gridTemplateColumns: viewMode === 'cards' ? 'repeat(auto-fill, minmax(320px, 1fr))' : 'none', flexDirection: viewMode === 'rows' ? 'column' : 'row' }}>
+          <div className={cx(styles.block2, viewMode === 'rows' && styles.rowsList)} style={{ display: viewMode === 'cards' ? 'grid' : 'flex', gridTemplateColumns: viewMode === 'cards' ? 'repeat(auto-fill, minmax(320px, 1fr))' : 'none', flexDirection: viewMode === 'rows' ? 'column' : 'row' }}>
             {currentFiles.map((file) => {
               const isReadonly = isFreeTier(userTier) && !file.is_catalog && ownFiles.findIndex(f => f.id === file.id) >= FREE_TIER_LIMITS.exercises;
               return viewMode === 'cards' ? (

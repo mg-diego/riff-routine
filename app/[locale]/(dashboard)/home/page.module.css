@@ -131,47 +131,6 @@
   gap: 0.75rem;
 }
 
-/* Tutorial offer: a quiet strip, not a banner */
-.tutorial {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 20px;
-  background: var(--surface);
-  border-radius: var(--radius-card);
-}
-
-.tutorialIcon {
-  display: flex;
-  color: var(--gold);
-  flex: none;
-}
-
-.tutorialText {
-  flex: 1;
-  min-width: 0;
-}
-
-.tutorialTitle {
-  margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.tutorialDesc {
-  margin: 2px 0 0;
-  font-size: 0.875rem;
-  color: var(--muted);
-}
-
-.tutorialActions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-}
-
 /* Buttons: one inverted primary per screen, a raised secondary, a text tertiary */
 .primaryButton,
 .secondaryButton,
@@ -229,6 +188,15 @@
 .freeCard {
   background: var(--surface);
   border-radius: var(--radius-card);
+}
+
+/* First week: the plan of the day takes the lead slot, the new thing of the day the free-practice one */
+.planCard {
+  grid-column: span 8;
+}
+
+.discoveryCard {
+  grid-column: span 4;
 }
 
 .continueCard {
@@ -502,6 +470,8 @@
 
 @media (max-width: 1100px) {
   .continueCard,
+  .planCard,
+  .discoveryCard,
   .goalCard,
   .kpis,
   .freeCard {
@@ -534,15 +504,6 @@
 
   .continueTitle {
     font-size: 1.375rem;
-  }
-
-  .tutorial {
-    flex-wrap: wrap;
-  }
-
-  .tutorialActions {
-    width: 100%;
-    justify-content: flex-end;
   }
 
   .quickGrid {

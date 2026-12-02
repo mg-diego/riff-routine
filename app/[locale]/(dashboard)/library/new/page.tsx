@@ -90,7 +90,7 @@ export default function NewExercisePage() {
   };
 
   return (
-    <div data-onboarding="library-08" className={styles.back}>
+    <div className={styles.back}>
       <button
         onClick={() => router.push('/library')}
         className={ui.backLink}
@@ -107,7 +107,7 @@ export default function NewExercisePage() {
         {...{ name, setName, classification, setClassification, bpmSuggested, setBpmSuggested, bpmGoal, setBpmGoal, difficulty, setDifficulty, notes, setNotes, cover, setCover }}
         file={
           <div
-            data-onboarding="library-02"
+           
             onDrop={handleFileDrop}
             onDragOver={e => { e.preventDefault(); setDragOver(true); }}
             onDragLeave={() => setDragOver(false)}

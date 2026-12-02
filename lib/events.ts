@@ -1,4 +1,4 @@
-// Window-level events used to decouple UI pieces (pro modal, onboarding steps, etc.)
+// Window-level events used to decouple UI pieces (pro modal, library and routine actions, etc.)
 export const APP_EVENTS = {
   SHOW_PRO_MODAL: 'app:show-pro-modal',
   EXERCISE_CREATED: 'app:exercise-created',

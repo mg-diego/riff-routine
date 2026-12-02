@@ -191,7 +191,7 @@ export default function TrainingPage() {
                     {/* Every activity, one row per area */}
                     <section className={styles.catalog}>
                         <h2 className={styles.catalogTitle}>{t('all')}</h2>
-                        <div data-onboarding="explore-01" className={styles.areas}>
+                        <div className={styles.areas}>
                             {groups.map(([area, list]) => (
                                 <div key={area} className={styles.areaRow}>
                                     <div className={styles.areaInfo}>

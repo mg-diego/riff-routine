@@ -25,7 +25,7 @@ export function RoutinesPageHeader({ count, loading, canCreateRoutine, onCreateC
           {loading ? t('loading') : t('routineCount', { count })}
         </p>
       </div>
-      <button data-onboarding="routines-01" onClick={onCreateClick} className={cx(styles.newRoutineButton, !canCreateRoutine && styles.locked)}
+      <button onClick={onCreateClick} className={cx(styles.newRoutineButton, !canCreateRoutine && styles.locked)}
       >
         {canCreateRoutine ? (
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">

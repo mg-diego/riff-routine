@@ -1,0 +1,158 @@
+/* The home's lead in the first week: today's prepared session */
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 28px;
+  background: var(--surface);
+  border-radius: var(--radius-card);
+}
+
+.label {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.title {
+  margin: 10px 0 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.list {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.itemMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.itemTitle {
+  font-size: 0.9375rem;
+  font-weight: 550;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itemReason {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.itemMinutes {
+  flex: none;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.itemMinutes small {
+  font-size: 0.75rem;
+  color: var(--faint);
+}
+
+.more {
+  padding: 10px 0 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.8125rem;
+  color: var(--faint);
+}
+
+/* Loading: flat placeholder bars (no gradients in the app) */
+.skeleton {
+  height: 44px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+}
+
+.skeleton::after {
+  content: '';
+  width: 45%;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--surface2);
+}
+
+.empty {
+  margin: 14px 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.primary,
+.text {
+  width: auto;
+  height: 40px;
+  padding: 0 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  border-radius: 999px;
+  font: 600 0.875rem var(--font-body), sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.text {
+  padding: 0 10px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.text:hover {
+  color: var(--text);
+}
+
+.primary:focus-visible,
+.text:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}

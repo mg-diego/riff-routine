@@ -154,6 +154,17 @@
       "signupSuccess": "Check your inbox to confirm your account.",
       "demoError": "Demo access is currently unavailable."
     },
+    "errors": {
+      "invalid_credentials": "Wrong email or password.",
+      "email_not_confirmed": "You haven't confirmed your email yet. Check your inbox (and your spam folder).",
+      "user_already_exists": "There's already an account with this email. Log in instead.",
+      "weak_password": "That password is too short or weak: use at least 6 characters.",
+      "email_address_invalid": "That email address isn't valid.",
+      "over_email_send_rate_limit": "We've sent too many emails. Wait a few minutes and try again.",
+      "over_request_rate_limit": "Too many attempts. Wait a few minutes and try again.",
+      "signup_disabled": "Sign-up is closed right now.",
+      "unknown": "Something went wrong. Try again in a few seconds."
+    },
     "features": {
       "tabsTitle": "Interactive Tabs",
       "tabsText": "Full control of speed and loops",
@@ -178,11 +189,13 @@
       "tabSignup": "Sign up",
       "emailPlaceholder": "you@email.com",
       "passwordPlaceholder": "Your password",
+      "passwordHint": "At least 6 characters.",
       "loading": "Loading...",
       "btnSubmitLogin": "Enter RiffRoutine",
       "btnSubmitSignup": "Create free account",
       "divider": "or",
       "btnDemo": "Explore as Guest",
+      "btnGoogle": "Continue with Google",
       "backLink": "Back to the home page",
       "emailLabel": "Email",
       "passwordLabel": "Password"
@@ -706,8 +719,8 @@
       "evening": "Good evening"
     },
     "hero": {
-      "streakActive": "You've been practicing for {streak} days in a row. Don't break it!",
-      "noStreak": "What are we playing today?"
+      "noStreak": "What are we playing today?",
+      "weekMet": "This week's goal is done. Anything you play today is a bonus."
     },
     "mainCta": {
       "continue": "Pick up where you left off",
@@ -718,9 +731,6 @@
       "btnOpenPlayer": "Open player"
     },
     "kpis": {
-      "streak": "Streak",
-      "days": "{count} day",
-      "daysPlural": "{count} days",
       "thisWeek": "This week",
       "vsLastWeek": "{delta} min vs last week",
       "almostThere": "Almost there",
@@ -731,13 +741,7 @@
       "desc": "Upload a tab and start playing without a routine",
       "btn": "Open player"
     },
-    "quickAccess": "Go to",
-    "onboarding": {
-      "title": "Would you like to take the app tutorial?",
-      "desc": "Learn how to make the most out of all the practice and analysis tools.",
-      "btnStart": "Start",
-      "btnSkip": "Mark as completed"
-    }
+    "quickAccess": "Go to"
   },
   "TrainingPage": {
     "title": "Training",
@@ -842,7 +846,7 @@
     "bpmSuggestedPlaceholder": "e.g. 80",
     "bpmGoal": "Goal BPM",
     "bpmGoalPlaceholder": "e.g. 120",
-    "difficulty": "Difficulty",
+    "difficulty": "Difficulty *",
     "difficultyLevel": "{level} — {label}",
     "notes": "Notes / Observations",
     "notesPlaceholder": "e.g. Practice slowly with metronome...",
@@ -940,6 +944,7 @@
   "ImprovPanel": {
     "label": "Improvisation",
     "libraryTitle": "Backing Tracks",
+    "librarySubtitle": "Pick a backing track, see which scales fit and play over it.",
     "newTrack": "New track",
     "newTrackButton": "+ New Track",
     "noThumbnail": "No thumbnail",
@@ -965,7 +970,8 @@
     "myTracksTitle": "My Backing Tracks",
     "officialBadge": "Official",
     "analyzerDescription": "Paste a YouTube link to play along. You can also improvise without a video: just pick the key.",
-    "noUserTracks": "You haven't saved any tracks yet. Add your first Backing Track to start practicing!",
+    "noUserTracks": "No tracks of your own yet",
+    "addFirstTrackHint": "Paste a YouTube link to any backing track and save it with its key and chords.",
     "searchPlaceholder": "Search by title, key, or chords...",
     "filterTonality": "Key",
     "clearFilters": "Clear filters",
@@ -1841,144 +1847,6 @@
     "response": {
       "title": "Response time",
       "description": "We typically respond within 48 hours on business days."
-    }
-  },
-  "onboarding": {
-    "skip": "Skip",
-    "next": "Next →",
-    "prev": "← Back",
-    "finish": "Get Started!",
-    "navigating": "Taking you there...",
-    "actionRequired": "Action Required",
-    "slides": {
-      "welcome": {
-        "title": "Welcome to RiffRoutine",
-        "description": "Your personal guitar practice companion. Let's take a quick tour so you can start playing right away."
-      },
-      "home": {
-        "title": "Your Dashboard",
-        "description": "Here you'll see a summary of your progress: your practice streaks, time spent this week, and shortcuts to pick up exactly where you left off."
-      },
-      "navbarLibrary": {
-        "title": "Exercise Library",
-        "description": "Explore and organize all your exercises. Upload Guitar Pro files and access them anytime."
-      },
-      "library-01": {
-        "title": "Create Your Content",
-        "description": "Click the '+' button to add your first custom exercise and start building your own practice catalog."
-      },
-      "library-02": {
-        "title": "Upload Your Tablature",
-        "description": "You can drag and drop your .gp5 or .gp file here to view the interactive sheet music and practice with the built-in player."
-      },
-      "library-03": {
-        "title": "Give It a Name",
-        "description": "Type a title for your exercise. This will help you keep your library organized and find it quickly for your routines."
-      },
-      "library-04": {
-        "title": "Categorize Your Technique",
-        "description": "Assign tags like Alternate Picking or Sweep Picking to organize your library and filter your exercises by specific technique."
-      },
-      "library-05": {
-        "title": "Define the Tempo",
-        "description": "Set your current BPM and your final goal. This allows the tool to monitor your progress and adjust the metronome automatically."
-      },
-      "library-06": {
-        "title": "Difficulty Level",
-        "description": "Rate the challenge from 1 to 5 stars. This will let you filter your practice sessions based on your energy or technical level for the day."
-      },
-      "library-07": {
-        "title": "Extra Notes",
-        "description": "Add reminders about posture, fingering, or any technical detail you should keep in mind while practicing this exercise."
-      },
-      "library-08": {
-        "title": "Your Turn!",
-        "description": "Now that you know all the options, upload a .gp5 or .gp file, fill in the exercise details, and hit 'Save'. The tutorial will automatically continue once it's created."
-      },
-      "library-09": {
-        "title": "Exercise Created!",
-        "description": "Here is your new exercise. From now on, it will always appear in your library, ready to be practiced or added to a routine."
-      },
-      "library-10": {
-        "title": "Time to Practice!",
-        "description": "Click the 'Play' button to open the interactive player. This is where the magic happens: you can adjust speed, use the metronome, and follow the tab in real-time."
-      },
-      "practice-01": {
-        "title": "Practice Panel",
-        "description": "Control your session from here: view the exercise name, adjust the BPM in real-time, and save your progress to update your stats when you finish."
-      },
-      "practice-02": {
-        "title": "Musical Control Panel",
-        "description": "By loading a .gp5 file, you unlock the side panel. From here, you can mute tracks, change instruments, and adjust the metronome to fit your pace. Let's move on to routines."
-      },
-      "navbarRoutines": {
-        "title": "Practice Routines",
-        "description": "Create structured routines with your exercises. Set BPMs, target durations, and log every session."
-      },
-      "routines-01": {
-        "title": "Design Your Workout",
-        "description": "Click '+' to create a new routine. Here you can group your exercises, define practice times, and organize your week to keep improving."
-      },
-      "routines-02": {
-        "title": "Routine Details",
-        "description": "You can assign a name and a description to your routine. Organize them by goals, like 'Daily Warm-up' or 'Advanced Technique'."
-      },
-      "routines-03": {
-        "title": "Add Your Exercises",
-        "description": "Use the selector to search your library and include the exercises you want to practice in this routine."
-      },
-      "routines-04": {
-        "title": "Configure Your Routine",
-        "description": "Fill in the details and add at least two exercises to complete your first routine. You can assign a specific time to each one to organize your practice."
-      },
-      "routines-05": {
-        "title": "Your Plan Is Ready",
-        "description": "Your new routine appears here. Now you have a structured workflow to make your practice sessions much more efficient."
-      },
-      "routines-06": {
-        "title": "Start Your Session",
-        "description": "Press 'Play' to start your workout. The timer will keep track for you and alert you when it's time to move to the next exercise."
-      },
-      "practice-03": {
-        "title": "Navigate Your Routine",
-        "description": "Use the exercise selector or the arrows to jump between different parts of your workout without leaving the player."
-      },
-      "practice-04": {
-        "title": "Finish and Save",
-        "description": "Click this button to end your session. We'll record your practice time and progress so you can see your evolution in the stats panel."
-      },
-      "practice-05": {
-        "title": "Session Summary",
-        "description": "Review your practice time and adjust the reached BPM before saving. This data will feed your progress charts and personal statistics."
-      },
-      "practice-06": {
-        "title": "Mission Accomplished!",
-        "description": "Confirm the final data of your session. Upon saving, we'll update your practice streak and speed records on the dashboard. Let's head to the app catalog."
-      },
-      "navbarExplore": {
-        "title": "Train with activities",
-        "description": "Interactive activities live here: scales, chords, harmonization, ear training, rhythm and improvisation. Each one logs your practice like any exercise."
-      },
-      "explore-01": {
-        "title": "Pick an activity",
-        "description": "They are grouped by area. Use them to warm up, to study theory, or add them to your routines."
-      },
-      "navbarStats": {
-        "title": "Track Your Progress",
-        "description": "Every session is recorded. Watch your BPM and practice time grow week by week."
-      },
-      "stats-01": {
-        "title": "Your Progress in Figures",
-        "description": "Take a look at your global indicators: total hours practiced, consecutive day streak, and your average BPM evolution. It's the best way to keep motivation high."
-      },
-      "stats-02": {
-        "title": "Detailed Analysis",
-        "description": "Explore your progression charts and recent session history. Identify where you're excelling and which techniques need an extra boost."
-      },
-      "finish": {
-        "title": "All Set!",
-        "description": "You've completed the tour! You now have the tools to create exercises, organize routines, and see your daily improvement. Time to rock that guitar!"
-      }
     }
   },
   "CompositionPanel": {
@@ -3387,6 +3255,148 @@
       "decode": "The file couldn't be read. Try an MP3, WAV, M4A, OGG or FLAC.",
       "tooLong": "The file is longer than {minutes} minutes: trim it before loading it.",
       "unsupported": "This browser can't process audio. Try an up-to-date Chrome, Edge, Firefox or Safari."
+    }
+  },
+  "Welcome": {
+    "title": "Let's play",
+    "lead": "Your first session takes about five minutes: a short exercise with a metronome and, if you like, the app listens and tells you how it went. First, three quick questions.",
+    "focus": {
+      "title": "What do you want to improve?",
+      "hint": "Pick as many as you like.",
+      "technique": "Speed and technique",
+      "rhythm": "Rhythm",
+      "theory": "Improvisation and theory",
+      "songs": "My songs"
+    },
+    "audio": {
+      "title": "How will you play today?",
+      "line": "Guitar plugged in",
+      "lineDesc": "Audio interface or USB pedalboard.",
+      "mic": "Computer mic",
+      "micDesc": "Best with headphones, so it doesn't hear the click.",
+      "none": "No audio",
+      "noneDesc": "Score and metronome, no evaluation."
+    },
+    "minutes": {
+      "title": "How much time do you usually have to practise?",
+      "value": "{m} min",
+      "more": "{m} min or more"
+    },
+    "start": "Start my first session",
+    "skip": "Skip and go to the app",
+    "note": "All the questions are optional."
+  },
+  "FirstSession": {
+    "eyebrow": "Your first session · step {n} of {total}",
+    "next": "Next",
+    "skipEval": "Go on without evaluation",
+    "seeSummary": "See my summary",
+    "dismiss": "I'll manage",
+    "listen": {
+      "title": "Listen first",
+      "body": "Press Play in the right-hand panel (or the space bar) and listen to the exercise. It's set to {pct} % of its tempo: slower than you think."
+    },
+    "sound": {
+      "title": "Set up your sound",
+      "bodyLine": "Open \"Rate my playing\", pick your interface or pedalboard and calibrate: play a short note on each click. It takes a few seconds.",
+      "bodyMic": "Open \"Rate my playing\", pick the mic and calibrate: play a short note on each click. Wear headphones, or the mic will hear the click instead of your guitar.",
+      "open": "Open \"Rate my playing\""
+    },
+    "play": {
+      "title": "Your turn",
+      "body": "Press Play and play along. When the pass ends you'll see how it went."
+    },
+    "trouble": {
+      "title": "I couldn't hear you well",
+      "body": "It's most likely the sound, not you. With a mic: headphones on and the mic close to the guitar. With an interface: raise the gain until the dot lights up with every note. Then press Play again."
+    },
+    "again": {
+      "title": "First pass: {pct} %",
+      "body": "{hit} of {total} notes in time. Now another one: the second one almost always goes better.",
+      "bodyShort": "Now another one: the second one almost always goes better."
+    },
+    "finish": {
+      "title": "Second pass: {pct} %",
+      "titleUp": "Second pass: {pct} %, {delta} points up",
+      "body": "That is how you improve: short, focused passes, raising the tempo little by little. See your summary to save the session."
+    },
+    "along": {
+      "title": "Play along",
+      "body": "Press Play and play along with the score a couple of times. Whenever you like, see your summary."
+    }
+  },
+  "WelcomeDone": {
+    "title": "First session done",
+    "lead": "This is what you played today.",
+    "leadPasses": "{count, plural, one {You did # evaluated pass.} other {You did # evaluated passes.}}",
+    "time": "Time",
+    "minutes": "{m} min",
+    "tempo": "Tempo",
+    "accuracy": "Accuracy",
+    "goal": {
+      "title": "Your next goal",
+      "text": "{exercise}: from {start} to {target} BPM, going up {step} BPM every time you get {runs} clean passes in a row. You'll see it in the player."
+    },
+    "week": {
+      "title": "How many days will you practise this week?",
+      "hint": "It counts days, not minutes. Every Monday starts from zero, no streaks to lose."
+    },
+    "cta": "Go to my page"
+  },
+  "TodayPlan": {
+    "label": "Ready for today",
+    "labelAgain": "You've done {minutes} min today. Another round?",
+    "title": "Today's plan · {minutes} min",
+    "start": "Start",
+    "startAgain": "Another round",
+    "adjust": "Adjust",
+    "more": "{count, plural, one {and # more} other {and # more}}",
+    "empty": "Nothing to plan yet. Add an exercise to your library or open a Training activity.",
+    "error": "The plan could not be prepared. Open it from \"Adjust\"."
+  },
+  "WeekGoal": {
+    "label": "Days this week",
+    "set": "Set a goal",
+    "change": "Change",
+    "question": "How many days a week do you want to practise?",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "ofTarget": "{done} of {target} days",
+    "met": "This week's goal is done."
+  },
+  "Discovery": {
+    "eyebrow": "Something new for today",
+    "later": "Not now",
+    "focusTool": {
+      "speed": {
+        "title": "Speed",
+        "text": "Pick the notes per beat, loop licks with the metronome and the app tells you whether they are clean.",
+        "cta": "Try Speed"
+      },
+      "rhythm": {
+        "title": "Rhythm",
+        "text": "Generated rhythm patterns to play with muted strings, just the pick attack. The app rates every pass.",
+        "cta": "Try Rhythm"
+      },
+      "theory": {
+        "title": "The theory course",
+        "text": "Nine levels, from the fretboard to the harmony of the standards, with examples that sound and can be played in the app.",
+        "cta": "Open Theory"
+      },
+      "audio": {
+        "title": "Practise with the recording",
+        "text": "Upload the MP3 of the song you're learning: slow it down without changing the pitch and loop the hard bit.",
+        "cta": "Try it"
+      }
+    },
+    "ownScore": {
+      "title": "Practise your own music",
+      "text": "Learning a solo or a riff? Upload its Guitar Pro file and practise it the same way: tempo, goal and a rating of every pass.",
+      "cta": "Upload a file"
+    },
+    "ownRoutine": {
+      "title": "Your own routine",
+      "text": "Gather the exercises you repeat every day into a timed routine, and start it with one click.",
+      "cta": "Create a routine"
     }
   }
 }

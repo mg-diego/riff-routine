@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { cx } from '@/lib/cx';
+import { captureOrigin } from '@/lib/track';
 import credits from '@/public/landing/credits.json';
 import {
   SAMPLE_EXERCISES, SAMPLE_ROUTINE, ROUTINE_MINUTES, SAMPLE_TAB,
@@ -18,6 +19,8 @@ import styles from './page.module.css';
 type Tone = 'dark' | 'light' | 'gold';
 
 const CONTACT_EMAIL = 'hello@riffroutine.com';
+// "Start free" opens the login page on its sign-up tab
+const SIGNUP_HREF = '/login?mode=signup';
 const SHOWCASE = ['library', 'routine', 'player', 'year'] as const;
 type ShowcaseKey = (typeof SHOWCASE)[number];
 
@@ -27,6 +30,9 @@ export default function LandingPage() {
   const [headerTone, setHeaderTone] = useState<Tone>('dark');
 
   useEffect(() => {
+    // Where this visitor came from (UTM, referrer), sent with the sign-up event
+    captureOrigin();
+
     const page = pageRef.current;
     if (!page) return;
 
@@ -70,7 +76,7 @@ export default function LandingPage() {
         <div className={styles.headerActions}>
           <LanguageSwitcher />
           <Link href="/login" className={styles.loginLink}>{t('nav.login')}</Link>
-          <Link href="/login" className={cx(styles.button, styles.buttonSmall)}>{t('nav.start')}</Link>
+          <Link href={SIGNUP_HREF} className={cx(styles.button, styles.buttonSmall)}>{t('nav.start')}</Link>
         </div>
       </header>
 
@@ -85,7 +91,7 @@ export default function LandingPage() {
             <div className={styles.heroCopy}>
               <p className={styles.heroSub}>{t('hero.sub')}</p>
               <div className={styles.actions}>
-                <Link href="/login" className={styles.button}>{t('hero.cta')}</Link>
+                <Link href={SIGNUP_HREF} className={styles.button}>{t('hero.cta')}</Link>
                 <a href="#app" className={styles.textLink}>{t('hero.secondary')}</a>
               </div>
             </div>
@@ -132,7 +138,7 @@ export default function LandingPage() {
             <div className={styles.ticketStub}>
               <p className={styles.ticketPrice}>{t('pricing.price')}</p>
               <p className={styles.ticketPriceSub}>{t('pricing.priceSub')}</p>
-              <Link href="/login" className={styles.ticketButton}>{t('pricing.cta')}</Link>
+              <Link href={SIGNUP_HREF} className={styles.ticketButton}>{t('pricing.cta')}</Link>
             </div>
             <span className={cx(styles.notch, styles.notchTop)} aria-hidden="true" />
             <span className={cx(styles.notch, styles.notchBottom)} aria-hidden="true" />
@@ -169,7 +175,7 @@ export default function LandingPage() {
           <div className={cx(styles.ctaTile, styles.reveal)}>
             <h2 className={styles.ctaHeading}>{t('cta.heading')}</h2>
             <p className={styles.ctaText}>{t('cta.text')}</p>
-            <Link href="/login" className={cx(styles.button, styles.buttonInk)}>{t('cta.btn')}</Link>
+            <Link href={SIGNUP_HREF} className={cx(styles.button, styles.buttonInk)}>{t('cta.btn')}</Link>
           </div>
           <div className={cx(styles.ctaFlank, styles.ctaFlankColour)} aria-hidden="true" />
         </section>
@@ -426,7 +432,7 @@ function Tempo() {
         <div className={cx(styles.tempoBlock, styles.reveal)}>
           <p className={styles.blockTitle}>{t('b4Title')}</p>
           <p className={styles.blockText}>{t('b4Text')}</p>
-          <Link href="/login" className={styles.button}>{tNav('start')}</Link>
+          <Link href={SIGNUP_HREF} className={styles.button}>{tNav('start')}</Link>
         </div>
       </div>
     </section>

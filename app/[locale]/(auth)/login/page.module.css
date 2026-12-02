@@ -182,6 +182,11 @@
   font-weight: 500;
 }
 
+.hint {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
 .input {
   height: 44px;
   padding: 0 14px;
@@ -245,6 +250,10 @@
 
 .btn-demo:hover:not(:disabled) {
   background: var(--surface3);
+}
+
+.btnGoogle {
+  margin-bottom: 10px;
 }
 
 .spinner {

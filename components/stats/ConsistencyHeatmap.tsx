@@ -105,7 +105,7 @@ export function ConsistencyHeatmap({ logs, title }: ConsistencyHeatmapProps = {}
   if (loading) return null;
 
   return (
-    <div data-onboarding={logs ? undefined : 'stats-chart'} className={styles.titleBox}>
+    <div className={styles.titleBox}>
       <h3 className={styles.titleSubheading}>
         {title ?? t('title')}
       </h3>

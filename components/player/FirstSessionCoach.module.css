@@ -1,0 +1,96 @@
+/* Guided first session: a card under the header bar, not an overlay */
+.card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 10px;
+  padding: 14px 18px;
+  background: var(--surface2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-inner);
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--faint);
+}
+
+.title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.body {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: var(--measure);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.secondary,
+.text {
+  width: auto;
+  height: var(--control-height);
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  font: 600 0.8125rem var(--font-body), sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.secondary {
+  background: var(--surface3);
+  color: var(--text);
+}
+
+.secondary:hover {
+  background: var(--line-strong);
+}
+
+.text {
+  background: transparent;
+  color: var(--muted);
+  padding: 0 10px;
+}
+
+.text:hover {
+  color: var(--text);
+}
+
+.secondary:focus-visible,
+.text:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+}

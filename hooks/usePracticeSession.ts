@@ -5,6 +5,7 @@ import { PracticeMode, isSpecialMode } from '@/lib/practiceModes';
 import { setBpmGoal } from '@/lib/library';
 import { insertPracticeLog, updatePracticeLog } from '@/lib/practiceLogs';
 import type { PracticeLogDetail } from '@/lib/types';
+import { track } from '@/lib/track';
 
 export function usePracticeSession(mode: PracticeMode, routineId: string | null, activeExerciseId: string | null = null) {
   const [exerciseTimes, setExerciseTimes] = useState<Record<string, number>>({});
@@ -177,6 +178,8 @@ export function usePracticeSession(mode: PracticeMode, routineId: string | null,
           total_duration_seconds: totalDuration
         })
         .eq('id', sessionId);
+      // Week-one retention counts the days with a saved session
+      track('session_saved', { mode, seconds: totalDuration });
     }
 
     resetTimer();

@@ -112,7 +112,7 @@ export function ExerciseRow({ file, currentBpm, onEdit, onHistory, onDelete, rea
       <div className={styles.actions}>
 
         <button
-          data-onboarding="library-10"
+         
           title={readonly ? t('lockedTooltip') : undefined}
           onClick={(e) => {
             if (readonly) {

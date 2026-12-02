@@ -8,12 +8,13 @@ import { AREAS, type Area } from '@/lib/taxonomy';
 import {
     PLAN_MINUTES, alternativeFor, buildPlan, isMissingColumnError, itemFor, loadPlanCandidates,
     normalizePlanSettings, planMinutes, saveAsRoutine, savePlanRoutine, scoreAll,
-    type PlanCandidate, type PlanItem, type PlanReason, type PlanSettings, type ScoredCandidate,
+    type PlanCandidate, type PlanItem, type PlanSettings, type ScoredCandidate,
 } from '@/lib/autoPlan';
 import { FREE_TIER_LIMITS, fetchSubscriptionTier, isFreeTier } from '@/lib/subscription';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
 import { useTaxonomy } from '@/hooks/useTaxonomy';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
+import { usePlanReasonText } from '@/hooks/usePlanReasonText';
 import { AreaGlyph } from '@/components/library/AreaGlyph';
 import { cx } from '@/lib/cx';
 import ui from '@/components/ui/ui.module.css';
@@ -42,6 +43,7 @@ export default function AutoPlanPage() {
     const t = useTranslations('AutoPlan');
     const { areaLabel } = useTaxonomy();
     const { formatExercise } = useTranslatedExercise();
+    const reasonText = usePlanReasonText();
 
     const [settings, setSettings] = useState<PlanSettings>(() => normalizePlanSettings(null));
     const [settingsLoaded, setSettingsLoaded] = useState(false);
@@ -149,19 +151,6 @@ export default function AutoPlanPage() {
         } catch (err) {
             setError(describeError(err));
             setSaving(null);
-        }
-    };
-
-    const reasonText = (r: PlanReason): string => {
-        switch (r.kind) {
-            case 'warmup': return t('reasons.warmup');
-            case 'tempoGoal': return t('reasons.tempoGoal', { bpm: r.bpm, target: r.target });
-            case 'accuracy': return t('reasons.accuracy', { pct: r.pct });
-            case 'stubbornBars': return t('reasons.stubbornBars', { count: r.count });
-            case 'rotation': return r.days === null ? t('reasons.rotationNever') : t('reasons.rotation', { days: r.days });
-            case 'neglected': return t('reasons.neglected', { days: r.days });
-            case 'area': return t('reasons.area', { area: areaLabel(r.area) });
-            case 'new': return t('reasons.new');
         }
     };
 

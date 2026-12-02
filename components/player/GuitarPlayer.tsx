@@ -49,6 +49,9 @@ export default function GuitarPlayer() {
     // Short sessions (e.g. from the rotation): ?duration=<seconds> gives a library exercise a target time.
     const durationParam = parseInt(searchParams.get('duration') || '', 10);
     const durationFromUrl = durationParam >= 60 && durationParam <= 3600 ? durationParam : null;
+    // The guided first session (/welcome → ?first=1): a step card in the header, and finishing
+    // goes to its closing screen instead of the routines.
+    const isFirstSession = searchParams.get('first') === '1';
 
     const wrapperRef = useRef<HTMLDivElement>(null);
     const mainScrollRef = useRef<HTMLDivElement>(null);
@@ -200,6 +203,7 @@ export default function GuitarPlayer() {
 
                 <BackingTracksLibrary
                     isMiniMode={true}
+                    onNewTrack={() => setImprovTrack(NEW_TRACK)}
                     onPlayTrack={(track) => {
                         setImprovTrack(track);
                     }}
@@ -284,7 +288,8 @@ export default function GuitarPlayer() {
                         currentIndex={currentIndex}
                         onPrev={handlePrevExercise}
                         onNext={handleNextExercise}
-                        onEndSession={(overrideTotal?: number) => handleEndSession('/routines', overrideTotal)}
+                        onEndSession={(overrideTotal?: number) => handleEndSession(isFirstSession ? '/welcome/done' : '/routines', overrideTotal)}
+                        firstSession={isFirstSession && mode === 'library'}
                         exercise={translatedExercise}
                         routineTargetBpm={routineList[currentIndex]?.target_bpm ?? null}
                         routineTargetDuration={mode === 'routine'

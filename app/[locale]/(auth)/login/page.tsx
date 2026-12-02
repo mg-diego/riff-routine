@@ -1,17 +1,49 @@
 "use client";
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import type { AuthError } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { SIGNUP_LOCALE_KEY, rememberSignupLocale } from '@/hooks/useLanguageSync';
+import { rememberSignupMethod } from '@/lib/track';
 import styles from './page.module.css';
 
+const GOOGLE_AUTH_ENABLED = process.env.NEXT_PUBLIC_GOOGLE_AUTH === '1';
+
+// Supabase answers in English; these codes have their own text in LoginPage.errors.
+const AUTH_ERROR_KEYS = [
+  'invalid_credentials', 'email_not_confirmed', 'user_already_exists', 'weak_password',
+  'email_address_invalid', 'over_email_send_rate_limit', 'over_request_rate_limit', 'signup_disabled',
+] as const;
+const AUTH_ERROR_ALIASES: Record<string, (typeof AUTH_ERROR_KEYS)[number]> = { email_exists: 'user_already_exists' };
+
+function authErrorKey(error: AuthError): (typeof AUTH_ERROR_KEYS)[number] | 'unknown' {
+  const code = AUTH_ERROR_ALIASES[error.code ?? ''] ?? error.code;
+  const known = AUTH_ERROR_KEYS.find(k => k === code);
+  if (known) return known;
+  if (/password/i.test(error.message)) return 'weak_password';
+  return 'unknown';
+}
+
+// useSearchParams needs a Suspense boundary for the page to stay statically rendered.
 export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
   const t = useTranslations('LoginPage');
+  const locale = useLocale();
+  const searchParams = useSearchParams();
 
-  const [isLogin, setIsLogin] = useState(true);
+  // "Start free" links open the page on sign-up (/login?mode=signup)
+  const [isLogin, setIsLogin] = useState(searchParams.get('mode') !== 'signup');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -25,14 +57,34 @@ export default function LoginPage() {
 
     if (isLogin) {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) setError(error.message); // Nota: Supabase devuelve errores en inglés por defecto
+      if (error) setError(t(`errors.${authErrorKey(error)}`));
       else router.push('/home');
     } else {
-      const { error } = await supabase.auth.signUp({ email, password });
-      if (error) setError(error.message);
+      // The language of the page they signed up on becomes the profile's (see useLanguageSync)
+      rememberSignupMethod('email');
+      const { data, error } = await supabase.auth.signUp({
+        email, password,
+        options: { data: { [SIGNUP_LOCALE_KEY]: locale } },
+      });
+      if (error) setError(t(`errors.${authErrorKey(error)}`));
+      // Email confirmation off in Supabase: there is a session, straight in (home sends new accounts to /welcome)
+      else if (data.session) { router.push('/home'); return; }
       else setMessage(t('auth.signupSuccess'));
     }
     setLoading(false);
+  };
+
+  // Google sign-in, once the provider is set up in Supabase (NEXT_PUBLIC_GOOGLE_AUTH=1)
+  const handleGoogle = async () => {
+    setLoading(true);
+    setError(null);
+    rememberSignupMethod('google');
+    rememberSignupLocale(locale);
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/${locale}/home` },
+    });
+    if (error) { setError(t(`errors.${authErrorKey(error)}`)); setLoading(false); }
   };
 
   const handleDemo = async () => {
@@ -168,8 +220,10 @@ export default function LoginPage() {
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 required
+                minLength={isLogin ? undefined : 6}
                 autoComplete={isLogin ? 'current-password' : 'new-password'}
               />
+              {!isLogin && <span className={styles.hint}>{t('form.passwordHint')}</span>}
             </label>
 
             {error && <div className={`${styles.alert} ${styles.alertError}`} role="alert">{error}</div>}
@@ -184,6 +238,18 @@ export default function LoginPage() {
           <div className={styles.divider}>
             <span>{t('form.divider')}</span>
           </div>
+
+          {GOOGLE_AUTH_ENABLED && (
+            <button className={`${styles['btn-demo']} ${styles.btnGoogle}`} onClick={handleGoogle} disabled={loading}>
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z" />
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z" />
+                <path fill="#FBBC05" d="M5.84 14.1A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.1V7.06H2.18A11 11 0 0 0 1 12c0 1.78.43 3.45 1.18 4.94l3.66-2.84z" />
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z" />
+              </svg>
+              {t('form.btnGoogle')}
+            </button>
+          )}
 
           <button className={styles['btn-demo']} onClick={handleDemo} disabled={loading}>
             {t('form.btnDemo')}

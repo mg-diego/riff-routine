@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import Navbar from '@/components/layout/Navbar';
-import { OnboardingWrapper } from '@/components/onboarding/OnboardingWrapper';
 import { ProModalHost } from '@/components/ui/ProModalHost';
 import styles from './layout.module.css';
 
@@ -33,7 +32,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <div className={styles.shell}>
-      <OnboardingWrapper />
       <ProModalHost />
       <Navbar />
       <main className={styles.main}>

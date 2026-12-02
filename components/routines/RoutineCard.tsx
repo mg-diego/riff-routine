@@ -104,7 +104,7 @@ export function RoutineCard({ routine, onDelete, readonly = false }: RoutineCard
 
         <div className={styles.lockedTooltipRow3} onClick={e => e.stopPropagation()}>
           <button
-            data-onboarding="routines-06"
+           
             title={readonly ? t('lockedTooltip') : undefined}
             onClick={(e) => {
               if (readonly) {

@@ -11,6 +11,7 @@ import { MetronomeControls } from './MetronomeControls';
 import { LineInputControls } from './LineInputControls';
 import { RhythmResultBar } from './RhythmResultBar';
 import { TunerControls } from './TunerControls';
+import { FirstSessionCoach } from './FirstSessionCoach';
 import { TempoGoalBar } from '@/components/goals/TempoGoalBar';
 import { useTranslations } from 'next-intl';
 import { usePlayerHeader } from '@/hooks/usePlayerHeader';
@@ -68,6 +69,8 @@ interface PlayerHeaderProps {
     onScoreRhythm?: (view: ScoreRhythmView | null) => void;
     /** The header metronome started or stopped (tool panels fold while something plays). */
     onMetronomePlaying?: (playing: boolean) => void;
+    /** The guided first session (?first=1): a step-by-step card under the bar. */
+    firstSession?: boolean;
 }
 
 const GRID_TARGET: MetronomeTarget = { kind: 'grid' };
@@ -138,7 +141,7 @@ function TempoPresets({ scoreBpm, tempo, onSelect, t }: {
 
 function RoutineNavigation({ currentIndex, routineLength, onPrev, onNext }: any) {
     return (
-        <div data-onboarding="practice-03" className={styles['ph-routine-nav']}>
+        <div className={styles['ph-routine-nav']}>
             <button className={styles['ph-nav-btn']} onClick={onPrev} disabled={currentIndex === 0}>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
             </button>
@@ -192,7 +195,7 @@ export function PlayerHeader({
     onSaveExerciseLog, onBpmChange = NOOP, originalBpm, routineName,
     fileName, onFileLoaded, sessionId, disableBpmInputs = false, localSessionLogs,
     isScoreLoaded = false, isScorePlaying = false, metronomeTarget = GRID_TARGET, rhythmEvalEnabled = true, metronomeEnabled = true, onMetronomeTempo,
-    apiRef, onScoreRhythm, onMetronomePlaying,
+    apiRef, onScoreRhythm, onMetronomePlaying, firstSession = false,
 }: PlayerHeaderProps) {
     const t = useTranslations('PlayerHeader');
 
@@ -295,7 +298,7 @@ export function PlayerHeader({
     return (
         <>
 
-            <div data-onboarding="practice-01" className={styles['ph-root']}>
+            <div className={styles['ph-root']}>
                 {/* One row: what this is · tempo and metronome · input and tuner · time · finish */}
                 <div className={styles['ph-bar']}>
                     <TitleSection isFree={isFree} isRoutine={isRoutine} routineName={routineName} modeLabel={modeLabel}
@@ -401,7 +404,7 @@ export function PlayerHeader({
                     </>)}
 
                     {!(isFree && !fileName) && (
-                        <button data-onboarding="practice-04" className={styles['ph-finish-btn']}
+                        <button className={styles['ph-finish-btn']}
                             title={isRoutine ? undefined : t('tooltips.finish')}
                             onClick={() => handleCloseClick(onEndSession)}>
                             {isRoutine ? t('labels.endRoutine') : t('labels.closeExercise')}
@@ -414,6 +417,19 @@ export function PlayerHeader({
                         </div>
                     )}
                 </div>
+
+                {firstSession && !isFree && (
+                    <FirstSessionCoach
+                        exerciseId={exercise?.id ?? null}
+                        isScoreLoaded={isScoreLoaded}
+                        isScorePlaying={isScorePlaying}
+                        scoreBpm={originalBpm ?? null}
+                        onSetTempo={setTempo}
+                        input={lineInput}
+                        run={rhythmRun}
+                        onFinish={() => handleCloseClick(onEndSession)}
+                    />
+                )}
 
                 {!isFree && rhythmRun && (
                     <RhythmResultBar run={rhythmRun} onDismiss={dismissRhythmRun} onStrictness={lineInput.setStrictness}

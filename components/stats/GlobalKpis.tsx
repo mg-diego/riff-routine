@@ -30,7 +30,7 @@ export function GlobalKpis({ totalTimeMinutes, activeDays, streak, loading }: Gl
   };
 
   return (
-    <div data-onboarding="stats-01" className={styles.strip}>
+    <div className={styles.strip}>
 
       <div className={styles.cell}>
         <p className={styles.label}>

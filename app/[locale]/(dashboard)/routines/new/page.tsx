@@ -156,9 +156,9 @@ export default function CreateRoutinePage() {
 
       <h1 className={`page-title ${styles.pageTitle}`}>{t('title')}</h1>
 
-      <div data-onboarding="routines-04" className={styles.titleGrid}>
+      <div className={styles.titleGrid}>
 
-        <div data-onboarding="routines-02" className={`surface-card ${styles.titleStack}`}>
+        <div className={`surface-card ${styles.titleStack}`}>
           <div>
             <div className={styles.routineNameStack}>
               <div>
@@ -262,7 +262,7 @@ export default function CreateRoutinePage() {
           </div>
         </div>
 
-        <div data-onboarding="routines-03" className={`surface-card ${styles.titleGridStack}`}>
+        <div className={`surface-card ${styles.titleGridStack}`}>
           <h2 className={styles.titleGridHeading}>
             {t('library.title')}
           </h2>
