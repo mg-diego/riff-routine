@@ -1,20 +1,50 @@
 {
   "LandingPage": {
     "nav": {
+      "listen": "Te escucha",
       "app": "La app",
       "tempo": "Tempo",
       "pricing": "Precios",
       "faq": "Preguntas",
       "login": "Entrar",
-      "start": "Empieza gratis"
+      "start": "Empieza gratis",
+      "openApp": "Abrir la app"
     },
     "hero": {
-      "line1": "Toca",
-      "line2": "mejor",
-      "sub": "RiffRoutine es una sala de ensayo para guitarristas en tu navegador: tus tablaturas, un metrónomo, rutinas cronometradas y los BPM que alcanzas, sesión tras sesión. Empezar es gratis.",
-      "cta": "Empieza gratis",
-      "secondary": "Ver la app",
+      "line1": "Enchufa",
+      "line2": "y toca",
+      "sub": "RiffRoutine te escucha tocar sobre tus tablaturas de Guitar Pro y te dice qué compases fallas, qué notas van a destiempo y qué practicar después. Con rutinas, metrónomo y tus BPM, en el navegador.",
+      "cta": "Toca tu primera pasada",
+      "ctaNote": "Gratis y sin tarjeta. En dos minutos estás tocando.",
+      "secondary": "Mira cómo te escucha",
       "photoAlt": "Cuerpo de una guitarra eléctrica Gibson Les Paul roja con dos pastillas humbucker"
+    },
+    "listen": {
+      "heading": "Te dice qué falla",
+      "b1Title": "Tocas encima de la partitura.",
+      "b1Text": "Con la guitarra enchufada a una interfaz o a una pedalera USB. Con el micro del portátil también, mejor con auriculares.",
+      "b2Title": "Compás a compás.",
+      "b2Text": "Ves qué compases salen limpios y cuáles no, qué notas llegan pronto o tarde y cuáles no suenan.",
+      "b3Title": "Y qué practicar después.",
+      "b3Text": "Un consejo concreto, como el de un profesor, y la comparación con tu pasada anterior.",
+      "cta": "Toca tu primera pasada",
+      "ctaNote": "Sobre tus Guitar Pro o los ejercicios que ya trae la app.",
+      "ui": {
+        "title": "4 notas por pulso",
+        "meta": "{bpm} BPM · guitarra enchufada",
+        "passes": "Pasada",
+        "pass": "{n}.ª pasada",
+        "label": "Precisión rítmica",
+        "first": "Tu primera pasada a {bpm} BPM",
+        "prev": "Anterior: {pct} %",
+        "bar": "c. {n}",
+        "hit": "{count} bien",
+        "off": "{count} a destiempo",
+        "missed": "{count, plural, one {# no sonó} other {# no sonaron}}",
+        "tipLabel": "Qué practicar",
+        "tip1": "En cada pulso, la 3.ª nota llega tarde (+{ms} ms de media). Prepara ese movimiento antes y practica solo ese trozo del pulso, despacio.",
+        "tip2": "El tramo más flojo es c. {from}–{to} ({pct} %): selecciónalo en la partitura y repítelo en bucle."
+      }
     },
     "showcase": {
       "heading": "Cuatro pantallas que usarás cada día",
@@ -114,6 +144,8 @@
     },
     "faq": {
       "heading": "Preguntas",
+      "q0": "¿Qué necesito para que la app me escuche?",
+      "a0": "Lo ideal es la guitarra enchufada al ordenador: una interfaz de audio o una pedalera con USB. El micro del portátil también sirve, mejor con auriculares para que no oiga el metrónomo, aunque es menos preciso. Y sin nada enchufado tienes igualmente la partitura, el metrónomo y las rutinas.",
       "q1": "¿Qué archivos puedo cargar?",
       "a1": "Archivos de Guitar Pro (.gp, .gp3, .gp4, .gp5 y .gpx), que suenan en el reproductor interactivo con tablatura y metrónomo, y partituras en PDF, que lees mientras corren el temporizador y el metrónomo.",
       "q2": "¿Tengo que instalar algo?",
@@ -128,9 +160,9 @@
       "a6": "En español e inglés. Cámbialo cuando quieras desde la barra superior o tu perfil."
     },
     "cta": {
-      "heading": "Tu próxima sesión empieza aquí",
-      "text": "Crea tu cuenta, carga una tablatura y pon el metrónomo. Te lleva un minuto.",
-      "btn": "Empieza gratis",
+      "heading": "Tu primera pasada, en dos minutos",
+      "text": "Crea tu cuenta, dinos cómo vas a tocar y toca un ejercicio corto. La app te escucha y te dice cómo ha ido.",
+      "btn": "Toca tu primera pasada",
       "photoAlt": "El panel de controles de un amplificador de guitarra antiguo"
     },
     "footer": {
@@ -163,7 +195,30 @@
       "over_email_send_rate_limit": "Hemos enviado demasiados correos. Espera unos minutos y vuelve a intentarlo.",
       "over_request_rate_limit": "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
       "signup_disabled": "El registro está cerrado en este momento.",
+      "same_password": "La nueva contraseña tiene que ser distinta de la anterior.",
       "unknown": "Algo ha fallado. Vuelve a intentarlo en unos segundos."
+    },
+    "forgot": {
+      "link": "¿Has olvidado tu contraseña?",
+      "title": "Recupera tu contraseña",
+      "sub": "Te enviamos un enlace para elegir una nueva.",
+      "submit": "Enviar enlace",
+      "sent": "Si hay una cuenta con ese correo, te llegará un enlace en unos minutos. Mira también en spam.",
+      "back": "Volver a iniciar sesión"
+    },
+    "reset": {
+      "line1": "Nueva",
+      "line2": "contraseña",
+      "sub": "Elige una contraseña nueva para tu cuenta.",
+      "title": "Elige tu nueva contraseña",
+      "newLabel": "Nueva contraseña",
+      "repeatLabel": "Repítela",
+      "mismatch": "Las dos contraseñas no coinciden.",
+      "submit": "Guardar y entrar",
+      "checking": "Comprobando el enlace…",
+      "invalidTitle": "Este enlace ya no sirve",
+      "invalidText": "Los enlaces para recuperar la contraseña caducan al cabo de un rato y solo valen una vez. Pide otro y usa el más reciente.",
+      "askAgain": "Pedir otro enlace"
     },
     "features": {
       "tabsTitle": "Tabs Interactivos",

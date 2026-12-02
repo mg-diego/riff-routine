@@ -269,6 +269,219 @@
   object-position: 50% 42%;
 }
 
+.heroNote {
+  margin: 14px 0 0;
+  font-size: 0.875rem;
+  color: #b3aa9d;
+}
+
+/* 1b. It listens: the gold field, the copy on the left, a pass result at true size on the right */
+.listen {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 24px;
+  align-items: center;
+  background: var(--gold);
+  color: var(--dark);
+}
+
+.listenCopy {
+  grid-column: 1 / 6;
+}
+
+.listenPoints {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 42ch;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listenPointTitle {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.listenPointText {
+  margin: 6px 0 0;
+  color: #3d342b;
+}
+
+.listenAction {
+  margin-top: 40px;
+}
+
+.listenNote {
+  margin: 12px 0 0;
+  font-size: 0.875rem;
+  color: #3d342b;
+}
+
+.listenStage {
+  grid-column: 7 / 13;
+  display: flex;
+  justify-content: center;
+}
+
+.passCard {
+  width: min(560px, 100%);
+}
+
+.passTabs {
+  display: flex;
+  gap: 2px;
+  align-self: flex-start;
+  padding: 3px;
+  border-radius: 999px;
+  background: #22201e;
+}
+
+.passTab {
+  width: auto;
+  height: 30px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #b3aa9d;
+  font: 550 0.8125rem/1 var(--font-body), sans-serif;
+  cursor: pointer;
+}
+
+.passTab:hover {
+  color: #f0e8dc;
+}
+
+.passTabActive,
+.passTabActive:hover {
+  background: #33302c;
+  color: #f0e8dc;
+}
+
+.passTab:focus-visible {
+  outline: 2px solid #dcb98a;
+  outline-offset: 2px;
+}
+
+.passScore {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #24221f;
+  animation: crossfade 0.2s ease-out;
+}
+
+.passPct {
+  font-size: 3rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: #dcb98a;
+  font-variant-numeric: tabular-nums;
+}
+
+.passPct small {
+  font-size: 1.25rem;
+  color: #948b80;
+}
+
+.passDelta {
+  color: #5cc98a;
+  font-weight: 600;
+}
+
+/* Bar levels and note marks: the app's own colours (good / fair / weak; hit / off / not heard) */
+.passBars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 8px;
+}
+
+.passBar {
+  --level: #5cc98a;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 2px solid var(--level);
+}
+
+.passBar[data-level='fair'] { --level: #e09a45; }
+.passBar[data-level='weak'] { --level: #ec6a5c; }
+
+.passBarHead {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--level);
+  font-variant-numeric: tabular-nums;
+}
+
+.passNotes {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.passNotes span,
+.passCounts span::before {
+  height: 14px;
+  border-radius: 2px;
+  background: #dcb98a;
+}
+
+.passNotes span:nth-child(4n + 1) {
+  margin-left: 1px; /* a hair of space before each beat */
+}
+
+.passNotes [data-mark='off'] {
+  background: #b3aa9d;
+}
+
+.passNotes [data-mark='missed'],
+.passCounts [data-mark='missed']::before {
+  background: repeating-linear-gradient(135deg, rgba(236, 106, 92, 0.55) 0 2px, transparent 2px 5px);
+  box-shadow: inset 0 0 0 1px rgba(236, 106, 92, 0.55);
+}
+
+.passCounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: #b3aa9d;
+  font-size: 0.8125rem;
+}
+
+.passCounts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.passCounts span::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+}
+
+.passCounts [data-mark='off']::before {
+  background: #b3aa9d;
+}
+
+.passTip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #22201e;
+}
+
 /* 2. Inside the app */
 .showcase {
   display: grid;
@@ -1400,6 +1613,15 @@
     padding-left: 32px;
   }
 
+  .listenCopy {
+    grid-column: 1 / -1;
+  }
+
+  .listenStage {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+
   .stats {
     grid-template-columns: 1fr 1fr;
   }
@@ -1477,6 +1699,21 @@
     min-height: 34svh;
     margin: 0 -16px;
     border-radius: 0;
+  }
+
+  .listen {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 40px;
+  }
+
+  .passBars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .passPct {
+    font-size: 2.5rem;
   }
 
   .showcase {

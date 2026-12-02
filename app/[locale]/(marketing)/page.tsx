@@ -7,11 +7,13 @@ import { useTranslations } from 'next-intl';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { cx } from '@/lib/cx';
 import { captureOrigin } from '@/lib/track';
+import { supabase } from '@/lib/supabase';
 import credits from '@/public/landing/credits.json';
 import {
   SAMPLE_EXERCISES, SAMPLE_ROUTINE, ROUTINE_MINUTES, SAMPLE_TAB,
   HEATMAP, HEATMAP_ACTIVE_DAYS, HEATMAP_MINUTES, HEATMAP_STREAK,
   SUBDIVISIONS, Subdivision, metronomeFor,
+  SAMPLE_PASSES, PASS_BPM, PASS_LATE_MS,
 } from './landingData';
 import styles from './page.module.css';
 
@@ -28,10 +30,14 @@ export default function LandingPage() {
   const t = useTranslations('LandingPage');
   const pageRef = useRef<HTMLDivElement>(null);
   const [headerTone, setHeaderTone] = useState<Tone>('dark');
+  // Signed in: every "start" goes to the app instead of the sign-up form
+  const [signedIn, setSignedIn] = useState(false);
+  const startHref = signedIn ? '/home' : SIGNUP_HREF;
 
   useEffect(() => {
     // Where this visitor came from (UTM, referrer), sent with the sign-up event
     captureOrigin();
+    supabase.auth.getSession().then(({ data: { session } }) => setSignedIn(!!session)).catch(() => {});
 
     const page = pageRef.current;
     if (!page) return;
@@ -68,6 +74,7 @@ export default function LandingPage() {
           <span className={styles.wordmarkText}>Riff<span>Routine</span></span>
         </Link>
         <nav className={styles.nav} aria-label="Main">
+          <a href="#listen">{t('nav.listen')}</a>
           <a href="#app">{t('nav.app')}</a>
           <a href="#tempo">{t('nav.tempo')}</a>
           <a href="#pricing">{t('nav.pricing')}</a>
@@ -75,8 +82,14 @@ export default function LandingPage() {
         </nav>
         <div className={styles.headerActions}>
           <LanguageSwitcher />
-          <Link href="/login" className={styles.loginLink}>{t('nav.login')}</Link>
-          <Link href={SIGNUP_HREF} className={cx(styles.button, styles.buttonSmall)}>{t('nav.start')}</Link>
+          {signedIn ? (
+            <Link href="/home" className={cx(styles.button, styles.buttonSmall)}>{t('nav.openApp')}</Link>
+          ) : (
+            <>
+              <Link href="/login" className={styles.loginLink}>{t('nav.login')}</Link>
+              <Link href={SIGNUP_HREF} className={cx(styles.button, styles.buttonSmall)}>{t('nav.start')}</Link>
+            </>
+          )}
         </div>
       </header>
 
@@ -91,9 +104,10 @@ export default function LandingPage() {
             <div className={styles.heroCopy}>
               <p className={styles.heroSub}>{t('hero.sub')}</p>
               <div className={styles.actions}>
-                <Link href={SIGNUP_HREF} className={styles.button}>{t('hero.cta')}</Link>
-                <a href="#app" className={styles.textLink}>{t('hero.secondary')}</a>
+                <Link href={startHref} className={styles.button}>{signedIn ? t('nav.openApp') : t('hero.cta')}</Link>
+                <a href="#listen" className={styles.textLink}>{t('hero.secondary')}</a>
               </div>
+              {!signedIn && <p className={styles.heroNote}>{t('hero.ctaNote')}</p>}
             </div>
             <div className={styles.heroPhoto}>
               <Image src="/landing/gibson-les-paul-classic-red.jpg" alt={t('hero.photoAlt')} fill priority sizes="(max-width: 760px) 100vw, 30vw" className={styles.drift} />
@@ -101,8 +115,9 @@ export default function LandingPage() {
           </div>
         </section>
 
+        <Listen startHref={startHref} />
         <Showcase />
-        <Tempo />
+        <Tempo startHref={startHref} />
         <HowItWorks />
 
         {/* ── 5. Plain numbers: three stepped tiles ── */}
@@ -138,7 +153,7 @@ export default function LandingPage() {
             <div className={styles.ticketStub}>
               <p className={styles.ticketPrice}>{t('pricing.price')}</p>
               <p className={styles.ticketPriceSub}>{t('pricing.priceSub')}</p>
-              <Link href={SIGNUP_HREF} className={styles.ticketButton}>{t('pricing.cta')}</Link>
+              <Link href={startHref} className={styles.ticketButton}>{t('pricing.cta')}</Link>
             </div>
             <span className={cx(styles.notch, styles.notchTop)} aria-hidden="true" />
             <span className={cx(styles.notch, styles.notchBottom)} aria-hidden="true" />
@@ -155,8 +170,8 @@ export default function LandingPage() {
             </div>
           </div>
           <div className={styles.faqList}>
-            {[1, 2, 3, 4, 5, 6].map(n => (
-              <details key={n} name="faq" className={cx(styles.faqItem, styles.reveal)} open={n === 1}>
+            {[0, 1, 2, 3, 4, 5, 6].map(n => (
+              <details key={n} name="faq" className={cx(styles.faqItem, styles.reveal)} open={n === 0}>
                 <summary>
                   {t(`faq.q${n}`)}
                   <span className={styles.plus} aria-hidden="true" />
@@ -175,7 +190,7 @@ export default function LandingPage() {
           <div className={cx(styles.ctaTile, styles.reveal)}>
             <h2 className={styles.ctaHeading}>{t('cta.heading')}</h2>
             <p className={styles.ctaText}>{t('cta.text')}</p>
-            <Link href={SIGNUP_HREF} className={cx(styles.button, styles.buttonInk)}>{t('cta.btn')}</Link>
+            <Link href={startHref} className={cx(styles.button, styles.buttonInk)}>{signedIn ? t('nav.openApp') : t('cta.btn')}</Link>
           </div>
           <div className={cx(styles.ctaFlank, styles.ctaFlankColour)} aria-hidden="true" />
         </section>
@@ -215,6 +230,85 @@ export default function LandingPage() {
         </div>
       </footer>
     </div>
+  );
+}
+
+// ── 1b. It listens: the result of a pass, as the app shows it ──────────────────
+function Listen({ startHref }: { startHref: string }) {
+  const t = useTranslations('LandingPage.listen');
+  const [n, setN] = useState(1); // the second pass: the one that shows progress
+  const pass = SAMPLE_PASSES[n];
+  const prev = n > 0 ? SAMPLE_PASSES[n - 1] : null;
+
+  return (
+    <section className={cx(styles.chapter, styles.listen)} data-tone="gold" id="listen">
+      <div className={styles.listenCopy}>
+        <h2 className={styles.chapterHeading}>{t('heading')}</h2>
+        <ol className={styles.listenPoints}>
+          {[1, 2, 3].map(i => (
+            <li key={i} className={styles.reveal}>
+              <p className={styles.listenPointTitle}>{t(`b${i}Title`)}</p>
+              <p className={styles.listenPointText}>{t(`b${i}Text`)}</p>
+            </li>
+          ))}
+        </ol>
+        <div className={styles.listenAction}>
+          <Link href={startHref} className={cx(styles.button, styles.buttonInk)}>{t('cta')}</Link>
+          <p className={styles.listenNote}>{t('ctaNote')}</p>
+        </div>
+      </div>
+
+      <div className={styles.listenStage}>
+        <div className={cx(styles.ui, styles.passCard)} data-ui>
+          <div className={styles.uiHead}>
+            <p className={styles.uiTitle}>{t('ui.title')}</p>
+            <p className={styles.uiMeta}>{t('ui.meta', { bpm: PASS_BPM })}</p>
+          </div>
+
+          <div className={styles.passTabs} role="tablist" aria-label={t('ui.passes')}>
+            {SAMPLE_PASSES.map((_, i) => (
+              <button key={i} role="tab" aria-selected={n === i} onClick={() => setN(i)}
+                className={cx(styles.passTab, n === i && styles.passTabActive)}>
+                {t('ui.pass', { n: i + 1 })}
+              </button>
+            ))}
+          </div>
+
+          <div className={styles.passScore} key={n} aria-live="polite">
+            <div>
+              <p className={styles.uiLabel}>{t('ui.label')}</p>
+              <p className={styles.passPct}>{pass.pct} <small>%</small></p>
+            </div>
+            <p className={styles.uiMeta}>
+              {prev ? <>{t('ui.prev', { pct: prev.pct })} <span className={styles.passDelta}>+{pass.pct - prev.pct}</span></> : t('ui.first', { bpm: PASS_BPM })}
+            </p>
+          </div>
+
+          {/* The score's bars, each tinted by how it went, its notes underneath */}
+          <div className={styles.passBars} aria-hidden="true">
+            {pass.bars.map((bar, i) => (
+              <div key={i} className={styles.passBar} data-level={bar.level}>
+                <span className={styles.passBarHead}>{t('ui.bar', { n: i + 1 })} · {bar.pct}%</span>
+                <span className={styles.passNotes}>
+                  {bar.marks.map((m, j) => <span key={j} data-mark={m} />)}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <p className={styles.passCounts}>
+            <span data-mark="hit">{t('ui.hit', { count: pass.hit })}</span>
+            <span data-mark="off">{t('ui.off', { count: pass.off })}</span>
+            <span data-mark="missed">{t('ui.missed', { count: pass.missed })}</span>
+          </p>
+
+          <div className={styles.passTip}>
+            <p className={styles.uiLabel}>{t('ui.tipLabel')}</p>
+            <p>{n === 0 ? t('ui.tip1', { ms: PASS_LATE_MS }) : t('ui.tip2', pass.weak)}</p>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -359,7 +453,7 @@ function YearFragment() {
 }
 
 // ── 3. Find your tempo: the reader sets it, the card on the left answers ───────
-function Tempo() {
+function Tempo({ startHref }: { startHref: string }) {
   const t = useTranslations('LandingPage.tempo');
   const tNav = useTranslations('LandingPage.nav');
   const [bpm, setBpm] = useState(120);
@@ -432,7 +526,7 @@ function Tempo() {
         <div className={cx(styles.tempoBlock, styles.reveal)}>
           <p className={styles.blockTitle}>{t('b4Title')}</p>
           <p className={styles.blockText}>{t('b4Text')}</p>
-          <Link href={SIGNUP_HREF} className={styles.button}>{tNav('start')}</Link>
+          <Link href={startHref} className={styles.button}>{tNav('start')}</Link>
         </div>
       </div>
     </section>

@@ -1,31 +1,16 @@
 "use client";
 
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import type { AuthError } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { useLocale, useTranslations } from 'next-intl';
 import { SIGNUP_LOCALE_KEY, rememberSignupLocale } from '@/hooks/useLanguageSync';
 import { rememberSignupMethod } from '@/lib/track';
+import { authErrorKey } from '@/lib/authErrors';
 import styles from './page.module.css';
 
 const GOOGLE_AUTH_ENABLED = process.env.NEXT_PUBLIC_GOOGLE_AUTH === '1';
-
-// Supabase answers in English; these codes have their own text in LoginPage.errors.
-const AUTH_ERROR_KEYS = [
-  'invalid_credentials', 'email_not_confirmed', 'user_already_exists', 'weak_password',
-  'email_address_invalid', 'over_email_send_rate_limit', 'over_request_rate_limit', 'signup_disabled',
-] as const;
-const AUTH_ERROR_ALIASES: Record<string, (typeof AUTH_ERROR_KEYS)[number]> = { email_exists: 'user_already_exists' };
-
-function authErrorKey(error: AuthError): (typeof AUTH_ERROR_KEYS)[number] | 'unknown' {
-  const code = AUTH_ERROR_ALIASES[error.code ?? ''] ?? error.code;
-  const known = AUTH_ERROR_KEYS.find(k => k === code);
-  if (known) return known;
-  if (/password/i.test(error.message)) return 'weak_password';
-  return 'unknown';
-}
 
 // useSearchParams needs a Suspense boundary for the page to stay statically rendered.
 export default function LoginPage() {
@@ -44,18 +29,45 @@ function LoginForm() {
 
   // "Start free" links open the page on sign-up (/login?mode=signup)
   const [isLogin, setIsLogin] = useState(searchParams.get('mode') !== 'signup');
+  // "Forgot your password?" (also /login?mode=forgot, from an expired reset link)
+  const [forgot, setForgot] = useState(searchParams.get('mode') === 'forgot');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+
+  // Already signed in: straight to the app (the landing's "Log in" or an old bookmark)
+  useEffect(() => {
+    let alive = true;
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (alive && session && searchParams.get('mode') !== 'forgot') router.replace('/home');
+    });
+    return () => { alive = false; };
+  }, [router, searchParams]);
+
+  const showForgot = (on: boolean) => {
+    setForgot(on);
+    setIsLogin(true);
+    setError(null);
+    setMessage(null);
+  };
+
   const handleAuth = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
     setMessage(null);
 
-    if (isLogin) {
+    if (forgot) {
+      // The link opens /reset-password with a recovery session (the URL must be in Supabase's Redirect URLs)
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/${locale}/reset-password`,
+      });
+      // Supabase answers the same whether the account exists or not
+      if (error) setError(t(`errors.${authErrorKey(error)}`));
+      else setMessage(t('forgot.sent'));
+    } else if (isLogin) {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) setError(t(`errors.${authErrorKey(error)}`));
       else router.push('/home');
@@ -174,11 +186,11 @@ function LoginForm() {
       <section className={styles.right}>
         <div className={styles.formWrap}>
 
-          <h2 className={styles.formTitle}>{isLogin ? t('form.titleLogin') : t('form.titleSignup')}</h2>
-          <p className={styles.formSub}>{isLogin ? t('form.subLogin') : t('form.subSignup')}</p>
+          <h2 className={styles.formTitle}>{forgot ? t('forgot.title') : isLogin ? t('form.titleLogin') : t('form.titleSignup')}</h2>
+          <p className={styles.formSub}>{forgot ? t('forgot.sub') : isLogin ? t('form.subLogin') : t('form.subSignup')}</p>
 
           {/* Toggle tabs */}
-          <div className={styles.tabs} role="tablist">
+          {!forgot && <div className={styles.tabs} role="tablist">
             <button
               role="tab"
               aria-selected={isLogin}
@@ -195,7 +207,7 @@ function LoginForm() {
             >
               {t('form.tabSignup')}
             </button>
-          </div>
+          </div>}
 
           {/* Form */}
           <form onSubmit={handleAuth} className={styles.form}>
@@ -211,7 +223,7 @@ function LoginForm() {
                 autoComplete="email"
               />
             </label>
-            <label className={styles.field}>
+            {!forgot && <label className={styles.field}>
               <span className={styles.label}>{t('form.passwordLabel')}</span>
               <input
                 className={styles.input}
@@ -224,17 +236,28 @@ function LoginForm() {
                 autoComplete={isLogin ? 'current-password' : 'new-password'}
               />
               {!isLogin && <span className={styles.hint}>{t('form.passwordHint')}</span>}
-            </label>
+            </label>}
+            {isLogin && !forgot && (
+              <button type="button" className={styles.forgotLink} onClick={() => showForgot(true)}>
+                {t('forgot.link')}
+              </button>
+            )}
 
             {error && <div className={`${styles.alert} ${styles.alertError}`} role="alert">{error}</div>}
             {message && <div className={`${styles.alert} ${styles.alertSuccess}`} role="status">{message}</div>}
 
-            <button type="submit" className={styles.btnPrimary} disabled={loading}>
+            <button type="submit" className={styles.btnPrimary} disabled={loading || (forgot && !!message)}>
               {loading && <span className={styles.spinner} />}
-              {loading ? t('form.loading') : isLogin ? t('form.btnSubmitLogin') : t('form.btnSubmitSignup')}
+              {loading ? t('form.loading') : forgot ? t('forgot.submit') : isLogin ? t('form.btnSubmitLogin') : t('form.btnSubmitSignup')}
             </button>
           </form>
 
+          {forgot ? (
+            <button type="button" className={styles.backLink} onClick={() => showForgot(false)}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+              {t('forgot.back')}
+            </button>
+          ) : <>
           <div className={styles.divider}>
             <span>{t('form.divider')}</span>
           </div>
@@ -259,6 +282,7 @@ function LoginForm() {
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
             {t('form.backLink')}
           </Link>
+          </>}
         </div>
       </section>
     </div>

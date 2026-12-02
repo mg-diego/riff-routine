@@ -51,9 +51,12 @@ export function useLanguageSync() {
 
       const { data: profile } = await supabase
         .from('profiles')
-        .select('language')
+        .select('language, is_demo')
         .eq('id', user.id)
         .single();
+
+      // The demo account is shared: each visitor stays in the language of the page they came from
+      if (profile?.is_demo) return;
 
       if (profile?.language && profile.language !== locale && isMounted) {
         // keep the query string (e.g. /practice?mode=scales) when switching locale

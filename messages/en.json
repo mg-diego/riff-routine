@@ -1,20 +1,50 @@
 {
   "LandingPage": {
     "nav": {
+      "listen": "It listens",
       "app": "The app",
       "tempo": "Tempo",
       "pricing": "Pricing",
       "faq": "FAQ",
       "login": "Log in",
-      "start": "Start free"
+      "start": "Start free",
+      "openApp": "Open the app"
     },
     "hero": {
-      "line1": "Play",
-      "line2": "better",
-      "sub": "RiffRoutine is a practice room for guitarists in your browser: your tabs, a metronome, timed routines and the BPM you reach, session after session. Free to start.",
-      "cta": "Start free",
-      "secondary": "See the app",
+      "line1": "Plug in",
+      "line2": "and play",
+      "sub": "RiffRoutine listens to you play over your Guitar Pro tabs and tells you which bars you miss, which notes are off the beat and what to practise next. With routines, a metronome and your BPM, in the browser.",
+      "cta": "Play your first pass",
+      "ctaNote": "Free, no card. You'll be playing in two minutes.",
+      "secondary": "See how it listens",
       "photoAlt": "Body of a red Gibson Les Paul electric guitar with two humbucker pickups"
+    },
+    "listen": {
+      "heading": "It tells you what's off",
+      "b1Title": "You play over the score.",
+      "b1Text": "With your guitar plugged into an audio interface or a USB pedalboard. The laptop mic works too, best with headphones.",
+      "b2Title": "Bar by bar.",
+      "b2Text": "See which bars come out clean and which don't, which notes land early or late and which don't sound.",
+      "b3Title": "And what to practise next.",
+      "b3Text": "One concrete tip, like a teacher's, and how it compares with your last pass.",
+      "cta": "Play your first pass",
+      "ctaNote": "On your own Guitar Pro files or the exercises the app comes with.",
+      "ui": {
+        "title": "4 notes per beat",
+        "meta": "{bpm} BPM · guitar plugged in",
+        "passes": "Pass",
+        "pass": "Pass {n}",
+        "label": "Rhythm accuracy",
+        "first": "Your first pass at {bpm} BPM",
+        "prev": "Previous: {pct} %",
+        "bar": "b. {n}",
+        "hit": "{count} right",
+        "off": "{count} off the beat",
+        "missed": "{count, plural, one {# not heard} other {# not heard}}",
+        "tipLabel": "What to practise",
+        "tip1": "On every beat, the 3rd note lands late (+{ms} ms on average). Prepare that movement earlier and practise just that part of the beat, slowly.",
+        "tip2": "The weakest stretch is b. {from}–{to} ({pct} %): select it in the score and loop it."
+      }
     },
     "showcase": {
       "heading": "Four screens you will use every day",
@@ -114,6 +144,8 @@
     },
     "faq": {
       "heading": "Questions",
+      "q0": "What do I need for the app to hear me?",
+      "a0": "Ideally your guitar plugged into the computer: an audio interface or a pedalboard with USB. The laptop mic works too, best with headphones so it doesn't hear the metronome, though it's less precise. And with nothing plugged in you still get the score, the metronome and the routines.",
       "q1": "Which files can I load?",
       "a1": "Guitar Pro files (.gp, .gp3, .gp4, .gp5 and .gpx), which play in the interactive player with tab and metronome, and PDF scores, which you read while the timer and metronome run.",
       "q2": "Do I need to install anything?",
@@ -128,9 +160,9 @@
       "a6": "Spanish and English. Switch at any time from the top bar or your profile."
     },
     "cta": {
-      "heading": "Your next session starts here",
-      "text": "Create your account, load a tab and set the metronome. It takes about a minute.",
-      "btn": "Start free",
+      "heading": "Your first pass, in two minutes",
+      "text": "Create your account, tell us how you'll play and play a short exercise. The app listens and tells you how it went.",
+      "btn": "Play your first pass",
       "photoAlt": "The control panel of a vintage guitar amplifier"
     },
     "footer": {
@@ -163,7 +195,30 @@
       "over_email_send_rate_limit": "We've sent too many emails. Wait a few minutes and try again.",
       "over_request_rate_limit": "Too many attempts. Wait a few minutes and try again.",
       "signup_disabled": "Sign-up is closed right now.",
+      "same_password": "The new password has to be different from the old one.",
       "unknown": "Something went wrong. Try again in a few seconds."
+    },
+    "forgot": {
+      "link": "Forgot your password?",
+      "title": "Reset your password",
+      "sub": "We'll send you a link to choose a new one.",
+      "submit": "Send link",
+      "sent": "If there's an account with that email, a link will arrive in a few minutes. Check your spam folder too.",
+      "back": "Back to log in"
+    },
+    "reset": {
+      "line1": "New",
+      "line2": "password",
+      "sub": "Choose a new password for your account.",
+      "title": "Choose your new password",
+      "newLabel": "New password",
+      "repeatLabel": "Repeat it",
+      "mismatch": "The two passwords don't match.",
+      "submit": "Save and go in",
+      "checking": "Checking the link…",
+      "invalidTitle": "This link no longer works",
+      "invalidText": "Password reset links expire after a while and only work once. Ask for another one and use the most recent.",
+      "askAgain": "Ask for another link"
     },
     "features": {
       "tabsTitle": "Interactive Tabs",

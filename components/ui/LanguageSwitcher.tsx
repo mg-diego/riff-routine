@@ -2,24 +2,32 @@
 
 import { usePathname } from 'next/navigation';
 import { useLocale } from 'next-intl';
-import { useTransition } from 'react';
+import { useState } from 'react';
+import { supabase } from '@/lib/supabase';
 import styles from './LanguageSwitcher.module.css';
 
 export function LanguageSwitcher() {
     const pathname = usePathname();
     const locale = useLocale();
-    const [isPending, startTransition] = useTransition();
+    const [isPending, setPending] = useState(false);
 
-    const switchLanguage = () => {
+    const switchLanguage = async () => {
         const newLocale = locale === 'es' ? 'en' : 'es';
-        let newPath: string;
+        setPending(true);
 
-        if (pathname.startsWith(`/${locale}`)) {
-            newPath = pathname.replace(`/${locale}`, `/${newLocale}`);
-        } else {
-            newPath = `/${newLocale}${pathname}`;
-        }
-        
+        // Signed in, the profile's language wins on every page (useLanguageSync): change it too,
+        // or the switch bounces straight back. The shared demo account keeps its own.
+        try {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+                await supabase.from('profiles').update({ language: newLocale })
+                    .eq('id', session.user.id).eq('is_demo', false);
+            }
+        } catch { /* switch the page anyway */ }
+
+        const newPath = pathname.startsWith(`/${locale}`)
+            ? pathname.replace(`/${locale}`, `/${newLocale}`)
+            : `/${newLocale}${pathname}`;
         window.location.href = newPath + window.location.search;
     };
 

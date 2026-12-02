@@ -33,12 +33,12 @@ Cada bloque tiene: qué hace la app de referencia, cómo adaptarlo aquí, qué d
 | 18 | Uso en tablet: pantalla siempre encendida, reproductor en horizontal | Media | Pendiente |
 | 19 | Notas por sesión o por pasada | Baja | Pendiente |
 | 20 | Notas del mástil con la guitarra (la app pide una nota y te escucha) | Baja | Pendiente |
-| 21 | Landing: vender la evaluación del toque como lo principal | **Alta** | Pendiente |
-| 22 | Primera experiencia: primera sesión guiada en lugar del tour — ver [primera-experiencia.md](primera-experiencia.md) | **Alta** | Fases 1 y 2 hechas (requiere migración SQL 20261209); siguiente: landing (punto 21) |
+| 21 | Landing: vender la evaluación del toque como lo principal | **Alta** | Hecho (diciembre 2026): «Enchufa y toca», capítulo «Te dice qué falla» con una pasada de ejemplo — ver [primera-experiencia.md](primera-experiencia.md) |
+| 22 | Primera experiencia: primera sesión guiada en lugar del tour — ver [primera-experiencia.md](primera-experiencia.md) | **Alta** | Fases 1, 2 y 4 hechas; la 3 (recordatorio por email) solo si se decide. Falta probar con guitarra las pasadas evaluadas de la sesión guiada |
 
 Los puntos 14–21 salen del [análisis de mercado](#análisis-de-mercado-diciembre-2026). Con él, el plan automático (4) pasa a prioridad alta y el afinador (10) a media.
 
-**Migraciones pendientes de aplicar (en orden):** `20261202_tool_descriptions.sql`, `20261203_rhythm_passes.sql`, `20261204_auto_plan.sql`, `20261205_audio_tool.sql`, `20261206_audio_cloud.sql`, `20261208_pass_scope.sql`, `20261209_first_session.sql`.
+**Migraciones pendientes de aplicar (en orden):** `20261202_tool_descriptions.sql`, `20261203_rhythm_passes.sql`, `20261204_auto_plan.sql`, `20261205_audio_tool.sql`, `20261206_audio_cloud.sql`, `20261208_pass_scope.sql`, `20261209_first_session.sql`, `20261210_rls_hardening.sql` (seguridad: RLS de sesiones y perfiles; después, añadirse a `admin_users`), `20261211_storage_policies.sql` (borrar archivos de partituras, avatares sin listado público).
 
 ---
 
