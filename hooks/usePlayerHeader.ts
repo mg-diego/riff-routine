@@ -36,6 +36,8 @@ interface UsePlayerHeaderOptions {
     isScoreLoaded?: boolean;
     /** alphaTab is playing (a tempo tool's generated score counts as playing to its tempo). */
     isScorePlaying?: boolean;
+    /** Free practice: the file opened, so a new file starts at its own tempo. */
+    fileName?: string | null;
 }
 
 function playTimerAlert() {
@@ -59,7 +61,7 @@ export function usePlayerHeader({
     mode, exercise, routineTargetBpm, routineTargetDuration,
     elapsedSeconds: propElapsedSeconds, isTimerRunning, onToggleTimer,
     onSaveExerciseLog, onBpmChange, originalBpm, sessionId, disableBpmInputs,
-    initialSessionBpm, isScoreLoaded = false, isScorePlaying = false,
+    initialSessionBpm, isScoreLoaded = false, isScorePlaying = false, fileName = null,
 }: UsePlayerHeaderOptions) {
     const t = useTranslations('PlayerHeader');
 
@@ -85,7 +87,8 @@ export function usePlayerHeader({
     const isTimerRunningRef = useRef(isTimerRunning);
 
     const [metronomeBpm, setMetronomeBpm] = useState<number>(100);
-    const showBpmInputs = exercise?.has_bpm !== false;
+    // Logged / goal BPM only where there is something to log it to: free practice uses the metronome's own field.
+    const showBpmInputs = !isFree && exercise?.has_bpm !== false;
     const showMetronome = exercise?.has_bpm === false || (mode === 'library' && !exercise?.file_url);
     // The exercise's one tempo: the metronome plays it and the score follows it (see GuitarPlayer).
     // With BPM tracking it is the logged BPM; without, the metronome's own field.
@@ -268,11 +271,12 @@ export function usePlayerHeader({
     const tempoFromScoreRef = useRef<string | null>(null);
     useEffect(() => {
         if (showBpmInputs || !isScoreLoaded || !originalBpm) return;
-        const key = exercise?.id || 'free-mode';
+        // Free practice: once per file, so opening another one starts at its tempo.
+        const key = exercise?.id || `free:${fileName ?? ''}`;
         if (tempoFromScoreRef.current === key || restoredTempoRef.current === key) return;
         tempoFromScoreRef.current = key;
         setMetronomeBpm(clampBpm(originalBpm));
-    }, [showBpmInputs, isScoreLoaded, originalBpm, exercise?.id]);
+    }, [showBpmInputs, isScoreLoaded, originalBpm, exercise?.id, fileName]);
 
     // Seconds of this exercise already saved (by the autosave or "Finish").
     const savedSecondsRef = useRef(0);

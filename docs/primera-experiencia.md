@@ -119,6 +119,8 @@ Tabla propia `app_events` (sin terceros). Eventos de la fase 1:
 
 Métricas: **activación** = `first_pass` o `first_session_done` en las primeras 24 h tras `signup`; **primera semana** = 3 días distintos con `session_saved` en 7 días. Todo por canal (`utm_source`).
 
+Se ven en el panel de admin, sección «Sign-up funnel» ([`admin/Funnel.tsx`](../app/[locale]/admin/Funnel.tsx), función `admin_funnel` de la migración `20261212_admin_funnel.sql`, solo admins). Por canal (`utm_source`, si no el sitio que enlazó, si no «direct»): registros (y cuántos con Google), bienvenida, partitura sonando, pasada evaluada, activados en 24 h y 3 días en la primera semana (solo cuenta registros de hace más de 7 días; los días salen de `practice_sessions`). Debajo, por tipo de audio elegido: cuántos consiguen una pasada con resultado y cuántos solo «no te he oído bien». Con eso se decide si la evaluación con micro es fiable. Sin cuentas demo.
+
 ## Fases
 
 1. **Primera sesión guiada**: registro (Google opcional, entrar sin confirmar, origen), preguntas, guía en el reproductor con la red de seguridad, cierre honesto, quitar el tour y la tarjeta del tutorial, `app_events`.

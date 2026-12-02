@@ -1,0 +1,87 @@
+{
+  "slug": "bends-vibrato",
+  "order": 3,
+  "area": "technique",
+  "title": { "es": "Bends y vibrato", "en": "Bends and vibrato" },
+  "description": {
+    "es": "Lo que hace que un solo de rock o blues cante: bends afinados de medio, uno y tono y medio, al unísono, con suelta, y vibrato controlado.",
+    "en": "What makes a rock or blues solo sing: in-tune half, whole and step-and-a-half bends, unison bends, releases and controlled vibrato."
+  },
+  "exercises": [
+    {
+      "slug": "bv-01-whole-step",
+      "file": "bv-01-whole-step.tex",
+      "difficulty": 1,
+      "bpm": { "start": 60, "goal": 90 },
+      "techniques": ["bending"],
+      "format": "exercise",
+      "program": 29,
+      "grid": "8",
+      "title": { "es": "Bend de un tono con referencia", "en": "Whole-step bend with a reference" },
+      "notes": {
+        "es": "Primero tocas la nota a la que tienes que llegar y después la alcanzas con un bend desde un tono por debajo, para que el oído sepa dónde parar. Empuja con tres dedos juntos (el anular apoyado en el medio y el índice) y gira la muñeca: la fuerza sale del giro, no del dedo. En el último compás, sin referencia.",
+        "en": "First play the note you need to reach, then reach it with a bend from a whole step below, so your ear knows where to stop. Push with three fingers together (ring finger backed by the middle and index) and rotate the wrist: the force comes from the rotation, not the finger. The last bar has no reference."
+      }
+    },
+    {
+      "slug": "bv-02-bend-release",
+      "file": "bv-02-bend-release.tex",
+      "difficulty": 2,
+      "bpm": { "start": 60, "goal": 100 },
+      "techniques": ["bending", "vibrato"],
+      "format": "exercise",
+      "program": 29,
+      "grid": "8",
+      "title": { "es": "Bend y suelta", "en": "Bend and release" },
+      "notes": {
+        "es": "Sube un tono, mantén y vuelve a la nota de partida antes de seguir la frase en la pentatónica de La menor. La bajada debe ser tan controlada como la subida: suelta despacio y sin que la cuerda se escape. Apaga con la palma las cuerdas graves para que no suenen al empujar.",
+        "en": "Bend up a whole step, hold, and come back to the starting note before continuing the A minor pentatonic phrase. The release should be as controlled as the bend: let it down slowly without the string slipping. Mute the low strings with the palm so they don't ring as you push."
+      }
+    },
+    {
+      "slug": "bv-03-unison",
+      "file": "bv-03-unison.tex",
+      "difficulty": 3,
+      "bpm": { "start": 60, "goal": 100 },
+      "techniques": ["bending"],
+      "format": "exercise",
+      "program": 29,
+      "grid": "8",
+      "title": { "es": "Bends al unísono", "en": "Unison bends" },
+      "notes": {
+        "es": "Dos notas a la vez: la de la 1.ª cuerda queda fija y la de la 2.ª, un tono por debajo, sube hasta igualarla. Cuando el bend llega, el «batido» entre las dos desaparece: es la mejor forma de saber si vas afinado. Un clásico del rock de los 70 y del metal.",
+        "en": "Two notes at once: the one on the 1st string stays put and the one on the 2nd, a whole step lower, bends up to match it. When the bend arrives, the beating between the two disappears: the best way to tell you're in tune. A 70s rock and metal classic."
+      }
+    },
+    {
+      "slug": "bv-04-bend-sizes",
+      "file": "bv-04-bend-sizes.tex",
+      "difficulty": 3,
+      "bpm": { "start": 60, "goal": 90 },
+      "techniques": ["bending"],
+      "format": "exercise",
+      "program": 29,
+      "grid": "8",
+      "title": { "es": "Medio tono, un tono y tono y medio", "en": "Half, whole and step-and-a-half bends" },
+      "notes": {
+        "es": "Desde el Do de la 1.ª cuerda, tres bends distintos con su nota de referencia: medio tono (la tercera mayor de La, el toque de blues sobre un acorde mayor), un tono y tono y medio (la nota de blues). Cada tamaño pide una fuerza diferente: memoriza cómo se siente cada uno.",
+        "en": "From the C on the 1st string, three different bends with their reference notes: half step (the major third of A, the blues touch over a major chord), whole step and step and a half (the blue note). Each size takes a different force: memorise how each one feels."
+      }
+    },
+    {
+      "slug": "bv-05-vibrato",
+      "file": "bv-05-vibrato.tex",
+      "difficulty": 2,
+      "bpm": { "start": 60, "goal": 80 },
+      "techniques": ["vibrato", "bending"],
+      "format": "exercise",
+      "program": 29,
+      "grid": "8",
+      "title": { "es": "Vibrato estrecho, ancho y sobre un bend", "en": "Narrow, wide and bent vibrato" },
+      "notes": {
+        "es": "Notas largas para trabajar el vibrato: estrecho, ancho y aplicado a una nota ya subida con un bend. Hazlo a tempo, por ejemplo dos oscilaciones por pulso, y que nunca baje de la nota escrita. Un vibrato regular es lo que más distingue a un guitarrista que suena profesional.",
+        "en": "Long notes to work on vibrato: narrow, wide and on top of a note already bent up. Keep it in time, say two oscillations per beat, and never dip below the written note. An even vibrato is what most sets apart a guitarist who sounds professional."
+      }
+    }
+  ]
+}

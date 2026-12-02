@@ -1,0 +1,87 @@
+{
+  "slug": "rock-metal-riffs",
+  "order": 9,
+  "area": "repertoire",
+  "title": { "es": "Riffs de rock y metal", "en": "Rock and metal riffs" },
+  "description": {
+    "es": "Cinco riffs originales para tocar como si fueran canciones: rock con quintas, notas sueltas en Mi, thrash, hard rock con pedal y boogie.",
+    "en": "Five original riffs to play like songs: power-chord rock, single notes in E, thrash, pedal-tone hard rock and boogie."
+  },
+  "exercises": [
+    {
+      "slug": "rr-01-power-chord-rock",
+      "file": "rr-01-power-chord-rock.tex",
+      "difficulty": 1,
+      "bpm": { "start": 90, "goal": 150 },
+      "techniques": ["downpicking"],
+      "format": "riff",
+      "program": 29,
+      "grid": "down",
+      "title": { "es": "Rock con quintas", "en": "Power-chord rock" },
+      "notes": {
+        "es": "Acordes de quinta en La con silencios entre medias, todo púa abajo. Lo que lo hace sonar a rock son los silencios: apaga el acorde en seco aflojando la mano izquierda, sin levantar los dedos. Con el índice en la 6.ª y el anular en la 5.ª, la forma no cambia al moverte.",
+        "en": "Power chords in A with rests in between, all downstrokes. The rests are what make it sound like rock: cut the chord dead by easing the fretting hand, without lifting the fingers. With the index on the 6th and ring finger on the 5th, the shape stays the same as you move."
+      }
+    },
+    {
+      "slug": "rr-02-open-e-riff",
+      "file": "rr-02-open-e-riff.tex",
+      "difficulty": 2,
+      "bpm": { "start": 80, "goal": 140 },
+      "techniques": ["alternate_picking"],
+      "format": "riff",
+      "program": 29,
+      "grid": "16",
+      "title": { "es": "Riff en Mi con cuerdas al aire", "en": "Open E riff" },
+      "notes": {
+        "es": "Notas sueltas de Mi menor en primera posición, mezclando corcheas y semicorcheas, y un acorde de Mi menor para cerrar. Las cuerdas al aire siguen sonando si no las apagas: usa la palma o los dedos que quedan libres para que el riff suene limpio.",
+        "en": "Single notes in E minor in first position, mixing eighths and sixteenths, with an E minor chord to finish. Open strings keep ringing unless you mute them: use the palm or your free fingers so the riff sounds clean."
+      }
+    },
+    {
+      "slug": "rr-03-thrash-chromatic",
+      "file": "rr-03-thrash-chromatic.tex",
+      "difficulty": 3,
+      "bpm": { "start": 80, "goal": 160 },
+      "techniques": ["alternate_picking", "palm_muting"],
+      "format": "riff",
+      "program": 30,
+      "grid": "16",
+      "title": { "es": "Riff de thrash cromático", "en": "Chromatic thrash riff" },
+      "notes": {
+        "es": "Semicorcheas en la 6.ª al aire, apagada, con notas cromáticas (Fa, Sol, Sol#) sin apagar y acordes de quinta al final de los compases 2 y 4. Púa alterna estricta: muchas notas melódicas caen en púa arriba, y ahí es donde se nota si la mano está relajada.",
+        "en": "Sixteenths on the open 6th string, muted, with unmuted chromatic notes (F, G, G#) and power chords at the end of bars 2 and 4. Strict alternate picking: many melody notes land on upstrokes, which is where you can tell whether the hand is relaxed."
+      }
+    },
+    {
+      "slug": "rr-04-open-a-pedal",
+      "file": "rr-04-open-a-pedal.tex",
+      "difficulty": 3,
+      "bpm": { "start": 70, "goal": 130 },
+      "techniques": ["alternate_picking", "palm_muting"],
+      "format": "riff",
+      "program": 29,
+      "grid": "16",
+      "title": { "es": "Hard rock con pedal en La", "en": "Hard rock with an A pedal" },
+      "notes": {
+        "es": "La 5.ª cuerda al aire como pedal, apagada con la palma, y una melodía en La menor sobre la 4.ª cuerda. La púa salta de una cuerda a otra en cada nota de la melodía: mantén la palma apoyada sobre la 5.ª y deja la 4.ª sin apagar.",
+        "en": "The open 5th string as a pedal, palm-muted, with an A minor melody on the 4th string. The pick jumps between strings on every melody note: keep the palm resting on the 5th and leave the 4th unmuted."
+      }
+    },
+    {
+      "slug": "rr-05-boogie-shuffle",
+      "file": "rr-05-boogie-shuffle.tex",
+      "difficulty": 2,
+      "bpm": { "start": 80, "goal": 140 },
+      "techniques": ["downpicking", "stretches"],
+      "format": "riff",
+      "program": 29,
+      "grid": "down",
+      "title": { "es": "Boogie en Mi", "en": "Boogie in E" },
+      "notes": {
+        "es": "La línea de bajo de boogie que sube y baja por el acorde (Mi, Sol#, Si, Do#, Re) con el ritmo largo-corto del shuffle, en Mi y luego en La. Base de cientos de temas de blues rock. Pide abrir la mano: usa un dedo por traste y deja el pulgar detrás del mástil.",
+        "en": "The boogie bass line that walks up and down the chord (E, G#, B, C#, D) in the long-short shuffle rhythm, in E and then in A. The basis of hundreds of blues-rock tunes. It needs a stretch: one finger per fret, thumb behind the neck."
+      }
+    }
+  ]
+}

@@ -19,6 +19,7 @@ import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { BecomeProModal } from '@/components/ui/BecomeProModal';
 import { TempoGoalsTab } from '@/components/goals/TempoGoalsTab';
 import { RotationTab } from '@/components/rotation/RotationTab';
+import { CollectionsTab } from '@/components/collections/CollectionsTab';
 import styles from './page.module.css';
 import ui from '@/components/ui/ui.module.css';
 import { cx } from '@/lib/cx';
@@ -26,6 +27,9 @@ import { cx } from '@/lib/cx';
 interface ExerciseWithProgress extends LibraryExercise {
   max_bpm_achieved?: number;
 }
+
+const LIBRARY_TABS = ['exercises', 'collections', 'goals', 'rotation'] as const;
+type LibraryTab = typeof LIBRARY_TABS[number];
 
 // Everything is already loaded client-side: show it in chunks instead of pages.
 // Cards use 24 so full rows work for 2, 3 and 4 columns.
@@ -86,7 +90,12 @@ export default function LibraryPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'rows' | 'cards'>('rows');
-  const [tab, setTab] = useState<'exercises' | 'goals' | 'rotation'>('exercises');
+  const [tab, setTab] = useState<LibraryTab>('exercises');
+  // ?tab=collections (the way back from a collection's page) opens that tab.
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get('tab');
+    if (LIBRARY_TABS.includes(fromUrl as LibraryTab)) setTab(fromUrl as LibraryTab);
+  }, []);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedAreas, setSelectedAreas] = useState<Area[]>([]);
@@ -383,7 +392,7 @@ export default function LibraryPage() {
 
       {/* ── Tabs ── */}
       <div className={styles.tabs} role="tablist">
-        {(['exercises', 'goals', 'rotation'] as const).map(key => (
+        {LIBRARY_TABS.map(key => (
           <button key={key} type="button" role="tab" aria-selected={tab === key}
             className={cx(styles.tab, tab === key && styles.tabActive)} onClick={() => setTab(key)}>
             {t(`tabs.${key}`)}
@@ -391,7 +400,7 @@ export default function LibraryPage() {
         ))}
       </div>
 
-      {tab === 'goals' ? <TempoGoalsTab /> : tab === 'rotation' ? <RotationTab /> : (<>
+      {tab === 'goals' ? <TempoGoalsTab /> : tab === 'rotation' ? <RotationTab /> : tab === 'collections' ? <CollectionsTab /> : (<>
 
       {/* ── Search + filter bar ── */}
       <div className={styles.searchPlaceholderRow}>

@@ -225,7 +225,7 @@ export function PlayerHeader({
         mode, exercise, routineTargetBpm, routineTargetDuration,
         elapsedSeconds, isTimerRunning, onToggleTimer,
         onSaveExerciseLog, onBpmChange, originalBpm, sessionId, disableBpmInputs, initialSessionBpm: localSessionLogs[exercise?.id || '']?.bpm,
-        isScoreLoaded, isScorePlaying,
+        isScoreLoaded, isScorePlaying, fileName,
     });
 
     // Always there (also next to a Guitar Pro score, as a click of its own), except in tools that keep their own time.
@@ -256,8 +256,9 @@ export function PlayerHeader({
     const hasScoreFile = hasFile && !isPdf;
     const metronomeEvalOn = shouldShowMetronome && rhythmEvalEnabled && !hasScoreFile;
     const rhythm = useRhythmEval(metronome, lineInput, metronomeTarget, metronomeEvalOn);
-    // Guitar Pro on screen: alphaTab playbacks are scored against the notes of the part.
-    const scoreActive = rhythmEvalEnabled && !!apiRef && isScoreLoaded && !isPdf && !isFree;
+    // Guitar Pro on screen: alphaTab playbacks are scored against the notes of the part. Free practice
+    // too: it is scored and shown, just not saved (no exercise to keep it under).
+    const scoreActive = rhythmEvalEnabled && !!apiRef && isScoreLoaded && !isPdf;
     // The line input (right side): wherever there is something to score against. With a Guitar Pro
     // file, its playbacks; otherwise the metronome's runs (or a generated score without a metronome).
     const showLineInput = rhythmEvalEnabled && (hasScoreFile ? scoreActive : shouldShowMetronome || scoreActive);
@@ -309,7 +310,8 @@ export function PlayerHeader({
                             onPrev={() => handlePrev(onPrev)} onNext={() => handleNext(onNext)} />
                     )}
 
-                    {!isFree && (<>
+                    {/* Free practice has the same tools (tempo, metronome, evaluation, tuner); only the session time goes. */}
+                    <>
                         {showBpmInputs && (
                             <BpmInputs
                                 disableBpmInputs={disableBpmInputs}
@@ -369,8 +371,8 @@ export function PlayerHeader({
                             )}
                             <TunerControls input={lineInput} compact />
 
-                            {/* Session time: small, it's looked at far less than the tempo. */}
-                            <div className={styles['ph-timer']}>
+                            {/* Session time: small, it's looked at far less than the tempo. Free practice isn't timed. */}
+                            {!isFree && <div className={styles['ph-timer']}>
                                 {showTimerTooltip && (
                                     <div className={`${styles['ph-timer-tooltip']} ${styles.entering} ${styles.leaving}`}>
                                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -397,11 +399,11 @@ export function PlayerHeader({
                                     {formatClock(displaySeconds || 0)}
                                     {routineTargetDuration && <span className={styles['ph-timer-target']}> / {formatClock(routineTargetDuration)}</span>}
                                 </span>
-                            </div>
+                            </div>}
 
                             {errorMsg && <span className={styles.errorMsgLabel}>{errorMsg}</span>}
                         </div>
-                    </>)}
+                    </>
 
                     {!(isFree && !fileName) && (
                         <button className={styles['ph-finish-btn']}
@@ -431,7 +433,7 @@ export function PlayerHeader({
                     />
                 )}
 
-                {!isFree && rhythmRun && (
+                {rhythmRun && (
                     <RhythmResultBar run={rhythmRun} onDismiss={dismissRhythmRun} onStrictness={lineInput.setStrictness}
                         comparison={passHistory.comparison}
                         saveStatus={passHistory.status}

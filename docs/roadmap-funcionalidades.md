@@ -12,33 +12,37 @@ Cada bloque tiene: qué hace la app de referencia, cómo adaptarlo aquí, qué d
 |---|---|---|---|
 | 0 | Motor de metrónomo preciso + indicador de pulso | — | ✅ Hecho |
 | 2 | Controles de metrónomo (compás, subdivisión, % velocidad, entrada, atajos) | Alta | ✅ Hecho |
-| 1 | Objetivos de tempo por hitos | Alta | ✅ Hecho (requiere migración SQL) |
-| 3 | Rotación ("mantenlo en tus manos") | Alta | ✅ Hecho (requiere migración SQL) |
-| T | Taxonomía de ejercicios (área · técnicas · formato) — ver [taxonomia-ejercicios.md](taxonomia-ejercicios.md) | **Alta (en curso)** | Fases 1–3 hechas; siguiente: plan automático (fase 4) |
+| 1 | Objetivos de tempo por hitos | Alta | ✅ Hecho |
+| 3 | Rotación ("mantenlo en tus manos") | Alta | ✅ Hecho |
+| T | Taxonomía de ejercicios (área · técnicas · formato) — ver [taxonomia-ejercicios.md](taxonomia-ejercicios.md) | **Alta (en curso)** | Fases 1–4 hechas (la 4 es el plan automático, punto 4); siguiente: pack de ejercicios de sistema (fase 5) |
 | TM | Teoría musical por niveles — ver [teoria-musical.md](teoria-musical.md) | **Alta** | Niveles I–IX escritos (VIII y parte del IX sin escaneo, escritos para la app) con análisis de standards |
-| 4 | Plan automático por tiempo disponible | **Alta** | ✅ Hecho (requiere migración SQL 20261204) |
+| 4 | Plan automático por tiempo disponible | **Alta** | ✅ Hecho |
 | 5 | Entrenador de tempo en el metrónomo (rampa / lento-rápido) | Media | ✅ Hecho |
-| 6 | Registro manual de práctica (sin temporizador) | Media | Pendiente |
+| 6 | Registro manual de práctica (sin temporizador) | Media | ✅ Hecho (desde el historial de cada ejercicio) |
 | 7 | Reparto por categorías en Estadísticas | Media | ✅ Hecho (fase 3 de la taxonomía) |
 | 8 | Exportar CSV (sesiones, canciones, resumen) | Baja | Descartado por ahora |
 | 9 | Retos diarios | Baja | Pendiente |
 | 10 | Afinador (micro o interfaz) | Media | ✅ Hecho |
 | 11 | Apuestas grandes (puntuación por micro, modo espera, social) | Exploratorio | — |
-| 12 | Entrada de audio por línea (interfaz) + evaluación rítmica | Media | Fase 1 hecha + evaluación por notas esperadas (tab de velocidad y Guitar Pro); falta probar con interfaz real; siguiente: afinador (fase 2) |
-| 13 | Ejercicios base en la biblioteca de todos + sección Entrenamiento | **Alta** | Hecho (requiere migraciones SQL 20261130 y 20261201); siguiente: colecciones y rutinas plantilla |
-| 14 | Practicar sobre la grabación original (MP3: ralentizar, cambiar tono, bucle A-B) | **Alta** | ✅ Hecho (requiere migración SQL 20261205 para que salga en Entrenamiento) |
-| 15 | Historial de pasadas evaluadas | **Alta** | ✅ Hecho (requiere migración SQL 20261203) |
-| 16 | Grabarte y escucharte (guardar el audio de las pasadas) | Media | En curso: escuchar la última pasada con metrónomo, con su clic (solo en memoria, `lib/take.ts`); falta Guitar Pro y guardarla |
+| 12 | Entrada de audio por línea (interfaz) + evaluación rítmica | Media | Fases 1–3 hechas (ritmo, afinador = punto 10, tono contra la partitura), probado con señal real (POD Go); pendiente: que las pasadas con metrónomo (rejilla, tab de velocidad) usen también el modelo de notas |
+| 13 | Ejercicios base en la biblioteca de todos + sección Entrenamiento | **Alta** | Hecho; siguiente: **contenido** (el catálogo tenía 6 partituras, todas de técnica). Hecho (2026-12-02): 9 colecciones y 46 ejercicios en alphaTex en [content/catalog](../content/catalog/README.md) (técnica, ritmo, teoría y repertorio; rock, blues y metal). Todas subidas. Vista de colecciones hecha: pestaña «Colecciones» en la Biblioteca y página por colección (`/library/collections/<slug>`) con el orden, tempo inicial → objetivo, tu mejor BPM y «Para seguir» ([lib/collections.ts](../lib/collections.ts), índice generado en `lib/catalog/collections.json`; migración `20261214_catalog_goal_default.sql` para que el objetivo del catálogo salga en el reproductor). Siguiente: rutinas plantilla |
+| 14 | Practicar sobre la grabación original (MP3: ralentizar, cambiar tono, bucle A-B) | **Alta** | ✅ Hecho |
+| 15 | Historial de pasadas evaluadas | **Alta** | ✅ Hecho |
+| 16 | Grabarte y escucharte (guardar el audio de las pasadas) | **Alta** | En curso: escuchar la última pasada, con metrónomo o con partitura Guitar Pro, con su clic (solo en memoria, `lib/take.ts`); falta guardarla y compararla con semanas atrás |
 | 17 | Importar MusicXML (y tabs en texto → alphaTex) | Media | Pendiente |
 | 18 | Uso en tablet: pantalla siempre encendida, reproductor en horizontal | Media | Pendiente |
 | 19 | Notas por sesión o por pasada | Baja | Pendiente |
 | 20 | Notas del mástil con la guitarra (la app pide una nota y te escucha) | Baja | Pendiente |
 | 21 | Landing: vender la evaluación del toque como lo principal | **Alta** | Hecho (diciembre 2026): «Enchufa y toca», capítulo «Te dice qué falla» con una pasada de ejemplo — ver [primera-experiencia.md](primera-experiencia.md) |
-| 22 | Primera experiencia: primera sesión guiada en lugar del tour — ver [primera-experiencia.md](primera-experiencia.md) | **Alta** | Fases 1, 2 y 4 hechas; la 3 (recordatorio por email) solo si se decide. Falta probar con guitarra las pasadas evaluadas de la sesión guiada |
+| 22 | Primera experiencia: primera sesión guiada en lugar del tour — ver [primera-experiencia.md](primera-experiencia.md) | **Alta** | Fases 1, 2 y 4 hechas; la 3 (recordatorio por email) solo si se decide. Falta probar con guitarra el recorrido completo (ver «Pruebas manuales pendientes») |
 
 Los puntos 14–21 salen del [análisis de mercado](#análisis-de-mercado-diciembre-2026). Con él, el plan automático (4) pasa a prioridad alta y el afinador (10) a media.
 
-**Migraciones pendientes de aplicar (en orden):** `20261202_tool_descriptions.sql`, `20261203_rhythm_passes.sql`, `20261204_auto_plan.sql`, `20261205_audio_tool.sql`, `20261206_audio_cloud.sql`, `20261208_pass_scope.sql`, `20261209_first_session.sql`, `20261210_rls_hardening.sql` (seguridad: RLS de sesiones y perfiles; después, añadirse a `admin_users`), `20261211_storage_policies.sql` (borrar archivos de partituras, avatares sin listado público).
+**Migraciones:** todas aplicadas en Supabase hasta `20261213_demo_guard.sql` (2026-12-02). Pendiente: `20261214_catalog_goal_default.sql` (objetivo del catálogo por defecto en la biblioteca).
+
+**Pruebas manuales pendientes (las hace el usuario con la guitarra):**
+- Recorrido completo de un usuario nuevo: landing → registro → bienvenida → sesión guiada con pasadas evaluadas → cierre.
+- «Evaluar mi toque» con el micrófono (sin interfaz) para ver qué tal detecta; el embudo del panel de admin dirá lo mismo con usuarios reales.
 
 ---
 
@@ -140,7 +144,9 @@ UI en [components/player/MetronomeControls.tsx](../components/player/MetronomeCo
 
 **Adaptación:** el scheduler de `useMetronome` ya cuenta compases (`beat`); añadir un modo que modifique `bpmRef` al cerrar cada N compases. Mostrar BPM actual vs objetivo en el chip.
 
-## 6. Registro manual
+## 6. Registro manual ✅
+
+**Implementado:** en el historial de cada ejercicio (`/library/<id>/history`), «Añadir registro» abre [LogFormModal](../components/history/LogFormModal.tsx): fecha y hora, minutos, BPM (opcional en las herramientas de tempo) y, en velocidad y ritmo, notas por pulso o nivel (`per_beat`, `rhythm_level`, migración [20261206_practice_log_detail.sql](../supabase/migrations/20261206_practice_log_detail.sql)). Cada registro se puede editar o borrar. Inserta en `practice_logs`, así que cuenta en Estadísticas y en el plan automático. Pendiente: un registro rápido desde la home sin entrar en un ejercicio.
 
 **Referencia:** apuntar una sesión a posteriori (fecha, duración, ejercicio, BPM) sin usar el temporizador.
 
@@ -214,7 +220,8 @@ Afinador por micrófono con lectura en cents; guitarra, bajo, ukelele…; afinac
 - **Barra de resultado (simplificada):** arriba el % y una barra apilada con lo que pasó con las notas, que suma el total: bien (dorado) · a destiempo (gris) · equivocadas (rojo) · no sonaron (rayado), más "N notas de más" aparte. Debajo, una sola frase con lo que más falla (el grupo de fallos más grande: ritmo —"vas algo tarde/adelantado" si la media pasa de 10 ms, si no "irregular"—, notas equivocadas, no oídas o de más; "¡Pasada limpia!" si llega al % de pasada limpia) y los compases a repasar. Todo lo técnico (tira de desvíos, tendencia, dispersión, coste de las notas de más, afinación, tono parcial, rebotes, leyenda de la tablatura, sincronía) queda plegado en "Detalles". En partituras, "Detalles" empieza con un **mapa compás a compás**: una celda por compás con su número, coloreada como en la tablatura (verde, naranja o rojo; gris si el compás no tiene notas, para que la numeración no tenga huecos). Salta de línea, así cabe un tema entero, y al pulsar una celda se selecciona ese compás. La tira de desvíos reserva al menos 7 px por nota y se desliza en horizontal si no cabe, con los números de compás encima de sus divisiones (en cada compás con 3 marcas o más, y si no en el 1, 5, 9…). Antes era una lista de cifras que el usuario tenía que interpretar.
 - **Objetivos de tempo:** si la pasada fue al BPM del hito, al 100 % y sin entrenador, [TempoGoalBar](../components/goals/TempoGoalBar.tsx) muestra "Precisión 92 %: parece limpia" y resalta el botón sugerido; el usuario confirma (una vez por pasada).
 - **Sin BD:** resultados solo en pantalla.
-- **Pendiente:** probar con una interfaz real y ajustar los umbrales y la sincronía con Guitar Pro si hace falta; modo libre (archivo arrastrado) no muestra la entrada porque no tiene fila de BPM; ¿historial de pasadas en BD?; ¿colorear las notas en lugar de marcas?; fase 2 (afinador) reutilizando `useLineInput`.
+- **Práctica libre (archivo arrastrado, 2026-12-02):** la cabecera tiene lo mismo que con un ejercicio: metrónomo con el tempo de la partitura (y de cada archivo nuevo que se abra), % de la partitura, entrenador, «Evaluar mi toque» con su resultado y el afinador. Solo faltan lo que necesita un ejercicio: BPM registrado y objetivo, temporizador, objetivos de tempo y guardar las pasadas. Antes toda la cabecera estaba oculta en ese modo.
+- **Pendiente:** probar con una interfaz real y ajustar los umbrales y la sincronía con Guitar Pro si hace falta; ¿historial de pasadas en BD?; ¿colorear las notas en lugar de marcas?; fase 2 (afinador) reutilizando `useLineInput`.
 
 **Idea (propia, no de la referencia):** tocar con la guitarra enchufada a una interfaz de audio, como en un DAW, para que la app evalúe ejercicios de rítmica sin depender del micrófono (que oye el metrónomo, la habitación y el acompañamiento).
 
@@ -319,7 +326,7 @@ Lo diferencial: **subes tu Guitar Pro, tocas con la guitarra enchufada y la app 
 
 **Media (lo dan por hecho):**
 5. **Afinador** (punto 10): todos lo tienen; YIN y la entrada de audio ya existen.
-6. **Registro manual** (punto 6): sin él las estadísticas no cuentan la práctica fuera de la app.
+6. ✅ **Registro manual** (punto 6): sin él las estadísticas no cuentan la práctica fuera de la app.
 7. **Más formatos** (punto 17): alphaTab lee MusicXML; las tabs en texto se podrían convertir a alphaTex.
 8. **Tablet** (punto 18): mucha gente practica con el iPad en el atril; los CSS del reproductor casi no tienen media queries y no se usa Wake Lock.
 

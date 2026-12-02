@@ -46,8 +46,8 @@ Reglas (idénticas a `classifyLegacy()`):
 | 1 | Lista cerrada en código, tipos, traducciones, migración con vista previa | ✅ Hecho y migración aplicada (2026-11-28) |
 | 2 | Formulario de ejercicio (área, técnicas por grupos, formato) y filtros/etiquetas de la Biblioteca y Explorar en el idioma del usuario | ✅ Hecho (ver notas) |
 | 3 | Estadísticas por área (incluye el tiempo en las herramientas: escalas, oído, etc., que ya se registra contra sus ejercicios de sistema) | ✅ Hecho (ver notas) |
-| 4 | Plan automático con equilibrio por área (prioriza objetivos de tempo activos y lo más olvidado de la rotación; se guarda como rutina) | Pendiente |
-| 5 | Pack de 15–20 ejercicios de sistema de Teoría, Oído, Creatividad y Ritmo sobre las herramientas existentes. Los ejercicios de sistema se crean a mano en Supabase: se entregará como SQL de seed y el usuario revisa el contenido musical | Pendiente |
+| 4 | Plan automático con equilibrio por área (prioriza objetivos de tempo activos y lo más olvidado de la rotación; se guarda como rutina) | ✅ Hecho (2026-12-01): ver el punto 4 de [roadmap-funcionalidades.md](roadmap-funcionalidades.md) |
+| 5 | Pack de 15–20 ejercicios de sistema de Teoría, Oído, Creatividad y Ritmo sobre las herramientas existentes. Los ejercicios de sistema se crean a mano en Supabase: se entregará como SQL de seed y el usuario revisa el contenido musical | En curso, con otro enfoque: colecciones de partituras en alphaTex en [content/catalog](../content/catalog/README.md), convertidas a `.gp` y subidas con `npm run catalog -- --upload`. 9 colecciones y 46 ejercicios (técnica, ritmo, teoría, repertorio). Oído y creatividad quedan para configuraciones de las herramientas |
 
 Ideas para el pack (fase 5): "Pentatónica menor, 5 posiciones, 80 BPM", "Arpegios mayores por el mástil", "Encuentra todas las La"; "Intervalos 2ª–5ª, 10 preguntas", "Mayor/menor de oído"; "Improvisa 5 min sobre backing track en Mi menor con 3 notas", "Compón un riff de 4 compases"; "Corcheas con palm muting a 100 BPM", "Tresillos contra negras".
 

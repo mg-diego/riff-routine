@@ -465,6 +465,7 @@
     },
     "tabs": {
       "exercises": "Exercises",
+      "collections": "Collections",
       "goals": "Tempo goals",
       "rotation": "Rotation"
     },
@@ -1693,7 +1694,8 @@
       "deleteButton": "Delete account",
       "deleteConfirm": "Are you sure? This cannot be undone.",
       "confirmYes": "Yes, delete",
-      "confirmNo": "Cancel"
+      "confirmNo": "Cancel",
+      "deleteError": "The account couldn't be deleted. The demo account can't be deleted."
     }
   },
   "privacy": {
@@ -2625,6 +2627,30 @@
       "trainerOn": "Turn the trainer off to count runs",
       "suggestClean": "Accuracy {pct}%: looks clean",
       "suggestMiss": "Accuracy {pct}%: looks like a miss"
+    }
+  },
+  "Collections": {
+    "intro": "Exercises ordered from easiest to hardest, each with a starting tempo and a goal. They are in your library: practise them in any order you like.",
+    "count": "{count, plural, one {# exercise} other {# exercises}}",
+    "level": "Level {level}",
+    "levelRange": "Level {min}–{max}",
+    "practiced": "{count} of {total} practised",
+    "nextUp": "Next up",
+    "start": "Start",
+    "continue": "Continue",
+    "allDone": "All at their goal tempo. Revisit them whenever you like, or raise the goal.",
+    "practice": "Practise",
+    "back": "Collections",
+    "tempo": "{start} → {goal} BPM",
+    "best": "Your best: {bpm} BPM",
+    "practicedNoBpm": "Practised",
+    "notPracticed": "Not practised",
+    "goalReached": "Goal reached",
+    "history": "History",
+    "empty": "Collections are not available yet.",
+    "notFound": "This collection does not exist.",
+    "errors": {
+      "load": "Couldn't load the collections."
     }
   },
   "Rotation": {

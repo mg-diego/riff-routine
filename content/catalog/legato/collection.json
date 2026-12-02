@@ -1,0 +1,87 @@
+{
+  "slug": "legato",
+  "order": 2,
+  "area": "technique",
+  "title": { "es": "Legato", "en": "Legato" },
+  "description": {
+    "es": "Hammer-ons y pull-offs de una cuerda a la escala entera: notas que suenan igual de fuertes pulsando poco con la púa.",
+    "en": "Hammer-ons and pull-offs from one string to a whole scale: notes that sound just as strong while picking very little."
+  },
+  "exercises": [
+    {
+      "slug": "lg-01-one-string",
+      "file": "lg-01-one-string.tex",
+      "difficulty": 1,
+      "bpm": { "start": 60, "goal": 110 },
+      "techniques": ["legato"],
+      "format": "exercise",
+      "program": 29,
+      "grid": "16",
+      "title": { "es": "Ligados en una cuerda", "en": "Legato on one string" },
+      "notes": {
+        "es": "Grupos de cuatro notas en la 1.ª cuerda: solo se pulsa la primera, las otras tres salen con hammer-ons al subir y pull-offs al bajar. El objetivo es que las cuatro suenen al mismo volumen: golpea fuerte con la punta del dedo y, en el pull-off, tira de la cuerda hacia abajo en vez de levantar el dedo.",
+        "en": "Groups of four notes on the 1st string: only the first is picked, the other three come from hammer-ons going up and pull-offs coming down. The goal is all four at the same volume: hammer firmly with the fingertip and, on pull-offs, pull the string down instead of just lifting the finger."
+      }
+    },
+    {
+      "slug": "lg-02-trills",
+      "file": "lg-02-trills.tex",
+      "difficulty": 2,
+      "bpm": { "start": 60, "goal": 120 },
+      "techniques": ["legato"],
+      "format": "exercise",
+      "program": 29,
+      "grid": "16",
+      "title": { "es": "Trinos con cada pareja de dedos", "en": "Trills with every finger pair" },
+      "notes": {
+        "es": "Una púa por pulso y tres notas ligadas, con los dedos 1-2, 1-3, 1-4 y 2-4. Es un ejercicio de fuerza e independencia: el 1-4 y el 2-4 cuestan más, así que no subas el tempo hasta que suenen tan claros como el 1-2. Si notas tensión en el antebrazo, para.",
+        "en": "One pick stroke per beat and three legato notes, with fingers 1-2, 1-3, 1-4 and 2-4. It builds strength and independence: 1-4 and 2-4 are harder, so don't raise the tempo until they sound as clear as 1-2. If your forearm tenses up, stop."
+      }
+    },
+    {
+      "slug": "lg-03-pentatonic",
+      "file": "lg-03-pentatonic.tex",
+      "difficulty": 2,
+      "bpm": { "start": 60, "goal": 110 },
+      "techniques": ["legato"],
+      "format": "exercise",
+      "program": 29,
+      "grid": "16",
+      "title": { "es": "Pentatónica ligada", "en": "Legato pentatonic" },
+      "notes": {
+        "es": "La pentatónica de La menor en primera posición con una sola púa por cuerda: hammer-on al subir y pull-off al bajar. Es la base de muchos solos de rock y blues. Apaga con la mano izquierda las cuerdas que no tocas para que los ligados no hagan sonar las de al lado.",
+        "en": "The A minor pentatonic in first position with a single pick stroke per string: hammer-on going up, pull-off coming down. It is the basis of many rock and blues solos. Mute the strings you aren't playing with the fretting hand so the legato doesn't set the neighbouring strings ringing."
+      }
+    },
+    {
+      "slug": "lg-04-3nps",
+      "file": "lg-04-3nps.tex",
+      "difficulty": 3,
+      "bpm": { "start": 60, "goal": 120 },
+      "techniques": ["legato", "stretches"],
+      "format": "exercise",
+      "program": 29,
+      "grid": "8t",
+      "title": { "es": "Escala ligada a tres notas por cuerda", "en": "Three-notes-per-string legato scale" },
+      "notes": {
+        "es": "La escala de La menor a tres notas por cuerda, en tresillos: una púa en la primera nota de cada cuerda y dos ligadas. Así se toca rápido en el rock y el metal sin pulsar cada nota. Cada tresillo debe sonar igual que si lo pulsaras: si la tercera nota se apaga, golpea más fuerte.",
+        "en": "The A minor scale at three notes per string, in triplets: one pick stroke on the first note of each string and two legato notes. It's how rock and metal players go fast without picking every note. Each triplet should sound as if picked: if the third note fades, hammer harder."
+      }
+    },
+    {
+      "slug": "lg-05-open-pull-offs",
+      "file": "lg-05-open-pull-offs.tex",
+      "difficulty": 3,
+      "bpm": { "start": 60, "goal": 120 },
+      "techniques": ["legato", "position_shifts"],
+      "format": "exercise",
+      "program": 30,
+      "grid": "8t",
+      "title": { "es": "Pull-offs a la cuerda al aire", "en": "Pull-offs to the open string" },
+      "notes": {
+        "es": "En Mi menor: pulsas una nota y haces dos pull-offs hasta la cuerda al aire mientras la mano se mueve por el mástil. Suena muy rápido con poco esfuerzo, un recurso típico del hard rock y el metal. El reto es el salto de posición: llega al traste siguiente antes del pulso.",
+        "en": "In E minor: pick one note and pull off twice down to the open string while the hand moves along the neck. It sounds very fast for little effort, a hard rock and metal favourite. The challenge is the position shift: reach the next fret before the beat."
+      }
+    }
+  ]
+}

@@ -44,3 +44,6 @@ next-env.d.ts
 
 # Teacher material (scanned, not ours to publish)
 /teoria/
+
+# catalog scores built by scripts/build-catalog.mjs
+/content/catalog/.build/

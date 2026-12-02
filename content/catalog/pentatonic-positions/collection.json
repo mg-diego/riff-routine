@@ -1,0 +1,102 @@
+{
+  "slug": "pentatonic-positions",
+  "order": 6,
+  "area": "theory",
+  "title": { "es": "Pentatónica en 5 posiciones", "en": "Pentatonic in 5 positions" },
+  "description": {
+    "es": "La escala del rock y el blues por todo el mástil: las cinco posiciones de la pentatónica de La menor y una diagonal que las une.",
+    "en": "The scale of rock and blues across the whole neck: the five positions of the A minor pentatonic and a diagonal run that connects them."
+  },
+  "exercises": [
+    {
+      "slug": "pt-01-position-1",
+      "file": "pt-01-position-1.tex",
+      "difficulty": 1,
+      "bpm": { "start": 70, "goal": 140 },
+      "techniques": ["alternate_picking"],
+      "format": "exercise",
+      "program": 29,
+      "grid": "8",
+      "title": { "es": "Posición 1 (traste 5)", "en": "Position 1 (5th fret)" },
+      "notes": {
+        "es": "La caja más conocida, con la tónica (La) bajo el índice en la 6.ª y la 1.ª cuerda (traste 5) y en la 4.ª (traste 7). Sube y baja dos veces en corcheas. Mientras tocas, di el nombre de las notas o al menos localiza cada La: así la escala deja de ser un dibujo y la puedes usar en cualquier tono.",
+        "en": "The best-known box, with the root (A) under the index finger on the 6th and 1st strings (5th fret) and on the 4th string (7th fret). Up and down twice in eighths. As you play, name the notes or at least spot every A: that turns the scale from a shape into something you can use in any key."
+      }
+    },
+    {
+      "slug": "pt-02-position-2",
+      "file": "pt-02-position-2.tex",
+      "difficulty": 2,
+      "bpm": { "start": 70, "goal": 140 },
+      "techniques": ["alternate_picking"],
+      "format": "exercise",
+      "program": 29,
+      "grid": "8",
+      "title": { "es": "Posición 2 (traste 7)", "en": "Position 2 (7th fret)" },
+      "notes": {
+        "es": "La siguiente caja hacia el puente: comparte con la posición 1 las notas más agudas de cada cuerda. La tónica cae en la 4.ª cuerda (traste 7) y en la 2.ª (traste 10). Es la caja de muchas frases de blues en la 2.ª y 3.ª cuerda.",
+        "en": "The next box towards the bridge: it shares the higher note on each string with position 1. The root sits on the 4th string (7th fret) and the 2nd string (10th fret). It's the box behind many blues phrases on the 2nd and 3rd strings."
+      }
+    },
+    {
+      "slug": "pt-03-position-3",
+      "file": "pt-03-position-3.tex",
+      "difficulty": 2,
+      "bpm": { "start": 70, "goal": 140 },
+      "techniques": ["alternate_picking"],
+      "format": "exercise",
+      "program": 29,
+      "grid": "8",
+      "title": { "es": "Posición 3 (traste 10)", "en": "Position 3 (10th fret)" },
+      "notes": {
+        "es": "Caja centrada en el traste 10, con la tónica en la 5.ª cuerda (traste 12) y en la 2.ª (traste 10). Ojo a la 3.ª cuerda, que empieza un traste antes que las demás (el 9): es donde se suele equivocar la digitación.",
+        "en": "A box centred on the 10th fret, with the root on the 5th string (12th fret) and the 2nd string (10th fret). Watch the 3rd string, which starts one fret lower than the rest (the 9th): that's where the fingering usually goes wrong."
+      }
+    },
+    {
+      "slug": "pt-04-position-4",
+      "file": "pt-04-position-4.tex",
+      "difficulty": 2,
+      "bpm": { "start": 70, "goal": 140 },
+      "techniques": ["alternate_picking"],
+      "format": "exercise",
+      "program": 29,
+      "grid": "8",
+      "title": { "es": "Posición 4 (traste 12)", "en": "Position 4 (12th fret)" },
+      "notes": {
+        "es": "La caja del traste 12, con la tónica en la 5.ª cuerda (traste 12) y en la 3.ª (traste 14). En la 2.ª cuerda la mano se desplaza un traste hacia el puente (13-15). Muy usada para bends en la 3.ª cuerda.",
+        "en": "The 12th-fret box, with the root on the 5th string (12th fret) and the 3rd string (14th fret). On the 2nd string the hand moves one fret towards the bridge (13-15). Popular for bends on the 3rd string."
+      }
+    },
+    {
+      "slug": "pt-05-position-5",
+      "file": "pt-05-position-5.tex",
+      "difficulty": 2,
+      "bpm": { "start": 70, "goal": 140 },
+      "techniques": ["alternate_picking"],
+      "format": "exercise",
+      "program": 29,
+      "grid": "8",
+      "title": { "es": "Posición 5 (traste 3)", "en": "Position 5 (3rd fret)" },
+      "notes": {
+        "es": "La última caja, aquí en los trastes 2-5 (es la misma que en los trastes 14-17, una octava más arriba). Termina el círculo: su parte aguda es la parte grave de la posición 1. La tónica está en la 6.ª y la 1.ª cuerda (traste 5) y en la 3.ª (traste 2).",
+        "en": "The last box, here at frets 2-5 (the same as frets 14-17, an octave higher). It closes the circle: its upper notes are the lower notes of position 1. The root is on the 6th and 1st strings (5th fret) and the 3rd string (2nd fret)."
+      }
+    },
+    {
+      "slug": "pt-06-diagonal",
+      "file": "pt-06-diagonal.tex",
+      "difficulty": 3,
+      "bpm": { "start": 60, "goal": 110 },
+      "techniques": ["alternate_picking", "position_shifts"],
+      "format": "exercise",
+      "program": 29,
+      "grid": "8t",
+      "title": { "es": "Diagonal por todo el mástil", "en": "Diagonal across the neck" },
+      "notes": {
+        "es": "Tres notas por cuerda subiendo del traste 5 al 22 y vuelta: une las posiciones en una sola línea. Cada cambio de cuerda es también un cambio de posición; deslízate con el dedo que toca la primera nota de la cuerda nueva y mira el mástil antes de llegar.",
+        "en": "Three notes per string rising from the 5th fret to the 22nd and back: it joins the positions into one line. Every string change is also a position shift; glide on the finger that plays the first note of the new string and look at the neck before you get there."
+      }
+    }
+  ]
+}

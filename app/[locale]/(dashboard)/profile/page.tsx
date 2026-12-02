@@ -287,7 +287,13 @@ export default function ProfilePage() {
   // ────────────────────────────────────────────────────────────
 
   const handleDeleteAccount = async () => {
-    await supabase.rpc('delete_user');
+    const { error } = await supabase.rpc('delete_user');
+    if (error) {
+      // The demo account is protected (20261213_demo_guard.sql): don't pretend it went
+      showToast(t('danger.deleteError'), 'error');
+      setShowDeleteConfirm(false);
+      return;
+    }
     await supabase.auth.signOut();
     router.push(`/${locale}`);
   };

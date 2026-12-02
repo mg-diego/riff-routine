@@ -1,0 +1,57 @@
+{
+  "slug": "triads",
+  "order": 7,
+  "area": "theory",
+  "title": { "es": "Tríadas por grupos de cuerdas", "en": "Triads by string set" },
+  "description": {
+    "es": "La menor, Fa, Do y Sol en tres grupos de cuerdas, con el menor movimiento posible entre acordes: la base para tocar acordes por todo el mástil y para los arpegios.",
+    "en": "A minor, F, C and G on three string sets, moving as little as possible between chords: the basis for playing chords all over the neck and for arpeggios."
+  },
+  "exercises": [
+    {
+      "slug": "ta-01-strings-123",
+      "file": "ta-01-strings-123.tex",
+      "difficulty": 2,
+      "bpm": { "start": 60, "goal": 110 },
+      "techniques": ["alternate_picking"],
+      "format": "exercise",
+      "program": 27,
+      "grid": "8t",
+      "title": { "es": "Tríadas en las cuerdas 1-2-3", "en": "Triads on strings 1-2-3" },
+      "notes": {
+        "es": "La progresión La menor, Fa, Do, Sol en las tres cuerdas agudas, alrededor del traste 5: arpegio en tresillos y acorde al final de cada compás. Entre un acorde y el siguiente casi no se mueven los dedos; fíjate en qué nota cambia y cuál se queda, porque eso es lo que hace que los acordes suenen enlazados.",
+        "en": "The A minor, F, C, G progression on the three high strings, around the 5th fret: a triplet arpeggio and the chord at the end of each bar. The fingers barely move from one chord to the next; notice which note changes and which stays, because that's what makes chords sound connected."
+      }
+    },
+    {
+      "slug": "ta-02-strings-234",
+      "file": "ta-02-strings-234.tex",
+      "difficulty": 2,
+      "bpm": { "start": 60, "goal": 110 },
+      "techniques": ["alternate_picking"],
+      "format": "exercise",
+      "program": 27,
+      "grid": "8t",
+      "title": { "es": "Tríadas en las cuerdas 2-3-4", "en": "Triads on strings 2-3-4" },
+      "notes": {
+        "es": "La misma progresión una cuerda más abajo. Las formas cambian porque la 2.ª cuerda está afinada distinto (una tercera, no una cuarta), pero la idea es la misma. Comprueba de oído que cada acorde suena igual que en el ejercicio anterior, solo con otro color.",
+        "en": "The same progression one string lower. The shapes change because the 2nd string is tuned differently (a third, not a fourth), but the idea is the same. Check by ear that each chord sounds like the previous exercise, just with another colour."
+      }
+    },
+    {
+      "slug": "ta-03-strings-345",
+      "file": "ta-03-strings-345.tex",
+      "difficulty": 3,
+      "bpm": { "start": 60, "goal": 110 },
+      "techniques": ["alternate_picking"],
+      "format": "exercise",
+      "program": 27,
+      "grid": "8t",
+      "title": { "es": "Tríadas en las cuerdas 3-4-5", "en": "Triads on strings 3-4-5" },
+      "notes": {
+        "es": "La progresión en las cuerdas medias, más grave y con más cuerpo: útil para riffs con acordes en rock. Con los tres grupos ya puedes tocar cada acorde en tres sitios del mástil; prueba a enlazar un acorde de un grupo con el siguiente de otro.",
+        "en": "The progression on the middle strings, lower and fuller: handy for chord riffs in rock. With all three sets you can play each chord in three places on the neck; try linking a chord from one set to the next chord on another."
+      }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "slug": "blues-licks",
+  "order": 8,
+  "area": "repertoire",
+  "title": { "es": "Licks de blues", "en": "Blues licks" },
+  "description": {
+    "es": "Seis frases de blues en La, con sensación de shuffle, para aprender el vocabulario: bends, slides, tresillos, dobles notas y un turnaround.",
+    "en": "Six shuffle-feel blues phrases in A to learn the vocabulary: bends, slides, triplets, double stops and a turnaround."
+  },
+  "exercises": [
+    {
+      "slug": "bl-01-bend-descent",
+      "file": "bl-01-bend-descent.tex",
+      "difficulty": 1,
+      "bpm": { "start": 60, "goal": 100 },
+      "techniques": ["bending", "vibrato"],
+      "format": "lick",
+      "program": 29,
+      "grid": "free",
+      "title": { "es": "Bend y bajada", "en": "Bend and descent" },
+      "notes": {
+        "es": "Bend de un tono en la 2.ª cuerda y bajada por la pentatónica hasta el La, con vibrato al final. El segundo compás está en silencio a propósito: el blues es pregunta y respuesta, así que deja respirar la frase. Cuando la domines, cámbiala: otro ritmo, otra nota final.",
+        "en": "A whole-step bend on the 2nd string and a descent through the pentatonic to A, with vibrato at the end. The second bar is silent on purpose: blues is call and response, so let the phrase breathe. Once you've got it, change it: another rhythm, another last note."
+      }
+    },
+    {
+      "slug": "bl-02-repeating-triplets",
+      "file": "bl-02-repeating-triplets.tex",
+      "difficulty": 2,
+      "bpm": { "start": 60, "goal": 110 },
+      "techniques": ["legato"],
+      "format": "lick",
+      "program": 29,
+      "grid": "free",
+      "title": { "es": "Tresillo que se repite", "en": "Repeating triplet" },
+      "notes": {
+        "es": "Un grupo de tres notas (Do-La con pull-off y Sol) que se repite y crea tensión antes de bajar a la tónica. Es uno de los recursos más usados del blues rock. Mantén el tresillo regular: el pull-off tiende a adelantarse.",
+        "en": "A three-note group (C-A with a pull-off, then G) that repeats and builds tension before resolving down to the root. One of the most used blues-rock devices. Keep the triplet even: the pull-off tends to rush."
+      }
+    },
+    {
+      "slug": "bl-03-slide",
+      "file": "bl-03-slide.tex",
+      "difficulty": 2,
+      "bpm": { "start": 60, "goal": 100 },
+      "techniques": ["slides", "vibrato"],
+      "format": "lick",
+      "program": 29,
+      "grid": "free",
+      "title": { "es": "Slide y bajada en tresillos", "en": "Slide and triplet descent" },
+      "notes": {
+        "es": "Slide de Do a Re en la 3.ª cuerda, con el ritmo largo-corto del shuffle, y bajada en tresillos hasta el La grave. En el slide solo se pulsa la primera nota: mantén la presión mientras deslizas para que la segunda suene.",
+        "en": "A slide from C to D on the 3rd string, in the long-short shuffle rhythm, then a triplet descent to the low A. Only the first note of the slide is picked: keep the pressure while sliding so the second one sounds."
+      }
+    },
+    {
+      "slug": "bl-04-quarter-bend",
+      "file": "bl-04-quarter-bend.tex",
+      "difficulty": 2,
+      "bpm": { "start": 60, "goal": 100 },
+      "techniques": ["bending", "vibrato"],
+      "format": "lick",
+      "program": 29,
+      "grid": "free",
+      "title": { "es": "Cuarto de tono en la tercera", "en": "Quarter-step bend on the third" },
+      "notes": {
+        "es": "El Do de la 1.ª cuerda (la tercera menor de La) subido solo un cuarto de tono, a medio camino de la tercera mayor: ese roce es el sonido del blues. Después, respuesta en tresillos y un bend de un tono en la 3.ª cuerda.",
+        "en": "The C on the 1st string (the minor third of A) bent just a quarter step, halfway to the major third: that rub is the sound of the blues. Then a triplet answer and a whole-step bend on the 3rd string."
+      }
+    },
+    {
+      "slug": "bl-05-double-stops",
+      "file": "bl-05-double-stops.tex",
+      "difficulty": 3,
+      "bpm": { "start": 60, "goal": 110 },
+      "techniques": ["synchronization"],
+      "format": "lick",
+      "program": 29,
+      "grid": "free",
+      "title": { "es": "Dobles notas", "en": "Double stops" },
+      "notes": {
+        "es": "Dos notas a la vez en las cuerdas agudas, en tresillos, como en el rock and roll de los 50 y el blues rock. Haz la cejilla en las dos cuerdas con un solo dedo y pulsa solo esas dos: apaga la 3.ª con la yema que sobra.",
+        "en": "Two notes at once on the high strings, in triplets, as in 50s rock and roll and blues rock. Barre both strings with one finger and pick only those two: mute the 3rd string with the spare part of the fingertip."
+      }
+    },
+    {
+      "slug": "bl-06-turnaround",
+      "file": "bl-06-turnaround.tex",
+      "difficulty": 2,
+      "bpm": { "start": 60, "goal": 100 },
+      "techniques": ["hybrid_picking"],
+      "format": "lick",
+      "program": 29,
+      "grid": "free",
+      "title": { "es": "Turnaround en La", "en": "Turnaround in A" },
+      "notes": {
+        "es": "El final del blues de 12 compases que lleva de vuelta al principio: el La de la 1.ª cuerda fijo mientras una línea baja por semitonos en la 4.ª, hasta el acorde de Mi7. Toca las dos notas con púa y dedo medio, o solo con los dedos.",
+        "en": "The end of a 12-bar blues that leads back to the top: the A on the 1st string stays put while a line walks down in half steps on the 4th string, landing on E7. Play the two notes with pick and middle finger, or fingers only."
+      }
+    }
+  ]
+}

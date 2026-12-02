@@ -1,0 +1,87 @@
+{
+  "slug": "metal-rhythm",
+  "order": 4,
+  "area": "rhythm",
+  "title": { "es": "Ritmo metal", "en": "Metal rhythm" },
+  "description": {
+    "es": "La mano derecha del metal: corcheas púa abajo, galope, galope inverso, semicorcheas con acentos y tresillos pesados, siempre con palm mute.",
+    "en": "The metal picking hand: downpicked eighths, gallops, reverse gallops, accented sixteenths and heavy triplets, always palm-muted."
+  },
+  "exercises": [
+    {
+      "slug": "rm-01-downpicked-eighths",
+      "file": "rm-01-downpicked-eighths.tex",
+      "difficulty": 1,
+      "bpm": { "start": 90, "goal": 170 },
+      "techniques": ["downpicking", "palm_muting"],
+      "format": "exercise",
+      "program": 30,
+      "grid": "down",
+      "title": { "es": "Corcheas púa abajo", "en": "Downpicked eighths" },
+      "notes": {
+        "es": "Todo púa abajo: la 6.ª al aire apagada con la palma y acordes de quinta abiertos al final de cada compás. Es la base del thrash. Apoya el canto de la mano justo sobre el puente (más adelante la nota se ahoga, más atrás no se apaga) y mueve la muñeca, no el brazo, para aguantar el tempo.",
+        "en": "All downstrokes: the open 6th string palm-muted, with open power chords at the end of each bar. The foundation of thrash. Rest the edge of your hand right on the bridge (further forward the note chokes, further back it won't mute) and move the wrist, not the arm, to hold the tempo."
+      }
+    },
+    {
+      "slug": "rm-02-gallop",
+      "file": "rm-02-gallop.tex",
+      "difficulty": 2,
+      "bpm": { "start": 80, "goal": 150 },
+      "techniques": ["alternate_picking", "palm_muting"],
+      "format": "exercise",
+      "program": 30,
+      "grid": "16",
+      "title": { "es": "Galope", "en": "Gallop" },
+      "notes": {
+        "es": "Una corchea y dos semicorcheas por pulso, abajo, abajo-arriba: el ritmo de caballo del heavy metal clásico. Las tres notas deben sonar igual de fuertes y la corchea no puede acortarse. Cuenta «uno, y-a» y empieza lento, porque al acelerar el galope tiende a convertirse en tresillo.",
+        "en": "One eighth and two sixteenths per beat, down, down-up: the horse rhythm of classic heavy metal. All three notes should be equally loud and the eighth mustn't get shorter. Count “one, and-a” and start slow, because as it speeds up the gallop tends to turn into a triplet."
+      }
+    },
+    {
+      "slug": "rm-03-reverse-gallop",
+      "file": "rm-03-reverse-gallop.tex",
+      "difficulty": 2,
+      "bpm": { "start": 80, "goal": 150 },
+      "techniques": ["alternate_picking", "palm_muting"],
+      "format": "exercise",
+      "program": 30,
+      "grid": "16",
+      "title": { "es": "Galope inverso", "en": "Reverse gallop" },
+      "notes": {
+        "es": "Dos semicorcheas y una corchea (abajo-arriba, abajo); en los compases 2 y 4 se alterna con el galope normal. Cambiar de uno a otro sin que se mueva el pulso es lo difícil: escucha que la corchea caiga siempre en su sitio.",
+        "en": "Two sixteenths and an eighth (down-up, down); bars 2 and 4 alternate it with the normal gallop. Switching between them without the beat moving is the hard part: listen for the eighth always landing in its place."
+      }
+    },
+    {
+      "slug": "rm-04-sixteenth-accents",
+      "file": "rm-04-sixteenth-accents.tex",
+      "difficulty": 3,
+      "bpm": { "start": 70, "goal": 140 },
+      "techniques": ["alternate_picking", "palm_muting"],
+      "format": "exercise",
+      "program": 30,
+      "grid": "16",
+      "title": { "es": "Semicorcheas con acentos", "en": "Accented sixteenths" },
+      "notes": {
+        "es": "Semicorcheas apagadas sin parar y acordes de quinta abiertos que caen a contratiempo. La púa nunca deja de alternar: el acorde sale arriba o abajo según donde caiga. Levanta la palma solo para el acorde y vuelve a apoyarla en la nota siguiente.",
+        "en": "Non-stop muted sixteenths with open power chords landing off the beat. The pick never stops alternating: a chord comes out as an up- or downstroke depending on where it falls. Lift the palm only for the chord and put it back on the next note."
+      }
+    },
+    {
+      "slug": "rm-05-triplet-chugs",
+      "file": "rm-05-triplet-chugs.tex",
+      "difficulty": 3,
+      "bpm": { "start": 60, "goal": 110 },
+      "techniques": ["downpicking", "palm_muting"],
+      "format": "exercise",
+      "program": 30,
+      "grid": "down",
+      "title": { "es": "Tresillos pesados", "en": "Heavy triplet chugs" },
+      "notes": {
+        "es": "Tresillos todo púa abajo con acordes de quinta y silencios entre medias, un ritmo pesado de doom y groove metal. Los silencios son parte del riff: apaga el acorde en seco con la palma o soltando la presión de la mano izquierda.",
+        "en": "Triplets, all downstrokes, with power chords and rests in between: a heavy doom and groove metal rhythm. The rests are part of the riff: cut the chord dead with the palm or by easing off the fretting hand."
+      }
+    }
+  ]
+}

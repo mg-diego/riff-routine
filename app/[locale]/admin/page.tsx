@@ -6,6 +6,7 @@ import { useLocale } from 'next-intl';
 import { supabase } from '@/lib/supabase';
 import { PageSpinner } from '@/components/ui/Spinner';
 import { isAdminEmail } from '@/lib/admin';
+import { Funnel } from './Funnel';
 import styles from './page.module.css';
 
 interface UserRow {
@@ -193,6 +194,8 @@ export default function AdminDashboard() {
                 <p className={styles.text4}>Internal</p>
                 <h1 className={styles.title}>Admin Overview</h1>
             </div>
+
+            <Funnel />
 
             {/* Users stats */}
             <div>

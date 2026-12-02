@@ -1,0 +1,174 @@
+[
+  {
+    "slug": "alternate-picking",
+    "area": "technique",
+    "title": {
+      "es": "Púa alterna",
+      "en": "Alternate picking"
+    },
+    "description": {
+      "es": "De una sola cuerda a grupos de tres que desplazan el acento: ocho ejercicios para tener una púa alterna limpia, regular y rápida.",
+      "en": "From a single string to groups of three that shift the accent: eight exercises for clean, even and fast alternate picking."
+    },
+    "exercises": [
+      "ap-01-one-string",
+      "ap-02-chromatic",
+      "ap-03-pentatonic-2nps",
+      "ap-04-bursts",
+      "ap-05-3nps-triplets",
+      "ap-06-string-skipping",
+      "ap-07-metal-pedal",
+      "ap-08-groups-of-three"
+    ]
+  },
+  {
+    "slug": "legato",
+    "area": "technique",
+    "title": {
+      "es": "Legato",
+      "en": "Legato"
+    },
+    "description": {
+      "es": "Hammer-ons y pull-offs de una cuerda a la escala entera: notas que suenan igual de fuertes pulsando poco con la púa.",
+      "en": "Hammer-ons and pull-offs from one string to a whole scale: notes that sound just as strong while picking very little."
+    },
+    "exercises": [
+      "lg-01-one-string",
+      "lg-02-trills",
+      "lg-03-pentatonic",
+      "lg-04-3nps",
+      "lg-05-open-pull-offs"
+    ]
+  },
+  {
+    "slug": "bends-vibrato",
+    "area": "technique",
+    "title": {
+      "es": "Bends y vibrato",
+      "en": "Bends and vibrato"
+    },
+    "description": {
+      "es": "Lo que hace que un solo de rock o blues cante: bends afinados de medio, uno y tono y medio, al unísono, con suelta, y vibrato controlado.",
+      "en": "What makes a rock or blues solo sing: in-tune half, whole and step-and-a-half bends, unison bends, releases and controlled vibrato."
+    },
+    "exercises": [
+      "bv-01-whole-step",
+      "bv-02-bend-release",
+      "bv-03-unison",
+      "bv-04-bend-sizes",
+      "bv-05-vibrato"
+    ]
+  },
+  {
+    "slug": "metal-rhythm",
+    "area": "rhythm",
+    "title": {
+      "es": "Ritmo metal",
+      "en": "Metal rhythm"
+    },
+    "description": {
+      "es": "La mano derecha del metal: corcheas púa abajo, galope, galope inverso, semicorcheas con acentos y tresillos pesados, siempre con palm mute.",
+      "en": "The metal picking hand: downpicked eighths, gallops, reverse gallops, accented sixteenths and heavy triplets, always palm-muted."
+    },
+    "exercises": [
+      "rm-01-downpicked-eighths",
+      "rm-02-gallop",
+      "rm-03-reverse-gallop",
+      "rm-04-sixteenth-accents",
+      "rm-05-triplet-chugs"
+    ]
+  },
+  {
+    "slug": "rock-blues-rhythm",
+    "area": "rhythm",
+    "title": {
+      "es": "Rasgueo y shuffle",
+      "en": "Strumming and shuffle"
+    },
+    "description": {
+      "es": "La guitarra rítmica de rock y blues: el shuffle de 12 compases, rasgueos en corcheas y semicorcheas con apagados.",
+      "en": "Rock and blues rhythm guitar: the 12-bar shuffle, eighth-note strumming and sixteenths with muted strums."
+    },
+    "exercises": [
+      "rb-01-shuffle-12-bar",
+      "rb-02-eighth-strum",
+      "rb-03-muted-sixteenths"
+    ]
+  },
+  {
+    "slug": "pentatonic-positions",
+    "area": "theory",
+    "title": {
+      "es": "Pentatónica en 5 posiciones",
+      "en": "Pentatonic in 5 positions"
+    },
+    "description": {
+      "es": "La escala del rock y el blues por todo el mástil: las cinco posiciones de la pentatónica de La menor y una diagonal que las une.",
+      "en": "The scale of rock and blues across the whole neck: the five positions of the A minor pentatonic and a diagonal run that connects them."
+    },
+    "exercises": [
+      "pt-01-position-1",
+      "pt-02-position-2",
+      "pt-03-position-3",
+      "pt-04-position-4",
+      "pt-05-position-5",
+      "pt-06-diagonal"
+    ]
+  },
+  {
+    "slug": "triads",
+    "area": "theory",
+    "title": {
+      "es": "Tríadas por grupos de cuerdas",
+      "en": "Triads by string set"
+    },
+    "description": {
+      "es": "La menor, Fa, Do y Sol en tres grupos de cuerdas, con el menor movimiento posible entre acordes: la base para tocar acordes por todo el mástil y para los arpegios.",
+      "en": "A minor, F, C and G on three string sets, moving as little as possible between chords: the basis for playing chords all over the neck and for arpeggios."
+    },
+    "exercises": [
+      "ta-01-strings-123",
+      "ta-02-strings-234",
+      "ta-03-strings-345"
+    ]
+  },
+  {
+    "slug": "blues-licks",
+    "area": "repertoire",
+    "title": {
+      "es": "Licks de blues",
+      "en": "Blues licks"
+    },
+    "description": {
+      "es": "Seis frases de blues en La, con sensación de shuffle, para aprender el vocabulario: bends, slides, tresillos, dobles notas y un turnaround.",
+      "en": "Six shuffle-feel blues phrases in A to learn the vocabulary: bends, slides, triplets, double stops and a turnaround."
+    },
+    "exercises": [
+      "bl-01-bend-descent",
+      "bl-02-repeating-triplets",
+      "bl-03-slide",
+      "bl-04-quarter-bend",
+      "bl-05-double-stops",
+      "bl-06-turnaround"
+    ]
+  },
+  {
+    "slug": "rock-metal-riffs",
+    "area": "repertoire",
+    "title": {
+      "es": "Riffs de rock y metal",
+      "en": "Rock and metal riffs"
+    },
+    "description": {
+      "es": "Cinco riffs originales para tocar como si fueran canciones: rock con quintas, notas sueltas en Mi, thrash, hard rock con pedal y boogie.",
+      "en": "Five original riffs to play like songs: power-chord rock, single notes in E, thrash, pedal-tone hard rock and boogie."
+    },
+    "exercises": [
+      "rr-01-power-chord-rock",
+      "rr-02-open-e-riff",
+      "rr-03-thrash-chromatic",
+      "rr-04-open-a-pedal",
+      "rr-05-boogie-shuffle"
+    ]
+  }
+]

@@ -1,0 +1,132 @@
+{
+  "slug": "alternate-picking",
+  "order": 1,
+  "area": "technique",
+  "title": { "es": "Púa alterna", "en": "Alternate picking" },
+  "description": {
+    "es": "De una sola cuerda a grupos de tres que desplazan el acento: ocho ejercicios para tener una púa alterna limpia, regular y rápida.",
+    "en": "From a single string to groups of three that shift the accent: eight exercises for clean, even and fast alternate picking."
+  },
+  "exercises": [
+    {
+      "slug": "ap-01-one-string",
+      "file": "ap-01-one-string.tex",
+      "difficulty": 1,
+      "bpm": { "start": 60, "goal": 110 },
+      "techniques": ["alternate_picking"],
+      "format": "exercise",
+      "program": 27,
+      "grid": "16",
+      "title": { "es": "Púa alterna en una cuerda", "en": "Alternate picking on one string" },
+      "notes": {
+        "es": "Semicorcheas en la 3.ª cuerda subiendo y bajando por el mástil. Sin cambios de cuerda, toda la atención va a la mano de la púa: movimiento corto desde la muñeca, abajo en cada pulso y el mismo volumen arriba que abajo.",
+        "en": "Sixteenth notes on the 3rd string, moving up and down the neck. With no string changes, all the attention goes to the picking hand: a short wrist motion, a downstroke on every beat and the same volume on up- and downstrokes."
+      }
+    },
+    {
+      "slug": "ap-02-chromatic",
+      "file": "ap-02-chromatic.tex",
+      "difficulty": 1,
+      "bpm": { "start": 60, "goal": 120 },
+      "techniques": ["alternate_picking"],
+      "format": "warmup",
+      "program": 27,
+      "grid": "16",
+      "title": { "es": "Cromático 1-2-3-4", "en": "1-2-3-4 chromatic" },
+      "notes": {
+        "es": "Un dedo por traste por las seis cuerdas, de subida y de bajada. Es el calentamiento clásico: sincroniza las dos manos. Deja cada dedo apoyado hasta que lo necesites y vigila que la púa no se adelante a la mano izquierda.",
+        "en": "One finger per fret across all six strings, up and back down. The classic warm-up: it syncs both hands. Keep each finger down until you need it and make sure the pick never gets ahead of the fretting hand."
+      }
+    },
+    {
+      "slug": "ap-03-pentatonic-2nps",
+      "file": "ap-03-pentatonic-2nps.tex",
+      "difficulty": 2,
+      "bpm": { "start": 70, "goal": 130 },
+      "techniques": ["alternate_picking"],
+      "format": "exercise",
+      "program": 27,
+      "grid": "16",
+      "title": { "es": "Pentatónica a dos notas por cuerda", "en": "Two-notes-per-string pentatonic" },
+      "notes": {
+        "es": "La pentatónica de La menor en primera posición. Con dos notas por cuerda, cada cuerda empieza con púa abajo y terminas en púa arriba justo antes de cambiar: ese salto es lo que se trabaja. Si una cuerda suena más que otra, baja el tempo.",
+        "en": "The A minor pentatonic in first position. With two notes per string, every string starts on a downstroke and you end on an upstroke right before changing string: that crossing is what this works on. If one string sounds louder than the rest, slow down."
+      }
+    },
+    {
+      "slug": "ap-04-bursts",
+      "file": "ap-04-bursts.tex",
+      "difficulty": 2,
+      "bpm": { "start": 80, "goal": 140 },
+      "techniques": ["alternate_picking"],
+      "format": "exercise",
+      "program": 27,
+      "grid": "16",
+      "title": { "es": "Ráfagas", "en": "Speed bursts" },
+      "notes": {
+        "es": "Ráfagas de semicorcheas de uno, dos y tres pulsos, cada una seguida de una nota larga. Así tocas rápido en tramos cortos sin tensarte: suelta la mano en la nota larga. Es la forma más rápida de subir el tempo de lo demás.",
+        "en": "Sixteenth-note bursts of one, two and three beats, each followed by a long note. You play fast in short stretches without tensing up: relax the hand on the long note. It is the quickest way to raise your tempo on everything else."
+      }
+    },
+    {
+      "slug": "ap-05-3nps-triplets",
+      "file": "ap-05-3nps-triplets.tex",
+      "difficulty": 3,
+      "bpm": { "start": 60, "goal": 110 },
+      "techniques": ["alternate_picking"],
+      "format": "exercise",
+      "program": 27,
+      "grid": "8t",
+      "title": { "es": "Tres notas por cuerda en tresillos", "en": "Three notes per string in triplets" },
+      "notes": {
+        "es": "La escala de La menor a tres notas por cuerda. Con tres notas, cada cuerda empieza con la púa contraria a la anterior: una abajo, la siguiente arriba. Acentúa la primera nota de cada tresillo para no perder el pulso.",
+        "en": "The A minor scale with three notes per string. With three notes, each string starts with the opposite stroke from the one before: down, then up. Accent the first note of each triplet so you never lose the beat."
+      }
+    },
+    {
+      "slug": "ap-06-string-skipping",
+      "file": "ap-06-string-skipping.tex",
+      "difficulty": 3,
+      "bpm": { "start": 60, "goal": 110 },
+      "techniques": ["alternate_picking", "string_skipping"],
+      "format": "exercise",
+      "program": 27,
+      "grid": "16",
+      "title": { "es": "Saltos de cuerda", "en": "String skipping" },
+      "notes": {
+        "es": "La pentatónica de La menor saltando una cuerda. En la segunda mitad cada nota salta, en zigzag. La púa tiene que viajar más sin hacer sonar la cuerda de en medio: apágala con la mano izquierda y no abras el movimiento más de lo necesario.",
+        "en": "The A minor pentatonic skipping a string. In the second half every note skips, zigzagging. The pick has to travel further without sounding the string in between: mute it with the fretting hand and keep the motion no wider than needed."
+      }
+    },
+    {
+      "slug": "ap-07-metal-pedal",
+      "file": "ap-07-metal-pedal.tex",
+      "difficulty": 3,
+      "bpm": { "start": 80, "goal": 150 },
+      "techniques": ["alternate_picking", "palm_muting"],
+      "format": "riff",
+      "program": 30,
+      "grid": "16",
+      "title": { "es": "Riff metal con nota pedal", "en": "Metal pedal-tone riff" },
+      "notes": {
+        "es": "Riff en Mi menor: la 6.ª al aire, apagada con la palma, entre las notas de la melodía. Las notas de la melodía van sin apagar, así salen con fuerza. Mantén la púa alterna aunque la melodía caiga en una semicorchea a contratiempo.",
+        "en": "A riff in E minor: the open 6th string, palm-muted, between the melody notes. Melody notes are left unmuted so they cut through. Keep alternate picking even when a melody note lands on an off-beat sixteenth."
+      }
+    },
+    {
+      "slug": "ap-08-groups-of-three",
+      "file": "ap-08-groups-of-three.tex",
+      "difficulty": 4,
+      "bpm": { "start": 70, "goal": 130 },
+      "techniques": ["alternate_picking"],
+      "format": "study",
+      "program": 29,
+      "grid": "16",
+      "title": { "es": "Estudio en grupos de tres", "en": "Groups-of-three study" },
+      "notes": {
+        "es": "La pentatónica de La menor en grupos de tres notas tocados en semicorcheas, un clásico del rock y el blues. Como el grupo no coincide con el pulso, el acento cae cada vez en una nota distinta. Cuenta en cuatro, no en tres.",
+        "en": "The A minor pentatonic in groups of three notes played as sixteenths, a rock and blues classic. Since the group does not match the beat, the accent falls on a different note each time. Count in four, not in three."
+      }
+    }
+  ]
+}

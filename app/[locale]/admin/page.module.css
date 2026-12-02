@@ -273,3 +273,66 @@
 .grid3:hover {
   background: rgba(255,255,255,0.03);
 }
+
+/* Sign-up funnel */
+.funnelNote {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.funnelSub {
+  margin: 0;
+  padding: 1.25rem 1.25rem 0.25rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.funnelScroll {
+  overflow-x: auto;
+}
+
+.funnelTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.funnelTable th {
+  padding: 0.6rem 1.25rem;
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.funnelTable td {
+  padding: 0.6rem 1.25rem;
+  color: var(--text);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  white-space: nowrap;
+}
+
+.funnelTotal td {
+  background: rgba(255,255,255,0.02);
+  font-weight: 600;
+}
+
+.funnelCell strong {
+  font-weight: 600;
+}
+
+.funnelCell small {
+  margin-left: 0.35rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+}

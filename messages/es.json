@@ -465,6 +465,7 @@
     },
     "tabs": {
       "exercises": "Ejercicios",
+      "collections": "Colecciones",
       "goals": "Objetivos de tempo",
       "rotation": "Rotación"
     },
@@ -1693,7 +1694,8 @@
       "deleteButton": "Eliminar cuenta",
       "deleteConfirm": "¿Estás seguro? Esta acción no se puede deshacer.",
       "confirmYes": "Sí, eliminar",
-      "confirmNo": "Cancelar"
+      "confirmNo": "Cancelar",
+      "deleteError": "No se ha podido borrar la cuenta. La cuenta de demostración no se puede borrar."
     }
   },
   "privacy": {
@@ -2625,6 +2627,30 @@
       "trainerOn": "Apaga el entrenador para contar pasadas",
       "suggestClean": "Precisión {pct} %: parece limpia",
       "suggestMiss": "Precisión {pct} %: parece fallo"
+    }
+  },
+  "Collections": {
+    "intro": "Ejercicios ordenados de más fácil a más difícil, con su tempo de partida y su objetivo. Están en tu biblioteca: practica en el orden que quieras.",
+    "count": "{count, plural, one {# ejercicio} other {# ejercicios}}",
+    "level": "Nivel {level}",
+    "levelRange": "Nivel {min}–{max}",
+    "practiced": "{count} de {total} practicados",
+    "nextUp": "Para seguir",
+    "start": "Empezar",
+    "continue": "Continuar",
+    "allDone": "Todos en su tempo objetivo. Repásalos cuando quieras o súbeles el objetivo.",
+    "practice": "Practicar",
+    "back": "Colecciones",
+    "tempo": "{start} → {goal} BPM",
+    "best": "Tu mejor: {bpm} BPM",
+    "practicedNoBpm": "Practicado",
+    "notPracticed": "Sin practicar",
+    "goalReached": "Objetivo conseguido",
+    "history": "Historial",
+    "empty": "Las colecciones aún no están disponibles.",
+    "notFound": "Esta colección no existe.",
+    "errors": {
+      "load": "No se pudieron cargar las colecciones."
     }
   },
   "Rotation": {

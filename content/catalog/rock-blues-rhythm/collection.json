@@ -1,0 +1,57 @@
+{
+  "slug": "rock-blues-rhythm",
+  "order": 5,
+  "area": "rhythm",
+  "title": { "es": "Rasgueo y shuffle", "en": "Strumming and shuffle" },
+  "description": {
+    "es": "La guitarra rítmica de rock y blues: el shuffle de 12 compases, rasgueos en corcheas y semicorcheas con apagados.",
+    "en": "Rock and blues rhythm guitar: the 12-bar shuffle, eighth-note strumming and sixteenths with muted strums."
+  },
+  "exercises": [
+    {
+      "slug": "rb-01-shuffle-12-bar",
+      "file": "rb-01-shuffle-12-bar.tex",
+      "difficulty": 2,
+      "bpm": { "start": 70, "goal": 130 },
+      "techniques": ["downpicking"],
+      "format": "song",
+      "program": 29,
+      "grid": "down",
+      "title": { "es": "Blues de 12 compases con shuffle", "en": "12-bar shuffle blues" },
+      "notes": {
+        "es": "El acompañamiento de blues por excelencia: en La, quinta y sexta alternándose en las cuerdas graves sobre los acordes de La, Re y Mi. Todo púa abajo y con el ritmo largo-corto del shuffle (un tresillo con la nota del medio callada). Aprenderte la forma de 12 compases es tan importante como el ritmo.",
+        "en": "The quintessential blues accompaniment: in A, fifth and sixth alternating on the low strings over A, D and E. All downstrokes, with the long-short shuffle feel (a triplet with the middle note silent). Learning the 12-bar form matters as much as the rhythm."
+      }
+    },
+    {
+      "slug": "rb-02-eighth-strum",
+      "file": "rb-02-eighth-strum.tex",
+      "difficulty": 1,
+      "bpm": { "start": 70, "goal": 120 },
+      "techniques": ["synchronization"],
+      "format": "exercise",
+      "program": 25,
+      "grid": "8",
+      "title": { "es": "Rasgueo en corcheas", "en": "Eighth-note strumming" },
+      "notes": {
+        "es": "El patrón abajo, abajo-arriba, (hueco), arriba, abajo-arriba con Mi menor, Do, Sol y Re. La mano sube y baja sin parar en corcheas, también en el hueco: solo deja de tocar las cuerdas. Así el ritmo no se tuerce al cambiar de acorde.",
+        "en": "The down, down-up, (gap), up, down-up pattern over E minor, C, G and D. The hand keeps moving up and down in eighths, gap included: it just misses the strings. That way the rhythm doesn't stumble on chord changes."
+      }
+    },
+    {
+      "slug": "rb-03-muted-sixteenths",
+      "file": "rb-03-muted-sixteenths.tex",
+      "difficulty": 3,
+      "bpm": { "start": 70, "goal": 110 },
+      "techniques": ["synchronization"],
+      "format": "exercise",
+      "program": 27,
+      "grid": "16",
+      "title": { "es": "Semicorcheas con apagados", "en": "Sixteenths with muted strums" },
+      "notes": {
+        "es": "Rasgueo en semicorcheas donde la mayoría de golpes son apagados (la mano izquierda descansa sobre las cuerdas) y solo algunos hacen sonar el acorde. Es el ritmo del funk-rock. Para apagar, afloja la presión sin levantar los dedos; el acorde vuelve con solo apretar.",
+        "en": "Sixteenth-note strumming where most strokes are muted (the fretting hand rests on the strings) and only some let the chord ring. The funk-rock rhythm. To mute, ease the pressure without lifting the fingers; the chord comes back as soon as you press."
+      }
+    }
+  ]
+}
