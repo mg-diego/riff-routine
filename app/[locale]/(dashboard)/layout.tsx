@@ -30,6 +30,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   if (!isAuthenticated) return null;
 
+  // The welcome screens carry on from the sign-up page, full screen: nothing in the sidebar yet
+  if (/\/welcome(\/|$)/.test(pathname ?? '')) {
+    return (
+      <>
+        <ProModalHost />
+        {children}
+      </>
+    );
+  }
+
   return (
     <div className={styles.shell}>
       <ProModalHost />

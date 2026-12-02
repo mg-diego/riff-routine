@@ -72,6 +72,30 @@ export function weekDays(sessionStarts: string[], now = new Date()): boolean[] {
   });
 }
 
+/** Seconds practised on each day of this week (Monday first). */
+export function weekDaySeconds(sessions: { started_at: string; total_duration_seconds: number | null }[], now = new Date()): number[] {
+  const start = weekStart(now);
+  const out = Array(7).fill(0);
+  for (const s of sessions) {
+    const d = new Date(s.started_at);
+    const i = Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - start.getTime()) / 86_400_000 + 0.5);
+    if (i >= 0 && i < 7) out[i] += s.total_duration_seconds || 0;
+  }
+  return out;
+}
+
+/**
+ * Seconds practised last week up to this same moment (Monday to now minus seven days), so this
+ * week is compared with an equal stretch rather than a whole week.
+ */
+export function lastWeekSoFarSeconds(sessions: { started_at: string; total_duration_seconds: number | null }[], now = new Date()): number {
+  const from = weekStart(now); from.setDate(from.getDate() - 7);
+  const to = new Date(now); to.setDate(to.getDate() - 7);
+  return sessions
+    .filter(s => { const t = new Date(s.started_at); return t >= from && t < to; })
+    .reduce((a, s) => a + (s.total_duration_seconds || 0), 0);
+}
+
 /** Distinct days with a saved session, ever (from the sessions given). */
 export function practiceDayCount(sessionStarts: string[]): number {
   return new Set(sessionStarts.map(s => localDay(new Date(s)))).size;

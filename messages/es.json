@@ -731,8 +731,6 @@
       "btnOpenPlayer": "Abrir reproductor"
     },
     "kpis": {
-      "thisWeek": "Esta semana",
-      "vsLastWeek": "{delta} min vs semana anterior",
       "almostThere": "Casi lo tienes",
       "addBpmGoal": "Añade un objetivo BPM a tus ejercicios"
     },
@@ -3258,8 +3256,17 @@
     }
   },
   "Welcome": {
-    "title": "Vamos a tocar",
-    "lead": "Tu primera sesión dura unos cinco minutos: un ejercicio corto con metrónomo y, si quieres, la app te escucha y te dice cómo vas. Antes, tres preguntas rápidas.",
+    "titleLine1": "Vamos",
+    "titleLine2": "a tocar",
+    "lead": "Tu primera sesión dura unos cinco minutos: un ejercicio corto, con la partitura y el metrónomo.",
+    "steps": {
+      "listen": { "title": "Escúchalo", "text": "Suena la partitura y ves las notas en el mástil." },
+      "slow": { "title": "Más lento", "text": "Empiezas al {pct} % del tempo: más lento de lo que crees." },
+      "play": { "title": "Tócalo tú", "text": "Con la guitarra enchufada, la app te escucha y te dice cómo vas." }
+    },
+    "figure": "El ejercicio: 4 notas por pulso",
+    "questionsTitle": "Antes, tres preguntas",
+    "questionsSub": "Todas son opcionales. Sirven para preparar tus próximas sesiones.",
     "focus": {
       "title": "¿Qué quieres mejorar?",
       "hint": "Puedes elegir varias.",
@@ -3283,8 +3290,7 @@
       "more": "{m} min o más"
     },
     "start": "Empezar mi primera sesión",
-    "skip": "Saltar e ir a la app",
-    "note": "Todas las preguntas son opcionales."
+    "skip": "Saltar e ir a la app"
   },
   "FirstSession": {
     "eyebrow": "Tu primera sesión · paso {n} de {total}",
@@ -3326,8 +3332,11 @@
     }
   },
   "WelcomeDone": {
-    "title": "Primera sesión hecha",
+    "titleLine1": "Primera",
+    "titleLine2": "sesión",
+    "titleLine3": "hecha",
     "lead": "Esto es lo que has tocado hoy.",
+    "summaryTitle": "Tu sesión de hoy",
     "leadPasses": "{count, plural, one {Has hecho # pasada evaluada.} other {Has hecho # pasadas evaluadas.}}",
     "time": "Tiempo",
     "minutes": "{m} min",
@@ -3355,12 +3364,20 @@
     "error": "No se ha podido preparar el plan. Ábrelo desde «Ajustar»."
   },
   "WeekGoal": {
+    "title": "Tu semana",
     "label": "Días esta semana",
+    "time": "Tiempo tocado",
+    "min": "min",
+    "perDay": "Minutos por día",
     "set": "Fijar objetivo",
-    "change": "Cambiar",
+    "change": "Cambiar objetivo",
+    "cancel": "Cancelar",
     "question": "¿Cuántos días quieres practicar a la semana?",
-    "days": "{count, plural, one {# día} other {# días}}",
-    "ofTarget": "{done} de {target} días",
+    "hint": "Cuentan los días, no los minutos. Cada lunes se empieza de cero.",
+    "dayUnit": "{count, plural, one {día} other {días}}",
+    "noGoal": "Sin objetivo semanal",
+    "left": "{count, plural, one {Te falta # día} other {Te faltan # días}}",
+    "vsLastWeek": "{delta} min vs la semana pasada a estas alturas",
     "met": "Objetivo de la semana cumplido."
   },
   "Discovery": {

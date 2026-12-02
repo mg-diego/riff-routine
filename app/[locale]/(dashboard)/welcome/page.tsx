@@ -5,11 +5,12 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { cx } from '@/lib/cx';
 import {
-  AUDIO_OPTIONS, FOCUS_OPTIONS, MINUTES_OPTIONS,
+  AUDIO_OPTIONS, FIRST_TEMPO_SHARE, FOCUS_OPTIONS, MINUTES_OPTIONS,
   findFirstExerciseId, markOnboardingDone, saveAnswers,
   type AudioSetup, type PracticeFocus,
 } from '@/lib/firstSession';
 import { track, trackSignupOnce } from '@/lib/track';
+import { BeatFigure, WelcomeFrame } from './WelcomeFrame';
 import styles from './welcome.module.css';
 
 /**
@@ -46,11 +47,32 @@ export default function WelcomePage() {
     router.push('/home');
   };
 
+  const pct = Math.round(FIRST_TEMPO_SHARE * 100);
+  const steps = (
+    <>
+      <ol className={styles.steps}>
+        {(['listen', 'slow', 'play'] as const).map((s, i) => (
+          <li key={s} className={styles.step}>
+            <span className={styles.stepNum}>{i + 1}</span>
+            <span>
+              <span className={styles.stepTitle}>{t(`steps.${s}.title`)}</span>
+              <span className={styles.stepText}>{t(`steps.${s}.text`, { pct })}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <figure className={styles.figure}>
+        <BeatFigure />
+        <figcaption>{t('figure')}</figcaption>
+      </figure>
+    </>
+  );
+
   return (
-    <div className={styles.page}>
+    <WelcomeFrame titleLines={[t('titleLine1'), t('titleLine2')]} lead={t('lead')} aside={steps}>
       <header className={styles.head}>
-        <h1 className={styles.title}>{t('title')}</h1>
-        <p className={styles.lead}>{t('lead')}</p>
+        <h2 className={styles.title}>{t('questionsTitle')}</h2>
+        <p className={styles.lead}>{t('questionsSub')}</p>
       </header>
 
       <section className={styles.question}>
@@ -93,8 +115,7 @@ export default function WelcomePage() {
       <footer className={styles.foot}>
         <button className={styles.primaryButton} onClick={start} disabled={starting}>{t('start')}</button>
         <button className={styles.textButton} onClick={skip} disabled={starting}>{t('skip')}</button>
-        <p className={styles.note}>{t('note')}</p>
       </footer>
-    </div>
+    </WelcomeFrame>
   );
 }

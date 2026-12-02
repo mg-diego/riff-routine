@@ -11,6 +11,7 @@ import { isMissingColumnError } from '@/lib/dbErrors';
 import { readAnswers, saveWeeklyDays, type PracticeFocus } from '@/lib/firstSession';
 import {
   DEFAULT_TODAY_MINUTES, focusToolLink, isFirstWeek, nextDiscovery, practiceDayCount, readSeenDiscoveries, weekDays,
+  weekDaySeconds, lastWeekSoFarSeconds,
   type Discovery,
 } from '@/lib/firstWeek';
 import { TodayPlanCard } from '@/components/home/TodayPlanCard';
@@ -24,7 +25,6 @@ const Icons = {
   Explore: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>,
   Stats: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg>,
   Play: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3" /></svg>,
-  Clock: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>,
   Target: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></svg>,
   Upload: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
 };
@@ -132,8 +132,8 @@ export default function HomePage() {
   const [seenDiscoveries, setSeenDiscoveries] = useState<Set<Discovery>>(() => new Set());
   useEffect(() => { setSeenDiscoveries(readSeenDiscoveries()); }, []);
   const [planSlugs, setPlanSlugs] = useState<string[] | null>(null);
-  const [weekMinutes, setWeekMinutes] = useState(0);
-  const [prevWeekMinutes, setPrevWeekMinutes] = useState(0);
+  const [weekSeconds, setWeekSeconds] = useState<number[]>(() => Array(7).fill(0));
+  const [prevWeekSeconds, setPrevWeekSeconds] = useState(0);
   const [lastSession, setLastSession] = useState<{ routineName: string | null; startedAt: string; durationSeconds: number; routineId: string | null } | null>(null);
   const [closestExercise, setClosestExercise] = useState<{ title: string; pct: number; lastBpm: number; targetBpm: number; exerciseId: string } | null>(null);
 
@@ -239,12 +239,9 @@ export default function HomePage() {
         setDiscoveryInputs({ practiceDays, ownScore: !!ownScore?.length, ownRoutine: !!ownRoutine?.length });
       }
 
-      const now = Date.now();
-      const weekMs = 7 * 24 * 3600 * 1000;
-      const weekSecs = sessions.filter(s => now - new Date(s.started_at).getTime() < weekMs).reduce((a, s) => a + (s.total_duration_seconds || 0), 0);
-      const prevWeekSecs = sessions.filter(s => { const age = now - new Date(s.started_at).getTime(); return age >= weekMs && age < 2 * weekMs; }).reduce((a, s) => a + (s.total_duration_seconds || 0), 0);
-      setWeekMinutes(Math.round(weekSecs / 60));
-      setPrevWeekMinutes(Math.round(prevWeekSecs / 60));
+      // Time per day of this calendar week, and last week up to the same moment
+      setWeekSeconds(weekDaySeconds(sessions));
+      setPrevWeekSeconds(lastWeekSoFarSeconds(sessions));
     }
 
     const { data: logs } = await supabase
@@ -339,7 +336,6 @@ export default function HomePage() {
   const weekDone = weekFlags.filter(Boolean).length;
   const weekMet = weeklyTarget !== null && weekDone >= weeklyTarget;
 
-  const weekDelta = weekMinutes - prevWeekMinutes;
   const greetingHour = new Date().getHours();
   const greeting = greetingHour < 13 ? t('greeting.morning') : greetingHour < 20 ? t('greeting.afternoon') : t('greeting.evening');
 
@@ -423,21 +419,16 @@ export default function HomePage() {
           )}
         </section>
 
-        {/* KPIs: one container split by a divider */}
-        <section className={styles.kpis}>
-          <WeekGoal days={weekFlags} target={weeklyTarget} onTarget={chooseWeeklyTarget} loading={loading} />
-          <div className={styles.kpi}>
-            <p className={styles.kpiLabel}><Icons.Clock /> {t('kpis.thisWeek')}</p>
-            <p className={styles.kpiValue}>
-              {loading ? '—' : formatKpiTime(weekMinutes * 60, t('time.min'))}
-            </p>
-            {!loading && prevWeekMinutes > 0 && (
-              <p className={cx(styles.kpiDelta, weekDelta > 0 && styles.kpiDeltaUp)}>
-                {weekDelta >= 0 ? '+' : '−'}{t('kpis.vsLastWeek', { delta: Math.abs(weekDelta) })}
-              </p>
-            )}
-          </div>
-        </section>
+        {/* The week: days against the goal, time, and minutes per day */}
+        <WeekGoal
+          className={styles.kpis}
+          days={weekFlags}
+          seconds={weekSeconds}
+          prevSeconds={prevWeekSeconds}
+          target={weeklyTarget}
+          onTarget={chooseWeeklyTarget}
+          loading={loading}
+        />
 
         {/* Free practice, or the new thing of the day while there is one */}
         {discovery ? (

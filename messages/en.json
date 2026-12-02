@@ -731,8 +731,6 @@
       "btnOpenPlayer": "Open player"
     },
     "kpis": {
-      "thisWeek": "This week",
-      "vsLastWeek": "{delta} min vs last week",
       "almostThere": "Almost there",
       "addBpmGoal": "Add a BPM goal to your exercises"
     },
@@ -3258,8 +3256,17 @@
     }
   },
   "Welcome": {
-    "title": "Let's play",
-    "lead": "Your first session takes about five minutes: a short exercise with a metronome and, if you like, the app listens and tells you how it went. First, three quick questions.",
+    "titleLine1": "Let's",
+    "titleLine2": "play",
+    "lead": "Your first session takes about five minutes: a short exercise, with the score and the metronome.",
+    "steps": {
+      "listen": { "title": "Listen to it", "text": "The score plays and you see the notes on the fretboard." },
+      "slow": { "title": "Slower", "text": "You start at {pct} % of the tempo: slower than you think." },
+      "play": { "title": "Play it", "text": "With your guitar plugged in, the app listens and tells you how it went." }
+    },
+    "figure": "The exercise: 4 notes per beat",
+    "questionsTitle": "First, three questions",
+    "questionsSub": "All optional. They shape your next sessions.",
     "focus": {
       "title": "What do you want to improve?",
       "hint": "Pick as many as you like.",
@@ -3283,8 +3290,7 @@
       "more": "{m} min or more"
     },
     "start": "Start my first session",
-    "skip": "Skip and go to the app",
-    "note": "All the questions are optional."
+    "skip": "Skip and go to the app"
   },
   "FirstSession": {
     "eyebrow": "Your first session · step {n} of {total}",
@@ -3326,8 +3332,11 @@
     }
   },
   "WelcomeDone": {
-    "title": "First session done",
+    "titleLine1": "First",
+    "titleLine2": "session",
+    "titleLine3": "done",
     "lead": "This is what you played today.",
+    "summaryTitle": "Today's session",
     "leadPasses": "{count, plural, one {You did # evaluated pass.} other {You did # evaluated passes.}}",
     "time": "Time",
     "minutes": "{m} min",
@@ -3355,12 +3364,20 @@
     "error": "The plan could not be prepared. Open it from \"Adjust\"."
   },
   "WeekGoal": {
+    "title": "Your week",
     "label": "Days this week",
+    "time": "Time played",
+    "min": "min",
+    "perDay": "Minutes per day",
     "set": "Set a goal",
-    "change": "Change",
+    "change": "Change goal",
+    "cancel": "Cancel",
     "question": "How many days a week do you want to practise?",
-    "days": "{count, plural, one {# day} other {# days}}",
-    "ofTarget": "{done} of {target} days",
+    "hint": "Days count, not minutes. Every Monday starts from zero.",
+    "dayUnit": "{count, plural, one {day} other {days}}",
+    "noGoal": "No weekly goal",
+    "left": "{count, plural, one {# day to go} other {# days to go}}",
+    "vsLastWeek": "{delta} min vs this point last week",
     "met": "This week's goal is done."
   },
   "Discovery": {

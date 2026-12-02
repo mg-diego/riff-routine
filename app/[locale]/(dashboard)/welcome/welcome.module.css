@@ -1,24 +1,161 @@
-/* Welcome (three questions) and the first session's closing screen */
-.page {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 24px 0 48px;
+/* Welcome (three questions) and the first session's closing screen. They carry on from the
+   sign-up page: the landing's gold field on the left, the app's dark ground on the right. */
+.frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100svh;
+  background: var(--bg);
+}
+
+/* ── Left: the gold field ── */
+.field {
+  position: sticky;
+  top: 0;
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  height: 100svh;
+  overflow-y: auto;
+  padding: 32px max(24px, 4vw) 28px;
+  background: var(--gold);
+  color: var(--bg);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.logo {
+  width: 24px;
+  height: 24px;
+  filter: brightness(0); /* the gold mark would vanish on the gold field */
+}
+
+.fieldHero {
+  margin: auto 0;
+  padding: 40px 0;
+}
+
+.display {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-family: var(--font-display), sans-serif;
+  font-weight: 400;
+  font-size: clamp(64px, 7.6vw, 136px);
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.fieldLead {
+  max-width: 36ch;
+  margin: 24px 0 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+/* What the first session is, in three steps */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 420px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  gap: 14px;
+}
+
+.stepNum {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.stepTitle {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.stepText {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: #3d342b;
+}
+
+.figure {
+  max-width: 420px;
+  margin: 36px 0 0;
+}
+
+.beats {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+}
+
+.figure figcaption {
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  color: #3d342b;
+}
+
+/* ── Right: what they answer or read ── */
+.content {
+  display: flex;
+  align-items: center;
+  padding: 40px max(24px, 4vw);
+}
+
+.contentInner {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 520px;
+  animation: fadeUp 0.4s ease-out;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contentInner { animation: none; }
 }
 
 .head {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .title {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   color: var(--text);
 }
 
@@ -96,7 +233,7 @@
 /* Choices with a line of explanation */
 .options {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 8px;
 }
 
@@ -233,8 +370,30 @@
   color: var(--faint);
 }
 
-@media (max-width: 760px) {
-  .options {
+@media (max-width: 900px) {
+  .frame {
     grid-template-columns: 1fr;
+  }
+
+  .field {
+    position: static;
+    height: auto;
+    padding: 20px 16px 32px;
+  }
+
+  .fieldHero {
+    padding: 32px 0 0;
+  }
+
+  .display {
+    font-size: 17vw;
+  }
+
+  .figure {
+    display: none;
+  }
+
+  .content {
+    padding: 32px 16px 48px;
   }
 }

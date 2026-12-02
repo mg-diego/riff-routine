@@ -10,6 +10,7 @@ import { clearFirstSession, markOnboardingDone, readFirstSession, saveWeeklyDays
 import { track } from '@/lib/track';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import type { Exercise } from '@/lib/types';
+import { WelcomeFrame } from '../WelcomeFrame';
 import styles from '../welcome.module.css';
 
 const GOAL_STEP = 5;
@@ -77,13 +78,11 @@ export default function FirstSessionDonePage() {
   const last = passes[passes.length - 1]?.pct;
 
   return (
-    <div className={styles.page}>
-      <header className={styles.head}>
-        <h1 className={styles.title}>{t('title')}</h1>
-        <p className={styles.lead}>
-          {passes.length ? t('leadPasses', { count: passes.length }) : t('lead')}
-        </p>
-      </header>
+    <WelcomeFrame
+      titleLines={[t('titleLine1'), t('titleLine2'), t('titleLine3')]}
+      lead={passes.length ? t('leadPasses', { count: passes.length }) : t('lead')}
+    >
+      <h2 className={styles.title}>{t('summaryTitle')}</h2>
 
       <section className={styles.stats}>
         <div className={styles.stat}>
@@ -134,6 +133,6 @@ export default function FirstSessionDonePage() {
       <footer className={styles.foot}>
         <button className={styles.primaryButton} onClick={goHome}>{t('cta')}</button>
       </footer>
-    </div>
+    </WelcomeFrame>
   );
 }

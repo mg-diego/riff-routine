@@ -16,7 +16,7 @@ Documento de trabajo (diciembre 2026). Sale de recorrer la app con una cuenta nu
 **Fase 2 hecha** (diciembre 2026), en la home ([`lib/firstWeek.ts`](../lib/firstWeek.ts), [`components/home/`](../components/home/)):
 
 - **Plan de hoy** (`TodayPlanCard`) en el hueco principal durante los 7 días siguientes al registro: el plan automático con los minutos y las áreas de la bienvenida (si el área no llena el 60 % del tiempo, usa todas). El objetivo de tempo de la primera sesión sale primero porque el plan ya lo prioriza. «Empezar» lo guarda como la rutina «Plan de hoy» y abre el reproductor; si ya ha practicado hoy, «Otra ronda».
-- **Objetivo semanal** (`WeekGoal`) en lugar de la racha, para todos y no solo la primera semana: días de esta semana (lunes primero), «2 de 3 días», fijar o cambiar el objetivo ahí mismo. Al cumplirlo, un dato en dorado y la frase «Lo que toques hoy es extra». Fuera «Llevas X días seguidos. ¡No lo rompas!».
+- **Objetivo semanal** (`WeekGoal`) en lugar de la racha, para todos y no solo la primera semana: días de esta semana (lunes primero), «2 de 3 días», fijar o cambiar el objetivo ahí mismo. Desde 2026-12-02 es una sola tarjeta «Tu semana» en la home: días frente al objetivo (segmentos dorados) y tiempo tocado (comparado con la semana pasada hasta el mismo momento), con una barra de minutos por día de lunes a domingo. Al cumplirlo, un dato en dorado y la frase «Lo que toques hoy es extra». Fuera «Llevas X días seguidos. ¡No lo rompas!».
 - **Una novedad por día practicado** (`DiscoveryCard`) en el hueco de práctica libre, una cada vez, con «Ahora no»:
   - 1 día: la actividad de su área (técnica → Velocidad, ritmo → Rítmica, teoría → el curso, canciones → practicar con la grabación). Si el plan de hoy ya la trae, se salta.
   - 2 días: subir su propio Guitar Pro (se salta si ya tiene uno).
@@ -119,5 +119,5 @@ Métricas: **activación** = `first_pass` o `first_session_done` en las primeras
 ## Pendiente de decidir
 
 - Si la evaluación con micro de portátil es fiable: probar «4 notas por pulso» a 70 BPM con auriculares. Si no lo es, la sesión guiada propone la evaluación solo a quien elija «guitarra enchufada».
-- Google: crear el cliente OAuth en Google Cloud y activarlo en Supabase; el botón sale solo con `NEXT_PUBLIC_GOOGLE_AUTH=1`.
-- Confirmación de email: desactivarla en Supabase (Authentication → Providers → Email → Confirm email).
+
+Hecho (diciembre 2026): «Continuar con Google» activo (cliente OAuth en Google Cloud, proveedor en Supabase, `NEXT_PUBLIC_GOOGLE_AUTH=1`) y confirmación de email desactivada: el registro por email entra directo a `/welcome`. En producción hace falta la misma variable y el dominio en *Redirect URLs* de Supabase.
