@@ -195,6 +195,56 @@ export function scalesForKey(root: string, type: string): ScaleSuggestion[] {
   return list.map(name => ({ root, name }));
 }
 
+/** Seven-note scales a chord can take when the scale follows the chords, most common first. */
+const CHORD_SCALES = [
+  'ionian', 'aeolian', 'dorian', 'mixolydian', 'lydian', 'phrygian', 'locrian',
+  'phrygian-dominant', 'melodic-minor', 'lydian-dominant', 'harmonic-minor', 'mixolydian-b6', 'altered', 'harmonic-major',
+];
+
+/** The seven-note scale of the track's key, the reference the chord scales change as little as
+ *  possible: the first seven-note suggestion, or the natural major/minor of the tonic. */
+export function keyScaleFor(suggestions: ScaleSuggestion[], tonic: string, tonality: 'major' | 'minor' | ''): ScaleSuggestion | null {
+  const full = suggestions.find(s => (SCALES[s.name]?.intervals.length ?? 0) >= 7);
+  if (full) return full;
+  if (pc(tonic) < 0) return null;
+  const minor = tonality === 'minor' || suggestions[0]?.name === 'pentatonic-minor' || suggestions[0]?.name === 'blues';
+  return { root: CHROMATIC_NOTES[pc(tonic)], name: minor ? 'aeolian' : 'ionian' };
+}
+
+/** Scales for a chord inside the key, best first: on the chord's root, holding its tones and changing
+ *  the fewest notes of the key's scale. A in E major gives A lydian (no change), G7 in C minor gives
+ *  G phrygian dominant (only B♭ → B). Without a key, the chord's own scales. */
+export function chordScalesInKey(chord: ChordDefinition, key: ScaleSuggestion | null): ScaleSuggestion[] {
+  const root = pc(chord.note);
+  if (root < 0) return [];
+  if (!key) return scalesForChord(chord);
+  const tones = chordPitchClasses(chord);
+  const keySet = scalePcs(pc(key.root), key.name);
+  return CHORD_SCALES
+    .map((name, order) => {
+      const notes = scalePcs(root, name);
+      return { name, order, notes, changes: [...notes].filter(n => !keySet.has(n)).length };
+    })
+    .filter(s => isSubset(tones, s.notes))
+    .sort((a, b) => a.changes - b.changes || a.order - b.order)
+    .slice(0, 5)
+    .map(s => ({ root: CHROMATIC_NOTES[root], name: s.name }));
+}
+
+/** Notes that change from one scale to the next, each paired with the note it replaces (the one a
+ *  semitone away when there is one): A → G#, A# → B. `from` is null for a note only added. */
+export function scaleChanges(fromNotes: string[], toNotes: string[]): { from: string | null; to: string }[] {
+  const removed = fromNotes.filter(n => !toNotes.includes(n));
+  const added = toNotes.filter(n => !fromNotes.includes(n));
+  const left = [...removed];
+  return added.map(to => {
+    const t = pc(to);
+    const i = left.findIndex(n => Math.min((pc(n) - t + 12) % 12, (t - pc(n) + 12) % 12) === 1);
+    const from = i >= 0 ? left.splice(i, 1)[0] : left.shift() ?? null;
+    return { from, to };
+  });
+}
+
 /** Scales that fit a single chord, on its own root (for the per-chord view). */
 export function scalesForChord(chord: ChordDefinition): ScaleSuggestion[] {
   const root = pc(chord.note);

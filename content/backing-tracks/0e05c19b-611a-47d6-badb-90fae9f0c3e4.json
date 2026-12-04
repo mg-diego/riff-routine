@@ -1,0 +1,39 @@
+{
+  "video": "kEvp7ej4pWw",
+  "form": {
+    "version": 1,
+    "meter": "4/4",
+    "bpm": 110,
+    "offset": 2.21,
+    "sections": {
+      "A": [
+        { "note": "E", "type": "major", "bars": 2 },
+        { "note": "A", "type": "major", "bars": 1 },
+        { "note": "F#", "type": "m7", "bars": 1 },
+        { "note": "E", "type": "major", "bars": 2 },
+        { "note": "A", "type": "major", "bars": 1 },
+        { "note": "F#", "type": "m7", "bars": 1 },
+        { "note": "C#", "type": "m7", "bars": 1 },
+        { "note": "A", "type": "major", "bars": 1 },
+        { "note": "E", "type": "major", "bars": 1 },
+        { "note": "B", "type": "major", "bars": 1 },
+        { "note": "C#", "type": "m", "bars": 1 },
+        { "note": "A", "type": "major", "bars": 1 },
+        { "note": "E", "type": "major", "bars": 1 },
+        { "note": "B", "type": "major", "bars": 1 },
+        { "note": "C#", "type": "m", "bars": 1 },
+        { "note": "E", "type": "major", "bars": 1 },
+        { "note": "A", "type": "major", "bars": 1 },
+        { "note": "F#", "type": "m", "bars": 1 },
+        { "note": "C#", "type": "m", "bars": 1 },
+        { "note": "E", "type": "major", "bars": 1 },
+        { "note": "A", "type": "major", "bars": 1 },
+        { "note": "B", "type": "major", "bars": 1 }
+      ],
+      "outro": [
+        { "note": "B", "type": "major", "bars": 2 }
+      ]
+    },
+    "order": ["A", "A", "A", "A", "A", "A", "outro"]
+  }
+}

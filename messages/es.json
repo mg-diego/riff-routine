@@ -1071,7 +1071,42 @@
     "filterAll": "Todas",
     "untitledTrack": "Track sin título",
     "playVideo": "Reproducir el vídeo",
-    "keyChipTitle": "{key} · {count, plural, one {# track} other {# tracks}}"
+    "keyChipTitle": "{key} · {count, plural, one {# track} other {# tracks}}",
+    "formTitle": "Acordes del track",
+    "formPass": "Vuelta {n} / {total}",
+    "formNext": "Siguiente: {chord} en {bars, plural, one {# compás} other {# compases}}",
+    "formNextNow": "Ahora viene {chord}",
+    "formWaiting": "El compás que suena se marca aquí cuando empieza la música.",
+    "formPlayHint": "Dale al play al vídeo: el compás que suena se marcará aquí.",
+    "formBar": "Compás {n}",
+    "formLoopRow": "Repetir estos compases",
+    "formLoopStop": "Dejar de repetir",
+    "formTimeline": "Todo el track: salta a una vuelta",
+    "formSections": {
+      "intro": "Intro",
+      "outro": "Final"
+    },
+    "followChords": "Seguir los acordes",
+    "followRoot": "Raíz {note}",
+    "followChordTones": "{chord}: {notes}",
+    "followCommon": "Comunes: {notes}",
+    "followSemitone": "A medio tono: {pairs}",
+    "followRest": "Resto de la escala: notas de paso",
+    "followIncoming": "Nota que trae la escala siguiente",
+    "followIn": "en {bars, plural, one {# compás} other {# compases}}",
+    "followChangeNow": "cambia ya",
+    "followIdle": "Dale al play: en el mástil verás en dorado las notas del acorde que suena y en anillo las del siguiente.",
+    "scaleModeLabel": "Cómo improvisar",
+    "scaleModeKey": "Una escala",
+    "scaleModeChord": "Por acorde",
+    "chordScaleFor": "Escala para {chord}",
+    "chordScaleHint": "Por defecto, la que menos notas cambia respecto a {scale}, la escala de la tonalidad.",
+    "scaleChanges": "Cambia la escala: {changes}",
+    "scaleSame": "Misma escala",
+    "scaleSameNotes": "Mismas notas, cambia el centro",
+    "followOutside": "{notes} no está en la escala: suena a tensión, resuélvela",
+    "formExpand": "Ver toda la forma ({bars} compases)",
+    "formCollapse": "Ver menos"
   },
   "PlayerHeader": {
     "modes": {
@@ -1561,6 +1596,22 @@
       "melodic-minor": {
         "name": "Menor Melódica",
         "desc": "Escala menor natural con la 6 y 7 mayores. Muy fluida y resolutiva, usada en Jazz contemporáneo."
+      },
+      "phrygian-dominant": {
+        "name": "Frigia Dominante",
+        "desc": "Quinto modo de la menor armónica: la escala del acorde de dominante (V7) en tonalidad menor. Su ♭2 y su 3 mayor tiran con fuerza hacia la tónica."
+      },
+      "lydian-dominant": {
+        "name": "Lidia Dominante",
+        "desc": "Mixolidia con la 4 aumentada. Para acordes de séptima que no resuelven por quinta (♭VII7, II7): brillante y abierta."
+      },
+      "mixolydian-b6": {
+        "name": "Mixolidia ♭6",
+        "desc": "Mixolidia con la 6 menor. Un dominante con color menor, útil cuando el acorde siguiente es menor."
+      },
+      "altered": {
+        "name": "Alterada",
+        "desc": "Séptimo modo de la menor melódica: todas las tensiones del dominante (♭9, #9, ♭5, ♭13). Máxima tensión antes de resolver."
       },
       "double-harmonic": {
         "name": "Doble Armónica",

@@ -18,8 +18,14 @@ export type NeckDot = {
     row: number;
     fret: number;
     label: string;
-    /** Score states (note sounding now, the one before it, the dimmed shape). */
-    variant?: 'live' | 'trail' | 'map';
+    /** Score states (note sounding now, the one before it, the dimmed shape); following chords
+     *  (a note of the chord sounding, its root, a scale note outside the chord, a note of the next
+     *  chord, a note the next scale brings in or leaves out). */
+    variant?: 'live' | 'trail' | 'map' | 'chord' | 'chordRoot' | 'ghost' | 'next' | 'ghostNext' | 'ghostLeaving';
+    /** Following chords: the note is also in the next chord (a common tone). */
+    common?: boolean;
+    /** Following chords: the next chord has the note a semitone above (up) or below (down). */
+    arrow?: 'up' | 'down';
     /** Plain fill (interval colour, finger colour…); `background` wins (e.g. a gradient). */
     color?: string;
     background?: string;
@@ -95,7 +101,9 @@ export function Neck({
                 {dots.map(d => d.fret <= frets && d.row < strings && (
                     <span
                         key={`${d.row}:${d.fret}`}
-                        className={cx(styles.dot, d.variant && styles[d.variant], d.fret === 0 && styles.open, clickable && styles.playable)}
+                        className={cx(styles.dot, d.variant && styles[d.variant], d.common && styles.common,
+                            d.arrow === 'up' && styles.arrowUp, d.arrow === 'down' && styles.arrowDown,
+                            d.fret === 0 && styles.open, clickable && styles.playable)}
                         style={{
                             gridRow: d.row + 2,
                             gridColumn: d.fret + 1,

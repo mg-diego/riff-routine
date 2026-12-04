@@ -14,6 +14,9 @@ const FINGER_COLORS: Record<number, string> = {
   4: '#ef4444'
 };
 
+/** Interval names inside a chord, from its root (following the chords). */
+const CHORD_INTERVALS = ['R', 'b9', '9', 'b3', '3', '11', 'b5', '5', '#5', '6', 'b7', '7'];
+
 /** A spot of a position or chord shape: string 0 is high E; fret -1 = string not played. */
 export type FretNote = { string: number; fret: number; finger?: number };
 
@@ -38,6 +41,19 @@ export interface FretboardProps {
   scaleNotesB?: string[];
   colorA?: string;
   colorB?: string;
+
+  /** Following the chords (improvisation): the notes of the chord sounding show in gold (its root
+   *  ringed, labelled R/3/5/7 in interval mode) and the rest of the scale as small unlabelled dots. */
+  chordNotes?: string[];
+  chordRoot?: string;
+  /** The chord after it: empty rings (stronger when `nextNear`), a cream ring around the notes both
+   *  chords share and an arrow on the notes a semitone from one of the next chord. */
+  nextChordNotes?: string[];
+  nextChordRoot?: string;
+  nextNear?: boolean;
+  /** The scale following the chords changes with the next chord: notes it brings in and drops. */
+  incomingScaleNotes?: string[];
+  leavingScaleNotes?: string[];
 
   initAudio?: () => void;
   audioCtx?: AudioContext | null;
@@ -79,7 +95,14 @@ export function Fretboard({
   compareMode = false,
   scaleNotesB = [],
   colorA = '#3b82f6',
-  colorB = '#f43f5e'
+  colorB = '#f43f5e',
+  chordNotes = [],
+  chordRoot,
+  nextChordNotes = [],
+  nextChordRoot,
+  nextNear = false,
+  incomingScaleNotes = [],
+  leavingScaleNotes = [],
 }: FretboardProps) {
 
   const rootIndexGlobal = CHROMATIC_NOTES.indexOf(rootNote);
@@ -145,6 +168,13 @@ export function Fretboard({
 
   // ─── What each spot of the neck shows (fret 0 = open string) ──────────────
   const dots: NeckDot[] = [];
+  // In a position, notes outside its shape (the next chord's, a chord tone off the scale) still show
+  // when they sit within its frets.
+  const shapeFrets = activeNotesList.filter(n => n.fret >= 0).map(n => n.fret);
+  const nearShape = (fret: number) =>
+    !shapeFrets.length || (fret >= Math.min(...shapeFrets) - 1 && fret <= Math.max(...shapeFrets) + 1);
+  const chordInterval = (noteIndex: number, root?: string) =>
+    CHORD_INTERVALS[root ? (noteIndex - CHROMATIC_NOTES.indexOf(root) + 12) % 12 : 0];
   const mutedRows: number[] = [];
 
   STANDARD_TUNING.forEach((openNote, stringIndex) => {
@@ -176,6 +206,8 @@ export function Fretboard({
       let isCompareShared = false;
       let isCompareOnlyA = false;
       let isCompareOnlyB = false;
+      const followsChord = chordNotes.length > 0 && !isCurrentlyEditing && !compareMode && !isChordMode;
+      const isChordTone = followsChord && chordNotes.includes(currentNote);
 
       if (isCurrentlyEditing) {
         isActive = isInActiveList;
@@ -200,6 +232,39 @@ export function Fretboard({
         noteOpacity = 1;
       }
 
+      // Following the chords: chord notes are the targets (even outside the scale), the next chord's
+      // are rings to aim at, the rest of the scale stays as passing dots. In a position, its shape
+      // (and what lies within its frets) counts as playable.
+      let followVariant: NeckDot['variant'];
+      let common = false;
+      let arrow: NeckDot['arrow'];
+      if (followsChord) {
+        const inShape = !activeNotesList?.length || isInActiveList || (!isNoteInScale && nearShape(fret));
+        const isNextTone = nextChordNotes.includes(currentNote);
+        if (isChordTone && inShape) {
+          isActive = true;
+          noteOpacity = 1;
+          followVariant = currentNote === chordRoot ? 'chordRoot' : 'chord';
+          common = isNextTone;
+          if (!isNextTone && nextChordNotes.length) {
+            const up = CHROMATIC_NOTES[(currentNoteIndex + 1) % 12];
+            const down = CHROMATIC_NOTES[(currentNoteIndex + 11) % 12];
+            arrow = nextChordNotes.includes(up) ? 'up' : nextChordNotes.includes(down) ? 'down' : undefined;
+          }
+        } else if (isNextTone && inShape) {
+          isActive = true;
+          noteOpacity = nextNear ? 1 : 0.5;
+          followVariant = 'next';
+        } else if (isActive) {
+          followVariant = leavingScaleNotes.includes(currentNote) ? 'ghostLeaving' : 'ghost';
+          noteOpacity = inShape ? 1 : 0.35;
+        } else if (incomingScaleNotes.includes(currentNote) && nearShape(fret)) {
+          isActive = true;
+          followVariant = 'ghostNext';
+          noteOpacity = nextNear ? 1 : 0.6;
+        }
+      }
+
       if (!isActive) continue;
 
       // ─── Color logic ──────────────────────────────────────────────
@@ -212,6 +277,13 @@ export function Fretboard({
       }
 
       let displayText = labelMode === 'notes' ? currentNote : intervalNameStr;
+      if (followVariant === 'chord' || followVariant === 'chordRoot') {
+        displayText = labelMode === 'notes' ? currentNote : chordInterval(currentNoteIndex, chordRoot);
+      } else if (followVariant === 'next') {
+        displayText = labelMode === 'notes' ? currentNote : chordInterval(currentNoteIndex, nextChordRoot);
+      } else if (followVariant) {
+        displayText = '';
+      }
       // In compare mode always show note names for clarity
       if (compareMode) displayText = currentNote;
 
@@ -229,9 +301,12 @@ export function Fretboard({
         row: stringIndex,
         fret,
         label: displayText,
-        // Notes in both scales: half A, half B
-        background: isCompareShared ? `linear-gradient(90deg, ${colorA} 50%, ${colorB} 50%)` : bgColor,
-        textColor: isCompareShared ? '#fff' : textColor,
+        variant: followVariant,
+        common,
+        arrow,
+        // Notes in both scales: half A, half B. Following the chords: the variant's own colours.
+        background: followVariant ? undefined : isCompareShared ? `linear-gradient(90deg, ${colorA} 50%, ${colorB} 50%)` : bgColor,
+        textColor: followVariant ? undefined : isCompareShared ? '#fff' : textColor,
         opacity: noteOpacity,
       });
     }

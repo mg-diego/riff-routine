@@ -158,6 +158,44 @@ export const SCALES: Record<string, any> = {
         target: '♭5, ♭♭7',
         chords: 'dim7'
     },
+    'phrygian-dominant': {
+        category: 'minor-scales',
+        order: 4,
+        intervals: [0, 1, 4, 5, 7, 8, 10],
+        triads: ['Maj', 'Maj', 'dim', 'm', 'dim', 'aug', 'm'],
+        tetrads: ['7', 'Maj7', 'dim7', 'mMaj7', 'm7♭5', 'Maj7#5', 'm7'],
+        target: '♭2, 3',
+        chords: '7 (V de menor)'
+    },
+    'lydian-dominant': {
+        category: 'minor-scales',
+        order: 5,
+        intervals: [0, 2, 4, 6, 7, 9, 10],
+        intervalAliases: { 6: '#4' },
+        triads: ['Maj', 'Maj', 'dim', 'dim', 'm', 'm', 'aug'],
+        tetrads: ['7', '7', 'm7♭5', 'm7♭5', 'mMaj7', 'm7', 'Maj7#5'],
+        target: '#4, ♭7',
+        chords: '7, 7#11'
+    },
+    'mixolydian-b6': {
+        category: 'minor-scales',
+        order: 6,
+        intervals: [0, 2, 4, 5, 7, 8, 10],
+        triads: ['Maj', 'dim', 'dim', 'm', 'm', 'aug', 'Maj'],
+        tetrads: ['7', 'm7♭5', 'm7♭5', 'mMaj7', 'm7', 'Maj7#5', '7'],
+        target: '3, ♭6',
+        chords: '7, 7♭13'
+    },
+    'altered': {
+        category: 'minor-scales',
+        order: 7,
+        intervals: [0, 1, 3, 4, 6, 8, 10],
+        intervalAliases: { 1: '♭9', 3: '#9', 8: '♭13' },
+        triads: ['dim', 'm', 'm', 'aug', 'Maj', 'Maj', 'dim'],
+        tetrads: ['m7♭5', 'mMaj7', 'm7', 'Maj7#5', '7', '7', 'm7♭5'],
+        target: '♭9, #9',
+        chords: '7alt'
+    },
 
     // ----------------------------------------------------
     // PENTATONICS & BLUES

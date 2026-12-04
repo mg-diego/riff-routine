@@ -1,0 +1,53 @@
+{
+  "video": "7-nHdCmX2k8",
+  "form": {
+    "version": 1,
+    "meter": "4/4",
+    "bpm": 125,
+    "offset": 4.36,
+    "sections": {
+      "intro": [
+        { "note": "C", "type": "5", "bars": 0.75 },
+        { "note": "F", "type": "5", "bars": 1.25 },
+        { "note": "C", "type": "5", "bars": 0.75 },
+        { "note": "F", "type": "5", "bars": 1.25 },
+        { "note": "C", "type": "5", "bars": 0.75 },
+        { "note": "F", "type": "5", "bars": 1.25 },
+        { "note": "C", "type": "5", "bars": 0.75 },
+        { "note": "F", "type": "5", "bars": 1.25 }
+      ],
+      "A": [
+        { "note": "C", "type": "5", "bars": 1 },
+        { "note": "Ab", "type": "major", "bars": 1 },
+        { "note": "F", "type": "5", "bars": 2 },
+        { "note": "C", "type": "5", "bars": 1 },
+        { "note": "Ab", "type": "major", "bars": 1 },
+        { "note": "F", "type": "5", "bars": 1 },
+        { "note": "Ab", "type": "major", "bars": 0.5 },
+        { "note": "G", "type": "major", "bars": 0.5 }
+      ],
+      "B": [
+        { "note": "C", "type": "5", "bars": 1 },
+        { "note": "Eb", "type": "major", "bars": 1 },
+        { "note": "F", "type": "5", "bars": 1 },
+        { "note": "G", "type": "major", "bars": 0.5 },
+        { "note": "Ab", "type": "major", "bars": 0.5 },
+        { "note": "C", "type": "5", "bars": 1 },
+        { "note": "Eb", "type": "major", "bars": 1 },
+        { "note": "F", "type": "5", "bars": 1 },
+        { "note": "G", "type": "major", "bars": 0.5 },
+        { "note": "Ab", "type": "major", "bars": 0.5 },
+        { "note": "C", "type": "5", "bars": 1 },
+        { "note": "Eb", "type": "major", "bars": 1 },
+        { "note": "F", "type": "5", "bars": 1 },
+        { "note": "G", "type": "major", "bars": 0.5 },
+        { "note": "Ab", "type": "major", "bars": 0.5 },
+        { "note": "C", "type": "5", "bars": 1 },
+        { "note": "Eb", "type": "major", "bars": 1 },
+        { "note": "F", "type": "5", "bars": 1 },
+        { "note": "Ab", "type": "major", "bars": 1 }
+      ]
+    },
+    "order": ["intro", "A", "A", "A", "A", "B", "A", "A", "A", "A", "B", "A", "A", "A", "A", "B", "A", "A", "A", "A", "B", "A", "A", "A", "A", "B", "A", "A", "A", "A", "B", "A", "A", "A", "A", "B"]
+  }
+}

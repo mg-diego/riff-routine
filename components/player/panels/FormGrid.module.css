@@ -1,0 +1,292 @@
+/* Chord chart that follows the video. Gold marks only live data: the bar playing, its progress,
+   the coming change and the part of the track already played. */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 1rem 1.25rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+}
+
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.title {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.meta {
+  color: var(--faint);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.expand {
+  width: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.expand:hover {
+  color: var(--text);
+}
+
+.status {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  font-size: 0.85rem;
+  min-height: 1.3em;
+}
+
+.pass {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.next {
+  color: var(--muted);
+}
+
+.nextNow {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--faint);
+}
+
+/* ── Bars ── */
+.grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  gap: 0.5rem;
+  align-items: stretch;
+  border-radius: var(--radius-inner);
+}
+
+.bar {
+  position: relative;
+  width: auto;
+  min-height: 3rem;
+  padding: 0.35rem 0.6rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-inner);
+  background: var(--surface2);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.bar:disabled {
+  cursor: default;
+  color: var(--text);
+}
+
+.bar:not(:disabled):hover {
+  background: var(--surface3);
+}
+
+.barCurrent {
+  border-color: var(--gold);
+  background: rgba(var(--gold-rgb), 0.08);
+}
+
+.barNumber {
+  color: var(--faint);
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.parts {
+  display: flex;
+  gap: 0.5rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.part {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.part + .part {
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--line-strong);
+}
+
+.chord {
+  font-size: 1.05rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A chord held from the bar before: still named, quieter. */
+.partHeld .chord {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.partLive .chord {
+  color: var(--gold);
+}
+
+.numeral {
+  color: var(--faint);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.partLive .numeral {
+  color: var(--gold);
+}
+
+/* Progress through the bar playing. No transition: the clock moves it. */
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--gold);
+  transform-origin: left;
+}
+
+/* The row coming next, while collapsed: there to read ahead, quieter than the one playing. */
+.rowUpcoming {
+  opacity: 0.55;
+}
+
+/* ── Loop a row ── */
+.loopButton {
+  width: 2.25rem;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-inner);
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+
+.loopButton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.loopButton:not(:disabled):hover {
+  color: var(--text);
+  background: var(--surface2);
+}
+
+.loopButtonOn,
+.loopButtonOn:not(:disabled):hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+  background: var(--surface3);
+}
+
+.rowLooping .bar {
+  border-style: dashed;
+}
+
+.rowLooping .barCurrent {
+  border-style: solid;
+}
+
+/* ── Whole track ── */
+.timeline {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+}
+
+.segment {
+  position: relative;
+  width: auto;
+  min-width: 3px;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  background: var(--surface3);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.segment:disabled {
+  cursor: default;
+}
+
+.segment:not(:disabled):hover {
+  background: var(--line-strong);
+}
+
+/* Intro, outro or other sections than the main loop. */
+.segmentOther {
+  background: var(--surface2);
+}
+
+.segmentFill {
+  position: absolute;
+  inset: 0;
+  background: rgba(var(--gold-rgb), 0.7);
+  transform-origin: left;
+}
+
+@media (max-width: 600px) {
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  }
+
+  .row .loopButton {
+    grid-row: 1 / span 2;
+    grid-column: 3;
+  }
+}

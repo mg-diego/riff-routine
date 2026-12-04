@@ -1,3 +1,5 @@
+import type { TrackForm } from '@/lib/trackForm';
+
 export interface Exercise {
   id: string;
   user_id: string | null;
@@ -88,4 +90,6 @@ export interface BackingTrack {
   tonality_type: string | null;
   chords: ChordDefinition[];
   bpm: number | null;
+  /** Official tracks only: the chords against the video's time (lib/trackForm.ts). */
+  form?: TrackForm | null;
 }

@@ -145,6 +145,8 @@
 /* ── Dots ─────────────────────────────────────────────────────────────────── */
 
 .dot {
+  --next-ring: rgba(240, 232, 220, 0.9);
+  position: relative;
   z-index: 4;
   place-self: center;
   width: var(--dot);
@@ -192,6 +194,92 @@
   background: transparent;
   border: 2px solid var(--gold);
   color: var(--gold);
+}
+
+/* Following chords: the notes of the chord sounding in gold, its root ringed, and the rest of the
+   scale as small unlabelled dots (still there to pass through, but not the target). */
+.chord {
+  background: var(--gold);
+  color: var(--on-primary);
+}
+
+.chordRoot {
+  background: var(--gold);
+  color: var(--on-primary);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--gold);
+}
+
+.ghost {
+  width: calc(var(--dot) * 0.45);
+  height: calc(var(--dot) * 0.45);
+  background: rgba(240, 232, 220, 0.45);
+  font-size: 0;
+}
+
+.ghost.open {
+  margin-left: calc((var(--nut-col) - 8px - var(--dot) * 0.45) / 2);
+}
+
+/* The next chord: an empty ring in cream (gold stays for what sounds now). Its notes that the
+   chord playing already has get the same ring around the gold dot: they hold through the change. */
+.next {
+  background: transparent;
+  border: 2px solid var(--next-ring);
+  color: var(--text);
+  transition: opacity 0.2s;
+}
+
+.common {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--next-ring);
+}
+
+.chordRoot.common {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--gold), 0 0 0 6px var(--next-ring);
+}
+
+/* A semitone away from a note of the next chord: a small arrow towards it, along the string. */
+.arrowUp::after,
+.arrowDown::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 4px solid transparent;
+}
+
+.arrowUp::after {
+  right: -9px;
+  border-left: 5px solid var(--next-ring);
+  border-right-width: 0;
+}
+
+.arrowDown::after {
+  left: -9px;
+  border-right: 5px solid var(--next-ring);
+  border-left-width: 0;
+}
+
+/* The scale changes with the next chord: the notes it brings in (small rings) and the ones it
+   drops (fainter dots). */
+.ghostNext,
+.ghostLeaving {
+  width: calc(var(--dot) * 0.45);
+  height: calc(var(--dot) * 0.45);
+  font-size: 0;
+}
+
+.ghostNext {
+  background: transparent;
+  border: 1.5px solid var(--next-ring);
+}
+
+.ghostLeaving {
+  background: rgba(240, 232, 220, 0.18);
+}
+
+.ghostNext.open,
+.ghostLeaving.open {
+  margin-left: calc((var(--nut-col) - 8px - var(--dot) * 0.45) / 2);
 }
 
 @media (prefers-reduced-motion: reduce) {

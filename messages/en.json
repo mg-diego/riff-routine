@@ -1071,7 +1071,42 @@
     "filterAll": "All",
     "untitledTrack": "Untitled track",
     "playVideo": "Play the video",
-    "keyChipTitle": "{key} · {count, plural, one {# track} other {# tracks}}"
+    "keyChipTitle": "{key} · {count, plural, one {# track} other {# tracks}}",
+    "formTitle": "Track chords",
+    "formPass": "Chorus {n} / {total}",
+    "formNext": "Next: {chord} in {bars, plural, one {# bar} other {# bars}}",
+    "formNextNow": "{chord} coming up",
+    "formWaiting": "The bar playing lights up here once the music starts.",
+    "formPlayHint": "Play the video: the bar playing will light up here.",
+    "formBar": "Bar {n}",
+    "formLoopRow": "Loop these bars",
+    "formLoopStop": "Stop looping",
+    "formTimeline": "Whole track: jump to a chorus",
+    "formSections": {
+      "intro": "Intro",
+      "outro": "Ending"
+    },
+    "followChords": "Follow the chords",
+    "followRoot": "Root {note}",
+    "followChordTones": "{chord}: {notes}",
+    "followCommon": "Common: {notes}",
+    "followSemitone": "A semitone away: {pairs}",
+    "followRest": "Rest of the scale: passing notes",
+    "followIncoming": "Note the next scale brings in",
+    "followIn": "in {bars, plural, one {# bar} other {# bars}}",
+    "followChangeNow": "changing now",
+    "followIdle": "Press play: the neck shows the notes of the chord playing in gold and the next chord's as rings.",
+    "scaleModeLabel": "How to improvise",
+    "scaleModeKey": "One scale",
+    "scaleModeChord": "Per chord",
+    "chordScaleFor": "Scale for {chord}",
+    "chordScaleHint": "By default, the one that changes the fewest notes from {scale}, the key's scale.",
+    "scaleChanges": "Scale changes: {changes}",
+    "scaleSame": "Same scale",
+    "scaleSameNotes": "Same notes, new centre",
+    "followOutside": "{notes} isn't in the scale: it adds tension, resolve it",
+    "formExpand": "Show the whole form ({bars} bars)",
+    "formCollapse": "Show less"
   },
   "PlayerHeader": {
     "modes": {
@@ -1561,6 +1596,22 @@
       "melodic-minor": {
         "name": "Melodic Minor",
         "desc": "Natural minor scale with major 6th and 7th. Very fluid and resolute, used in contemporary Jazz."
+      },
+      "phrygian-dominant": {
+        "name": "Phrygian Dominant",
+        "desc": "Fifth mode of harmonic minor: the scale of the dominant chord (V7) in a minor key. Its ♭2 and major 3rd pull hard towards the tonic."
+      },
+      "lydian-dominant": {
+        "name": "Lydian Dominant",
+        "desc": "Mixolydian with an augmented 4th. For seventh chords that don't resolve down a fifth (♭VII7, II7): bright and open."
+      },
+      "mixolydian-b6": {
+        "name": "Mixolydian ♭6",
+        "desc": "Mixolydian with a minor 6th. A dominant with a minor colour, useful when the next chord is minor."
+      },
+      "altered": {
+        "name": "Altered",
+        "desc": "Seventh mode of melodic minor: every dominant tension (♭9, #9, ♭5, ♭13). Maximum tension before resolving."
       },
       "double-harmonic": {
         "name": "Double Harmonic",

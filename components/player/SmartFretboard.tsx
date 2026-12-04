@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { getIntervalColor as resolveIntervalColor } from '@/lib/constants';
 import { Fretboard } from './Fretboard';
@@ -18,6 +18,17 @@ interface SmartFretboardProps {
   scaleNotesB?: string[];
   colorA?: string;
   colorB?: string;
+  /** Notes and root of the chord sounding (improvisation): see Fretboard. */
+  chordNotes?: string[];
+  chordRoot?: string;
+  nextChordNotes?: string[];
+  nextChordRoot?: string;
+  nextNear?: boolean;
+  incomingScaleNotes?: string[];
+  leavingScaleNotes?: string[];
+  /** The scale follows the chords: on a change of scale, stay in the same region of the neck
+   *  (the nearest position) instead of going back to the first one. */
+  keepRegion?: boolean;
 }
 
 export function SmartFretboard({
@@ -28,6 +39,14 @@ export function SmartFretboard({
   scaleNotesB = [],
   colorA = '#3b82f6',
   colorB = '#f43f5e',
+  chordNotes,
+  chordRoot,
+  nextChordNotes,
+  nextChordRoot,
+  nextNear,
+  incomingScaleNotes,
+  leavingScaleNotes,
+  keepRegion = false,
 }: SmartFretboardProps) {
   const t = useTranslations('ScalesPanel');
 
@@ -64,9 +83,22 @@ export function SmartFretboard({
     fetchPreferences();
   }, []);
 
+  // The fret where the position on screen starts, to find the nearest one when the scale changes.
+  const regionFret = useRef<number | null>(null);
   useEffect(() => {
-    setCarouselIndex(0);
+    const from = regionFret.current;
+    if (!keepRegion || from === null || !positionsData?.length) { setCarouselIndex(0); return; }
+    let best = 0;
+    positionsData.forEach((p, i) => {
+      if (Math.abs(p.startFret - from) < Math.abs(positionsData[best].startFret - from)) best = i;
+    });
+    setCarouselIndex(best);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scaleKey, rootNote, viewMode]);
+  // After the effect above, so a change of scale still reads the region it comes from.
+  useEffect(() => {
+    regionFret.current = positionsData?.[carouselIndex]?.startFret ?? null;
+  }, [positionsData, carouselIndex]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -98,6 +130,13 @@ export function SmartFretboard({
     scaleNotesB,
     colorA,
     colorB,
+    chordNotes,
+    chordRoot,
+    nextChordNotes,
+    nextChordRoot,
+    nextNear,
+    incomingScaleNotes,
+    leavingScaleNotes,
   };
 
   return (

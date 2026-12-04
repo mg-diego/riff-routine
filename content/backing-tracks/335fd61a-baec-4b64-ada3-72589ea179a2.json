@@ -1,0 +1,21 @@
+{
+  "video": "XBtRgIa0oDs",
+  "form": {
+    "version": 1,
+    "meter": "12/8",
+    "bpm": 53.334,
+    "offset": 6.02,
+    "sections": {
+      "A": [
+        { "note": "C", "type": "m", "bars": 4 },
+        { "note": "F", "type": "m", "bars": 2 },
+        { "note": "C", "type": "m", "bars": 2 },
+        { "note": "G", "type": "m", "bars": 1 },
+        { "note": "F", "type": "m", "bars": 1 },
+        { "note": "C", "type": "m", "bars": 1 },
+        { "note": "G", "type": "7", "bars": 1 }
+      ]
+    },
+    "order": ["A", "A", "A", "A", "A", "A", "A", "A", "A", "A", "A", "A"]
+  }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { CHROMATIC_NOTES, BASIC_SUFFIXES } from '@/lib/constants';
 import { useTranslations } from 'next-intl';
 import { SmartFretboard } from '@/components/player/SmartFretboard';
@@ -9,9 +9,13 @@ import { rememberBackingTrack } from '@/lib/backingTracks';
 import { getYoutubeId } from '@/lib/utils';
 import { BackingTrack, ChordDefinition } from '@/lib/types';
 import {
-  analyzeProgression, chordLabel, romanNumeral, scaleNoteNames, scalesForChord, scalesForKey,
+  analyzeProgression, chordLabel, chordPitchClasses, chordScalesInKey, keyScaleFor, normalizeNote, romanNumeral,
+  scaleChanges, scaleNoteNames, scalesForChord, scalesForKey,
   type ScaleSuggestion,
 } from '@/lib/improv';
+import { NO_CHORD, type FormChord } from '@/lib/trackForm';
+import { useYouTubePlayer } from '@/hooks/useYouTubePlayer';
+import { FormGrid, type LiveHarmony } from './FormGrid';
 import styles from './ImprovPanel.module.css';
 import { cx } from '@/lib/cx';
 
@@ -27,6 +31,9 @@ interface ImprovPanelProps {
 
 const sameScale = (a: ScaleSuggestion | null, b: ScaleSuggestion | null) =>
   !!a && !!b && a.root === b.root && a.name === b.name;
+
+const isPlayed = (c: FormChord | null | undefined): c is FormChord => !!c && c.note !== NO_CHORD;
+const chordTones = (c: ChordDefinition) => chordPitchClasses(c).map(pc => CHROMATIC_NOTES[pc]);
 
 export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps) {
   const t = useTranslations('ImprovPanel');
@@ -60,6 +67,25 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
   // The YouTube player (~1 MB of scripts) loads on the first click; until then, its thumbnail.
   const [videoStarted, setVideoStarted] = useState(false);
   useEffect(() => { setVideoStarted(false); }, [ytVideoId]);
+
+  // Official tracks with a form: the chart follows the video (IFrame API player instead of a plain embed)
+  // and the fretboard shows the chord sounding and the next one; the scale can stay one for the whole
+  // track or follow the chords.
+  const form = initialTrack?.form ?? null;
+  const ytHost = useRef<HTMLDivElement>(null);
+  const player = useYouTubePlayer(ytHost, ytVideoId, videoStarted && !!form);
+  const [live, setLive] = useState<LiveHarmony | null>(null);
+  const [followChords, setFollowChords] = useState(true);
+  const [scaleMode, setScaleMode] = useState<'key' | 'chord'>('key');
+  /** Scale picked by hand for a chord (by its label) when the scale follows the chords. */
+  const [chordScalePicks, setChordScalePicks] = useState<Record<string, string>>({});
+  const handleChordChange = useCallback((harmony: LiveHarmony | null) => setLive(harmony), []);
+  const liveChord = isPlayed(live?.chord) ? live.chord : null;
+  const nextChord = liveChord && isPlayed(live?.next) && chordLabel(live.next) !== chordLabel(liveChord) ? live.next : null;
+  const liveRoot = liveChord ? normalizeNote(liveChord.note) : null;
+  const following = !!form && followChords;
+  const chordNotes = following && liveChord ? chordTones(liveChord) : undefined;
+  const nextNotes = following && nextChord ? chordTones(nextChord) : undefined;
   const scaleName = (name: string) => (mc.has(`scales.${name}.name`) ? mc(`scales.${name}.name`) : name);
   const keyName = (root: string, type: string) => `${root} ${type ? t(`tonalityTypes.${type}`).toLowerCase() : ''}`.trim();
 
@@ -85,6 +111,41 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
     setActiveScale(suggestions[0] ?? null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [suggestionsKey]);
+
+  // ── The scale following the chords: per chord, the one that changes the key's scale the least ──
+  const byChord = !!form && scaleMode === 'chord';
+  const keyScale = useMemo(
+    () => keyScaleFor(suggestions, tonic, analysis?.tonality ?? (tonalityType === 'major' || tonalityType === 'minor' ? tonalityType : '')),
+    [suggestions, tonic, analysis, tonalityType],
+  );
+  const firstFormChord = useMemo(
+    () => (form ? form.order.flatMap(id => form.sections[id] ?? []).find(c => c.note !== NO_CHORD) ?? null : null),
+    [form],
+  );
+  const scaleChord = liveChord ?? firstFormChord;
+  const chordScaleOptions = byChord && scaleChord ? chordScalesInKey(scaleChord, keyScale) : [];
+  const scaleForChord = (chord: FormChord) => {
+    const options = chordScalesInKey(chord, keyScale);
+    return options.find(o => o.name === chordScalePicks[chordLabel(chord)]) ?? options[0] ?? null;
+  };
+  const shownScale = (byChord && scaleChord ? scaleForChord(scaleChord) : null) ?? activeScale;
+  const nextScale = byChord && nextChord ? scaleForChord(nextChord) : null;
+  const shownNotes = shownScale ? scaleNoteNames(shownScale.root, shownScale.name) : [];
+  const changes = nextScale ? scaleChanges(shownNotes, scaleNoteNames(nextScale.root, nextScale.name)) : [];
+
+  // What the legend spells out about the change: notes both chords share, and those a semitone from
+  // one of the next chord (the same pairs the neck marks with an arrow).
+  const commonNotes = chordNotes && nextNotes ? chordNotes.filter(n => nextNotes.includes(n)) : [];
+  const semitonePairs = chordNotes && nextNotes
+    ? chordNotes.filter(n => !nextNotes.includes(n)).flatMap(n => {
+      const i = CHROMATIC_NOTES.indexOf(n);
+      const up = CHROMATIC_NOTES[(i + 1) % 12];
+      const down = CHROMATIC_NOTES[(i + 11) % 12];
+      const to = nextNotes.includes(up) ? up : nextNotes.includes(down) ? down : null;
+      return to ? [`${n} → ${to}`] : [];
+    })
+    : [];
+  const outsideNotes = chordNotes?.filter(n => !shownNotes.includes(n)) ?? [];
 
   const perChord = useMemo(() => {
     const seen = new Set<string>();
@@ -140,8 +201,7 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
   };
 
   const isSavedTrack = !!activeTrackId && activeTrackId !== 'new';
-  const activeNotes = activeScale ? scaleNoteNames(activeScale.root, activeScale.name) : [];
-  const activeDesc = activeScale && mc.has(`scales.${activeScale.name}.desc`) ? mc(`scales.${activeScale.name}.desc`) : null;
+  const activeDesc = shownScale && mc.has(`scales.${shownScale.name}.desc`) ? mc(`scales.${shownScale.name}.desc`) : null;
 
   return (
     <div className={styles.panel}>
@@ -171,7 +231,9 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
           <section className={styles.card}>
             {ytVideoId ? (
               <div className={styles.video}>
-                {videoStarted ? (
+                {videoStarted && form ? (
+                  <div ref={ytHost} className={styles.ytHost} />
+                ) : videoStarted ? (
                   <iframe src={`https://www.youtube.com/embed/${ytVideoId}?autoplay=1`}
                     className={styles.iframe}
                     title={trackTitle || t('defaultTrackTitle')}
@@ -334,52 +396,173 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
 
         {/* ── Main: scales + fretboard ── */}
         <div className={styles.main}>
-          <section className={styles.card}>
+          {form && <FormGrid form={form} tonic={tonic} player={player} onChordChange={handleChordChange} />}
+
+          {/* Scales and fretboard in one card: pick a scale, see it on the neck. */}
+          <section className={cx(styles.card, styles.fretboardCard)}>
             <div className={styles.scalesHeader}>
-              <h3 className={styles.sectionTitle}>
-                {t('scalesTitle')}{tonic && suggestions.length > 0 && <span className={styles.tonic}> · {tonic}</span>}
-              </h3>
-              {fitMessage && (
+              <div className={styles.scalePicker}>
+                <h3 className={styles.cardTitle}>
+                  {byChord && scaleChord
+                    ? t('chordScaleFor', { chord: chordLabel(scaleChord) })
+                    : <>{t('scalesTitle')}{tonic && suggestions.length > 0 && <span className={styles.tonic}> · {tonic}</span>}</>}
+                </h3>
+                {byChord ? (
+                  chordScaleOptions.length > 0 && scaleChord && (
+                    <div className={styles.scaleChips} role="tablist">
+                      {chordScaleOptions.map(scale => {
+                        const isActive = sameScale(shownScale, scale);
+                        return (
+                          <button key={scale.name} role="tab" aria-selected={isActive}
+                            onClick={() => setChordScalePicks(p => ({ ...p, [chordLabel(scaleChord)]: scale.name }))}
+                            className={cx(styles.scaleChip, isActive && styles.scaleChipActive)}>
+                            {scaleName(scale.name)}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )
+                ) : suggestions.length > 0 && (
+                  <div className={styles.scaleChips} role="tablist">
+                    {suggestions.map(scale => {
+                      const isActive = sameScale(activeScale, scale);
+                      return (
+                        <button key={`${scale.root}-${scale.name}`} role="tab" aria-selected={isActive}
+                          onClick={() => setActiveScale(scale)}
+                          className={cx(styles.scaleChip, isActive && styles.scaleChipActive)}>
+                          {scale.root !== tonic && `${scale.root} `}{scaleName(scale.name)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+                {form && (
+                  <div className={cx(styles.segmented, styles.modeSwitch)} role="group" aria-label={t('scaleModeLabel')}>
+                    {(['key', 'chord'] as const).map(mode => (
+                      <button key={mode} type="button" onClick={() => setScaleMode(mode)} aria-pressed={scaleMode === mode}
+                        className={cx(styles.segment, scaleMode === mode && styles.segmentActive)}>
+                        {t(mode === 'key' ? 'scaleModeKey' : 'scaleModeChord')}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+              {byChord ? (
+                keyScale && <p className={styles.fitMessage}>{t('chordScaleHint', { scale: `${keyScale.root} ${scaleName(keyScale.name)}` })}</p>
+              ) : fitMessage && (
                 <p className={cx(styles.fitMessage, (analysis?.keyMismatch || analysis?.fit === 'approx') && styles.fitWarn)}>
                   {fitMessage}
                 </p>
               )}
             </div>
 
-            {suggestions.length > 0 ? (
-              <div className={styles.scaleChips} role="tablist">
-                {suggestions.map(scale => {
-                  const isActive = sameScale(activeScale, scale);
-                  return (
-                    <button key={`${scale.root}-${scale.name}`} role="tab" aria-selected={isActive}
-                      onClick={() => setActiveScale(scale)}
-                      className={cx(styles.scaleChip, isActive && styles.scaleChipActive)}>
-                      {scale.root !== tonic && `${scale.root} `}{scaleName(scale.name)}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
+            {!shownScale ? (
               <div className={styles.scalesEmpty}>{t('scalesEmpty')}</div>
+            ) : (
+              <>
+                <div className={styles.fretboardHeader}>
+                  <div className={styles.scaleNotes} aria-label={t('scaleNotes')}>
+                    {shownNotes.map((n, i) => (
+                      <span key={n} className={cx(styles.scaleNote, i === 0 && styles.scaleNoteRoot)}>{n}</span>
+                    ))}
+                    {activeDesc && <span className={styles.scaleDesc} title={activeDesc}>{activeDesc}</span>}
+                  </div>
+                  {form && (
+                    <button type="button" onClick={() => setFollowChords(f => !f)} aria-pressed={followChords}
+                      className={cx(styles.followToggle, followChords && styles.followToggleOn)}>
+                      <span className={styles.followSwitch} aria-hidden />
+                      {t('followChords')}
+                    </button>
+                  )}
+                </div>
+                {following && (
+                  <div className={styles.followLegend} aria-live="polite">
+                    {liveChord && chordNotes ? (
+                      <>
+                        <div className={styles.followChange}>
+                          <span className={styles.chordTag}>
+                            {chordLabel(liveChord)}
+                            {byChord && <span className={styles.chordTagScale}>{scaleName(shownScale.name)}</span>}
+                          </span>
+                          {nextChord && live && (
+                            <>
+                              <span className={styles.changeArrow} aria-hidden>→</span>
+                              <span className={cx(styles.chordTag, styles.chordTagNext, live.near && styles.chordTagNear)}>
+                                {chordLabel(nextChord)}
+                                {nextScale && <span className={styles.chordTagScale}>{scaleName(nextScale.name)}</span>}
+                              </span>
+                              <span className={styles.changeWhen}>
+                                {live.near ? t('followChangeNow') : t('followIn', { bars: live.barsToNext })}
+                              </span>
+                            </>
+                          )}
+                          {nextScale && (
+                            <span className={cx(styles.scaleChange, changes.length > 0 && styles.scaleChangeOn)}>
+                              {changes.length > 0
+                                ? t('scaleChanges', { changes: changes.map(c => (c.from ? `${c.from} → ${c.to}` : `+${c.to}`)).join(' · ') })
+                                : t(nextScale.root === shownScale.root ? 'scaleSame' : 'scaleSameNotes')}
+                            </span>
+                          )}
+                        </div>
+                        <div className={styles.followKey}>
+                          <span className={styles.legendItem}>
+                            <span className={styles.legendDot} aria-hidden />
+                            {t('followChordTones', { chord: chordLabel(liveChord), notes: chordNotes.join(' ') })}
+                          </span>
+                          <span className={styles.legendItem}>
+                            <span className={cx(styles.legendDot, styles.legendRoot)} aria-hidden />
+                            {t('followRoot', { note: liveRoot ?? '' })}
+                          </span>
+                          {nextChord && nextNotes && (
+                            <span className={styles.legendItem}>
+                              <span className={cx(styles.legendDot, styles.legendNext)} aria-hidden />
+                              {t('followChordTones', { chord: chordLabel(nextChord), notes: nextNotes.join(' ') })}
+                            </span>
+                          )}
+                          {commonNotes.length > 0 && (
+                            <span className={styles.legendItem}>
+                              <span className={cx(styles.legendDot, styles.legendCommon)} aria-hidden />
+                              {t('followCommon', { notes: commonNotes.join(' ') })}
+                            </span>
+                          )}
+                          {semitonePairs.length > 0 && (
+                            <span className={styles.legendItem}>
+                              <span className={styles.legendArrow} aria-hidden />
+                              {t('followSemitone', { pairs: semitonePairs.join(' · ') })}
+                            </span>
+                          )}
+                          <span className={styles.legendItem}>
+                            <span className={cx(styles.legendDot, styles.legendGhost)} aria-hidden />
+                            {t('followRest')}
+                          </span>
+                          {changes.length > 0 && (
+                            <span className={styles.legendItem}>
+                              <span className={cx(styles.legendDot, styles.legendGhostNext)} aria-hidden />
+                              {t('followIncoming')}
+                            </span>
+                          )}
+                          {outsideNotes.length > 0 && (
+                            <span className={styles.legendOutside}>{t('followOutside', { notes: outsideNotes.join(' · ') })}</span>
+                          )}
+                        </div>
+                      </>
+                    ) : (
+                      <span className={styles.followIdle}>{t('followIdle')}</span>
+                    )}
+                  </div>
+                )}
+                <SmartFretboard rootNote={shownScale.root} scaleKey={shownScale.name} keepRegion={byChord}
+                  chordNotes={chordNotes} chordRoot={liveRoot ?? undefined}
+                  nextChordNotes={nextNotes} nextChordRoot={nextChord ? normalizeNote(nextChord.note) : undefined}
+                  nextNear={live?.near}
+                  incomingScaleNotes={following ? changes.map(c => c.to) : undefined}
+                  leavingScaleNotes={following ? changes.flatMap(c => (c.from ? [c.from] : [])) : undefined} />
+              </>
             )}
           </section>
 
-          {activeScale && (
-            <section className={cx(styles.card, styles.fretboardCard)}>
-              <div className={styles.fretboardHeader}>
-                <h3 className={styles.fretboardTitle}>{activeScale.root} {scaleName(activeScale.name)}</h3>
-                <div className={styles.scaleNotes} aria-label={t('scaleNotes')}>
-                  {activeNotes.map((n, i) => (
-                    <span key={n} className={cx(styles.scaleNote, i === 0 && styles.scaleNoteRoot)}>{n}</span>
-                  ))}
-                </div>
-              </div>
-              {activeDesc && <p className={styles.scaleDesc}>{activeDesc}</p>}
-              <SmartFretboard rootNote={activeScale.root} scaleKey={activeScale.name} />
-            </section>
-          )}
-
-          {perChord.length > 1 && (
+          {/* With a form, "Per chord" above replaces this list. */}
+          {!form && perChord.length > 1 && (
             <details className={cx(styles.card, styles.perChord)}>
               <summary className={styles.perChordSummary}>
                 <span>{t('perChordScales')}</span>

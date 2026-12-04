@@ -53,3 +53,6 @@ next-env.d.ts
 
 # analyzer lab: exported passes and reports (scripts/analyzer-lab.mjs)
 /.analyzer/
+
+# raw chord exports (only the curated content/backing-tracks/<id>.json goes to the repo)
+content/backing-tracks/.raw/

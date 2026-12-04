@@ -1,0 +1,48 @@
+{
+  "video": "g8TcuOvmK6Q",
+  "form": {
+    "version": 1,
+    "meter": "4/4",
+    "bpm": 149.999,
+    "offset": 1.68,
+    "sections": {
+      "A": [
+        { "note": "E", "type": "5", "bars": 3.25 },
+        { "note": "C", "type": "5", "bars": 0.5 },
+        { "note": "B", "type": "5", "bars": 0.25 },
+        { "note": "E", "type": "5", "bars": 3.5 },
+        { "note": "A", "type": "5", "bars": 0.25 },
+        { "note": "B", "type": "5", "bars": 0.25 }
+      ],
+      "B": [
+        { "note": "E", "type": "5", "bars": 1.5 },
+        { "note": "D", "type": "5", "bars": 1 },
+        { "note": "E", "type": "5", "bars": 1.5 }
+      ],
+      "C": [
+        { "note": "B", "type": "5", "bars": 2 },
+        { "note": "C", "type": "5", "bars": 2 }
+      ],
+      "D": [
+        { "note": "E", "type": "5", "bars": 2 },
+        { "note": "F", "type": "5", "bars": 2 },
+        { "note": "E", "type": "5", "bars": 2 },
+        { "note": "F", "type": "5", "bars": 1 },
+        { "note": "G", "type": "5", "bars": 1 }
+      ],
+      "E": [
+        { "note": "A", "type": "5", "bars": 2 },
+        { "note": "F", "type": "5", "bars": 2 },
+        { "note": "G", "type": "5", "bars": 2 },
+        { "note": "A", "type": "5", "bars": 4 },
+        { "note": "F", "type": "5", "bars": 2 },
+        { "note": "C", "type": "5", "bars": 2 },
+        { "note": "G", "type": "5", "bars": 2 }
+      ],
+      "outro": [
+        { "note": "E", "type": "5", "bars": 7 }
+      ]
+    },
+    "order": ["A", "A", "B", "B", "B", "B", "C", "D", "D", "B", "B", "B", "B", "C", "D", "D", "E", "A", "A", "C", "D", "D", "D", "D", "outro"]
+  }
+}
