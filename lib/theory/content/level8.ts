@@ -1,15 +1,15 @@
 import type { Level } from '../types';
 
 /**
- * Nivel VIII — Análisis y modulación. Not in the scanned material: written for
- * the app following the course's notation and analysis method (arrows,
- * brackets, V/x, susV/x), to close the harmony part of the course.
+ * Nivel VIII — Análisis y modulación. Written for the app: an analysis method
+ * that puts together everything from the previous levels, diminished chords,
+ * modal interchange and modulation.
  */
 export const level8: Level = {
     number: 8,
     title: 'Análisis y modulación',
-    summary: 'El método completo de análisis armónico, el intercambio modal en profundidad y cómo cambian de tonalidad los temas: todo lo necesario para analizar un standard de principio a fin.',
-    topics: ['Análisis armónico completo', 'Acordes disminuidos', 'Intercambio modal en profundidad', 'Modulación'],
+    summary: 'Un método para analizar cualquier tema, los acordes prestados de otros modos y cómo cambian de tonalidad las canciones: todo lo necesario para entender un standard de principio a fin.',
+    topics: ['Método de análisis', 'Acordes disminuidos', 'Intercambio modal', 'Modulación'],
     lessons: [
         // ── 1 ────────────────────────────────────────────────────────────────
         {
@@ -29,8 +29,8 @@ export const level8: Level = {
                     items: [
                         '**Averigua la tonalidad.** Mira la armadura, el primer y el último acorde y, sobre todo, dónde están las cadencias **V7 – I**. Si un tramo cadencia en otro sitio durante varios compases, puede haber una modulación (lección 3).',
                         '**Coloca los grados diatónicos.**',
-                        '**Dominantes**: flecha entera si resuelve una quinta abajo (V/x), punteada si resuelve medio tono abajo (susV/x).',
-                        '**Corchetes** en los IIm7 relativos (menor séptima o semidisminuido una cuarta justa por debajo de un dominante). Si son diatónicos, escribe también su grado.',
+                        '**Dominantes**: para cada acorde 7, mira adónde va. Si resuelve una quinta abajo es un V/x; si resuelve medio tono abajo, un susV/x; si no resuelve donde debería, una resolución deceptiva.',
+                        '**II – V**: el acorde menor séptima (o semidisminuido) una cuarta justa por debajo de un dominante es su IIm7 relativo. Si además es de la tonalidad, anota también su grado.',
                         '**Lo que queda fuera**: acordes que no son diatónicos ni dominantes. Casi siempre son **préstamos** del intercambio modal (bVI, IVm, bVII…) o **disminuidos**.',
                         '**Cadencias**, como último paso.',
                         '**Forma**: divide el tema en secciones (A, B…) y fíjate en qué cambia entre ellas.',
@@ -64,7 +64,7 @@ export const level8: Level = {
                     type: 'callout',
                     tone: 'rule',
                     title: 'Cómo se cifran',
-                    text: 'Los disminuidos con función dominante se analizan como el dominante que representan, con su flecha: C#°7 → Dm7 se escribe **VII°7/II** (o V7(b9)/II). Los de paso y los auxiliares se marcan simplemente como "dism. de paso" o "auxiliar".',
+                    text: 'Los disminuidos con función dominante se analizan como el dominante que representan: C#°7 → Dm7 se escribe **VII°7/II** (o V7(b9)/II). Los de paso y los auxiliares se marcan simplemente como "dism. de paso" o "auxiliar".',
                 },
                 {
                     type: 'progression',
@@ -96,21 +96,10 @@ export const level8: Level = {
                     items: [
                         '**C#°7**: sube medio tono a Dm7, función dominante (A7(b9) sin tónica).',
                         '**Em7 – A7**: III diatónico que hace de IIm7 relativo del V/II.',
-                        '**Db7**: medio tono por encima de C, sustituto tritonal del V. **Dm7 – Db7 – CMaj7** es una cadencia compuesta auténtica con sustitución.',
+                        '**Db7**: medio tono por encima de C, sustituto tritonal del V. **Dm7 – Db7 – CMaj7** es un II – V – I con el V sustituido.',
                         '**Gm7 – C7 – FMaj7**: IIm7 relativo no diatónico y V/IV.',
                         '**Fm7**: IV menor prestado del eólico (intercambio modal).',
                         '**Ebm7**: un menor cromático de paso entre Em7 y Dm7 (IIIm7 – bIIIm7 – IIm7), muy típico del jazz. Se puede entender como el IIm7 relativo de un Ab7 (susV/V) que se ha omitido.',
-                    ],
-                },
-                {
-                    type: 'intervalDrill',
-                    mode: 'analysis',
-                    title: 'Analiza cada acorde: grado, V/…, susV/… o préstamo (IVm, bVII…)',
-                    items: [
-                        { key: 'C', chords: ['A7', 'Dm7', 'Db7', 'CMaj7'] },
-                        { key: 'F', chords: ['FMaj7', 'Ab7', 'Gm7', 'C7'] },
-                        { key: 'G', chords: ['GMaj7', 'Cm7', 'F7', 'GMaj7'] },
-                        { key: 'Bb', chords: ['BbMaj7', 'Dm7', 'G7', 'Cm7'] },
                     ],
                 },
             ],
@@ -125,7 +114,7 @@ export const level8: Level = {
             blocks: [
                 {
                     type: 'text',
-                    text: 'En el Nivel VI viste la idea: tomar acordes de otro modo con **la misma tónica**. Para analizarlos hay que saber de dónde vienen: construye el acorde sobre la tónica del tema y busca en qué modos aparece en ese grado. Todo préstamo trae consigo alguna **nota característica** del modo del que sale.',
+                    text: 'Ya te has cruzado con algunos: el IV menor de las cadencias (Nivel III) o el Fm6 de *All of Me*. Son acordes **prestados** de otro modo con **la misma tónica**: el tema sigue en Do mayor, pero por un momento usa un acorde de Do menor (o de Do mixolidio, o de Do frigio). Eso es el **intercambio modal**. Cada préstamo trae consigo alguna **nota característica** del modo del que sale, y esa nota es la que le da su color. Para saber de dónde viene un acorde, construye los modos sobre la tónica del tema y busca en cuál aparece en ese grado.',
                 },
                 {
                     type: 'table',
@@ -189,27 +178,7 @@ export const level8: Level = {
                 { type: 'heading', text: 'Dominantes de los préstamos' },
                 {
                     type: 'text',
-                    text: 'Un acorde prestado también puede tener su dominante secundario y su IIm7 relativo. En *Bunko* (Nivel IV), **Bbm7 – Eb7 – Ab** en Fa mayor es el IIm7 relativo y el **V/bIII** de un bIII prestado del eólico. Se analizan igual que los demás, con flecha y corchete.',
-                },
-                {
-                    type: 'intervalDrill',
-                    mode: 'degreeChord',
-                    title: 'Encuentra el préstamo: escribe la tétrada del grado en el modo indicado',
-                    items: [
-                        { key: 'G', scale: 'aeolian', degree: 4 }, { key: 'G', scale: 'aeolian', degree: 6 },
-                        { key: 'D', scale: 'aeolian', degree: 7 }, { key: 'E', scale: 'phrygian', degree: 2 },
-                        { key: 'F', scale: 'mixolydian', degree: 7 }, { key: 'A', scale: 'dorian', degree: 4 },
-                    ],
-                },
-                {
-                    type: 'intervalDrill',
-                    mode: 'analysis',
-                    title: 'Analiza los préstamos (escribe el grado con su alteración y calidad: IVm, bVI, bVII…)',
-                    items: [
-                        { key: 'C', chords: ['AbMaj7', 'Fm7', 'EbMaj7', 'DbMaj7'] },
-                        { key: 'G', chords: ['EbMaj7', 'Cm7', 'Am7(b5)', 'Bb'] },
-                        { key: 'D', chords: ['Gm7', 'C7', 'BbMaj7', 'Dm7'] },
-                    ],
+                    text: 'Un acorde prestado también puede tener su propio dominante y su II – V. En Fa mayor, **Bbm7 – Eb7 – Ab** es un II – V que lleva al **bIII**, un acorde prestado del eólico: Eb7 es el V/bIII. Se analiza igual que cualquier otro dominante secundario.',
                 },
             ],
         },
@@ -316,52 +285,10 @@ export const level8: Level = {
                     ],
                 },
                 {
-                    type: 'intervalDrill',
-                    mode: 'findKey',
-                    title: '¿En qué tonalidad cadencia cada fragmento? (escribe la tónica)',
-                    items: [
-                        { chords: ['Am7', 'D7', 'GMaj7'], key: 'G' },
-                        { chords: ['Gm7', 'C7', 'FMaj7'], key: 'F' },
-                        { chords: ['Fm7', 'Bb7', 'EbMaj7'], key: 'Eb' },
-                        { chords: ['C#m7', 'F#7', 'BMaj7'], key: 'B' },
-                        { chords: ['Bm7(b5)', 'E7', 'Am'], key: 'A', minor: true },
-                        { chords: ['F#m7(b5)', 'B7', 'Em'], key: 'E', minor: true },
-                        { chords: ['Ebm7', 'Ab7', 'DbMaj7'], key: 'Db' },
-                        { chords: ['Em7(b5)', 'A7', 'Dm'], key: 'D', minor: true },
-                    ],
-                },
-                {
                     type: 'callout',
                     tone: 'guitar',
                     title: 'Al improvisar',
                     text: 'Cuando un tema modula, la escala cambia con él. Practica tocando la escala mayor (o menor) de cada tonalidad de *All the Things You Are* justo en el compás en que cambia: es el ejercicio que separa "tocar sobre los acordes" de "tocar en una escala".',
-                },
-            ],
-        },
-
-        // ── + ────────────────────────────────────────────────────────────────
-        {
-            id: '8-ear',
-            title: 'Entrena el oído: préstamos',
-            summary: 'Reconocer el acorde prestado entre dos tónicas.',
-            minutes: 6,
-            blocks: [
-                {
-                    type: 'text',
-                    text: 'Cada pregunta toca **I – ? – I**. Escucha qué nota cambia respecto al IV mayor: el IVm trae la b6, el bVI la b6 y la b3, el bVII la b7 y el bII la b2.',
-                },
-                {
-                    type: 'earQuiz',
-                    mode: 'progression',
-                    title: '¿Qué acorde suena entre las dos tónicas?',
-                    rounds: 10,
-                    options: [
-                        { label: 'IV (diatónico)', chords: ['C', 'F', 'C'] },
-                        { label: 'IVm (eólico)', chords: ['C', 'Fm', 'C'] },
-                        { label: 'bVI (eólico)', chords: ['C', 'Ab', 'C'] },
-                        { label: 'bVII (mixolidio)', chords: ['C', 'Bb', 'C'] },
-                        { label: 'bII (frigio)', chords: ['C', 'Db', 'C'] },
-                    ],
                 },
             ],
         },

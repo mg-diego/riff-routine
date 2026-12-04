@@ -1,77 +1,50 @@
 import type { Level } from '../types';
 
 /**
- * Nivel VI — Modos e intercambio modal. Adapted (with permission) from "Modos
- * de la Escala Mayor", the "Intercambio Modal" exercise sheet and the melodic
- * analysis of "Look to the Sky" (reduced to chords and degrees).
+ * Nivel VI — Modos. Written for the app: the seven modes ordered by
+ * brightness, how each one sounds, the mode of every chord in a key and a
+ * modal standard analysed (chords only).
  */
 export const level6: Level = {
     number: 6,
     title: 'Modos',
-    summary: 'Los siete modos de la escala mayor, su nota característica y su sonoridad, y cómo tomar acordes prestados de ellos con el intercambio modal.',
-    topics: ['Modos de la escala mayor', 'Notas características', 'Sonoridad de cada modo', 'Intercambio modal'],
+    summary: 'Siete escalas con una sola nota de diferencia entre vecinas, cómo suena cada una, qué modo corresponde a cada acorde de la tonalidad y cómo se toca un tema modal.',
+    topics: ['Los siete modos', 'Sonido de cada modo', 'Un modo por acorde', 'Jazz modal'],
     lessons: [
         // ── 1 ────────────────────────────────────────────────────────────────
         {
             id: '6-modes',
-            title: 'Los modos de la escala mayor',
-            summary: 'Siete escalas con las mismas notas y siete centros distintos.',
+            title: 'Siete modos, una escala',
+            summary: 'Del más brillante al más oscuro, bajando una nota cada vez.',
             minutes: 10,
             blocks: [
                 {
                     type: 'text',
-                    text: 'Para entender los modos de forma sencilla, piensa en la **menor natural**: nace de la escala mayor, pero relaciona sus siete notas con el **VI grado** en lugar del I. Eso da una sonoridad más triste y melancólica. Es decir, la menor natural no es otra cosa que un **modo** de la escala mayor: el **eólico**.',
+                    text: 'Ya conoces dos modos sin saberlo. La escala mayor es el modo **jónico**, y la menor natural, que viste como "la mayor empezando en su 6º grado", es el modo **eólico**. Si empiezas la escala mayor en cada uno de sus siete grados salen siete escalas con las mismas notas y distinto centro: los **modos**. Sus nombres (jónico, dórico, frigio…) vienen de regiones de la antigua Grecia.',
                 },
+                { type: 'heading', text: 'Ordenados por brillo' },
                 {
                     type: 'text',
-                    text: 'Los intervalos de la escala mayor (1, 2, 3, 4, 5, 6, 7) contados desde el VI dan otra fórmula: 1, 2, b3, 4, 5, b6, b7. Del mismo modo, **cada grado puede convertirse en centro tonal**, y salen siete fórmulas distintas, todas con el mismo conjunto de notas pero con una sonoridad diferente. Son los **modos griegos**.',
+                    text: 'La forma más útil de aprenderlos es compararlos **sobre la misma tónica**. Si los ordenas bien, de cada modo al siguiente **solo baja una nota medio tono**, y el sonido se va oscureciendo paso a paso:',
                 },
                 {
                     type: 'table',
-                    headers: ['Modo', 'Grado', 'Acorde', 'Fórmula', 'Nota característica'],
+                    headers: ['Modo', 'Fórmula', 'Qué cambia respecto al anterior', 'Acorde'],
                     rows: [
-                        ['**Jónico**', 'I', 'Maj7', 'T – 2 – 3 – 4 – 5 – 6 – 7', '7'],
-                        ['**Dórico**', 'II', 'm7', 'T – 2 – b3 – 4 – 5 – 6 – b7', '6'],
-                        ['**Frigio**', 'III', 'm7', 'T – b2 – b3 – 4 – 5 – b6 – b7', 'b2'],
-                        ['**Lidio**', 'IV', 'Maj7', 'T – 2 – 3 – #4 – 5 – 6 – 7', '#4'],
-                        ['**Mixolidio**', 'V', '7', 'T – 2 – 3 – 4 – 5 – 6 – b7', 'b7'],
-                        ['**Eólico**', 'VI', 'm7', 'T – 2 – b3 – 4 – 5 – b6 – b7', 'b6'],
-                        ['**Locrio**', 'VII', 'm7(b5)', 'T – b2 – b3 – 4 – b5 – b6 – b7', 'b5'],
+                        ['**Lidio**', 'T 2 3 **#4** 5 6 7', '— (el más brillante)', 'Maj7'],
+                        ['**Jónico**', 'T 2 3 4 5 6 7', 'el #4 baja a 4', 'Maj7'],
+                        ['**Mixolidio**', 'T 2 3 4 5 6 **b7**', 'la 7 baja a b7', '7'],
+                        ['**Dórico**', 'T 2 **b3** 4 5 6 b7', 'la 3 baja a b3: ya es menor', 'm7'],
+                        ['**Eólico**', 'T 2 b3 4 5 **b6** b7', 'la 6 baja a b6', 'm7'],
+                        ['**Frigio**', 'T **b2** b3 4 5 b6 b7', 'la 2 baja a b2', 'm7'],
+                        ['**Locrio**', 'T b2 b3 4 **b5** b6 b7', 'la 5 baja a b5 (el más oscuro)', 'm7(b5)'],
                     ],
-                    caption: 'La nota característica es la que diferencia a cada modo del modo mayor o menor más parecido.',
-                },
-                { type: 'heading', text: 'Acordes sobre los que se usa cada modo' },
-                {
-                    type: 'text',
-                    text: 'Como cada modo nace sobre un grado y cada grado tiene un tipo de acorde, hay una relación directa entre acorde y modo:',
-                },
-                {
-                    type: 'table',
-                    headers: ['Acorde', 'Modos'],
-                    rows: [
-                        ['Mayor (Maj) o mayor con séptima mayor (Maj7)', 'Jónico, lidio'],
-                        ['Menor (m) o menor séptima (m7)', 'Dórico, frigio, eólico'],
-                        ['Mayor (Maj) o dominante (7)', 'Mixolidio'],
-                        ['Disminuido (°) o semidisminuido (m7(b5))', 'Locrio'],
-                    ],
-                },
-                {
-                    type: 'fretboard',
-                    caption: 'Los siete modos con la **misma tónica** (La), para comparar: fíjate en qué nota cambia respecto al modo vecino.',
-                    items: [
-                        { title: 'La jónico', root: 'A', scale: 'major', from: 4 },
-                        { title: 'La dórico', root: 'A', scale: 'dorian', from: 4 },
-                        { title: 'La frigio', root: 'A', scale: 'phrygian', from: 4 },
-                        { title: 'La lidio', root: 'A', scale: 'lydian', from: 4 },
-                        { title: 'La mixolidio', root: 'A', scale: 'mixolydian', from: 4 },
-                        { title: 'La eólico', root: 'A', scale: 'aeolian', from: 4 },
-                        { title: 'La locrio', root: 'A', scale: 'locrian', from: 4 },
-                    ],
+                    caption: 'En negrita, la **nota característica** de cada modo: la que lo distingue del jónico o del eólico, los dos modos de referencia.',
                 },
                 {
                     type: 'scaleListen',
                     root: 'A',
-                    caption: 'Escúchalos del más brillante al más oscuro.',
+                    caption: 'Los siete sobre un bordón en La, en el mismo orden. Escucha cómo cada uno es un poco más oscuro que el anterior.',
                     items: [
                         { scale: 'lydian', label: 'Lidio' }, { scale: 'major', label: 'Jónico' }, { scale: 'mixolydian', label: 'Mixolidio' },
                         { scale: 'dorian', label: 'Dórico' }, { scale: 'aeolian', label: 'Eólico' }, { scale: 'phrygian', label: 'Frigio' },
@@ -79,14 +52,26 @@ export const level6: Level = {
                     ],
                 },
                 {
-                    type: 'intervalDrill',
-                    mode: 'buildScale',
-                    title: 'Escribe las notas de cada modo',
+                    type: 'callout',
+                    tone: 'rule',
+                    title: 'Mayores y menores',
+                    text: 'Los tres primeros tienen **3ª mayor** (lidio, jónico, mixolidio) y los cuatro últimos **3ª menor** (dórico, eólico, frigio, locrio). Así, ante un acorde mayor o dominante piensas en los primeros, y ante uno menor, en los segundos. Dentro de cada grupo, la nota característica decide.',
+                },
+                {
+                    type: 'fretboard',
+                    caption: 'Cuatro modos con tónica en La, en la misma zona del mástil: compara qué casillas cambian.',
                     items: [
-                        { root: 'D', scale: 'dorian' }, { root: 'E', scale: 'phrygian' }, { root: 'F', scale: 'lydian' },
-                        { root: 'G', scale: 'mixolydian' }, { root: 'A', scale: 'dorian' }, { root: 'B', scale: 'locrian' },
-                        { root: 'C', scale: 'lydian' }, { root: 'A', scale: 'phrygian' },
+                        { title: 'La mixolidio', root: 'A', scale: 'mixolydian', from: 4 },
+                        { title: 'La dórico', root: 'A', scale: 'dorian', from: 4 },
+                        { title: 'La eólico', root: 'A', scale: 'aeolian', from: 4 },
+                        { title: 'La frigio', root: 'A', scale: 'phrygian', from: 4 },
                     ],
+                },
+                {
+                    type: 'callout',
+                    tone: 'guitar',
+                    title: 'Partir de lo que ya tocas',
+                    text: 'Si sabes la pentatónica menor, ya tienes la base de los modos menores: añade 2 y 6 para el **dórico**, 2 y b6 para el **eólico**, b2 y b6 para el **frigio**. Con la pentatónica mayor, añade 4 y 7 para el **jónico**, #4 y 7 para el **lidio**, 4 y b7 para el **mixolidio**.',
                 },
             ],
         },
@@ -94,47 +79,49 @@ export const level6: Level = {
         // ── 2 ────────────────────────────────────────────────────────────────
         {
             id: '6-mode-sound',
-            title: 'Sonoridad de cada modo',
-            summary: 'Qué transmite cada modo y dónde se escucha.',
+            title: 'Cómo suena cada modo',
+            summary: 'El carácter de cada modo y dónde lo has oído ya.',
             minutes: 8,
             blocks: [
                 {
                     type: 'text',
-                    text: 'La sonoridad de cada modo es en parte subjetiva: cada persona percibe la música de una forma y siente cosas distintas. Aun así, hay descripciones en las que casi todo el mundo coincide.',
+                    text: 'Describir un sonido con palabras siempre es un poco subjetivo, pero cada modo tiene un carácter bastante reconocible y unos estilos donde aparece una y otra vez. Escúchalos con estas pistas en la cabeza y busca luego las canciones.',
                 },
                 {
                     type: 'table',
-                    headers: ['Modo', 'Sonoridad', 'Ejemplos'],
+                    headers: ['Modo', 'Carácter', 'Dónde se oye'],
                     rows: [
-                        ['**Jónico**', 'Alegre y brillante; fuerza y determinación. Pop, música infantil, himnos.', 'Let It Be (The Beatles) · La Bamba'],
-                        ['**Dórico**', 'Melancólico y suave, entre feliz y triste. Jazz, música celta, folk.', 'Oye como va (Santana) · So What (Miles Davis)'],
-                        ['**Frigio**', 'Oscuro, más malévolo que triste; misterio. Metal y flamenco.', 'Symphony of Destruction (Megadeth) · War (Joe Satriani)'],
-                        ['**Lidio**', 'Espacial, fantástico, esperanzador. Bandas sonoras.', 'Flying in a Blue Dream (Joe Satriani) · tema de Los Simpson'],
-                        ['**Mixolidio**', 'Alegre como el jónico, pero rebelde. Rock.', 'Sweet Child O\' Mine (Guns N\' Roses) · Sweet Home Alabama'],
-                        ['**Eólico**', 'Triste y melancólico: la menor natural.', 'Black Magic Woman (Santana) · All Along the Watchtower'],
-                        ['**Locrio**', 'El más inestable (tónica semidisminuida). Casi nunca como centro tonal.', '—'],
-                    ],
-                },
-                {
-                    type: 'scaleListen',
-                    root: 'A',
-                    caption: 'Los siete modos sobre un bordón en La: escucha cómo cambia el carácter con una sola nota.',
-                    items: [
-                        { scale: 'major', label: 'Jónico' }, { scale: 'lydian', label: 'Lidio' }, { scale: 'mixolydian', label: 'Mixolidio' },
-                        { scale: 'dorian', label: 'Dórico' }, { scale: 'aeolian', label: 'Eólico' }, { scale: 'phrygian', label: 'Frigio' },
-                        { scale: 'locrian', label: 'Locrio' },
+                        ['**Lidio**', 'Flotante, de ensueño, como si no tocara el suelo.', 'Bandas sonoras de cine fantástico; *Dreams* (Fleetwood Mac).'],
+                        ['**Jónico**', 'Luminoso y resuelto.', 'Casi todo el pop, los himnos y las canciones infantiles.'],
+                        ['**Mixolidio**', 'Mayor pero con desparpajo: sin la sensible, nada suena "cursi".', 'Rock clásico y sureño: *Sweet Home Alabama*, *Norwegian Wood*.'],
+                        ['**Dórico**', 'Menor pero con luz; elegante, algo nostálgico.', 'Funk, jazz modal, folk celta, Santana: *Oye cómo va*, *Scarborough Fair*.'],
+                        ['**Eólico**', 'Triste, melancólico.', 'Baladas y rock en menor: *Losing My Religion*.'],
+                        ['**Frigio**', 'Oscuro, tenso, con aire español.', 'Flamenco y metal: el semitono E–F es puro riff.'],
+                        ['**Locrio**', 'Inestable: su tónica no se sostiene sola.', 'Muy raro como centro; algún tema de metal o de Björk (*Army of Me*).'],
                     ],
                 },
                 {
                     type: 'callout',
                     tone: 'guitar',
-                    title: 'Escucha la nota característica',
-                    text: 'Toca un acorde de La menor (o grábalo en bucle) y sobre él alterna La dórico y La eólico: solo cambia una nota (Fa# frente a Fa). Haz lo mismo con La mayor alternando jónico, lidio (Re#) y mixolidio (Sol). Así aprendes a oír qué aporta cada modo.',
+                    title: 'Oír la nota característica',
+                    text: 'Graba un acorde de Am en bucle (o usa un backing track en La menor) y toca La dórico y La eólico alternándolos. Solo cambia una nota: F# frente a F. Haz lo mismo sobre un A mayor con La jónico, La lidio (D#) y La mixolidio (G). A los pocos minutos distinguirás cada modo sin mirar el mástil.',
+                },
+                {
+                    type: 'callout',
+                    tone: 'rule',
+                    title: 'Un modo necesita un fondo que no cambie',
+                    text: 'Un modo solo se oye como tal si la armonía insiste en su tónica: un bordón, un vamp de uno o dos acordes, un riff que vuelve siempre a la misma nota. Si la progresión se mueve mucho, el oído busca la tonalidad mayor o menor y el "color" del modo se pierde.',
                 },
                 {
                     type: 'practice',
-                    text: 'Improvisa sobre un backing track con un modo y apoya las frases en su nota característica.',
+                    text: 'Improvisa sobre una base en La menor con el modo dórico y apoya las frases en el F#.',
                     href: '/practice?mode=improvisation&trackId=new&key=A&tonality=minor',
+                    cta: 'Abrir improvisación',
+                },
+                {
+                    type: 'practice',
+                    text: 'Y sobre una base en Do mayor, prueba el lidio (F#) frente al jónico (F).',
+                    href: '/practice?mode=improvisation&trackId=new&key=C&tonality=major',
                     cta: 'Abrir improvisación',
                 },
             ],
@@ -142,152 +129,105 @@ export const level6: Level = {
 
         // ── 3 ────────────────────────────────────────────────────────────────
         {
-            id: '6-modal-interchange',
-            title: 'Intercambio modal',
-            summary: 'Tomar acordes prestados de otros modos con la misma tónica.',
-            minutes: 12,
+            id: '6-chord-scale',
+            title: 'Un modo para cada acorde',
+            summary: 'En una progresión tonal, cada acorde de la tonalidad tiene "su" modo.',
+            minutes: 9,
             blocks: [
                 {
                     type: 'text',
-                    text: 'Cada modo tiene su propio campo armónico. Si los construimos todos sobre **la misma tónica**, obtenemos siete versiones de cada grado. El **intercambio modal** consiste en **tomar prestado** un acorde de otro modo con la misma tónica sin cambiar de tonalidad: el acorde trae consigo la nota característica de su modo y cambia el color de la progresión.',
+                    text: 'Hasta ahora has usado los modos sobre un fondo fijo. Pero también sirven para pensar una progresión normal **acorde por acorde**. Cada acorde de la tonalidad está construido sobre un grado, y el modo que empieza en ese grado es el que mejor describe qué notas encajan sobre él.',
                 },
                 {
                     type: 'table',
-                    headers: ['Modo', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'],
+                    headers: ['Grado', 'Acorde (en C)', 'Modo', 'Notas a evitar'],
                     rows: [
-                        ['**Jónico**', 'AMaj7', 'Bm7', 'C#m7', 'DMaj7', 'E7', 'F#m7', 'G#m7(b5)'],
-                        ['**Dórico**', 'Am7', 'Bm7', 'CMaj7', 'D7', 'Em7', 'F#m7(b5)', 'GMaj7'],
-                        ['**Frigio**', 'Am7', 'BbMaj7', 'C7', 'Dm7', 'Em7(b5)', 'FMaj7', 'Gm7'],
-                        ['**Lidio**', 'AMaj7', 'B7', 'C#m7', 'D#m7(b5)', 'EMaj7', 'F#m7', 'G#m7'],
-                        ['**Mixolidio**', 'A7', 'Bm7', 'C#m7(b5)', 'DMaj7', 'Em7', 'F#m7', 'GMaj7'],
-                        ['**Eólico**', 'Am7', 'Bm7(b5)', 'CMaj7', 'Dm7', 'Em7', 'FMaj7', 'G7'],
-                        ['**Locrio**', 'Am7(b5)', 'BbMaj7', 'Cm7', 'Dm7', 'EbMaj7', 'F7', 'Gm7'],
+                        ['I', 'CMaj7', 'C jónico', 'F (11)'],
+                        ['II', 'Dm7', 'D dórico', 'B (13), por el tritono'],
+                        ['III', 'Em7', 'E frigio', 'F (b9), C (b13)'],
+                        ['IV', 'FMaj7', 'F lidio', '—'],
+                        ['V', 'G7', 'G mixolidio', 'C (11)'],
+                        ['VI', 'Am7', 'A eólico', 'F (b13)'],
+                        ['VII', 'Bm7(b5)', 'B locrio', 'C (b9)'],
                     ],
-                    caption: 'Los siete modos sobre La. Cualquier acorde de esta tabla se puede usar en La mayor o La menor como préstamo.',
+                    caption: 'Es la tabla de tensiones del Nivel III con nombre propio: las notas a evitar de cada acorde son justo las que su modo tiene a un semitono de una nota del acorde.',
                 },
                 {
-                    type: 'table',
-                    headers: ['Escala', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'],
-                    rows: [
-                        ['**Menor armónica**', 'AmMaj7', 'Bm7(b5)', 'CMaj7(#5)', 'Dm7', 'E7', 'FMaj7', 'G#°7'],
-                        ['**Menor melódica**', 'AmMaj7', 'Bm7', 'CMaj7(#5)', 'D7', 'E7', 'F#m7(b5)', 'G#m7(b5)'],
-                    ],
-                    caption: 'Y las otras dos menores, que también prestan acordes.',
-                },
-                {
-                    type: 'table',
-                    headers: ['La mayor', 'I', 'II', 'III', 'IV', 'V', 'VI'],
-                    rows: [
-                        ['**Dominantes secundarios**', '—', 'F#7', 'G#7', 'A7', 'B7', 'C#7'],
-                        ['**Sustitutos tritonales**', 'Bb7', 'C7', 'D7', 'Eb7', 'F7', 'G7'],
-                    ],
-                    caption: 'Para completar el mapa de La mayor: el dominante secundario que lleva a cada grado y su sustituto tritonal. El I no tiene dominante secundario: es el V7 principal (E7), con su sustituto Bb7.',
-                },
-                { type: 'heading', text: 'Los préstamos más usados' },
-                {
-                    type: 'list',
-                    items: [
-                        'Del **eólico** (menor natural) a una tonalidad mayor: **IVm7**, **bVIMaj7**, **bVII7**, **bIIIMaj7** y **IIm7(b5)**. Son los más comunes; dan un color melancólico.',
-                        'Del **mixolidio**: el **bVIIMaj7** y el **Vm7** (rock y pop).',
-                        'Del **frigio**: el **bIIMaj7**, muy usado como sustituto del V.',
-                        'Del **dórico** a una tonalidad menor: el **IV7** (el IV melódico que ya conoces).',
-                        'Del **jónico** a una tonalidad menor: el **IVMaj7** o el **I mayor** al final de un tema (la "tercera de picardía").',
-                    ],
+                    type: 'text',
+                    text: 'Fíjate en lo que implica: en un **Dm7 – G7 – CMaj7** las tres escalas tienen las mismas notas (las de Do mayor). No cambias de escala; cambias de **centro**. Sobre Dm7 piensas en D y apoyas sus notas del acorde; sobre G7, en G; sobre CMaj7, en C. Las notas son las mismas, pero las frases cambian de destino.',
                 },
                 {
                     type: 'progression',
                     playable: true,
-                    caption: 'El acorde prestado lleva la nota característica de su modo: Fm trae el Lab (b6 del eólico) y Bb el Sib (b7 del mixolidio).',
-                    sections: [
-                        { label: 'IVm prestado del eólico · Do mayor', bars: [{ c: 'CMaj7', d: 'I' }, { c: 'FMaj7', d: 'IV' }, { c: 'Fm7', d: 'IVm7 (eólico)' }, { c: 'CMaj7', d: 'I' }] },
-                        { label: 'bVII prestado del mixolidio', bars: [{ c: 'C', d: 'I' }, { c: 'Bb', d: 'bVII (mixolidio)' }, { c: 'F', d: 'IV' }, { c: 'C', d: 'I' }] },
-                        { label: 'bVI – bVII – I del eólico', bars: [{ c: 'C', d: 'I' }, { c: 'AbMaj7', d: 'bVIMaj7' }, { c: 'Bb7', d: 'bVII7' }, { c: 'CMaj7', d: 'I' }] },
-                    ],
+                    sections: [{ label: 'II – V – I en Do', bars: [{ c: 'Dm7', d: 'D dórico' }, { c: 'G7', d: 'G mixolidio' }, { c: 'CMaj7', d: 'C jónico' }, { c: 'CMaj7', d: 'C jónico' }] }],
                 },
                 {
-                    type: 'intervalDrill',
-                    mode: 'degreeChord',
-                    title: 'Escribe la tétrada de cada grado en el modo indicado (todos sobre La)',
-                    items: [
-                        { key: 'A', scale: 'dorian', degree: 4 }, { key: 'A', scale: 'phrygian', degree: 2 },
-                        { key: 'A', scale: 'lydian', degree: 2 }, { key: 'A', scale: 'mixolydian', degree: 7 },
-                        { key: 'A', scale: 'aeolian', degree: 6 }, { key: 'A', scale: 'locrian', degree: 5 },
-                        { key: 'A', scale: 'phrygian', degree: 3 }, { key: 'A', scale: 'mixolydian', degree: 1 },
-                    ],
+                    type: 'callout',
+                    tone: 'rule',
+                    title: 'Cuando el acorde no es de la tonalidad',
+                    text: 'Si aparece un acorde de fuera (un dominante secundario, un préstamo), no sirve la escala de la tonalidad: busca el modo que contenga las notas de ese acorde y se parezca lo más posible a la tonalidad. Sobre E7 en Do, por ejemplo, el mixolidio de E chocaría con casi todo; lo que suena bien es Do mayor con G#, un modo de la menor armónica que verás en el Nivel IX.',
+                },
+                {
+                    type: 'callout',
+                    tone: 'guitar',
+                    title: 'El IV lidio',
+                    text: 'Sobre el **IVMaj7** de cualquier tonalidad, el modo lidio sale gratis: es la propia escala de la tonalidad. Por eso tantos solos hacen sonar el #11 justo cuando llega el IV (en Do, la nota B sobre FMaj7). Pruébalo sobre un I – IV en bucle.',
                 },
             ],
         },
 
         // ── 4 ────────────────────────────────────────────────────────────────
         {
-            id: '6-analysis-look-to-the-sky',
-            title: 'Análisis: Look to the Sky',
-            summary: 'Intercambio modal y análisis melódico en una bossa.',
-            minutes: 10,
-            blocks: [
-                {
-                    type: 'text',
-                    text: '*Look to the Sky* (Antônio Carlos Jobim) es una bossa en **Mi bemol mayor**. Combina IIm7 relativos, dominantes secundarios y acordes de **intercambio modal**, y su melodía se apoya mucho en **tensiones**.',
-                },
-                {
-                    type: 'callout',
-                    tone: 'tip',
-                    title: 'Campo armónico de Mi bemol mayor',
-                    text: 'EbMaj7 (I) · Fm7 (II) · Gm7 (III) · AbMaj7 (IV) · Bb7 (V) · Cm7 (VI) · D° (VII).',
-                },
-                {
-                    type: 'progression',
-                    playable: true,
-                    sections: [
-                        { label: 'A', bars: [
-                            { c: 'EbMaj7', d: 'I' }, { c: 'EbMaj7', d: 'I' }, { c: 'Ebm7', d: 'IIm7 rel.' }, { c: 'Ab7', d: 'V/bVII' },
-                            { c: 'EbMaj7', d: 'I' }, { c: 'EbMaj7', d: 'I' }, { c: 'Gm7', d: 'IIIm7' }, { c: 'C7(b9)', d: 'V/II' },
-                            { c: 'Fm7', d: 'IIm7' }, { c: 'Fm7', d: 'IIm7' }, { c: 'Abm7', d: 'IIm7 rel.' }, { c: 'Db7', d: 'susV/VI' },
-                            { c: 'Gm7', d: 'IIIm7' }, { c: 'Gb°7', d: 'dism. de paso' }, { c: 'Fm7', d: 'IIm7' }, { c: 'Bb7alt', d: 'V7' },
-                        ] },
-                        { label: 'B', bars: [
-                            { c: 'EbMaj7', d: 'I' }, { c: 'EbMaj7', d: 'I' }, { c: 'Ebm7', d: 'IIm7 rel.' }, { c: 'Ab7', d: 'V/bVII' },
-                            { c: 'EbMaj7', d: 'I' }, { c: 'EbMaj7', d: 'I' }, { c: 'Gm7', d: 'IIIm7' }, { c: 'C7(b9)', d: 'V/II' },
-                            { c: 'Fm7', d: 'IIm7' }, { c: 'Fm7', d: 'IIm7' }, { c: 'Abm7', d: 'IIm7 rel.' }, { c: 'Db7', d: 'susV/VI' },
-                            { c: 'GbMaj7', d: 'bIIIMaj7' }, { c: 'EMaj7(#11)', d: 'bIIMaj7' }, { c: 'EbMaj7', d: 'I' }, { c: 'EbMaj7', d: 'I' },
-                        ] },
-                    ],
-                },
-                {
-                    type: 'list',
-                    items: [
-                        '**Ebm7 – Ab7**: el I se vuelve menor y se convierte en IIm7 relativo de Ab7, que apunta a Db (el bVII, un acorde del eólico). En lugar de resolver allí, vuelve al EbMaj7: una resolución **deceptiva**. También se puede entender como un préstamo del modo menor sobre la misma tónica: Ebm7 es el Im7 del eólico (o del dórico, que tiene el IV7).',
-                        '**Gm7 – C7(b9) – Fm7**: III diatónico que hace de IIm7 relativo del V/II.',
-                        '**Abm7 – Db7**: Abm7 es el IVm7 prestado del eólico y a la vez IIm7 relativo de Db7, sustituto tritonal del VI (o bVII7 del eólico).',
-                        '**Gb°7**: disminuido de paso entre Gm7 y Fm7.',
-                        '**GbMaj7 – EMaj7(#11) – EbMaj7**: el final es puro intercambio modal: **bIIIMaj7** del eólico y **bIIMaj7** del frigio, bajando por semitonos hasta la tónica. El EMaj7 lleva la **#11**, la nota característica del lidio.',
-                    ],
-                },
-                { type: 'heading', text: 'Análisis melódico' },
-                {
-                    type: 'list',
-                    items: [
-                        'Sobre **EbMaj7** la melodía gira alrededor de la **7ª** y la **5ª**, con la 6ª como nota de paso: la séptima mayor es la nota que da el color de bossa.',
-                        'Sobre **Ebm7** aparece la **b7** y la **13ª**; sobre **Gm7**, la **b3** larga.',
-                        'Sobre **Fm7** la melodía se apoya en la **9ª** y la tónica, y sobre **Abm7** repite la tónica.',
-                        'En el final, sobre **GbMaj7** insiste en la **3ª**, y sobre **EMaj7** en la **#11**: la melodía confirma el color de cada préstamo.',
-                    ],
-                },
-            ],
-        },
-
-        // ── + ────────────────────────────────────────────────────────────────
-        {
-            id: '6-ear',
-            title: 'Entrena el oído: los modos',
-            summary: 'Reconocer cada modo por su nota característica.',
+            id: '6-analysis-so-what',
+            title: 'Análisis: So What',
+            summary: 'El tema que llevó los modos al jazz: dos acordes y mucho espacio.',
             minutes: 8,
             blocks: [
                 {
                     type: 'text',
-                    text: 'Cada pregunta toca un modo sobre un bordón en su tónica. Primero decide si es **mayor o menor** (la 3ª) y después busca la **nota característica**: el #4 del lidio, la b7 del mixolidio, la 6ª mayor del dórico, la b2 del frigio.',
+                    text: '*So What* (Miles Davis, del disco *Kind of Blue*, 1959) es el ejemplo clásico de **jazz modal**. En lugar de una progresión que cambia cada compás, tiene **dos acordes** que duran ocho o dieciséis compases cada uno. La idea era dar al improvisador espacio para explorar un modo en lugar de perseguir cambios de acorde.',
                 },
-                { type: 'earQuiz', mode: 'scale', title: '¿Qué modo suena?', options: ['major', 'dorian', 'phrygian', 'lydian', 'mixolydian', 'aeolian'], rounds: 12 },
+                {
+                    type: 'progression',
+                    playable: true,
+                    caption: 'Forma AABA de 32 compases. Cada casilla es un compás.',
+                    sections: [
+                        { label: 'A · D dórico', bars: Array.from({ length: 8 }, () => ({ c: 'Dm7', d: 'Im7' })) },
+                        { label: 'A · D dórico', bars: Array.from({ length: 8 }, () => ({ c: 'Dm7', d: 'Im7' })) },
+                        { label: 'B · Eb dórico', bars: Array.from({ length: 8 }, () => ({ c: 'Ebm7', d: 'Im7' })) },
+                        { label: 'A · D dórico', bars: Array.from({ length: 8 }, () => ({ c: 'Dm7', d: 'Im7' })) },
+                    ],
+                },
+                { type: 'heading', text: 'Qué está pasando' },
+                {
+                    type: 'list',
+                    items: [
+                        'Sin progresión que marque una tonalidad, el centro lo da el bajo, que insiste en D. Encima, el modo es **D dórico**: las notas de Do mayor con D como tónica.',
+                        'El puente sube **medio tono**, a **Eb dórico** (las notas de Reb mayor). Es un cambio brusco de color que se nota al instante y que obliga a cambiar cinco de las siete notas.',
+                        'La nota característica del dórico, la **6ª mayor** (B en D dórico), es la que diferencia el tema de un simple "Re menor". Escucha cuánto la usan los solistas.',
+                        'El acompañamiento usa los famosos acordes *So What*: tres cuartas apiladas y una tercera mayor encima (E – A – D – G – B sobre Dm). Al no tener una estructura de terceras, flotan sin empujar hacia ningún sitio.',
+                    ],
+                },
+                {
+                    type: 'fretboard',
+                    caption: 'D dórico en dos posiciones. La 6ª (B) es la nota que hay que hacer sonar.',
+                    items: [
+                        { root: 'D', scale: 'dorian', from: 3 },
+                        { root: 'D', scale: 'dorian', from: 10 },
+                    ],
+                },
+                {
+                    type: 'callout',
+                    tone: 'guitar',
+                    title: 'Para improvisar',
+                    text: 'Con tanto tiempo sobre un acorde, el reto es no repetirse. Trabaja con motivos cortos y desarróllalos (cámbiales el ritmo, súbelos de octava, alárgalos), y juega con la tensión: tocar fuera del modo unos segundos y volver hace que el regreso suene mejor. En el puente, prepara el cambio: termina tu frase en una nota que exista en Eb dórico.',
+                },
+                {
+                    type: 'practice',
+                    text: 'Improvisa sobre una base en Re menor con el modo dórico.',
+                    href: '/practice?mode=improvisation&trackId=new&key=D&tonality=minor',
+                    cta: 'Abrir improvisación',
+                },
             ],
         },
     ],

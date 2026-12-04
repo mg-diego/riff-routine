@@ -36,6 +36,15 @@ Documento de trabajo (diciembre 2026). Sale de recorrer la app con una cuenta nu
 
 ---
 
+**Reproducir y Grabar toma** (diciembre 2026). En el reproductor con partitura, escuchar y evaluar van separados ([`lib/takeMode.ts`](../lib/takeMode.ts), botón en [`SidebarControls`](../components/player/SidebarControls.tsx), captura en [`useScoreRhythm`](../hooks/useScoreRhythm.ts)):
+
+- «Reproducir» es para escuchar y practicar: no se evalúa ni se guarda nada.
+- «Grabar toma» (tecla R) es una pasada evaluada: siempre con cuenta atrás y click, desde el principio o la selección; al parar, todo vuelve a como estaba. Solo se guardan las tomas, no cada vez que se le da al play.
+- En bucle, cada vuelta es una toma propia (su audio sigue 0,5 s tras el punto de vuelta, por la latencia); las tomas que llegan mientras el modelo analiza la anterior esperan en cola para que todas se muestren y se guarden.
+- Con micro ([`lib/inputKind.ts`](../lib/inputKind.ts): por la etiqueta del dispositivo, y si no dice nada, por la respuesta de la bienvenida), la pista evaluada se silencia durante la toma: con altavoces, el micro la oía y contaba como acierto (prueba sin tocar: 19 % con 5 notas «bien»). Con interfaz o pedalera sigue sonando de guía. Las demás pistas siguen sonando (pendiente: ignorar sus notas conocidas, como el click).
+- El botón de la cabecera pasa de «Evaluando» a «Entrada lista»: es la configuración del sonido, no un modo.
+- Pendiente: lo mismo para el metrónomo sin partitura.
+
 ## Diagnóstico
 
 - El tutorial enseñaba **dónde están las pantallas, no a tocar**: 33 pasos de formularios (crear ejercicio, crear rutina, guardar una sesión) sin que sonara una nota. Lo diferencial (la partitura con el mástil, el metrónomo, «Evaluar mi toque») no aparecía.
@@ -73,7 +82,8 @@ Arreglado aparte (diciembre 2026): «Empieza gratis» abre el registro, errores 
 
 ### 2. El primer ejercicio, en el reproductor
 
-- Siempre el mismo para todos en la fase 1: **«4 notas por pulso»** del catálogo (nivel 1, semicorcheas, conocido por cualquiera). Uno solo hace el guía robusto; el interés decide lo que viene después.
+- Siempre el mismo para todos en la fase 1: **«Riff y lick en La»** (`rr-00-first-riff`, colección Riffs de rock y metal): dos compases de ritmo (5.ª al aire y quintas de Do y Re) y dos de lick en la posición 1 de la pentatónica de La menor (traste 5, la que aprende todo el mundo), en corcheas, todo púa abajo, sin bends, nivel 1, unos 14 s al 75 %. Uno solo hace el guía robusto; el interés decide lo que viene después. Antes era «4 notas por pulso»: aburrido y más difícil de lo que parece por la independencia de dedos (prueba con micro, diciembre 2026).
+- El click de la pista y la cuenta atrás vienen encendidos, para que nadie falle la entrada.
 - Se abre `/practice?id=<ejercicio>&first=1`. Con `first=1`, la cabecera muestra una **tarjeta guía** con un paso cada vez, en su sitio, que avanza sola con lo que hace el usuario:
   1. **Escúchalo**: «Pulsa Play y escucha el ejercicio». Avanza al sonar la partitura.
   2. **Más lento**: el tempo se deja al 75 % de la partitura antes de empezar («más lento de lo que crees»).
@@ -130,6 +140,6 @@ Se ven en el panel de admin, sección «Sign-up funnel» ([`admin/Funnel.tsx`](.
 
 ## Pendiente de decidir
 
-- Si la evaluación con micro de portátil es fiable: probar «4 notas por pulso» a 70 BPM con auriculares. Si no lo es, la sesión guiada propone la evaluación solo a quien elija «guitarra enchufada».
+- Si la evaluación con micro de portátil es fiable: probar el riff de la primera sesión a 68 BPM con auriculares. Si no lo es, la sesión guiada propone la evaluación solo a quien elija «guitarra enchufada».
 
 Hecho (diciembre 2026): «Continuar con Google» activo (cliente OAuth en Google Cloud, proveedor en Supabase, `NEXT_PUBLIC_GOOGLE_AUTH=1`) y confirmación de email desactivada: el registro por email entra directo a `/welcome`. En producción hace falta la misma variable y el dominio en *Redirect URLs* de Supabase.

@@ -19,8 +19,8 @@ export interface WelcomeAnswers {
   minutes: number | null;
 }
 
-/** One catalog score for everyone: level 1, sixteenths, known by any guitarist. */
-export const FIRST_EXERCISE_SLUG = '4-notes-beat';
+/** One catalog score for everyone: two bars of power chords and open E, level 1, all downstrokes. */
+export const FIRST_EXERCISE_SLUG = 'rr-00-first-riff';
 /** The score starts at this share of its tempo ("slower than you think"). */
 export const FIRST_TEMPO_SHARE = 0.75;
 /** Below this, a pass is treated as a sound problem, not shown as a score. */

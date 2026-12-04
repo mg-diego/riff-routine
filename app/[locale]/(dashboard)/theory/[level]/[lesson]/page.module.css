@@ -104,15 +104,7 @@
   background: var(--primary-hover);
 }
 
-.complete:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
 
-.hint {
-  font-size: 0.8rem;
-  color: var(--faint);
-}
 
 .done {
   font-size: 0.9rem;

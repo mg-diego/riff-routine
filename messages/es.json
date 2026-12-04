@@ -1216,6 +1216,12 @@
     "noTab": "Esta pista no tiene tablatura de cuerda (batería, piano o ritmo sin trastes)."
   },
   "SidebarControls": {
+    "take": {
+      "record": "Grabar toma",
+      "stop": "Parar toma",
+      "hint": "Toca encima y te digo cómo ha ido: con cuenta atrás y click (R). «Reproducir» es para escuchar y practicar, sin evaluar.",
+      "hintSetup": "Primero elige tu entrada en «Evaluar mi toque»."
+    },
     "toasts": {
       "pause": "Pausar",
       "play": "Reproducir",
@@ -2754,7 +2760,7 @@
   },
   "Theory": {
     "title": "Teoría musical",
-    "subtitle": "Un mapa de niveles desde los fundamentos hasta la armonía moderna, con ejemplos para escuchar y ejercicios que se corrigen solos.",
+    "subtitle": "Un mapa de niveles desde los fundamentos hasta la armonía moderna, con ejemplos para escuchar y enlaces para practicar cada tema con la guitarra.",
     "spanishOnly": "",
     "levelLabel": "Nivel {roman}",
     "lessonsCount": "{done} de {total} lecciones",
@@ -2766,7 +2772,6 @@
     "completed": "Lección completada",
     "lessonOf": "Lección {n} de {total}",
     "complete": "Marcar como completada",
-    "completeHint": "Saca al menos un 80 % en los ejercicios para completarla.",
     "prev": "Anterior",
     "next": "Siguiente",
     "backToMap": "Volver al mapa",
@@ -2774,27 +2779,6 @@
     "inThisLesson": "En esta lección",
     "listen": "Escuchar",
     "notFound": "Esa lección no existe.",
-    "drill": {
-      "check": "Corregir",
-      "score": "{score} de {total} correctas",
-      "retry": "Volver a intentarlo",
-      "notesPlaceholder": "p. ej. C E G",
-      "chordPlaceholder": "p. ej. Dm7",
-      "analysisPlaceholder": "p. ej. V/II"
-    },
-    "ear": {
-      "start": "Empezar",
-      "hint": "Escucha y elige la respuesta. Cada pregunta suena en una tonalidad distinta.",
-      "replay": "Escuchar otra vez",
-      "next": "Siguiente",
-      "again": "Repetir",
-      "question": "{n} de {total}",
-      "right": "¡Correcto!",
-      "wrong": "Era: {answer}",
-      "score": "{score} de {total}",
-      "passed": "superado",
-      "failed": "necesitas un 80 %"
-    },
     "rhythm": {
       "countIn": "Suena un compás de claqueta antes · {bpm} ppm."
     }
@@ -2836,6 +2820,7 @@
     "strictHint": "±{fast} ms en semicorcheas a 120 BPM, ±{slow} ms en negras a 60 (crece con el hueco entre notas). Pasada limpia desde el {pct} %.",
     "gridHint": "Contra la subdivisión del metrónomo (elige la figura más rápida). Los silencios no cuentan como fallo.",
     "micHint": "Con micrófono, usa auriculares.",
+    "micScoreMuted": "Con micrófono, la guitarra de la partitura se silencia durante las tomas: si no, la oiría como si la tocaras tú. El click sigue sonando.",
     "errors": {
       "denied": "Permiso de audio denegado. Actívalo desde el candado de la barra de direcciones.",
       "notFound": "No se encontró ningún dispositivo de entrada.",
@@ -3000,7 +2985,7 @@
     "channelAutoHint": "Auto usa la entrada que suene más fuerte. Si tienes una señal limpia (DI), elígela.",
     "channelHint": "Solo se escucha esta entrada.",
     "patternHint": "Contra el patrón de «Toco en…»: las notas que te saltes cuentan como falladas.",
-    "scoreHint": "Contra la primera pista de guitarra, cada vez que reproduces y paras. Ligados y adornos no cuentan si no se oyen; en notas sueltas también se comprueba la nota.",
+    "scoreHint": "Contra la primera pista de guitarra, en cada toma («Grabar toma», en el panel de la derecha; en bucle, cada vuelta es una toma). «Reproducir» no evalúa. Ligados y adornos no cuentan si no se oyen; en notas sueltas también se comprueba la nota.",
     "scoreOffset": "Sincronía con Guitar Pro",
     "scoreOffsetValue": "{ms} ms",
     "scoreOffsetLess": "Restar 5 ms",
@@ -3021,7 +3006,7 @@
     "scoreOffsetManual": "Manual",
     "channelsSame": "Este dispositivo envía una sola señal (sus {count} canales son idénticos). Si tu equipo tiene una señal limpia (DI) aparte, al navegador no le llega: para practicar, usa un preset limpio, sin distorsión ni delay.",
     "calibrationAnalysing": "Comprobando las notas…",
-    "buttonOn": "Evaluando",
+    "buttonOn": "Entrada lista",
     "introTitle": "Toca y la app te escucha",
     "introWrong": "Te dice qué notas fallas y cuáles van a destiempo.",
     "introWhere": "Te marca en la partitura dónde se te va el ritmo.",
@@ -3360,7 +3345,7 @@
       "slow": { "title": "Más lento", "text": "Empiezas al {pct} % del tempo: más lento de lo que crees." },
       "play": { "title": "Tócalo tú", "text": "Con la guitarra enchufada, la app te escucha y te dice cómo vas." }
     },
-    "figure": "El ejercicio: 4 notas por pulso",
+    "figure": "El ejercicio: un riff y un lick en La",
     "questionsTitle": "Antes, tres preguntas",
     "questionsSub": "Todas son opcionales. Sirven para preparar tus próximas sesiones.",
     "focus": {
@@ -3401,16 +3386,16 @@
     "sound": {
       "title": "Prepara el sonido",
       "bodyLine": "Abre «Evaluar mi toque», elige tu interfaz o pedalera y calibra: toca una nota corta en cada clic. Son unos segundos.",
-      "bodyMic": "Abre «Evaluar mi toque», elige el micro y calibra: toca una nota corta en cada clic. Ponte auriculares, o el micro oirá el clic en lugar de tu guitarra.",
+      "bodyMic": "Abre «Evaluar mi toque», elige el micro y calibra: toca una nota corta en cada clic. Con auriculares va mejor; si no, acerca el micro a la guitarra.",
       "open": "Abrir «Evaluar mi toque»"
     },
     "play": {
       "title": "Ahora tú",
-      "body": "Pulsa «Reproducir» y toca encima. Al terminar la pasada verás cómo ha ido."
+      "body": "Pulsa «Grabar toma» en el panel de la derecha (o la tecla R): suena la cuenta atrás y tocas encima. Al terminar verás cómo ha ido."
     },
     "trouble": {
       "title": "No te he oído bien",
-      "body": "Seguramente es el sonido, no tú. Con micro: auriculares y el micro cerca de la guitarra. Con interfaz: sube la ganancia hasta que el punto se encienda con cada nota. Después, «Reproducir» otra vez."
+      "body": "Seguramente es el sonido, no tú. Con micro: auriculares y el micro cerca de la guitarra. Con interfaz: sube la ganancia hasta que el punto se encienda con cada nota. Después, «Grabar toma» otra vez."
     },
     "again": {
       "title": "Primera pasada: {pct} %",

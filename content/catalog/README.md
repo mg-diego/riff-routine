@@ -25,7 +25,7 @@ Sintaxis de alphaTex que se usa: `5.3` = traste 5 de la 3.ª cuerda (1 = Mi agud
 | Pentatónica en 5 posiciones | Teoría | 6 |
 | Tríadas por grupos de cuerdas | Teoría | 3 |
 | Licks de blues | Repertorio | 6 |
-| Riffs de rock y metal | Repertorio | 5 |
+| Riffs de rock y metal | Repertorio | 6 |
 | Oído | Oído | 9 (configuraciones) |
 | Improvisación | Creatividad | 6 (configuraciones) |
 

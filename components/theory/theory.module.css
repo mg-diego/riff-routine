@@ -195,90 +195,12 @@
   color: var(--gold);
 }
 
-/* Drills and practice links */
-.drill,
-.ear,
+/* Practice links */
 .practice {
   padding: 18px;
   border-radius: var(--radius-card);
   border: 1px solid var(--line);
   background: var(--surface);
-}
-
-.drillTitle {
-  margin: 0 0 14px;
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--text);
-}
-
-/* Drills */
-.drillGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 8px;
-}
-
-.drillItem {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--line);
-  background: var(--bg);
-}
-
-.drillRight { border-color: var(--success); }
-.drillWrong { border-color: var(--danger); }
-
-.drillPrompt {
-  font-size: 0.85rem;
-  color: var(--text);
-}
-
-.drillSub {
-  font-size: 0.72rem;
-  color: var(--faint);
-}
-
-.drillArrow {
-  margin: 0 6px;
-  color: var(--faint);
-}
-
-.drillInput {
-  width: 100%;
-  padding: 7px 9px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-inner);
-  background: var(--surface2);
-  color: var(--text);
-  font: 600 0.85rem var(--font-body), sans-serif;
-}
-
-.drillInput:focus {
-  outline: none;
-  border-color: var(--line-strong);
-}
-
-.drillSolution {
-  font-size: 0.75rem;
-  color: var(--danger);
-}
-
-.drillFooter {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 14px;
-}
-
-.drillScore {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--gold);
 }
 
 .practice {
@@ -295,7 +217,6 @@
 }
 
 /* Buttons */
-.primary,
 .secondary {
   width: auto; /* globals.css gives every button width: 100% */
   display: inline-flex;
@@ -308,19 +229,6 @@
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
-}
-
-.primary {
-  border: none;
-  background: var(--primary);
-  color: var(--on-primary);
-}
-
-.primary:hover { background: var(--primary-hover); }
-
-.primary:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
 }
 
 .secondary {
@@ -336,10 +244,6 @@
     flex-direction: column;
     align-items: flex-start;
   }
-}
-
-.drillGridWide {
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
 }
 
 .chordRow {
@@ -407,76 +311,6 @@
   color: var(--text);
   white-space: nowrap;
 }
-
-/* Ear-training quiz */
-.earHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.earHead .drillTitle { margin-bottom: 12px; }
-
-.earCounter {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--faint);
-  white-space: nowrap;
-}
-
-.earStart {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.earHint {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-.earBar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  min-height: 36px;
-}
-
-.earFeedback {
-  font-size: 0.85rem;
-  font-weight: 700;
-}
-
-.earOk { color: var(--success); }
-.earKo { color: var(--danger); }
-
-.earOptions {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 8px;
-  margin: 12px 0;
-}
-
-.earOption {
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  background: var(--surface2);
-  color: var(--text);
-  font: 600 0.84rem var(--font-body), sans-serif;
-  text-align: left;
-  cursor: pointer;
-}
-
-.earOption:hover:not(:disabled) { background: var(--surface3); }
-.earOption:disabled { cursor: default; }
-.earOptionRight { border-color: var(--success); color: var(--success); }
-.earOptionWrong { border-color: var(--danger); color: var(--danger); }
 
 /* Tables: keep the first column (row labels) visible while scrolling sideways */
 .table th:first-child,

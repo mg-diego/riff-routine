@@ -1,80 +1,85 @@
 import type { Level } from '../types';
 
 /**
- * Nivel VII — Modos griegos en profundidad. Adapted (with permission) from
- * "Nivel VII: Modos Griegos" and the harmonisation task noted on it.
+ * Nivel VII — Modos en profundidad. Written for the app: two ways of thinking
+ * a mode (parent scale and parallel), modal harmony (characteristic chords,
+ * the tritone to avoid) and writing riffs and vamps in a mode.
  */
 export const level7: Level = {
     number: 7,
     title: 'Modos en profundidad',
-    summary: 'Los modos agrupados por familias de acordes, cómo encontrar la escala mayor de la que sale cada uno y cómo armonizarlos y hacer que suenen como modo.',
-    topics: ['Familias de modos', 'Escala madre de cada modo', 'Armonía modal', 'Acordes característicos'],
+    summary: 'Dos formas de pensar un modo para encontrarlo rápido en el mástil, cómo armonizarlo para que suene a modo y no a tonalidad, y cómo componer riffs y bases modales.',
+    topics: ['Escala madre y paralelo', 'Armonía modal', 'Riffs y vamps modales'],
     lessons: [
         // ── 1 ────────────────────────────────────────────────────────────────
         {
             id: '7-mode-families',
-            title: 'Familias de modos',
-            summary: 'Qué modo usar sobre cada tipo de acorde y de qué escala mayor sale.',
+            title: 'Dos formas de pensar un modo',
+            summary: 'Desde su escala madre o comparándolo con la mayor y la menor: cuándo conviene cada una.',
             minutes: 10,
             blocks: [
                 {
                     type: 'text',
-                    text: 'Los siete modos se agrupan según el tipo de acorde sobre el que se usan. Dentro de cada familia, la **nota característica** es lo que los diferencia.',
+                    text: 'Supón que te piden un solo en **Mi dórico**. Puedes llegar a sus notas por dos caminos, y conviene dominar los dos: uno es rápido en el mástil, el otro te dice cómo suena.',
+                },
+                { type: 'heading', text: '1. Desde la escala madre' },
+                {
+                    type: 'text',
+                    text: 'Cada modo sale de una escala mayor empezada en otro grado: el dórico es el 2º, el frigio el 3º, el lidio el 4º, el mixolidio el 5º, el eólico el 6º y el locrio el 7º. Así que **Mi dórico tiene las notas de Re mayor** (Mi es el 2º grado de Re). Si ya sabes tocar Re mayor por todo el mástil, sabes tocar Mi dórico: mismas posiciones, otra nota de referencia.',
                 },
                 {
                     type: 'table',
-                    headers: ['Familia', 'Modo', 'Parte del…', 'Se diferencia por'],
+                    headers: ['Modo', 'Grado de la escala madre', 'Para encontrarla, desde la tónica del modo…', 'Ejemplo'],
                     rows: [
-                        ['**Mayor**', 'Jónico', 'I grado', '— (es la escala mayor)'],
-                        ['', 'Lidio', 'IV grado', '4ª aumentada (#4)'],
-                        ['**Menor**', 'Dórico', 'II grado', '6ª mayor'],
-                        ['', 'Frigio', 'III grado', '2ª menor (b2)'],
-                        ['', 'Eólico', 'VI grado', '— (es la menor natural)'],
-                        ['**Dominante**', 'Mixolidio', 'V grado', '7ª menor (b7)'],
-                        ['**Disminuido**', 'Locrio', 'VII grado', '5ª disminuida (b5)'],
+                        ['**Dórico**', '2º', 'baja un tono', 'E dórico → D mayor'],
+                        ['**Frigio**', '3º', 'baja una 3ª mayor', 'E frigio → C mayor'],
+                        ['**Lidio**', '4º', 'baja una 4ª justa (o sube una 5ª)', 'F lidio → C mayor'],
+                        ['**Mixolidio**', '5º', 'sube una 4ª justa', 'A mixolidio → D mayor'],
+                        ['**Eólico**', '6º', 'sube una 3ª menor', 'E eólico → G mayor'],
+                        ['**Locrio**', '7º', 'sube un semitono', 'B locrio → C mayor'],
                     ],
-                },
-                { type: 'heading', text: 'Cada modo, en detalle' },
-                {
-                    type: 'table',
-                    headers: ['Modo', 'Fórmula', 'Uso', 'Ejemplo'],
-                    rows: [
-                        ['**Jónico**', 'T – 2 – 3 – 4 – 5 – 6 – 7', 'Acordes mayores: la escala mayor clásica partiendo del IMaj7.', 'CMaj7 → escala mayor de **Do**'],
-                        ['**Dórico**', 'T – 2 – 3m – 4 – 5 – **6** – 7m', 'Acordes menores. Se diferencia de la menor natural en la 6ª mayor. Parte del IIm7.', 'Am7 → escala mayor de **Sol**'],
-                        ['**Frigio**', 'T – **2m** – 3m – 4 – 5 – 6m – 7m', 'Acordes menores. Se diferencia de la menor natural en la 2ª menor. Parte del IIIm7.', 'Am7 → escala mayor de **Fa**'],
-                        ['**Lidio**', 'T – 2 – 3 – **4aum** – 5 – 6 – 7', 'Acordes mayores. Se diferencia del jónico en la 4ª aumentada. Parte del IVMaj7.', 'CMaj7 → escala mayor de **Sol**'],
-                        ['**Mixolidio**', 'T – 2 – 3 – 4 – 5 – 6 – **7m**', 'Acordes dominantes: una escala mayor con 7ª menor. Parte del V7.', 'C7 → escala mayor de **Fa**'],
-                        ['**Eólico**', 'T – 2 – 3m – 4 – 5 – 6m – 7m', 'La menor natural o antigua. Parte del VIm7.', 'Am7 → escala mayor de **Do**'],
-                        ['**Locrio**', 'T – 2m – 3m – 4 – **5dism** – 6m – 7m', 'Acordes disminuidos o semidisminuidos. Parte del VIIm7(b5).', 'Am7(b5) → escala mayor de **Sib**'],
-                    ],
-                },
-                {
-                    type: 'scaleListen',
-                    root: 'C',
-                    caption: 'Familia mayor y dominante sobre Do: jónico, lidio (#4) y mixolidio (b7).',
-                    items: [{ scale: 'major', label: 'Jónico' }, { scale: 'lydian', label: 'Lidio' }, { scale: 'mixolydian', label: 'Mixolidio' }],
-                },
-                {
-                    type: 'scaleListen',
-                    root: 'A',
-                    caption: 'Familia menor (y disminuida) sobre La: dórico (6), eólico (b6), frigio (b2) y locrio (b5).',
-                    items: [{ scale: 'dorian', label: 'Dórico' }, { scale: 'aeolian', label: 'Eólico' }, { scale: 'phrygian', label: 'Frigio' }, { scale: 'locrian', label: 'Locrio' }],
                 },
                 {
                     type: 'callout',
                     tone: 'guitar',
-                    title: 'El truco de la escala madre',
-                    text: 'Para tocar un modo no hace falta aprender digitaciones nuevas: busca de qué escala mayor sale y toca sus posiciones, apoyándote en la tónica del modo. **La dórico** es la escala de Sol mayor (La es su II grado); **La frigio**, la de Fa mayor (La es su III); **Do lidio**, la de Sol mayor (Do es su IV).',
+                    title: 'La ventaja y la trampa',
+                    text: 'La ventaja: no aprendes digitaciones nuevas. La trampa: es muy fácil acabar tocando "Re mayor" sin darte cuenta, con las frases resolviendo en D. Para que suene a Mi dórico, empieza y termina las frases en E y deja oír su nota característica (C#).',
                 },
                 {
-                    type: 'intervalDrill',
-                    mode: 'parentScale',
-                    title: '¿De qué escala mayor sale cada modo?',
+                    type: 'fretboard',
+                    caption: 'E dórico: las mismas casillas que D mayor, con la tónica en E.',
                     items: [
-                        { root: 'A', mode: 'dorian' }, { root: 'A', mode: 'phrygian' }, { root: 'C', mode: 'lydian' }, { root: 'C', mode: 'mixolydian' },
-                        { root: 'E', mode: 'dorian' }, { root: 'B', mode: 'phrygian' }, { root: 'D', mode: 'locrian' }, { root: 'G', mode: 'mixolydian' },
-                        { root: 'F#', mode: 'aeolian' }, { root: 'Bb', mode: 'lydian' },
+                        { root: 'E', scale: 'dorian', from: 0 },
+                        { root: 'E', scale: 'dorian', from: 7 },
                     ],
+                },
+                { type: 'heading', text: '2. En paralelo' },
+                {
+                    type: 'text',
+                    text: 'La otra forma es la de la lección anterior: comparar el modo con la escala **mayor o menor de su misma tónica** y cambiar una nota. Mi dórico = Mi menor natural con la 6ª mayor (C# en lugar de C). Esta forma es más lenta para encontrar notas, pero te dice exactamente **qué tiene de especial** el modo y qué nota debes subrayar.',
+                },
+                {
+                    type: 'table',
+                    headers: ['Modo', 'Es como…', 'pero con'],
+                    rows: [
+                        ['**Lidio**', 'la escala mayor', '#4'],
+                        ['**Mixolidio**', 'la escala mayor', 'b7'],
+                        ['**Dórico**', 'la menor natural', '6 mayor'],
+                        ['**Frigio**', 'la menor natural', 'b2'],
+                        ['**Locrio**', 'la menor natural', 'b2 y b5'],
+                    ],
+                },
+                {
+                    type: 'callout',
+                    tone: 'rule',
+                    title: 'Cuál usar',
+                    text: 'Para **tocar**, la escala madre (encuentras las notas al instante). Para **pensar el sonido**, el paralelo (sabes qué nota hace que el modo sea ese modo). Los buenos improvisadores pasan de una a otra sin darse cuenta.',
+                },
+                {
+                    type: 'scaleListen',
+                    root: 'E',
+                    caption: 'Mi menor natural, Mi dórico y Mi frigio: la misma base menor con una nota distinta.',
+                    items: [{ scale: 'aeolian', label: 'Eólico' }, { scale: 'dorian', label: 'Dórico' }, { scale: 'phrygian', label: 'Frigio' }],
                 },
             ],
         },
@@ -82,93 +87,117 @@ export const level7: Level = {
         // ── 2 ────────────────────────────────────────────────────────────────
         {
             id: '7-modal-harmony',
-            title: 'Armonizar los modos',
-            summary: 'El campo armónico de cada modo y sus acordes característicos.',
-            minutes: 12,
+            title: 'Que suene a modo',
+            summary: 'Qué acordes refuerzan un modo y cuál lo convierte en otra tonalidad.',
+            minutes: 10,
             blocks: [
                 {
                     type: 'text',
-                    text: 'Cada modo tiene su campo armónico: son los mismos acordes que los de su escala madre, pero empezando por otro grado. Lo que cambia es el **centro**. Para que una progresión suene a un modo, y no a su escala madre, hay que reforzar la tónica del modo y usar los **acordes característicos**: los que contienen la nota característica.',
+                    text: 'Cada modo tiene siete acordes, los mismos que su escala madre. El problema es que con esos acordes el oído tiende a irse a la escala madre: si tocas Em7 – A7 – DMaj7, aunque empieces en Em, acabarás oyendo Re mayor. Para que un modo suene como tal hay que elegir bien.',
+                },
+                {
+                    type: 'callout',
+                    tone: 'rule',
+                    title: 'Dos reglas',
+                    text: '1) Vuelve una y otra vez al acorde del **I del modo**. 2) Usa los acordes que contienen la **nota característica** y evita el que contiene el **tritono** de la escala madre en función de dominante: si ese acorde resuelve, el centro se va con él.',
                 },
                 {
                     type: 'table',
-                    headers: ['Modo', 'Nota característica', 'Acordes característicos (sobre La)'],
+                    headers: ['Modo (sobre A)', 'Nota característica', 'Acordes que lo refuerzan', 'Cuidado con'],
                     rows: [
-                        ['**Lidio**', '#4 (Re#)', 'I (AMaj7) – II (B7) – VII (G#m7)'],
-                        ['**Mixolidio**', 'b7 (Sol)', 'I (A7) – Vm7 (Em7) – bVIIMaj7 (GMaj7)'],
-                        ['**Dórico**', '6 (Fa#)', 'Im7 (Am7) – IIm7 (Bm7) – IV7 (D7)'],
-                        ['**Frigio**', 'b2 (Sib)', 'Im7 (Am7) – bIIMaj7 (BbMaj7) – bVIIm7 (Gm7)'],
-                        ['**Eólico**', 'b6 (Fa)', 'Im7 (Am7) – IVm7 (Dm7) – bVIMaj7 (FMaj7)'],
-                        ['**Locrio**', 'b5 (Mib)', 'Im7(b5) (Am7(b5)) – bIIIm7 (Cm7) – bVMaj7 (EbMaj7)'],
+                        ['**Lidio**', 'D#', 'B (II mayor, sin 7ª), G#m7 (VIIm7)', 'B7 resolviendo en E'],
+                        ['**Mixolidio**', 'G', 'G (bVII), Em (Vm), D (IV)', 'A7 resolviendo en D, y E mayor (lo vuelve jónico)'],
+                        ['**Dórico**', 'F#', 'D7 / D (IV mayor), Bm7 (IIm7)', 'resolver D7 en G'],
+                        ['**Frigio**', 'Bb', 'Bb (bII), Gm7 (bVIIm7), Dm7 (IVm7)', 'resolver C7 en F'],
+                        ['**Eólico**', 'F', 'F (bVI), Dm7 (IVm7), G (bVII)', 'G7 resolviendo en C'],
                     ],
-                    caption: 'Una progresión que va del I a uno de sus acordes característicos y vuelve deja claro el modo.',
+                },
+                {
+                    type: 'progression',
+                    playable: true,
+                    caption: 'Vamps de dos acordes: el I del modo y uno que lleva su nota característica.',
+                    sections: [
+                        { label: 'A lidio', bars: [{ c: 'AMaj7', d: 'I' }, { c: 'B/A', d: 'II/I' }, { c: 'AMaj7', d: 'I' }, { c: 'B/A', d: 'II/I' }] },
+                        { label: 'A mixolidio', bars: [{ c: 'A', d: 'I' }, { c: 'G', d: 'bVII' }, { c: 'D', d: 'IV' }, { c: 'A', d: 'I' }] },
+                        { label: 'A dórico', bars: [{ c: 'Am7', d: 'Im7' }, { c: 'D7', d: 'IV7' }, { c: 'Am7', d: 'Im7' }, { c: 'D7', d: 'IV7' }] },
+                        { label: 'A frigio', bars: [{ c: 'Am', d: 'Im' }, { c: 'Bb', d: 'bII' }, { c: 'Am', d: 'Im' }, { c: 'Bb', d: 'bII' }] },
+                    ],
+                },
+                {
+                    type: 'callout',
+                    tone: 'tip',
+                    title: 'El bajo pedal',
+                    text: 'El truco más fiable es dejar **la tónica del modo en el bajo** todo el rato y mover los acordes por encima (B/A en el lidio). Con el bajo clavado en A, el oído no tiene dónde escaparse.',
+                },
+                {
+                    type: 'callout',
+                    tone: 'guitar',
+                    title: 'Con una cuerda al aire',
+                    text: 'La guitarra tiene bajos pedales gratis: las cuerdas al aire. Toca la 5ª cuerda al aire (A) y, por encima, acordes en las cuerdas agudas. Con A abajo y formas de G, D o Bb arriba tendrás vamps mixolidios o frigios al instante.',
+                },
+            ],
+        },
+
+        // ── 3 ────────────────────────────────────────────────────────────────
+        {
+            id: '7-modal-riffs',
+            title: 'Riffs y bases modales',
+            summary: 'Componer en un modo: del power chord al vamp de funk.',
+            minutes: 9,
+            blocks: [
+                {
+                    type: 'text',
+                    text: 'Buena parte del rock y del metal es modal aunque nadie lo llame así: un riff que gira alrededor de una nota y usa unas pocas más. Saber qué modo estás usando te ayuda a componer riffs con un carácter concreto y a saber qué tocar encima.',
+                },
+                {
+                    type: 'table',
+                    headers: ['Modo', 'Movimiento típico (sobre E)', 'Suena a…'],
+                    rows: [
+                        ['**Frigio**', 'E5 – F5 – E5', 'Metal, thrash, flamenco: el semitono sobre la tónica.'],
+                        ['**Eólico**', 'E5 – C5 – D5 – E5', 'Rock épico, power metal.'],
+                        ['**Dórico**', 'Em – A – Em – A', 'Funk, rock psicodélico, Santana.'],
+                        ['**Mixolidio**', 'E – D – A – E', 'Rock clásico, AC/DC, sureño.'],
+                        ['**Lidio**', 'E – F#/E – E – F#/E', 'Instrumental, Satriani, bandas sonoras.'],
+                    ],
+                    caption: 'Con power chords (los "5") no hay tercera: el modo lo deciden las notas de la melodía y el movimiento de los acordes.',
                 },
                 {
                     type: 'progression',
                     playable: true,
                     sections: [
-                        { label: 'La lidio', bars: [{ c: 'AMaj7', d: 'I' }, { c: 'B7', d: 'II7' }, { c: 'AMaj7', d: 'I' }, { c: 'G#m7', d: 'VIIm7' }] },
-                        { label: 'La mixolidio', bars: [{ c: 'A7', d: 'I7' }, { c: 'GMaj7', d: 'bVIIMaj7' }, { c: 'DMaj7', d: 'IVMaj7' }, { c: 'A7', d: 'I7' }] },
-                        { label: 'La dórico', bars: [{ c: 'Am7', d: 'Im7' }, { c: 'D7', d: 'IV7' }, { c: 'Am7', d: 'Im7' }, { c: 'D7', d: 'IV7' }] },
-                        { label: 'La frigio', bars: [{ c: 'Am7', d: 'Im7' }, { c: 'BbMaj7', d: 'bIIMaj7' }, { c: 'Am7', d: 'Im7' }, { c: 'Gm7', d: 'bVIIm7' }] },
+                        { label: 'E frigio', bars: [{ c: 'Em', d: 'Im' }, { c: 'F', d: 'bII' }, { c: 'Em', d: 'Im' }, { c: ['G', 'F'], d: ['bIII', 'bII'] }] },
+                        { label: 'E mixolidio', bars: [{ c: 'E', d: 'I' }, { c: 'D', d: 'bVII' }, { c: 'A', d: 'IV' }, { c: 'E', d: 'I' }] },
                     ],
                 },
                 {
                     type: 'callout',
-                    tone: 'rule',
-                    title: 'Qué evitar',
-                    text: 'El acorde que contiene el **tritono** de la escala madre tiende a llevar al centro de esa escala: en La dórico (escala de Sol), el D7 tiene el tritono Fa#–Do, y si resuelve con fuerza en G el oído oirá Sol mayor. Úsalo volviendo siempre al Im7 y sin cadencias V7 – I de la escala madre.',
+                    tone: 'guitar',
+                    title: 'La 6ª cuerda al aire',
+                    text: 'En Mi, el riff modal sale casi solo: 6ª cuerda al aire como pedal y power chords o notas sueltas en los trastes 1 (F) o 2 (F#), 3 (G), 5 (A) y 7 (B). Cambia una sola nota del riff (F por F#) y pasarás del frigio al eólico.',
                 },
-                { type: 'heading', text: 'Ejercicio: armonizar modos' },
+                { type: 'heading', text: 'Cómo componer en un modo' },
                 {
-                    type: 'intervalDrill',
-                    mode: 'buildScale',
-                    title: 'Escribe las notas de cada modo',
+                    type: 'list',
+                    ordered: true,
                     items: [
-                        { root: 'A', scale: 'lydian' }, { root: 'G', scale: 'mixolydian' }, { root: 'B', scale: 'phrygian' },
-                        { root: 'D', scale: 'locrian' }, { root: 'E', scale: 'dorian' },
-                    ],
-                },
-                {
-                    type: 'intervalDrill',
-                    mode: 'degreeChord',
-                    title: 'Escribe la tétrada de cada grado del modo',
-                    items: [
-                        { key: 'A', scale: 'lydian', degree: 1 }, { key: 'A', scale: 'lydian', degree: 2 }, { key: 'A', scale: 'lydian', degree: 4 },
-                        { key: 'G', scale: 'mixolydian', degree: 1 }, { key: 'G', scale: 'mixolydian', degree: 5 }, { key: 'G', scale: 'mixolydian', degree: 7 },
-                        { key: 'B', scale: 'phrygian', degree: 2 }, { key: 'B', scale: 'phrygian', degree: 7 },
-                        { key: 'D', scale: 'locrian', degree: 1 }, { key: 'D', scale: 'locrian', degree: 5 },
-                        { key: 'E', scale: 'dorian', degree: 4 }, { key: 'E', scale: 'dorian', degree: 6 },
-                    ],
-                },
-                {
-                    type: 'fretboard',
-                    caption: 'Mi dórico: las notas de Re mayor con la tónica en Mi. La 6ª mayor (Do#) es la nota que hay que hacer sonar.',
-                    items: [
-                        { root: 'E', scale: 'dorian', from: 0 },
-                        { root: 'E', scale: 'dorian', from: 4 },
-                        { root: 'E', scale: 'dorian', from: 7 },
-                        { root: 'E', scale: 'dorian', from: 9 },
+                        'Elige el modo por el carácter que buscas (lección "Cómo suena cada modo").',
+                        'Construye una base que insista en la tónica: un pedal, un riff o un vamp de dos acordes.',
+                        'Incluye la nota característica en el riff o en el segundo acorde, y evita el acorde que lleva a la escala madre.',
+                        'Al improvisar o escribir la melodía, termina las frases en la tónica y apóyate en la nota característica en los tiempos fuertes.',
                     ],
                 },
                 {
                     type: 'practice',
-                    text: 'Elige un modo, graba (o busca) un bucle con su I y un acorde característico e improvisa sobre él.',
+                    text: 'Usa el panel de composición para escribir un vamp modal y escuchar cómo suena con distintos acordes.',
+                    href: '/practice?mode=composition',
+                    cta: 'Abrir composición',
+                },
+                {
+                    type: 'practice',
+                    text: 'Y para tocar encima, una base en Mi menor sirve para los modos menores.',
                     href: '/practice?mode=improvisation&trackId=new&key=E&tonality=minor',
                     cta: 'Abrir improvisación',
                 },
-            ],
-        },
-
-        // ── + ────────────────────────────────────────────────────────────────
-        {
-            id: '7-ear',
-            title: 'Entrena el oído: modos por familias',
-            summary: 'Distinguir los modos dentro de cada familia.',
-            minutes: 8,
-            blocks: [
-                { type: 'earQuiz', mode: 'scale', title: 'Familia mayor y dominante: ¿jónico, lidio o mixolidio?', options: ['major', 'lydian', 'mixolydian'], rounds: 9 },
-                { type: 'earQuiz', mode: 'scale', title: 'Familia menor: ¿dórico, frigio, eólico o locrio?', options: ['dorian', 'phrygian', 'aeolian', 'locrian'], rounds: 12 },
             ],
         },
     ],

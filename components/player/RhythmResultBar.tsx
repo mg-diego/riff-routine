@@ -285,6 +285,21 @@ interface RhythmResultBarProps {
         /** String each single note is played on, for the coach's string-change rule. */
         stringOf?: (n: NoteResult) => number | null | undefined;
     };
+    /** Development only: save the pass (audio and analysis) for scripts/analyzer-lab.mjs; resolves to where. */
+    onExport?: () => Promise<string>;
+}
+
+/** Development only: saves the pass for scripts/analyzer-lab.mjs (no translations: never shown to users). */
+function ExportPassButton({ onExport }: { onExport: () => Promise<string> }) {
+    const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+    const [where, setWhere] = useState('');
+    return (
+        <button type="button" className={cx(styles.chip, state === 'saved' && styles.chipOn)} disabled={state === 'saving'}
+            title={where || 'Dev: save this pass to .analyzer/takes/ for scripts/analyzer-lab.mjs'}
+            onClick={() => { setState('saving'); onExport().then(w => { setWhere(w); setState('saved'); }, e => { console.warn('[export pass]', e); setState('error'); }); }}>
+            {state === 'saving' ? 'Saving…' : state === 'saved' ? 'Saved ✓' : state === 'error' ? 'Export failed' : 'Export pass'}
+        </button>
+    );
 }
 
 /** Weak sections listed under the result (worst first). */
@@ -292,7 +307,7 @@ const MAX_SECTIONS = 3;
 /** Below this share of notes with a heard pitch, say the pitch was only partly checked. */
 const PITCH_CHECKED_SHARE = 0.8;
 
-export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, analysisProgress, onStrictness, comparison, take, saveStatus = 'none', onDiscard }: RhythmResultBarProps) {
+export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, analysisProgress, onStrictness, comparison, take, saveStatus = 'none', onDiscard, onExport }: RhythmResultBarProps) {
     const t = useTranslations('LineInput.result');
     const tl = useTranslations('LineInput');
     // The numbers behind the summary (strip, spread, legend, sync), folded away until asked for.
@@ -560,6 +575,7 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
                         </button>
                     </span>
                 )}
+                {onExport && <ExportPassButton key={run.id} onExport={onExport} />}
 
                 <button type="button" className={styles.detailsBtn} aria-expanded={open} onClick={() => setOpen(o => !o)}>
                     {open ? t('detailsHide') : t('details')}

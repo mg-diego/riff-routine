@@ -39,30 +39,48 @@ export function WelcomeFrame({ titleLines, lead, aside, children }: Props) {
   );
 }
 
-/** Four groups of four semiquavers: what "4 notes per beat" looks like on the stave. */
-export function BeatFigure() {
-  const groups = [0, 1, 2, 3];
-  const notes = [0, 1, 2, 3];
-  const gap = 18;
-  const groupWidth = gap * 3 + 30;
+/** The first exercise (content/catalog/rock-metal-riffs/rr-00-first-riff.tex) as a small tab: [string, fret] per note. */
+type TabBeat = [number, number][];
+const A5: TabBeat = [[5, 0], [4, 2], [3, 2]];
+const C5: TabBeat = [[5, 3], [4, 5]];
+const D5: TabBeat = [[5, 5], [4, 7]];
+const A: TabBeat = [[5, 0]];
+const RIFF_ROWS: TabBeat[][][] = [
+  [[A, A, C5, A, A, D5, C5, A], [A, A, C5, A, D5, C5, A5]],
+  [[[[1, 5]], [[2, 8]], [[2, 5]], [[2, 8]], [[1, 5]], [[2, 8]], [[2, 5]], [[3, 7]]],
+   [[[3, 5]], [[3, 7]], [[3, 5]], [[4, 7]], [[4, 5]], [[5, 7]], [[4, 7]]]],
+];
+
+export function RiffFigure() {
+  const lineGap = 8;
+  const step = 20;
+  const pad = 10;
+  const rowGap = 18;
+  const barWidth = 8 * step + pad;
+  const width = barWidth * 2;
+  const rowHeight = lineGap * 5;
   return (
-    <svg className={styles.beats} viewBox={`0 0 ${groupWidth * 4} 64`} role="img" aria-hidden="true">
-      <line x1="0" y1="52" x2={groupWidth * 4} y2="52" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1" />
-      {groups.map(g => {
-        const x0 = 8 + g * groupWidth;
+    <svg className={styles.beats} viewBox={`0 0 ${width} ${rowHeight * 2 + rowGap + 12}`} role="img" aria-hidden="true">
+      {RIFF_ROWS.map((bars, r) => {
+        const top = 6 + r * (rowHeight + rowGap);
         return (
-          <g key={g}>
-            {notes.map(n => {
-              const x = x0 + n * gap;
-              return (
-                <g key={n}>
-                  <ellipse cx={x} cy={52} rx={5.2} ry={3.8} transform={`rotate(-20 ${x} 52)`} fill="currentColor" />
-                  <line x1={x + 4.6} y1={50.5} x2={x + 4.6} y2={14} stroke="currentColor" strokeWidth="1.6" />
-                </g>
-              );
+          <g key={r}>
+            {[0, 1, 2, 3, 4, 5].map(i => (
+              <line key={i} x1="0" y1={top + i * lineGap} x2={width} y2={top + i * lineGap} stroke="currentColor" strokeOpacity="0.35" strokeWidth="1" />
+            ))}
+            {[0, barWidth, width].map(x => (
+              <line key={x} x1={x} y1={top} x2={x} y2={top + rowHeight} stroke="currentColor" strokeOpacity="0.5" strokeWidth="1" />
+            ))}
+            {bars.map((beats, b) => {
+              // The last beat of a bar is a quarter: it takes two eighths' room.
+              return beats.map((beat, i) => beat.map(([string, fret]) => (
+                <text key={`${b}-${i}-${string}`} x={b * barWidth + pad / 2 + i * step + step / 2} y={top + (string - 1) * lineGap}
+                  textAnchor="middle" dominantBaseline="central" fontSize="8.5" fontWeight="600"
+                  fill="currentColor" stroke="var(--gold)" strokeWidth="3" paintOrder="stroke">
+                  {fret}
+                </text>
+              )));
             })}
-            <rect x={x0 + 3.8} y={12} width={gap * 3 + 1.6} height={4} fill="currentColor" />
-            <rect x={x0 + 3.8} y={20} width={gap * 3 + 1.6} height={4} fill="currentColor" />
           </g>
         );
       })}

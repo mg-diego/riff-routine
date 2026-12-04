@@ -322,7 +322,7 @@ const SETTLE_MS = 250;
 /** How far before the first / after the last position of a segment a note may still be placed. */
 const EDGE_MS = 120;
 /** Playback going back more than this is a loop or a seek, not jitter. */
-const BACK_JUMP_MS = 50;
+export const BACK_JUMP_MS = 50;
 
 /**
  * Maps the score's playback position to the AudioContext the input runs on.

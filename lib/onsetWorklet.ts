@@ -72,7 +72,7 @@ export type OnsetMessage =
  * PITCH_SKIP_S after it (past the pick click) go through YIN; the window stops
  * short of the next attack. Posted as a separate message once analysed.
  */
-const SOURCE = `
+export const SOURCE = `
 const BANDS_HZ = [200, 400, 800, 1600, 3200, 6400];
 const Q = 1.4;
 /** Candidates within this window compete; the strongest wins (pick scrape vs the real attack). */

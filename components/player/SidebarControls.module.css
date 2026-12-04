@@ -93,6 +93,19 @@
 .sb-transport { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; }
 .sb-play { padding: 0.65rem; background: var(--primary); color: var(--on-primary); border: none; border-radius: 999px; cursor: pointer; font-weight: 600; }
 .sb-stop { padding: 0.65rem 0.85rem; background: var(--surface2); border: none; border-radius: 999px; cursor: pointer; color: var(--text); }
+.sb-take {
+  width: 100%; margin-top: 0.5rem; padding: 0.6rem 0.85rem;
+  display: flex; align-items: center; gap: 0.5rem;
+  background: var(--surface2); color: var(--text); border: 1px solid transparent; border-radius: 999px;
+  cursor: pointer; font-weight: 600; text-align: left;
+}
+.sb-take .sb-kbd { margin-left: auto; }
+.sb-take:disabled { opacity: 0.5; cursor: default; }
+.sb-take-dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--danger); flex-shrink: 0; }
+.sb-take-on { background: rgba(var(--danger-rgb), 0.16); border-color: rgba(var(--danger-rgb), 0.5); }
+.sb-take-on .sb-take-dot { animation: sb-take-pulse 1s ease-in-out infinite; }
+@keyframes sb-take-pulse { 50% { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .sb-take-on .sb-take-dot { animation: none; } }
 .sb-divider { border: none; border-top: 1px solid var(--line); margin: 0; }
 .sb-track { background: var(--surface2); border: none; border-radius: var(--radius-control); padding: 0.6rem 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
 .sb-track.active { background: var(--surface3); box-shadow: inset 2px 0 0 var(--gold); }

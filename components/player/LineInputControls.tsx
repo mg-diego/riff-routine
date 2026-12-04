@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { inputHearsSpeakers } from '@/lib/inputKind';
+import { readAnswers } from '@/lib/firstSession';
 import { cx } from '@/lib/cx';
 import { SENSITIVITY_LEVELS } from '@/lib/onsetWorklet';
 import { CALIBRATION } from '@/lib/rhythm';
@@ -354,7 +356,7 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
                             <div className={styles.group}>
                                 <span className={styles.groupLabel}>{t('howItWorks')}</span>
                                 <span className={styles.hint}>{t(context === 'score' ? 'scoreHint' : context === 'pattern' ? 'patternHint' : 'gridHint')}</span>
-                                <span className={styles.hint}>{t('micHint')}</span>
+                                <span className={styles.hint}>{context === 'score' && inputHearsSpeakers(input.activeLabel, readAnswers()?.audio) ? t('micScoreMuted') : t('micHint')}</span>
                             </div>
                         </details>
                     </>)}

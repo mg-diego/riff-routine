@@ -9,6 +9,8 @@ import { cx } from '@/lib/cx';
 import { setScoreSheet, useScoreSheet } from '@/lib/scoreSheet';
 import { GUITAR_TONES, setGuitarTone, useGuitarTone, type GuitarTone } from '@/lib/guitarTone';
 import { getScoreFretboardPrefs, toggleScoreFretboard, useScoreFretboardPrefs } from '@/lib/scoreFretboard';
+import { getTakeState, requestTakeSetup, setTakeState, useTakeState } from '@/lib/takeMode';
+import { pickTrack } from '@/lib/scoreRhythm';
 
 const TONE_LABELS = {
   score: 'labels.toneScore',
@@ -33,6 +35,8 @@ interface SidebarControlsProps {
   forceDisabled: boolean;
   /** Not shown at all (free practice before a file is open); stays mounted to keep its settings. */
   hidden?: boolean;
+  /** Start with the track click and the count-in on (the guided first session: nobody misses the start). */
+  clickOnByDefault?: boolean;
 }
 
 interface ShortcutToast {
@@ -66,14 +70,15 @@ export function SidebarControls({
   tempoBpm,
   originalBpm,
   forceDisabled,
-  hidden = false
+  hidden = false,
+  clickOnByDefault = false
 }: SidebarControlsProps) {
   const t = useTranslations('SidebarControls');
 
   // The tempo the score plays at: the exercise's, else the score's own.
   const tempo = tempoBpm && tempoBpm > 0 ? tempoBpm : originalBpm ?? null;
-  const [isMetronomeOn, setIsMetronomeOn] = useState(false);
-  const [isCountIn, setIsCountIn] = useState(false);
+  const [isMetronomeOn, setIsMetronomeOn] = useState(clickOnByDefault);
+  const [isCountIn, setIsCountIn] = useState(clickOnByDefault);
   const [isLooping, setIsLooping] = useState(false);
   const [isOpen, setIsOpen] = useState(true);
   const [hasSelection, setHasSelection] = useState(false);
@@ -118,6 +123,77 @@ export function SidebarControls({
       return next;
     });
   }, [apiRef]);
+
+  // The toggles start on; alphaTab starts with both volumes at 0, so they're set once the score is loaded.
+  const clickDefaultAppliedRef = useRef(false);
+  useEffect(() => {
+    if (!clickOnByDefault || !isLoaded || clickDefaultAppliedRef.current || !apiRef.current) return;
+    clickDefaultAppliedRef.current = true;
+    apiRef.current.metronomeVolume = TRACK_CLICK_VOLUME;
+    apiRef.current.countInVolume = TRACK_CLICK_VOLUME;
+  }, [clickOnByDefault, isLoaded, apiRef]);
+
+  // Takes (lib/takeMode): Record plays with count-in and click and, when the input hears the speakers (a
+  // microphone), the evaluated part muted; when playback pauses or stops, everything goes back as it was.
+  const takeState = useTakeState();
+  const takeRestoreRef = useRef<{ click: boolean; countIn: boolean; muted: model.Track | null; started: boolean } | null>(null);
+  const clickOnRef = useRef(isMetronomeOn);
+  const countInOnRef = useRef(isCountIn);
+  useEffect(() => { clickOnRef.current = isMetronomeOn; countInOnRef.current = isCountIn; });
+
+  const endTake = useCallback(() => {
+    const restore = takeRestoreRef.current;
+    takeRestoreRef.current = null;
+    setTakeState({ recording: false });
+    const api = apiRef.current;
+    if (!restore || !api) return;
+    api.metronomeVolume = restore.click ? TRACK_CLICK_VOLUME : 0;
+    api.countInVolume = restore.countIn ? TRACK_CLICK_VOLUME : 0;
+    setIsMetronomeOn(restore.click);
+    setIsCountIn(restore.countIn);
+    if (restore.muted) {
+      restore.muted.playbackInfo.isMute = false;
+      api.changeTrackMute([restore.muted], false);
+      setTracks(prev => [...prev]);
+    }
+  }, [apiRef, setTracks]);
+
+  const handleTake = useCallback(() => {
+    const api = apiRef.current;
+    if (!api) return;
+    const take = getTakeState();
+    if (take.recording) { api.stop(); return; }
+    if (!take.ready) { requestTakeSetup(); return; }
+    const restore = { click: clickOnRef.current, countIn: countInOnRef.current, muted: null as model.Track | null, started: false };
+    api.metronomeVolume = TRACK_CLICK_VOLUME;
+    api.countInVolume = TRACK_CLICK_VOLUME;
+    setIsMetronomeOn(true);
+    setIsCountIn(true);
+    const part = take.hearsSpeakers ? pickTrack(api.tracks) : null;
+    if (part && !part.playbackInfo.isMute) {
+      part.playbackInfo.isMute = true;
+      api.changeTrackMute([part], true);
+      restore.muted = part;
+      setTracks(prev => [...prev]);
+    }
+    takeRestoreRef.current = restore;
+    setTakeState({ recording: true });
+    // From the start (or the selection's): a take is the whole part, with its count-in.
+    api.stop();
+    window.setTimeout(() => api.play(), 120);
+  }, [apiRef, setTracks]);
+
+  // The take ends when its playback pauses or stops (after it started; one that never starts is dropped).
+  useEffect(() => {
+    const restore = takeRestoreRef.current;
+    if (!restore) return;
+    if (isPlaying) { restore.started = true; return; }
+    if (restore.started) { endTake(); return; }
+    const timer = window.setTimeout(() => { if (takeRestoreRef.current && !takeRestoreRef.current.started) endTake(); }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [isPlaying, takeState.recording, endTake]);
+  // Another score or the player closing mid-take.
+  useEffect(() => () => { if (takeRestoreRef.current) setTakeState({ recording: false }); }, []);
 
   const handleLooping = useCallback(() => {
     if (!apiRef.current) return;
@@ -172,6 +248,13 @@ export function SidebarControls({
           showToast('', getScoreFretboardPrefs().open ? t('toasts.fretboardOn') : t('toasts.fretboardOff'));
           break;
 
+        case 'KeyR':
+          if (e.repeat) break;
+          e.preventDefault();
+          if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) document.activeElement.blur();
+          handleTake();
+          break;
+
         case 'KeyL':
           e.preventDefault();
           handleLooping();
@@ -185,7 +268,7 @@ export function SidebarControls({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isLoaded, isPlaying, handlePlayPause, handleStop, handleMetronome, handleLooping, showToast, t]);
+  }, [isLoaded, isPlaying, handlePlayPause, handleStop, handleMetronome, handleLooping, handleTake, showToast, t]);
 
   // Stored zoom is read after mount (localStorage is not available during SSR).
   useEffect(() => { setZoom(readStoredZoom()); }, []);
@@ -315,6 +398,14 @@ export function SidebarControls({
               </button>
               <button className={styles['sb-stop']} onClick={handleStop} disabled={!isLoaded} title={t('labels.stopShortcut')} aria-label={t('labels.stopShortcut')}>⏹</button>
             </div>
+            {!forceDisabled && (
+              <button className={cx(styles['sb-take'], takeState.recording && styles['sb-take-on'])} onClick={handleTake} disabled={!isLoaded}
+                aria-pressed={takeState.recording} title={takeState.ready ? t('take.hint') : t('take.hintSetup')}>
+                <span className={styles['sb-take-dot']} aria-hidden="true" />
+                {takeState.recording ? t('take.stop') : t('take.record')}
+                <span className={styles['sb-kbd']}>R</span>
+              </button>
+            )}
             <div className={styles.row}>
               <span className={styles.label}>{t('labels.shortcutPlay')}</span>
               <span className={styles['sb-kbd']}>{t('labels.keySpace')}</span>

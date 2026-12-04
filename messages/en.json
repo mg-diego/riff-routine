@@ -1216,6 +1216,12 @@
     "noTab": "This track has no string tab (drums, piano or rhythm without frets)."
   },
   "SidebarControls": {
+    "take": {
+      "record": "Record take",
+      "stop": "Stop take",
+      "hint": "Play along and I’ll tell you how it went: with count-in and click (R). “Play” is for listening and practising, nothing is rated.",
+      "hintSetup": "First pick your input in “Rate my playing”."
+    },
     "toasts": {
       "pause": "Pause",
       "play": "Play",
@@ -2754,7 +2760,7 @@
   },
   "Theory": {
     "title": "Music theory",
-    "subtitle": "A level map from the fundamentals to modern harmony, with examples to listen to and self-correcting exercises.",
+    "subtitle": "A level map from the fundamentals to modern harmony, with examples to listen to and links to practise each topic on the guitar.",
     "spanishOnly": "Lessons are only available in Spanish for now.",
     "levelLabel": "Level {roman}",
     "lessonsCount": "{done} of {total} lessons",
@@ -2766,7 +2772,6 @@
     "completed": "Lesson completed",
     "lessonOf": "Lesson {n} of {total}",
     "complete": "Mark as completed",
-    "completeHint": "Get at least 80% in the exercises to complete it.",
     "prev": "Previous",
     "next": "Next",
     "backToMap": "Back to the map",
@@ -2774,27 +2779,6 @@
     "inThisLesson": "In this lesson",
     "listen": "Listen",
     "notFound": "That lesson doesn't exist.",
-    "drill": {
-      "check": "Check",
-      "score": "{score} of {total} right",
-      "retry": "Try again",
-      "notesPlaceholder": "e.g. C E G",
-      "chordPlaceholder": "e.g. Dm7",
-      "analysisPlaceholder": "e.g. V/II"
-    },
-    "ear": {
-      "start": "Start",
-      "hint": "Listen and pick the answer. Each question is in a different key.",
-      "replay": "Listen again",
-      "next": "Next",
-      "again": "Try again",
-      "question": "{n} of {total}",
-      "right": "Correct!",
-      "wrong": "It was: {answer}",
-      "score": "{score} of {total}",
-      "passed": "passed",
-      "failed": "you need 80 %"
-    },
     "rhythm": {
       "countIn": "One bar of click plays first · {bpm} bpm."
     }
@@ -2836,6 +2820,7 @@
     "strictHint": "±{fast} ms on 16ths at 120 BPM, ±{slow} ms on quarters at 60 (it grows with the gap between notes). Clean run from {pct}%.",
     "gridHint": "Against the metronome subdivision (pick the fastest note value). Rests don’t count as misses.",
     "micHint": "With a mic, use headphones.",
+    "micScoreMuted": "With a mic, the score’s guitar is muted during takes: otherwise I’d hear it as if you were playing it. The click keeps playing.",
     "errors": {
       "denied": "Audio permission denied. Allow it from the padlock in the address bar.",
       "notFound": "No input device was found.",
@@ -3000,7 +2985,7 @@
     "channelAutoHint": "Auto uses the loudest input. If you have a clean (DI) signal, pick it.",
     "channelHint": "Only this input is heard.",
     "patternHint": "Against the “I play…” pattern: notes you skip count as missed.",
-    "scoreHint": "Against the first guitar track, each time you play and stop. Hammer-ons and grace notes don’t count if unheard; single notes are also checked for pitch.",
+    "scoreHint": "Against the first guitar track, on every take (“Record take”, in the right-hand panel; when looping, every round is a take). “Play” doesn’t rate. Hammer-ons and grace notes don’t count if unheard; single notes are also checked for pitch.",
     "scoreOffset": "Guitar Pro sync",
     "scoreOffsetValue": "{ms} ms",
     "scoreOffsetLess": "Subtract 5 ms",
@@ -3021,7 +3006,7 @@
     "scoreOffsetManual": "Manual",
     "channelsSame": "This device sends a single signal (its {count} channels are identical). If your unit has a separate clean (DI) signal, the browser doesn’t get it: to practise, use a clean preset with no distortion or delay.",
     "calibrationAnalysing": "Checking the notes…",
-    "buttonOn": "Listening",
+    "buttonOn": "Input ready",
     "introTitle": "Play and the app listens",
     "introWrong": "It tells you which notes you miss and which are off time.",
     "introWhere": "It marks on the score where your timing slips.",
@@ -3360,7 +3345,7 @@
       "slow": { "title": "Slower", "text": "You start at {pct} % of the tempo: slower than you think." },
       "play": { "title": "Play it", "text": "With your guitar plugged in, the app listens and tells you how it went." }
     },
-    "figure": "The exercise: 4 notes per beat",
+    "figure": "The exercise: an A riff and lick",
     "questionsTitle": "First, three questions",
     "questionsSub": "All optional. They shape your next sessions.",
     "focus": {
@@ -3401,16 +3386,16 @@
     "sound": {
       "title": "Set up your sound",
       "bodyLine": "Open \"Rate my playing\", pick your interface or pedalboard and calibrate: play a short note on each click. It takes a few seconds.",
-      "bodyMic": "Open \"Rate my playing\", pick the mic and calibrate: play a short note on each click. Wear headphones, or the mic will hear the click instead of your guitar.",
+      "bodyMic": "Open \"Rate my playing\", pick the mic and calibrate: play a short note on each click. Headphones work best; otherwise, keep the mic close to the guitar.",
       "open": "Open \"Rate my playing\""
     },
     "play": {
       "title": "Your turn",
-      "body": "Press Play and play along. When the pass ends you'll see how it went."
+      "body": "Press Record take in the right-hand panel (or the R key): the count-in plays and you play along. When it ends you'll see how it went."
     },
     "trouble": {
       "title": "I couldn't hear you well",
-      "body": "It's most likely the sound, not you. With a mic: headphones on and the mic close to the guitar. With an interface: raise the gain until the dot lights up with every note. Then press Play again."
+      "body": "It's most likely the sound, not you. With a mic: headphones on and the mic close to the guitar. With an interface: raise the gain until the dot lights up with every note. Then press Record take again."
     },
     "again": {
       "title": "First pass: {pct} %",

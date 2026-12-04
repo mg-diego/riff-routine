@@ -1,10 +1,9 @@
 import type { Level } from '../types';
 
 /**
- * Nivel IX — Escalas avanzadas. The Hirajoshi lesson is adapted (with
- * permission) from "Escala Hirajoshi"; the modes of the harmonic and melodic
- * minor and of the Hirajoshi aren't in the scanned material and were written
- * for the app. Rhythm reading (in the original footer) lives in levels I–II.
+ * Nivel IX — Escalas avanzadas. Written for the app: the modes of the harmonic
+ * and melodic minor (the jazz scales over dominants) and the Hirajoshi
+ * pentatonic with its modes.
  */
 export const level9: Level = {
     number: 9,
@@ -27,7 +26,7 @@ export const level9: Level = {
                     type: 'table',
                     headers: ['Grado', 'Modo', 'Fórmula', 'Acorde', 'Uso'],
                     rows: [
-                        ['I', '**Menor armónica**', 'T – 2 – b3 – 4 – 5 – b6 – 7', 'mMaj7', 'Im(Maj7); sonido clásico o "árabe"'],
+                        ['I', '**Menor armónica**', 'T – 2 – b3 – 4 – 5 – b6 – 7', 'mMaj7', 'Im(Maj7); sonido clásico y neoclásico'],
                         ['II', '**Locria ♮6**', 'T – b2 – b3 – 4 – b5 – **6** – b7', 'm7(b5)', 'IIm7(b5) de la tonalidad menor'],
                         ['III', '**Jónica #5**', 'T – 2 – 3 – 4 – **#5** – 6 – 7', 'Maj7(#5)', 'bIIIMaj7(#5)'],
                         ['IV', '**Dórica #4**', 'T – 2 – b3 – **#4** – 5 – 6 – b7', 'm7', 'IVm7; sonido gitano o de Europa del Este'],
@@ -57,7 +56,7 @@ export const level9: Level = {
                 {
                     type: 'progression',
                     playable: true,
-                    caption: 'La **cadencia andaluza** bajando hasta un Mi mayor: sobre ese E7, la frigia dominante es la escala natural. Es la base armónica del flamenco.',
+                    caption: 'La **cadencia andaluza** del Nivel V: sobre el E7 final, la frigia dominante es la escala natural. Es el sonido del flamenco.',
                     sections: [
                         { label: 'Cadencia andaluza · La menor', bars: [{ c: 'Am', d: 'Im' }, { c: 'G', d: 'bVII' }, { c: 'F', d: 'bVI' }, { c: 'E7', d: 'V7' }] },
                     ],
@@ -77,24 +76,6 @@ export const level9: Level = {
                     tone: 'guitar',
                     title: 'La escala madre, otra vez',
                     text: 'Para tocar la frigia dominante de Mi, toca **La menor armónica** apoyándote en Mi: sale de su V grado. Lo mismo con los demás modos: locria ♮6 = menor armónica un tono por debajo, superlocria bb7 = menor armónica medio tono por encima.',
-                },
-                {
-                    type: 'intervalDrill',
-                    mode: 'parentScale',
-                    title: '¿De qué menor armónica sale cada modo? (escribe su tónica)',
-                    items: [
-                        { root: 'E', mode: 'phrygianDominant' }, { root: 'B', mode: 'phrygianDominant' }, { root: 'A', mode: 'phrygianDominant' },
-                        { root: 'B', mode: 'locrianNat6' }, { root: 'D', mode: 'dorianSharp4' }, { root: 'G#', mode: 'superlocrianBb7' },
-                    ],
-                },
-                {
-                    type: 'intervalDrill',
-                    mode: 'buildScale',
-                    title: 'Escribe las notas de cada escala',
-                    items: [
-                        { root: 'E', scale: 'phrygianDominant' }, { root: 'A', scale: 'phrygianDominant' }, { root: 'B', scale: 'phrygianDominant' },
-                        { root: 'D', scale: 'dorianSharp4' },
-                    ],
                 },
             ],
         },
@@ -185,25 +166,6 @@ export const level9: Level = {
                         { root: 'G', scale: 'lydianDominant', from: 9 },
                     ],
                 },
-                {
-                    type: 'intervalDrill',
-                    mode: 'parentScale',
-                    title: '¿De qué menor melódica sale cada modo? (escribe su tónica)',
-                    items: [
-                        { root: 'G', mode: 'altered' }, { root: 'E', mode: 'altered' }, { root: 'B', mode: 'altered' },
-                        { root: 'G', mode: 'lydianDominant' }, { root: 'Db', mode: 'lydianDominant' }, { root: 'F', mode: 'lydianDominant' },
-                        { root: 'B', mode: 'locrianNat2' }, { root: 'E', mode: 'locrianNat2' },
-                    ],
-                },
-                {
-                    type: 'intervalDrill',
-                    mode: 'buildScale',
-                    title: 'Escribe las notas de cada escala',
-                    items: [
-                        { root: 'C', scale: 'lydianDominant' }, { root: 'G', scale: 'lydianDominant' }, { root: 'B', scale: 'locrianNat2' },
-                        { root: 'G', scale: 'mixolydianB6' },
-                    ],
-                },
             ],
         },
 
@@ -211,19 +173,28 @@ export const level9: Level = {
         {
             id: '9-hirajoshi',
             title: 'La escala Hirajoshi',
-            summary: 'Una pentatónica japonesa de cinco notas.',
+            summary: 'Una pentatónica japonesa que se toca con las mismas manos que la de siempre.',
             minutes: 8,
             blocks: [
                 {
                     type: 'text',
-                    text: 'La **Hirajoshi** es una escala **pentatónica** (cinco notas) de origen japonés, ligada a la afinación tradicional del koto. Su fórmula es **T – 2 – b3 – 5 – b6**: en La, **La, Si, Do, Mi, Fa**.',
+                    text: 'No todas las pentatónicas son la mayor y la menor. La **Hirajoshi**, asociada a la afinación tradicional del koto japonés, también tiene cinco notas, pero colocadas de forma que aparecen **dos semitonos**. La han popularizado en la guitarra eléctrica músicos como Marty Friedman o Jason Becker.',
                 },
                 {
                     type: 'noteRow',
-                    notes: ['La', 'Si', 'Do', 'Mi', 'Fa', 'La'],
+                    notes: ['A', 'B', 'C', 'E', 'F', 'A'],
                     steps: ['T', 'S', '2T', 'S', '2T'],
                     highlight: [1, 2, 3, 4],
-                    caption: 'Dos semitonos (Si–Do y Mi–Fa) y dos saltos de tercera mayor: de ahí su sonido característico.',
+                    caption: 'Fórmula: T – 2 – b3 – 5 – b6. Dos semitonos (B–C y E–F) y dos saltos de tercera mayor.',
+                },
+                {
+                    type: 'table',
+                    headers: ['', 'T', '2', 'b3', '4', '5', 'b6', 'b7'],
+                    rows: [
+                        ['**Pentatónica menor**', 'A', '—', 'C', 'D', 'E', '—', 'G'],
+                        ['**Hirajoshi**', 'A', 'B', 'C', '—', 'E', 'F', '—'],
+                    ],
+                    caption: 'Comparada con la pentatónica menor: la 4 se cambia por la 2 y la b7 por la b6.',
                 },
                 {
                     type: 'staff',
@@ -232,19 +203,23 @@ export const level9: Level = {
                     playable: true,
                 },
                 {
+                    type: 'scaleListen',
+                    root: 'A',
+                    caption: 'Pentatónica menor frente a Hirajoshi sobre el mismo bordón.',
+                    items: [{ scale: 'pentatonicMinor' }, { scale: 'hirajoshi' }],
+                },
+                {
                     type: 'callout',
                     tone: 'tip',
-                    title: 'De dónde salen sus notas',
-                    text: 'Es la **menor natural sin la 4ª ni la 7ª** (La menor sin Re ni Sol). Por eso encaja sobre acordes **menores** (Am, Am(add9)), y sus cinco notas forman además un **FMaj7(#11)** (Fa, La, Do, Mi, Si): sobre ese acorde suena muy moderna.',
+                    title: 'Sobre qué acordes funciona',
+                    text: 'Sus notas son las de La menor natural quitando la 4ª y la 7ª, así que encaja sobre acordes **menores** (Am, Am(add9)) y sobre el **bVI** de la tonalidad menor: A, B, C, E y F forman un **FMaj7(#11)**. Sobre ese acorde suena moderna y abierta.',
                 },
                 {
                     type: 'fretboard',
-                    caption: 'Cinco posiciones de La Hirajoshi, desde los trastes I, V, VII, VIII y XII.',
+                    caption: 'La Hirajoshi en tres posiciones.',
                     items: [
-                        { root: 'A', scale: 'hirajoshi', from: 1, span: 6 },
                         { root: 'A', scale: 'hirajoshi', from: 5, span: 6 },
                         { root: 'A', scale: 'hirajoshi', from: 7, span: 6 },
-                        { root: 'A', scale: 'hirajoshi', from: 8, span: 6 },
                         { root: 'A', scale: 'hirajoshi', from: 12, span: 6 },
                     ],
                 },
@@ -252,20 +227,11 @@ export const level9: Level = {
                     type: 'callout',
                     tone: 'guitar',
                     title: 'Cómo sacarle partido',
-                    text: 'Toca las posiciones diciendo el grado de cada nota, como con las demás escalas. Al improvisar, deja sonar los **semitonos** (2–b3 y 5–b6) y los saltos grandes: son lo que la diferencia de la pentatónica menor que ya conoces.',
-                },
-                {
-                    type: 'intervalDrill',
-                    mode: 'buildScale',
-                    title: 'Escribe las notas de cada escala Hirajoshi',
-                    items: [
-                        { root: 'A', scale: 'hirajoshi' }, { root: 'E', scale: 'hirajoshi' }, { root: 'D', scale: 'hirajoshi' },
-                        { root: 'B', scale: 'hirajoshi' }, { root: 'G', scale: 'hirajoshi' }, { root: 'C', scale: 'hirajoshi' },
-                    ],
+                    text: 'Al tener semitonos y saltos grandes, se presta a tocar **dos notas por cuerda** con saltos de cuerda, o a usar ligados y bends de medio tono (B→C, E→F). Prueba a improvisar con la pentatónica de siempre y cambiar a la Hirajoshi en la última frase: el contraste es inmediato.',
                 },
                 {
                     type: 'practice',
-                    text: 'Improvisa con la Hirajoshi sobre un backing track en La menor.',
+                    text: 'Improvisa con la Hirajoshi sobre una base en La menor.',
                     href: '/practice?mode=improvisation&trackId=new&key=A&tonality=minor',
                     cta: 'Abrir improvisación',
                 },
@@ -330,35 +296,6 @@ export const level9: Level = {
                     title: 'Un mismo dibujo, cinco sonidos',
                     text: 'Con las posiciones de La Hirajoshi ya tocas todos sus modos. Graba un bajo pedal en Mi y toca esas posiciones apoyándote en Mi (modo In); luego cambia el pedal a Fa (5º modo) o a Si (Iwato) sin cambiar de dibujo.',
                 },
-                {
-                    type: 'intervalDrill',
-                    mode: 'parentScale',
-                    title: '¿De qué Hirajoshi sale cada modo? (escribe su tónica)',
-                    items: [
-                        { root: 'E', mode: 'inScale' }, { root: 'B', mode: 'iwato' }, { root: 'F', mode: 'hirajoshi5' },
-                        { root: 'A', mode: 'inScale' }, { root: 'F#', mode: 'iwato' }, { root: 'C', mode: 'hirajoshi3' },
-                    ],
-                },
-                {
-                    type: 'intervalDrill',
-                    mode: 'buildScale',
-                    title: 'Escribe las notas de cada modo',
-                    items: [
-                        { root: 'E', scale: 'inScale' }, { root: 'A', scale: 'inScale' }, { root: 'B', scale: 'iwato' }, { root: 'D', scale: 'inScale' },
-                    ],
-                },
-            ],
-        },
-
-        // ── + ────────────────────────────────────────────────────────────────
-        {
-            id: '9-ear',
-            title: 'Entrena el oído: escalas avanzadas',
-            summary: 'Los modos de las menores y las escalas exóticas.',
-            minutes: 8,
-            blocks: [
-                { type: 'earQuiz', mode: 'scale', title: 'Sobre un dominante: ¿qué escala suena?', options: ['mixolydian', 'phrygianDominant', 'lydianDominant', 'altered'], rounds: 8 },
-                { type: 'earQuiz', mode: 'scale', title: 'Pentatónicas: ¿cuál suena?', options: ['pentatonicMinor', 'blues', 'hirajoshi', 'inScale'], rounds: 8 },
             ],
         },
     ],

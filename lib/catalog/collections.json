@@ -203,10 +203,11 @@
       "en": "Rock and metal riffs"
     },
     "description": {
-      "es": "Cinco riffs originales para tocar como si fueran canciones: rock con quintas, notas sueltas en Mi, thrash, hard rock con pedal y boogie.",
-      "en": "Five original riffs to play like songs: power-chord rock, single notes in E, thrash, pedal-tone hard rock and boogie."
+      "es": "Seis riffs originales para tocar como si fueran canciones: riff y lick en La, rock con quintas, notas sueltas en Mi, thrash, hard rock con pedal y boogie.",
+      "en": "Six original riffs to play like songs: an A riff and lick, power-chord rock, single notes in E, thrash, pedal-tone hard rock and boogie."
     },
     "exercises": [
+      "rr-00-first-riff",
       "rr-01-power-chord-rock",
       "rr-02-open-e-riff",
       "rr-03-thrash-chromatic",

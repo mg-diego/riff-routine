@@ -1,77 +1,95 @@
 import type { Level } from '../types';
 
 /**
- * Nivel II — Acordes. Adapted (with permission) from the course "Armonía y
- * composición — Nivel II": tríadas, tétradas (acordes con séptima), escalas
- * armonizadas y uso de la pentatónica sobre acordes. Chord diagrams use
- * standard voicings (root on the 6th, 5th and 4th strings); every voicing is
- * checked against the chord formula by the engine.
+ * Nivel II — Acordes. Written for the app: triads, inversions, seventh chords,
+ * two-voice melodies, pentatonics over chords, rhythm and the blues. Chord
+ * diagrams use standard voicings (root on the 6th, 5th and 4th strings).
  */
 export const level2: Level = {
     number: 2,
     title: 'Acordes',
-    summary: 'Cómo se construyen los acordes de tres y cuatro notas, cómo se armoniza una escala por intervalos y qué pentatónica usar sobre cada acorde.',
-    topics: ['Tríadas', 'Acordes con séptima', 'Escalas armonizadas', 'Pentatónicas sobre acordes'],
+    summary: 'De dónde salen los acordes que tocas, cómo moverlos por el mástil, cómo doblar una melodía y cómo sacarle más partido a la pentatónica. Con ritmo y blues para tocarlo todo.',
+    topics: ['Tríadas', 'Inversiones', 'Acordes con séptima', 'Dos voces', 'Pentatónicas', 'Ritmo', 'Blues'],
     lessons: [
         // ── 1 ────────────────────────────────────────────────────────────────
         {
             id: '2-triads',
             title: 'Tríadas',
-            summary: 'Los cuatro acordes de tres notas y su estructura de intervalos.',
+            summary: 'Apilar dos terceras: así nacen los cuatro acordes básicos.',
             minutes: 8,
             blocks: [
                 {
                     type: 'text',
-                    text: 'Una **tríada** es un acorde de tres notas separadas por **terceras**: la tónica, la tercera y la quinta. La **estructura interválica** es la combinación de intervalos que forma cada tipo de tríada, y con ella puedes construir cualquier acorde sobre cualquier nota.',
+                    text: 'Casi todos los acordes que tocas se construyen igual: **una nota, otra una tercera por encima y otra una tercera más arriba**. Ese montón de tres notas se llama **tríada**, y sus notas reciben el nombre de su distancia a la de abajo: **tónica (T)**, **tercera (3)** y **quinta (5)**.',
+                },
+                { type: 'heading', text: 'Dos terceras, cuatro combinaciones' },
+                {
+                    type: 'text',
+                    text: 'Cada una de las dos terceras puede ser mayor (4 semitonos) o menor (3). Con dos piezas y dos opciones salen exactamente cuatro tríadas:',
                 },
                 {
                     type: 'table',
-                    headers: ['Tríada', 'Símbolo', 'Estructura'],
+                    headers: ['Abajo', 'Arriba', 'Resultado', 'Símbolo', 'Desde T'],
                     rows: [
-                        ['**Mayor**', 'Maj (C)', 'T – 3ª mayor – 5ª justa'],
-                        ['**Menor**', 'm (Cm)', 'T – 3ª menor – 5ª justa'],
-                        ['**Aumentada**', '+ (C+)', 'T – 3ª mayor – 5ª aumentada'],
-                        ['**Disminuida**', '° (C°)', 'T – 3ª menor – 5ª disminuida'],
+                        ['3ª mayor', '3ª menor', '**Mayor**', 'A', 'T – 3 – 5'],
+                        ['3ª menor', '3ª mayor', '**Menor**', 'Am', 'T – 3m – 5'],
+                        ['3ª menor', '3ª menor', '**Disminuida**', 'A°', 'T – 3m – 5dism'],
+                        ['3ª mayor', '3ª mayor', '**Aumentada**', 'A+', 'T – 3 – 5aum'],
                     ],
+                    caption: 'Mayor y menor llevan las mismas dos terceras en distinto orden, por eso las dos tienen una 5ª justa (4 + 3 = 7 semitonos).',
                 },
                 {
                     type: 'staff',
                     groups: [
-                        { pitches: ['C4', 'E4', 'G4'], label: 'C' },
-                        { pitches: ['C4', 'Eb4', 'G4'], label: 'Cm', bar: true },
-                        { pitches: ['C4', 'E4', 'G#4'], label: 'C+', bar: true },
-                        { pitches: ['C4', 'Eb4', 'Gb4'], label: 'C°', bar: true },
+                        { pitches: ['A3', 'C#4', 'E4'], label: 'A' },
+                        { pitches: ['A3', 'C4', 'E4'], label: 'Am', bar: true },
+                        { pitches: ['A3', 'C4', 'Eb4'], label: 'A°', bar: true },
+                        { pitches: ['A3', 'C#4', 'E#4'], label: 'A+', bar: true },
                     ],
-                    caption: 'Las cuatro tríadas sobre Do: solo cambian la tercera y la quinta.',
+                    caption: 'Las cuatro sobre La. La aumentada se escribe con E# (no F) porque sigue siendo una quinta.',
                     playable: true,
                 },
                 {
-                    type: 'text',
-                    text: '**Ejemplo:** La menor = T – 3ª menor – 5ª justa = **A – C – E**. Para construir cualquier tríada aplica lo que ya sabes de intervalos: busca la 3ª y la 5ª sobre la tónica (con el truco de la escala mayor) y ajústalas según el tipo.',
+                    type: 'listen',
+                    caption: 'Mayor: abierta y estable. Menor: más oscura. Disminuida: tensa, con ganas de moverse. Aumentada: suspendida, como una pregunta sin respuesta.',
+                    items: [
+                        { label: 'Mayor', pitches: ['A3', 'C#4', 'E4'], harmonic: true },
+                        { label: 'Menor', pitches: ['A3', 'C4', 'E4'], harmonic: true },
+                        { label: 'Disminuida', pitches: ['A3', 'C4', 'Eb4'], harmonic: true },
+                        { label: 'Aumentada', pitches: ['A3', 'C#4', 'F4'], harmonic: true },
+                    ],
                 },
                 {
-                    type: 'listen',
-                    caption: 'Escucha cómo cambia el color: la tercera decide mayor o menor; la quinta alterada da la tensión de los aumentados y disminuidos.',
+                    type: 'callout',
+                    tone: 'rule',
+                    title: 'La tercera manda',
+                    text: 'Entre mayor y menor solo cambia **una nota**: la tercera, un semitono arriba o abajo. Si conoces una forma de acorde mayor, bajando un traste su tercera tienes la menor.',
+                },
+                { type: 'heading', text: 'Tres notas, seis cuerdas' },
+                {
+                    type: 'text',
+                    text: 'Un acorde abierto o con cejilla suele sonar con cinco o seis cuerdas, pero sigue siendo una tríada: **repite** sus tres notas en distintas octavas. El Mi mayor abierto, de grave a agudo, es E – B – E – G# – B – E: tres Mi, dos Si y un solo Sol#, la tercera.',
+                },
+                {
+                    type: 'chords',
+                    caption: 'Mi mayor y Mi menor abiertos: solo cambia la 3ª, en la 3ª cuerda.',
                     items: [
-                        { label: 'Mayor', pitches: ['C4', 'E4', 'G4'], harmonic: true },
-                        { label: 'Menor', pitches: ['C4', 'Eb4', 'G4'], harmonic: true },
-                        { label: 'Aumentada', pitches: ['C4', 'E4', 'G#4'], harmonic: true },
-                        { label: 'Disminuida', pitches: ['C4', 'Eb4', 'Gb4'], harmonic: true },
+                        { name: 'E', root: 'E', chord: 'maj', frets: [0, 2, 2, 1, 0, 0] },
+                        { name: 'Em', root: 'E', chord: 'm', frets: [0, 2, 2, 0, 0, 0] },
                     ],
                 },
                 {
                     type: 'callout',
                     tone: 'guitar',
-                    title: 'En la guitarra',
-                    text: 'Un acorde abierto o con cejilla repite notas de la tríada en varias octavas (un Mi mayor abierto tiene tres Mi, dos Si y un Sol#), pero sigue siendo una tríada: **solo tres notas distintas**. Si quitas la tercera te queda un power chord.',
+                    title: 'Sin tercera',
+                    text: 'Quita la tercera y queda el **power chord** (T + 5). Cámbiala por la **4ª** y tienes un acorde **sus4** (Asus4 = A D E); por la **2ª**, un **sus2** (A B E). Los acordes suspendidos no son ni mayores ni menores y suelen resolver en el acorde normal: escucha Asus4 → A.',
                 },
                 {
-                    type: 'intervalDrill',
-                    mode: 'buildChord',
-                    title: 'Escribe las notas de cada tríada',
+                    type: 'listen',
                     items: [
-                        { root: 'B', chord: 'maj' }, { root: 'D', chord: 'maj' }, { root: 'E', chord: 'm' }, { root: 'A', chord: 'dim' },
-                        { root: 'G#', chord: 'm' }, { root: 'F', chord: 'aug' }, { root: 'C', chord: 'aug' }, { root: 'Eb', chord: 'maj' },
+                        { label: 'Asus4 → A', pitches: ['A3', 'D4', 'E4'], harmonic: true },
+                        { label: 'A', pitches: ['A3', 'C#4', 'E4'], harmonic: true },
+                        { label: 'Asus2', pitches: ['A3', 'B3', 'E4'], harmonic: true },
                     ],
                 },
             ],
@@ -81,68 +99,52 @@ export const level2: Level = {
         {
             id: '2-sevenths',
             title: 'Acordes con séptima',
-            summary: 'Las tétradas: tríada más séptima, sus combinaciones y cómo se tocan en la guitarra.',
+            summary: 'Una tercera más encima de la tríada: los cinco acordes de cuatro notas que más vas a usar.',
             minutes: 12,
             blocks: [
                 {
                     type: 'text',
-                    text: 'Los acordes con séptima, o **tétradas**, son acordes de **cuatro notas** separadas por terceras, igual que la tríada: la base es el acorde de tres notas más la **séptima** de la tónica. La séptima puede ser mayor, menor o disminuida, y por sonoridad lo más común es combinarlas así:',
+                    text: 'Si sobre una tríada apilas **otra tercera**, llegas a la **séptima** de la tónica y el acorde pasa a tener cuatro notas (por eso también se llaman **tétradas**). Es el sonido del jazz, el soul, la bossa y buena parte del pop: la séptima añade color sin ocultar si el acorde es mayor o menor.',
                 },
                 {
-                    type: 'list',
-                    items: [
-                        'Tríadas **menores** con séptima **menor**.',
-                        'Tríadas **mayores o aumentadas** con séptima **mayor o menor**.',
-                        'Tríadas **disminuidas** con séptima **menor o disminuida**.',
-                    ],
+                    type: 'text',
+                    text: 'Hay dos séptimas en juego: la **mayor**, a un semitono de la octava, y la **menor**, a un tono. En la guitarra es fácil verlas: desde la tónica en la 6ª o la 5ª cuerda, la octava está dos cuerdas más arriba y dos trastes más allá; la 7ª mayor, un traste antes, y la 7ª menor, dos trastes antes.',
                 },
-                {
-                    type: 'staff',
-                    groups: [
-                        { pitches: ['C4', 'E4', 'G4', 'B4'], label: 'may · 7M' },
-                        { pitches: ['C4', 'E4', 'G4', 'Bb4'], label: 'may · 7m', bar: true },
-                        { pitches: ['C4', 'E4', 'G#4', 'B4'], label: 'aum · 7M', bar: true },
-                        { pitches: ['C4', 'E4', 'G#4', 'Bb4'], label: 'aum · 7m', bar: true },
-                        { pitches: ['C4', 'Eb4', 'G4', 'Bb4'], label: 'men · 7m', bar: true },
-                        { pitches: ['C4', 'Eb4', 'Gb4', 'Bb4'], label: 'dism · 7m', bar: true },
-                        { pitches: ['C4', 'Eb4', 'Gb4', 'Bbb4'], label: 'dism · 7dism', bar: true },
-                    ],
-                    caption: 'Las combinaciones habituales sobre Do.',
-                    playable: true,
-                },
-                {
-                    type: 'callout',
-                    tone: 'rule',
-                    title: 'Cómo encontrar la séptima',
-                    text: 'Igual que con intervalos y tríadas: piensa en la escala mayor de la tónica. Si la séptima está en esa escala, es **mayor**. Si no, recuerda que la **7ª mayor** está **medio tono por debajo de la octava** y la **7ª menor**, **un tono por debajo**.',
-                },
-
-                { type: 'heading', text: 'Las cuatro tétradas principales' },
+                { type: 'heading', text: 'Los cinco que importan' },
                 {
                     type: 'table',
-                    headers: ['Acorde', 'Símbolo', 'Estructura', 'En Do'],
+                    headers: ['Acorde', 'Símbolo', 'Se construye con', 'Desde T', 'En G'],
                     rows: [
-                        ['**Mayor séptima**', 'Maj7', 'T – 3ª mayor – 5ª justa – 7ª mayor', 'C E G B'],
-                        ['**Menor séptima**', 'm7', 'T – 3ª menor – 5ª justa – 7ª menor', 'C Eb G Bb'],
-                        ['**Dominante**', '7', 'T – 3ª mayor – 5ª justa – 7ª menor', 'C E G Bb'],
-                        ['**Semidisminuido**', 'm7(b5)', 'T – 3ª menor – 5ª disminuida – 7ª menor', 'C Eb Gb Bb'],
+                        ['**Mayor séptima**', 'Maj7', 'tríada mayor + 7ª mayor', 'T 3 5 7', 'G B D F#'],
+                        ['**Dominante**', '7', 'tríada mayor + 7ª menor', 'T 3 5 7m', 'G B D F'],
+                        ['**Menor séptima**', 'm7', 'tríada menor + 7ª menor', 'T 3m 5 7m', 'G Bb D F'],
+                        ['**Semidisminuido**', 'm7(b5)', 'tríada disminuida + 7ª menor', 'T 3m 5dism 7m', 'G Bb Db F'],
+                        ['**Disminuido**', '°7', 'tríada disminuida + 7ª disminuida', 'T 3m 5dism 7dism', 'G Bb Db Fb'],
                     ],
-                    caption: 'Ejemplo: La m7 = T – 3m – 5 – 7m = A C E G.',
+                    caption: 'La 7ª disminuida suena como una 6ª mayor, pero se escribe como séptima: por eso en G°7 aparece Fb y no E.',
                 },
                 {
                     type: 'listen',
+                    caption: 'Maj7: suave, luminoso. 7: tenso, pide ir a otro sitio. m7: menor pero relajado. m7(b5): oscuro e inestable. °7: tensión máxima, de película de suspense.',
                     items: [
-                        { label: 'CMaj7', pitches: ['C4', 'E4', 'G4', 'B4'], harmonic: true },
-                        { label: 'Cm7', pitches: ['C4', 'Eb4', 'G4', 'Bb4'], harmonic: true },
-                        { label: 'C7', pitches: ['C4', 'E4', 'G4', 'Bb4'], harmonic: true },
-                        { label: 'Cm7(b5)', pitches: ['C4', 'Eb4', 'Gb4', 'Bb4'], harmonic: true },
+                        { label: 'GMaj7', pitches: ['G3', 'B3', 'D4', 'F#4'], harmonic: true },
+                        { label: 'G7', pitches: ['G3', 'B3', 'D4', 'F4'], harmonic: true },
+                        { label: 'Gm7', pitches: ['G3', 'Bb3', 'D4', 'F4'], harmonic: true },
+                        { label: 'Gm7(b5)', pitches: ['G3', 'Bb3', 'Db4', 'F4'], harmonic: true },
+                        { label: 'G°7', pitches: ['G3', 'Bb3', 'Db4', 'E4'], harmonic: true },
                     ],
+                },
+                {
+                    type: 'callout',
+                    tone: 'tip',
+                    title: 'Y alguno más',
+                    text: 'Existen otras combinaciones, menos habituales: el **menor con 7ª mayor** (mMaj7, el acorde de las películas de espías) o el **aumentado con 7ª mayor** (Maj7(#5)). Aparecen en el Nivel V, al armonizar las escalas menores.',
                 },
 
                 { type: 'heading', text: 'En el mástil' },
                 {
                     type: 'text',
-                    text: 'Cada tétrada tiene posiciones con la tónica en la **6ª**, la **5ª** y la **4ª** cuerda. Fíjate en qué intervalo cae en cada dedo: si sabes dónde está la tónica y dónde la 3ª y la 7ª, puedes convertir un acorde en otro moviendo una sola nota.',
+                    text: 'Aquí van en Do, con la tónica en la **6ª**, la **5ª** y la **4ª** cuerda. Cada punto lleva su función (T, 3, 5, 7): fíjate en que entre un tipo y otro solo se mueve una o dos notas un traste.',
                 },
                 {
                     type: 'chords',
@@ -183,17 +185,14 @@ export const level2: Level = {
                 {
                     type: 'callout',
                     tone: 'guitar',
-                    title: 'Con la guitarra',
-                    text: 'Arma **al menos dos posiciones más** de cada acorde, distintas de estas. Empieza desde la tónica que ya conoces y busca la 3ª, la 5ª y la 7ª en las cuerdas vecinas: no hace falta tocar las cuatro notas en orden, solo que estén todas.',
+                    title: 'Un juego para memorizarlas',
+                    text: 'Coge la forma de CMaj7 con tónica en la 5ª cuerda y conviértela en C7, Cm7 y Cm7(b5) moviendo solo lo necesario. Después haz lo mismo desde la 6ª cuerda. Cuando lo hagas sin mirar, sabrás qué dedo es la 3ª y cuál la 7ª en cada forma, y eso vale más que memorizar cien diagramas.',
                 },
                 {
-                    type: 'intervalDrill',
-                    mode: 'buildChord',
-                    title: 'Escribe las notas de cada acorde',
-                    items: [
-                        { root: 'B', chord: 'maj7' }, { root: 'G', chord: 'maj7' }, { root: 'F', chord: 'm7' }, { root: 'A#', chord: 'm7' },
-                        { root: 'D#', chord: 'm7b5' }, { root: 'C#', chord: 'm7b5' }, { root: 'C', chord: '7' }, { root: 'E', chord: '7' },
-                    ],
+                    type: 'practice',
+                    text: 'En el entrenador de oído, el modo de acordes empieza con mayor y menor y va añadiendo las séptimas.',
+                    href: '/practice?mode=earTraining',
+                    cta: 'Entrenar el oído',
                 },
             ],
         },
@@ -279,84 +278,73 @@ export const level2: Level = {
         // ── 3 ────────────────────────────────────────────────────────────────
         {
             id: '2-harmonized',
-            title: 'Escalas armonizadas',
-            summary: 'Tocar una escala a dos voces en terceras, cuartas y quintas.',
-            minutes: 10,
+            title: 'Melodías a dos voces',
+            summary: 'Doblar una melodía en terceras, sextas o cuartas sin salirte de la tonalidad.',
+            minutes: 9,
             blocks: [
                 {
                     type: 'text',
-                    text: 'Dentro de la escala mayor, cada nota puede armonizarse con otra nota **de la misma escala**. Al hacerlo con el mismo número de intervalo en todos los grados, la cualidad cambia según el grado, porque la escala tiene tonos y semitonos en sitios distintos.',
-                },
-
-                { type: 'heading', text: 'En terceras' },
-                {
-                    type: 'text',
-                    text: 'En Do mayor armonizada en **terceras** salen **terceras mayores** sobre Do, Fa y Sol (tónica, 4º y 5º grados) y **terceras menores** sobre Re, Mi, La y Si (2º, 3º, 6º y 7º).',
-                },
-                {
-                    type: 'staff',
-                    groups: [
-                        { pitches: ['C4', 'E4'], label: '3M' }, { pitches: ['D4', 'F4'], label: '3m' }, { pitches: ['E4', 'G4'], label: '3m' },
-                        { pitches: ['F4', 'A4'], label: '3M' }, { pitches: ['G4', 'B4'], label: '3M' }, { pitches: ['A4', 'C5'], label: '3m' },
-                        { pitches: ['B4', 'D5'], label: '3m' }, { pitches: ['C5', 'E5'], label: '3M' },
-                    ],
-                    caption: 'Do mayor en terceras.',
-                    playable: true,
-                },
-
-                { type: 'heading', text: 'En cuartas y quintas' },
-                {
-                    type: 'text',
-                    text: 'Con el mismo método, en **Sol mayor**: casi todas las cuartas son justas y casi todas las quintas también, pero en cada caso aparece **un tritono** (4ª aumentada o 5ª disminuida), el intervalo más tenso de la escala.',
-                },
-                {
-                    type: 'staff',
-                    groups: [
-                        { pitches: ['G4', 'C5'], label: '4J' }, { pitches: ['A4', 'D5'], label: '4J' }, { pitches: ['B4', 'E5'], label: '4J' },
-                        { pitches: ['C5', 'F#5'], label: '4aum' }, { pitches: ['D5', 'G5'], label: '4J' }, { pitches: ['E5', 'A5'], label: '4J' },
-                        { pitches: ['F#5', 'B5'], label: '4J' },
-                    ],
-                    caption: 'Sol mayor en cuartas: el tritono cae sobre el 4º grado (Do–Fa#).',
-                    playable: true,
-                },
-                {
-                    type: 'staff',
-                    groups: [
-                        { pitches: ['G4', 'D5'], label: '5J' }, { pitches: ['A4', 'E5'], label: '5J' }, { pitches: ['B4', 'F#5'], label: '5J' },
-                        { pitches: ['C5', 'G5'], label: '5J' }, { pitches: ['D5', 'A5'], label: '5J' }, { pitches: ['E5', 'B5'], label: '5J' },
-                        { pitches: ['F#5', 'C6'], label: '5dism' },
-                    ],
-                    caption: 'Sol mayor en quintas: el tritono cae sobre el 7º grado (Fa#–Do).',
-                    playable: true,
+                    text: 'Las guitarras gemelas de Thin Lizzy o Iron Maiden, las dobles cuerdas del soul y del country… todo es lo mismo: una melodía acompañada por **otra voz a distancia fija**. El truco está en que la segunda voz no se mueve siempre el mismo número de semitonos, sino el mismo número de **notas de la escala**. Así nunca se sale de la tonalidad.',
                 },
                 {
                     type: 'callout',
-                    tone: 'tip',
-                    title: 'Escucha el color',
-                    text: 'Cada intervalo tiene su propio sonido: las terceras suenan dulces, las cuartas y quintas abiertas y "modernas". Toca los ejercicios **lentamente** y presta atención a ese color. Para oírlo en contexto: *The Attitude Song* (Steve Vai) y *Circles* (Joe Satriani).',
+                    tone: 'rule',
+                    title: 'Por qué cambia el tipo de intervalo',
+                    text: 'La escala mayor no es simétrica: tiene tonos y semitonos repartidos de forma irregular. Al subir "una tercera dentro de la escala" desde cada nota, unas veces abarcas un semitono y otras no, así que unas terceras salen **mayores** y otras **menores**. Lo mismo pasa con las sextas, las cuartas y las quintas.',
+                },
+
+                { type: 'heading', text: 'Terceras' },
+                {
+                    type: 'text',
+                    text: 'Es la armonización más dulce y la más usada. En cualquier tonalidad mayor, las terceras son **mayores sobre los grados 1, 4 y 5** y **menores sobre el 2, 3, 6 y 7**.',
+                },
+                {
+                    type: 'staff',
+                    groups: [
+                        { pitches: ['G3', 'B3'], label: '3' }, { pitches: ['A3', 'C4'], label: '3m' }, { pitches: ['B3', 'D4'], label: '3m' },
+                        { pitches: ['C4', 'E4'], label: '3' }, { pitches: ['D4', 'F#4'], label: '3' }, { pitches: ['E4', 'G4'], label: '3m' },
+                        { pitches: ['F#4', 'A4'], label: '3m' }, { pitches: ['G4', 'B4'], label: '3' },
+                    ],
+                    caption: 'Sol mayor en terceras.',
+                    playable: true,
+                },
+
+                { type: 'heading', text: 'Sextas' },
+                {
+                    type: 'text',
+                    text: 'Una sexta es una tercera invertida (recuerda: los números suman 9 y mayor pasa a menor). Suena más abierta y, en la guitarra, cae muy cómoda **saltándose una cuerda** (3ª y 1ª, o 4ª y 2ª): es el sonido de las dobles cuerdas del soul y del R&B.',
+                },
+                {
+                    type: 'staff',
+                    groups: [
+                        { pitches: ['C4', 'A4'], label: '6' }, { pitches: ['D4', 'B4'], label: '6' }, { pitches: ['E4', 'C5'], label: '6m' },
+                        { pitches: ['F4', 'D5'], label: '6' }, { pitches: ['G4', 'E5'], label: '6' }, { pitches: ['A4', 'F5'], label: '6m' },
+                        { pitches: ['B4', 'G5'], label: '6m' }, { pitches: ['C5', 'A5'], label: '6' },
+                    ],
+                    caption: 'Do mayor en sextas.',
+                    playable: true,
+                },
+
+                { type: 'heading', text: 'Cuartas y quintas' },
+                {
+                    type: 'text',
+                    text: 'Suenan huecas y modernas, muy de rock instrumental y fusión. Casi todas son justas, pero en cada tonalidad aparece **una que no lo es**: el **tritono** entre el 4º y el 7º grado (en Do, F–B como 4ª aumentada y B–F como 5ª disminuida). Al tocar en cuartas o quintas, esa nota "rara" es la que más se oye.',
+                },
+                {
+                    type: 'staff',
+                    groups: [
+                        { pitches: ['C4', 'F4'], label: '4' }, { pitches: ['D4', 'G4'], label: '4' }, { pitches: ['E4', 'A4'], label: '4' },
+                        { pitches: ['F4', 'B4'], label: '4aum' }, { pitches: ['G4', 'C5'], label: '4' }, { pitches: ['A4', 'D5'], label: '4' },
+                        { pitches: ['B4', 'E5'], label: '4' }, { pitches: ['C5', 'F5'], label: '4' },
+                    ],
+                    caption: 'Do mayor en cuartas: todas justas menos la del 4º grado.',
+                    playable: true,
                 },
                 {
                     type: 'callout',
                     tone: 'guitar',
-                    title: 'En la guitarra',
-                    text: 'Practica cada armonización sobre un **par de cuerdas** (por ejemplo, 3ª y 2ª), subiendo la escala nota a nota: la forma que hacen los dedos cambia según el intervalo sea mayor, menor o justo. Luego repítelo en otros pares de cuerdas para cubrir varias octavas.',
-                },
-                {
-                    type: 'intervalDrill',
-                    mode: 'diatonic',
-                    title: 'Escribe la nota que armoniza dentro de la tonalidad',
-                    items: [
-                        { key: 'C', note: 'D', number: 3 }, { key: 'C', note: 'A', number: 3 }, { key: 'C', note: 'B', number: 3 },
-                        { key: 'D', note: 'B', number: 3 }, { key: 'F', note: 'Bb', number: 3 }, { key: 'A', note: 'C#', number: 3 },
-                        { key: 'G', note: 'C', number: 4 }, { key: 'G', note: 'F#', number: 4 }, { key: 'E', note: 'B', number: 4 },
-                        { key: 'G', note: 'A', number: 5 }, { key: 'G', note: 'F#', number: 5 }, { key: 'Bb', note: 'Eb', number: 5 },
-                    ],
-                },
-                {
-                    type: 'callout',
-                    tone: 'guitar',
-                    title: 'Para componer',
-                    text: 'Construye una **melodía de 4 compases** en la tonalidad que quieras y armonízala en terceras, cuartas y quintas. Escucha cómo cambia el carácter de la misma melodía con cada intervalo.',
+                    title: 'Cómo practicarlo',
+                    text: 'Elige un par de cuerdas y sube la escala con las dos voces, nota a nota. Verás que la forma de la mano cambia según el intervalo sea mayor, menor o justo; cuando la tengas, pasa a otro par de cuerdas. Luego coge una melodía sencilla que sepas (cualquier estribillo) y dóblala en terceras: es la forma más rápida de oír para qué sirve todo esto.',
                 },
             ],
         },
@@ -364,60 +352,68 @@ export const level2: Level = {
         // ── 4 ────────────────────────────────────────────────────────────────
         {
             id: '2-pentatonic-chords',
-            title: 'Pentatónicas sobre acordes',
-            summary: 'Qué pentatónicas menores usar sobre acordes Maj7, m7 y 7, y qué notas aportan.',
-            minutes: 8,
+            title: 'Una pentatónica, muchos acordes',
+            summary: 'Mover la caja que ya conoces para que suene a cosas nuevas sobre cada acorde.',
+            minutes: 9,
             blocks: [
                 {
                     type: 'text',
-                    text: 'La pentatónica menor no solo sirve sobre el acorde de su misma tónica. Tocada desde otros grados de la escala, sus cinco notas se convierten en **notas del acorde y tensiones** (9ª, 11ª, 13ª), y el mismo dibujo que ya conoces suena con colores nuevos. Estas son las opciones para cada tipo de acorde, con los intervalos que forman respecto al acorde:',
+                    text: 'La primera escala que aprende casi todo guitarrista es la **pentatónica menor**, y casi siempre se usa igual: Am pentatónica sobre un acorde de La. Pero esas cinco notas no tienen por qué ir con el acorde de su mismo nombre. Si colocas la caja en otro traste, las mismas formas pasan a significar otra cosa respecto al acorde que suena.',
+                },
+                { type: 'heading', text: 'El primer desplazamiento: menor y mayor' },
+                {
+                    type: 'text',
+                    text: 'La pentatónica menor de A (A C D E G) tiene exactamente las mismas notas que la pentatónica **mayor** de C. Son relativas: misma caja, distinto centro. Por eso, sobre un acorde mayor, basta con tocar la pentatónica menor **tres trastes por debajo** de su tónica para obtener su pentatónica mayor.',
+                },
+                {
+                    type: 'fretboard',
+                    caption: 'La misma caja: pentatónica menor de A y pentatónica mayor de C (cambia qué nota es la tónica).',
+                    items: [
+                        { title: 'A menor', root: 'A', scale: 'pentatonicMinor', from: 5 },
+                        { title: 'C mayor', root: 'C', scale: 'pentatonicMajor', from: 5 },
+                    ],
+                },
+                { type: 'heading', text: 'Cómo saber qué aporta cada caja' },
+                {
+                    type: 'text',
+                    text: 'El método siempre es el mismo: escribe las cinco notas de la pentatónica y mira qué intervalo forma cada una con la **tónica del acorde**. Las que son T, 3, 5 o 7 suenan "dentro"; las demás son **tensiones** (9, 11, 13), notas que añaden color sin chocar. Por ejemplo, Em pentatónica (E G A B D) sobre un CMaj7 da **3, 5, 13, 7 y 9**: ninguna nota choca y todas suenan sofisticadas.',
+                },
+                {
+                    type: 'text',
+                    text: 'Aplicándolo a la progresión **Dm7 – G7 – CMaj7** salen estas opciones:',
                 },
                 {
                     type: 'table',
-                    caption: '**Acordes Maj7** (ejemplo en CMaj7).',
-                    headers: ['Pentatónica (grado)', 'Intervalos respecto al acorde'],
+                    headers: ['Acorde', 'Pentatónica menor', 'Intervalos sobre el acorde', 'Cómo suena'],
                     rows: [
-                        ['La menor (VI)', '13 – T – 9 – 3 – 5'],
-                        ['Mi menor (III)', '3 – 5 – 13 – 7 – 9'],
-                        ['Si menor (VII)', '7 – 9 – 3 – #11 – 13'],
+                        ['**Dm7**', 'Dm', 'T – 3m – 11 – 5 – 7m', 'Directa, la de siempre'],
+                        ['', 'Am', '5 – 7m – T – 9 – 11', 'Más abierta'],
+                        ['', 'Em', '9 – 11 – 5 – 13 – T', 'Moderna, sin la 3ª'],
+                        ['**G7**', 'Em', '13 – T – 9 – 3 – 5', 'Alegre (es la pentatónica mayor de G)'],
+                        ['', 'Am', '9 – 11 – 5 – 13 – T', 'Suspendida'],
+                        ['', 'Dm', '5 – 7m – T – 9 – 11', 'Suena a 7sus4'],
+                        ['', 'Gm', 'T – 3m – 11 – 5 – 7m', 'Blues: 3m contra la 3 del acorde'],
+                        ['**CMaj7**', 'Am', '13 – T – 9 – 3 – 5', 'Dulce (pentatónica mayor de C)'],
+                        ['', 'Em', '3 – 5 – 13 – 7 – 9', 'Muy "jazz", subraya la 7'],
+                        ['', 'Bm', '7 – 9 – 3 – #11 – 13', 'La #11: sonido lidio, etéreo'],
                     ],
-                },
-                {
-                    type: 'table',
-                    caption: '**Acordes m7** (ejemplo en Cm7).',
-                    headers: ['Pentatónica (grado)', 'Intervalos respecto al acorde'],
-                    rows: [
-                        ['Do menor (I)', 'T – 3m – 4 – 5 – 7m'],
-                        ['Sol menor (V)', '5 – 7m – T – 9 – 11'],
-                        ['Re menor (II)', '9 – 11 – 5 – 13 – T'],
-                    ],
-                },
-                {
-                    type: 'table',
-                    caption: '**Acordes 7** (ejemplo en C7).',
-                    headers: ['Pentatónica (grado)', 'Intervalos respecto al acorde'],
-                    rows: [
-                        ['La menor (VI)', '13 – T – 9 – 3 – 5'],
-                        ['Re menor (II)', '9 – 11 – 5 – 13 – T'],
-                        ['Sol menor (V)', '5 – 7m – T – 9 – 11'],
-                        ['Do menor (I)', 'T – 3m – 4 – 5 – 7m'],
-                    ],
+                    caption: 'Fíjate en Am: funciona sobre los tres acordes. Una sola caja te lleva por toda la progresión.',
                 },
                 {
                     type: 'callout',
                     tone: 'rule',
-                    title: 'Cómo leer las tablas',
-                    text: 'Cuantas más **notas del acorde** (T, 3, 5, 7) tenga la pentatónica, más "dentro" sonará; cuantas más **tensiones** (9, 11, 13, #11), más color. Por ejemplo, Si menor sobre CMaj7 trae la **#11**, el sonido característico del modo lidio. Sobre C7, Do menor añade la **3ª menor** contra la mayor del acorde: el sonido del blues.',
+                    title: 'La nota que roza',
+                    text: 'Sobre un acorde mayor o dominante, la **11** (4ª justa) está a un semitono de la 3ª y roza con ella: de paso suena bien, pero si te paras ahí el acorde se oye suspendido. Por eso Am y Dm sobre G7 suenan "sus". Y la pentatónica menor de la propia tónica (Cm sobre CMaj7) choca de lleno, con su 3m y su 7m contra la 3 y la 7 del acorde. Solo el blues convierte ese choque en estilo (Gm sobre G7).',
                 },
                 {
                     type: 'callout',
                     tone: 'guitar',
-                    title: 'En la guitarra',
-                    text: 'Usa la **misma caja** de pentatónica menor que ya conoces y muévela a la tónica indicada: sobre un CMaj7, prueba la caja de La menor (traste 5), luego la de Mi menor (traste 12) y la de Si menor (traste 7). El dibujo es el mismo; lo que cambia es la relación con el acorde.',
+                    title: 'Pruébalo así',
+                    text: 'Pon un acorde fijo (por ejemplo, CMaj7) y toca la caja de Am en el traste 5 durante un minuto. Luego muévela a Em (traste 12) y después a Bm (traste 7). El dibujo de los dedos no cambia; el sonido sí, y mucho.',
                 },
                 {
                     type: 'practice',
-                    text: 'Improvisa sobre un backing track con un acorde fijo y alterna entre las pentatónicas de su tabla.',
+                    text: 'Improvisa sobre una base en Do mayor y alterna entre las cajas de la tabla.',
                     href: '/practice?mode=improvisation&trackId=new&key=C&tonality=major',
                     cta: 'Abrir improvisación',
                 },
@@ -549,37 +545,11 @@ export const level2: Level = {
                     text: 'Sobre un blues en La, la pentatónica **menor** de La (con su b3, Do) suena "bluesera" contra el A7, que tiene la 3ª mayor (Do#). Mezclarla con la pentatónica **mayor** (o la **blues mayor**: T – 2 – b3 – 3 – 5 – 6) y resolver la b3 en la 3 con un bend o un ligado es el sonido clásico del blues.',
                 },
                 {
-                    type: 'intervalDrill',
-                    mode: 'buildScale',
-                    title: 'Escribe las notas de cada escala de blues',
-                    items: [{ root: 'A', scale: 'blues' }, { root: 'E', scale: 'blues' }, { root: 'G', scale: 'blues' }, { root: 'D', scale: 'blues' }],
-                },
-                {
                     type: 'practice',
                     text: 'Improvisa con la escala de blues sobre un blues en La.',
                     href: '/practice?mode=improvisation&trackId=new&key=A&tonality=minor',
                     cta: 'Abrir improvisación',
                 },
-            ],
-        },
-
-        // ── + ────────────────────────────────────────────────────────────────
-        {
-            id: '2-ear',
-            title: 'Entrena el oído: acordes',
-            summary: 'Distinguir de oído tríadas y tétradas.',
-            minutes: 8,
-            blocks: [
-                {
-                    type: 'list',
-                    items: [
-                        '**Mayor**: brillante, estable. **Menor**: más oscuro.',
-                        '**Aumentado**: suspendido, "de misterio". **Disminuido**: tenso, inestable.',
-                        '**Maj7**: suave y abierto. **7**: tenso, pide resolver. **m7**: menor pero relajado. **m7(b5)**: oscuro e inestable. **°7**: muy tenso, simétrico.',
-                    ],
-                },
-                { type: 'earQuiz', mode: 'chord', title: 'Tríadas: ¿qué tipo de acorde suena?', options: ['maj', 'm', 'aug', 'dim'], rounds: 8 },
-                { type: 'earQuiz', mode: 'chord', title: 'Tétradas: ¿qué tipo de acorde suena?', options: ['maj7', '7', 'm7', 'm7b5', 'dim7'], rounds: 10 },
             ],
         },
     ],

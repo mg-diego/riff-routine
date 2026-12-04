@@ -10,7 +10,7 @@ import {
   type AudioSetup, type PracticeFocus,
 } from '@/lib/firstSession';
 import { track, trackSignupOnce } from '@/lib/track';
-import { BeatFigure, WelcomeFrame } from './WelcomeFrame';
+import { RiffFigure, WelcomeFrame } from './WelcomeFrame';
 import styles from './welcome.module.css';
 
 /**
@@ -62,7 +62,7 @@ export default function WelcomePage() {
         ))}
       </ol>
       <figure className={styles.figure}>
-        <BeatFigure />
+        <RiffFigure />
         <figcaption>{t('figure')}</figcaption>
       </figure>
     </>

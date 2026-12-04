@@ -444,6 +444,7 @@ export default function GuitarPlayer() {
                     originalBpm={originalPlaybackBpm}
                     forceDisabled={isSidebarDisabled}
                     hidden={showFreeEmpty}
+                    clickOnByDefault={isFirstSession && mode === 'library'}
                 />
             </div>
         </>

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -16,7 +15,6 @@ export default function LessonPage() {
     const params = useParams<{ level: string; lesson: string }>();
     const found = getLesson(Number(params.level), params.lesson);
     const progress = useTheoryProgress();
-    const [ready, setReady] = useState(false);
 
     if (!found) {
         return (
@@ -49,20 +47,16 @@ export default function LessonPage() {
                     <p className={styles.summary}>{lesson.summary}</p>
                 </header>
 
-                {/* key: a new lesson starts with fresh answers */}
-                <LessonBlocks key={lesson.id} blocks={lesson.blocks} onReadyChange={setReady} />
+                <LessonBlocks key={lesson.id} blocks={lesson.blocks} />
 
                 <footer className={styles.footer}>
                     <div className={styles.completeRow}>
                         {completed ? (
                             <span className={styles.done}>✓ {t('completed')}</span>
                         ) : (
-                            <>
-                                <button type="button" className={styles.complete} disabled={!ready} onClick={() => markLessonComplete(lesson.id)}>
-                                    {t('complete')}
-                                </button>
-                                {!ready && <span className={styles.hint}>{t('completeHint')}</span>}
-                            </>
+                            <button type="button" className={styles.complete} onClick={() => markLessonComplete(lesson.id)}>
+                                {t('complete')}
+                            </button>
                         )}
                     </div>
 

@@ -4,10 +4,25 @@
   "area": "repertoire",
   "title": { "es": "Riffs de rock y metal", "en": "Rock and metal riffs" },
   "description": {
-    "es": "Cinco riffs originales para tocar como si fueran canciones: rock con quintas, notas sueltas en Mi, thrash, hard rock con pedal y boogie.",
-    "en": "Five original riffs to play like songs: power-chord rock, single notes in E, thrash, pedal-tone hard rock and boogie."
+    "es": "Seis riffs originales para tocar como si fueran canciones: riff y lick en La, rock con quintas, notas sueltas en Mi, thrash, hard rock con pedal y boogie.",
+    "en": "Six original riffs to play like songs: an A riff and lick, power-chord rock, single notes in E, thrash, pedal-tone hard rock and boogie."
   },
   "exercises": [
+    {
+      "slug": "rr-00-first-riff",
+      "file": "rr-00-first-riff.tex",
+      "difficulty": 1,
+      "bpm": { "start": 90, "goal": 150 },
+      "techniques": ["downpicking"],
+      "format": "riff",
+      "program": 29,
+      "grid": "down",
+      "title": { "es": "Riff y lick en La", "en": "A riff and lick" },
+      "notes": {
+        "es": "Dos compases de ritmo y dos de lick, todo púa abajo. Primero la 5.ª al aire y quintas de Do y Re: deja el índice en el traste 3 y el anular en el 5, y para la quinta de Re solo desplaza la forma dos trastes. Deja sonar el La5. Después, la pentatónica de La menor en la posición 1 (traste 5), bajando hasta el La de la 4.ª cuerda con vibrato. Índice en el traste 5; anular o meñique en el 7 y el 8.",
+        "en": "Two bars of rhythm and two of lead, all downstrokes. First the open 5th string and C and D power chords: keep the index on fret 3 and the ring finger on fret 5, and for the D power chord just slide the shape up two frets. Let the A5 ring. Then the A minor pentatonic in position 1 (5th fret), coming down to the A on the 4th string with vibrato. Index on fret 5; ring or little finger on frets 7 and 8."
+      }
+    },
     {
       "slug": "rr-01-power-chord-rock",
       "file": "rr-01-power-chord-rock.tex",

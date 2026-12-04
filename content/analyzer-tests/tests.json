@@ -1,0 +1,251 @@
+{
+  "exercises": [
+    {
+      "slug": "t01-open-low-repeat",
+      "file": "t01-open-low-repeat.tex",
+      "bpm": {
+        "start": 90
+      },
+      "grid": "8",
+      "program": 27,
+      "title": {
+        "es": "Cuerdas graves al aire repetidas"
+      },
+      "focus": "El caso que falló: Mi y La al aire repetidos en corcheas y negras (segundo ataque sobre una cuerda que aún vibra, registro grave)."
+    },
+    {
+      "slug": "t02-low-fretted-repeat",
+      "file": "t02-low-fretted-repeat.tex",
+      "bpm": {
+        "start": 90
+      },
+      "grid": "8",
+      "program": 27,
+      "title": {
+        "es": "Graves pisadas repetidas"
+      },
+      "focus": "El mismo ritmo que t01 con notas graves pisadas (Sol2 y La2 en la 6.ª). Compara La2 al aire (t01) con La2 pisado: separa registro de cuerda al aire."
+    },
+    {
+      "slug": "t03-high-repeat",
+      "file": "t03-high-repeat.tex",
+      "bpm": {
+        "start": 90
+      },
+      "grid": "8",
+      "program": 27,
+      "title": {
+        "es": "Agudas repetidas (control)"
+      },
+      "focus": "El mismo ritmo en registro agudo (Sol4 y La4). Si esto sale bien y t01/t02 no, el problema es el registro."
+    },
+    {
+      "slug": "t04-alternate-16ths",
+      "file": "t04-alternate-16ths.tex",
+      "bpm": {
+        "start": 80
+      },
+      "grid": "16",
+      "program": 27,
+      "title": {
+        "es": "Púa alterna en semicorcheas"
+      },
+      "focus": "Una cuerda, dos cuerdas y pentatónica cruzando las seis: cambios de cuerda con púa alterna a velocidad media."
+    },
+    {
+      "slug": "t05-alternate-fast",
+      "file": "t05-alternate-fast.tex",
+      "bpm": {
+        "start": 120
+      },
+      "grid": "16",
+      "program": 27,
+      "title": {
+        "es": "Púa alterna rápida (cromático)"
+      },
+      "focus": "Cromático 1-2-3-4 a 120 BPM en semicorcheas (8 notas/s): ataques muy juntos."
+    },
+    {
+      "slug": "t06-power-chords",
+      "file": "t06-power-chords.tex",
+      "bpm": {
+        "start": 90
+      },
+      "grid": "down",
+      "program": 29,
+      "title": {
+        "es": "Quintas"
+      },
+      "focus": "Quintas en las cuerdas 6-5 y 5-4, con silencios y una de tres notas: el modelo tiene que oír las dos notas de cada acorde."
+    },
+    {
+      "slug": "t07-open-chords-strum",
+      "file": "t07-open-chords-strum.tex",
+      "bpm": {
+        "start": 80
+      },
+      "grid": "8",
+      "program": 25,
+      "title": {
+        "es": "Acordes abiertos rasgueados"
+      },
+      "focus": "Mi menor, Do, Sol, Re y La menor completos, abajo y arriba: un rasgueo reparte el ataque en 20-40 ms y suenan 4-6 notas."
+    },
+    {
+      "slug": "t08-palm-mute-chugs",
+      "file": "t08-palm-mute-chugs.tex",
+      "bpm": {
+        "start": 100
+      },
+      "grid": "16",
+      "program": 30,
+      "title": {
+        "es": "Palm mute: chugs y galopes"
+      },
+      "focus": "La 6.ª al aire apagada con la palma en semicorcheas, galope y galope inverso: ataques graves, cortos y sin brillo."
+    },
+    {
+      "slug": "t09-muted-strums",
+      "file": "t09-muted-strums.tex",
+      "bpm": {
+        "start": 90
+      },
+      "grid": "16",
+      "program": 27,
+      "title": {
+        "es": "Rasgueo funk con apagados"
+      },
+      "focus": "Acorde y rasgueos apagados (notas muertas) en semicorcheas: ataques percusivos sin nota."
+    },
+    {
+      "slug": "t10-sweep",
+      "file": "t10-sweep.tex",
+      "bpm": {
+        "start": 70
+      },
+      "grid": "free",
+      "program": 27,
+      "title": {
+        "es": "Sweep picking"
+      },
+      "focus": "Arpegios de La menor y Sol en tres cuerdas y La menor en cinco, en semicorcheas: notas seguidas en cuerdas distintas que se solapan."
+    },
+    {
+      "slug": "t11-legato",
+      "file": "t11-legato.tex",
+      "bpm": {
+        "start": 80
+      },
+      "grid": "16",
+      "program": 27,
+      "title": {
+        "es": "Legato: ligados y trinos"
+      },
+      "focus": "Trinos, tres notas por cuerda con hammer-on y pull-offs: solo la primera de cada grupo se pulsa; las ligadas son opcionales y no deben contar como notas de más."
+    },
+    {
+      "slug": "t12-bends-vibrato",
+      "file": "t12-bends-vibrato.tex",
+      "bpm": {
+        "start": 70
+      },
+      "grid": "free",
+      "program": 29,
+      "title": {
+        "es": "Bends y vibrato"
+      },
+      "focus": "Bends de tono y semitono, bend y suelta, y notas largas con vibrato: el vibrato y la suelta no deben leerse como ataques nuevos."
+    },
+    {
+      "slug": "t13-slides",
+      "file": "t13-slides.tex",
+      "bpm": {
+        "start": 80
+      },
+      "grid": "free",
+      "program": 27,
+      "title": {
+        "es": "Slides y cambios de posición"
+      },
+      "focus": "Slides ligados (la nota de llegada no se pulsa) y saltos de posición con púa."
+    },
+    {
+      "slug": "t14-arpeggio-ring",
+      "file": "t14-arpeggio-ring.tex",
+      "bpm": {
+        "start": 70
+      },
+      "grid": "8",
+      "program": 25,
+      "title": {
+        "es": "Arpegios dejando sonar"
+      },
+      "focus": "La menor, Do, Sol y Fa arpegiados en corcheas dejando sonar: cada ataque llega con las cuerdas anteriores todavía sonando."
+    },
+    {
+      "slug": "t15-double-stops",
+      "file": "t15-double-stops.tex",
+      "bpm": {
+        "start": 80
+      },
+      "grid": "8",
+      "program": 29,
+      "title": {
+        "es": "Dobles cuerdas"
+      },
+      "focus": "Terceras y cuartas en dos cuerdas, estilo blues."
+    },
+    {
+      "slug": "t16-shuffle",
+      "file": "t16-shuffle.tex",
+      "bpm": {
+        "start": 90
+      },
+      "grid": "8t",
+      "program": 29,
+      "title": {
+        "es": "Shuffle en tresillos"
+      },
+      "focus": "Boogie de blues en La con swing: la segunda corchea de cada pulso cae en el tercer tresillo."
+    },
+    {
+      "slug": "t17-syncopation",
+      "file": "t17-syncopation.tex",
+      "bpm": {
+        "start": 90
+      },
+      "grid": "16",
+      "program": 27,
+      "title": {
+        "es": "Contratiempos y silencios"
+      },
+      "focus": "Acordes a contratiempo y notas sueltas sincopadas con silencios: lo que suena en el silencio no debe contar como acierto."
+    },
+    {
+      "slug": "t18-harmonics",
+      "file": "t18-harmonics.tex",
+      "bpm": {
+        "start": 70
+      },
+      "grid": "free",
+      "program": 27,
+      "title": {
+        "es": "Armónicos naturales"
+      },
+      "focus": "Armónicos en los trastes 12, 7 y 5 mezclados con notas pisadas: ataques suaves con tono distinto del traste."
+    },
+    {
+      "slug": "t19-tremolo",
+      "file": "t19-tremolo.tex",
+      "bpm": {
+        "start": 100
+      },
+      "grid": "16",
+      "program": 30,
+      "title": {
+        "es": "Trémolo"
+      },
+      "focus": "Notas con trémolo de púa en semicorcheas (la misma nota muy repetida), estilo metal."
+    }
+  ]
+}

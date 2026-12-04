@@ -295,6 +295,26 @@ function sortKeys(v) {
     return v;
 }
 
+// --tests: the analyzer's test scores (content/analyzer-tests/tests.json), built the same way into
+// content/analyzer-tests/.build/<slug>.gp, to drag into Free practice. Never uploaded, no indexes.
+if (args.includes('--tests')) {
+    const dir = path.join(ROOT_DIR, 'content', 'analyzer-tests');
+    const out = path.join(dir, '.build');
+    const { exercises } = JSON.parse(readFileSync(path.join(dir, 'tests.json'), 'utf8'));
+    mkdirSync(out, { recursive: true });
+    let bad = 0;
+    for (const ex of exercises) {
+        if (only && ex.slug !== only) continue;
+        let result;
+        try { result = build({ dir }, ex); } catch (e) { result = { errors: [e.message] }; }
+        if (result.errors.length) { bad++; console.log(`  ✗ ${ex.slug}\n    ${result.errors.join('\n    ')}`); continue; }
+        writeFileSync(path.join(out, `${ex.slug}.gp`), result.bytes);
+        console.log(`  ✓ ${ex.slug.padEnd(26)} ${ex.bpm.start} BPM · ${result.bars} compases · ${result.notes} notas · ${Math.round(result.seconds)} s · ${result.nps[0].toFixed(1)} notas/s`);
+    }
+    console.log(bad ? `\n${bad} con problemas.` : `\nTodo bien. Archivos en ${path.relative(ROOT_DIR, out)}`);
+    process.exit(bad ? 1 : 0);
+}
+
 const collections = loadCollections();
 
 // What the app needs to show the collections (lib/collections.ts): texts and the exercises in

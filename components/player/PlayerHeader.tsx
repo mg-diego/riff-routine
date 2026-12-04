@@ -27,6 +27,10 @@ import type { ScoreRhythmView } from '@/lib/scoreRhythm';
 import { RoutineListItem } from '@/hooks/usePlayerContext';
 import styles from './PlayerHeader.module.css';
 import { cx } from '@/lib/cx';
+import { savePassExport } from '@/lib/passExport';
+import { inputHearsSpeakers } from '@/lib/inputKind';
+import { readAnswers } from '@/lib/firstSession';
+import { setTakeSetupHandler, setTakeState } from '@/lib/takeMode';
 
 interface PlayerHeaderProps {
     mode: PracticeMode;
@@ -259,6 +263,17 @@ export function PlayerHeader({
     // Guitar Pro on screen: alphaTab playbacks are scored against the notes of the part. Free practice
     // too: it is scored and shown, just not saved (no exercise to keep it under).
     const scoreActive = rhythmEvalEnabled && !!apiRef && isScoreLoaded && !isPdf;
+    // Takes (lib/takeMode): the sidebar's Record button starts one; the input's state decides whether it can and
+    // whether the evaluated part has to be muted for it (a microphone hears the speakers).
+    const takeReady = scoreActive && lineInput.status === 'on';
+    const takeHearsSpeakers = takeReady && inputHearsSpeakers(lineInput.activeLabel, readAnswers()?.audio);
+    useEffect(() => { setTakeState({ ready: takeReady, hearsSpeakers: takeHearsSpeakers }); }, [takeReady, takeHearsSpeakers]);
+    const { setPanelOpen: setInputPanelOpen } = lineInput;
+    useEffect(() => {
+        if (!scoreActive) return;
+        setTakeSetupHandler(() => setInputPanelOpen(true));
+        return () => setTakeSetupHandler(null);
+    }, [scoreActive, setInputPanelOpen]);
     // The line input (right side): wherever there is something to score against. With a Guitar Pro
     // file, its playbacks; otherwise the metronome's runs (or a generated score without a metronome).
     const showLineInput = rhythmEvalEnabled && (hasScoreFile ? scoreActive : shouldShowMetronome || scoreActive);
@@ -447,6 +462,27 @@ export function PlayerHeader({
                             onToggleClick: takePlayer.toggleClick,
                             onPlayAt: time => takePlayer.play(take, takeLatencyMs, time),
                         } : undefined}
+                        onExport={process.env.NODE_ENV === 'development' && rhythmRun.source.kind === 'score' && take && scoreRhythm.pass?.id === rhythmRun.id && !scoreRhythm.pass.analysing
+                            ? () => savePassExport({
+                                pass: scoreRhythm.pass!, run: rhythmRun, take,
+                                latencyMs: lineInput.calibration?.latencyMs ?? null,
+                                strictness: lineInput.strictness,
+                                sync: lineInput.scoreSyncAuto ? 'auto' : lineInput.scoreOffsetMs,
+                                device: { label: lineInput.activeLabel, channel: lineInput.channel, sensitivity: lineInput.sensitivity },
+                                playback: (() => {
+                                    const api = apiRef?.current;
+                                    const track = api?.tracks?.[0];
+                                    return {
+                                        trackMuted: track ? !!track.playbackInfo.isMute : null,
+                                        trackVolume: track ? track.playbackInfo.volume : null,
+                                        masterVolume: api?.masterVolume ?? null,
+                                        clickVolume: api?.metronomeVolume ?? null,
+                                        countInVolume: api?.countInVolume ?? null,
+                                    };
+                                })(),
+                                exercise: { id: exercise?.id ?? null, title: exercise?.title ?? null, fileName: fileName ?? null },
+                            })
+                            : undefined}
                         analysisProgress={rhythmRun.source.kind === 'score' ? scoreRhythm.analysisProgress : null}
                         onOpenSettings={() => lineInput.setPanelOpen(true)}
                         sync={rhythmRun.source.kind === 'score' && rhythmRun.kind === 'result'

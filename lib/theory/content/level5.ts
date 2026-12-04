@@ -1,64 +1,56 @@
 import type { Level } from '../types';
 
 /**
- * Nivel V — Armonía menor. Adapted (with permission) from "Escala Menor
- * Melódica", "Campo Armónico Menor" and "Análisis Melódico". Songs are reduced
- * to chords and degrees; the melodic examples are new, written for the app.
+ * Nivel V — Armonía menor. Written for the app: the melodic minor, the chords
+ * and cadences of a minor key, melody against harmony, the minor blues and an
+ * analysed standard (chords and degrees only). Melodic examples are original.
  */
 export const level5: Level = {
     number: 5,
     title: 'Armonía menor',
-    summary: 'La escala menor melódica, el campo armónico menor que combina las tres menores, sus funciones y cadencias, y cómo se relaciona la melodía con la armonía.',
-    topics: ['Menor melódica', 'Campo armónico menor', 'Funciones y cadencias en menor', 'Análisis melódico'],
+    summary: 'La tercera escala menor, qué acordes se usan de verdad en una tonalidad menor y cómo terminan sus frases, qué hace cada nota de una melodía y el blues menor.',
+    topics: ['Menor melódica', 'Acordes en menor', 'Cadencias en menor', 'Melodía y armonía', 'Blues menor'],
     lessons: [
         // ── 1 ────────────────────────────────────────────────────────────────
         {
             id: '5-melodic-minor',
             title: 'La menor melódica',
-            summary: 'La escala que sube de una forma y baja de otra.',
+            summary: 'Una escala mayor con la tercera bajada: el menor más luminoso.',
             minutes: 8,
             blocks: [
                 {
                     type: 'text',
-                    text: 'La menor melódica es otra escala **artificial**: no hay ninguna sin alteraciones accidentales. Su particularidad es que **sube con una estructura y baja con otra**. Se toma como referencia la menor natural, igual que en la armónica, pero aquí se **ascienden el 6º y el 7º grado**. Al bajar, se toca igual que la menor natural.',
+                    text: 'La forma más rápida de tocarla: coge la escala **mayor** y baja medio tono la **3ª**. Ya está. Comparada con la menor natural, tiene la **6ª y la 7ª mayores**, así que suena menor (por la b3) pero sin la melancolía de la b6 y la b7. En el jazz se la llama **menor jazz** y es una de las escalas más usadas en improvisación.',
                 },
                 {
                     type: 'noteRow',
-                    notes: ['Mi', 'Fa#', 'Sol', 'La', 'Si', 'Do#', 'Re#', 'Mi'],
+                    notes: ['A', 'B', 'C', 'D', 'E', 'F#', 'G#', 'A'],
                     steps: ['T', 'S', 'T', 'T', 'T', 'T', 'S'],
-                    highlight: [5, 6],
-                    caption: 'Al subir: tono – semitono – tono – tono – tono – tono – semitono. Fórmula: T – 2 – b3 – 4 – 5 – 6 – 7.',
+                    highlight: [2, 5, 6],
+                    caption: 'Fórmula: T – 2 – b3 – 4 – 5 – 6 – 7. La única diferencia con La mayor es C en lugar de C#.',
                 },
                 {
-                    type: 'noteRow',
-                    notes: ['Mi', 'Re', 'Do', 'Si', 'La', 'Sol', 'Fa#', 'Mi'],
-                    steps: ['T', 'T', 'S', 'T', 'T', 'S', 'T'],
-                    caption: 'Al bajar, como la menor natural: tono – tono – semitono – tono – tono – semitono – tono.',
-                },
-                {
-                    type: 'staff',
-                    groups: ['E4', 'F#4', 'G4', 'A4', 'B4', 'C#5', 'D#5', 'E5'].map(p => ({ pitches: [p] })),
-                    caption: 'Mi menor melódica, subiendo.',
-                    playable: true,
+                    type: 'scaleListen',
+                    root: 'A',
+                    caption: 'Las tres menores sobre el mismo bordón. Fíjate en el 6º y el 7º grado: es lo único que cambia.',
+                    items: [{ scale: 'naturalMinor' }, { scale: 'harmonicMinor' }, { scale: 'melodicMinor' }],
                 },
                 {
                     type: 'callout',
-                    tone: 'guitar',
-                    title: 'En la práctica',
-                    text: 'En el jazz y en la improvisación la menor melódica se usa casi siempre **igual al subir y al bajar** (con el 6 y el 7 mayores): es la llamada "menor jazz". La versión que baja como la natural es la de la tradición clásica.',
+                    tone: 'tip',
+                    title: 'Sube de una forma, baja de otra',
+                    text: 'En la teoría clásica la menor melódica solo sube así; al bajar recupera la b7 y la b6 (es decir, baja como la menor natural). Se pensó para que las melodías subieran hacia la tónica con fuerza y bajaran con suavidad. En el jazz y el rock se toca igual en las dos direcciones.',
                 },
                 {
                     type: 'fretboard',
-                    caption: 'La menor melódica (La, Si, Do, Re, Mi, Fa#, Sol#) en el mástil.',
+                    caption: 'La menor melódica en tres posiciones.',
                     items: [
-                        { root: 'A', scale: 'melodicMinor', from: 1 },
                         { root: 'A', scale: 'melodicMinor', from: 4 },
                         { root: 'A', scale: 'melodicMinor', from: 7 },
-                        { root: 'A', scale: 'melodicMinor', from: 9 },
                         { root: 'A', scale: 'melodicMinor', from: 12 },
                     ],
                 },
-                { type: 'heading', text: 'Campo armónico menor melódico' },
+                { type: 'heading', text: 'Sus acordes' },
                 {
                     type: 'table',
                     headers: ['', 'I', 'II', 'bIII', 'IV', 'V', 'VI', 'VII'],
@@ -66,15 +58,21 @@ export const level5: Level = {
                         ['**Tríadas**', 'Am', 'Bm', 'C+', 'D', 'E', 'F#°', 'G#°'],
                         ['**Tétradas**', 'AmMaj7', 'Bm7', 'CMaj7(#5)', 'D7', 'E7', 'F#m7(b5)', 'G#m7(b5)'],
                     ],
-                    caption: 'Tiene sensible, y por tanto un V7 dominante, pero el I y el III mantienen la misma estructura inestable que en la armónica, y el VI y el VII se vuelven semidisminuidos.',
+                    caption: 'Tiene dos dominantes: el V7, como la armónica, y un IV7 que no tiene ninguna otra menor.',
                 },
                 {
-                    type: 'intervalDrill',
-                    mode: 'buildScale',
-                    title: 'Escribe las notas de cada escala menor melódica (subiendo)',
+                    type: 'callout',
+                    tone: 'guitar',
+                    title: 'El acorde de espías',
+                    text: 'El primer acorde, **AmMaj7** (menor con séptima mayor), es el sonido de las bandas sonoras de James Bond. Pruébalo así: Am – AmMaj7 – Am7 – Am6, bajando una sola nota (A, G#, G, F#) mientras las demás se quedan quietas. Ese descenso cromático aparece en canciones de todas las épocas.',
+                },
+                {
+                    type: 'listen',
                     items: [
-                        { root: 'A', scale: 'melodicMinor' }, { root: 'D', scale: 'melodicMinor' }, { root: 'G', scale: 'melodicMinor' },
-                        { root: 'B', scale: 'melodicMinor' }, { root: 'C', scale: 'melodicMinor' }, { root: 'F', scale: 'melodicMinor' },
+                        { label: 'Am', pitches: ['A2', 'E3', 'A3', 'C4', 'E4'], harmonic: true },
+                        { label: 'AmMaj7', pitches: ['A2', 'E3', 'G#3', 'C4', 'E4'], harmonic: true },
+                        { label: 'Am7', pitches: ['A2', 'E3', 'G3', 'C4', 'E4'], harmonic: true },
+                        { label: 'Am6', pitches: ['A2', 'E3', 'F#3', 'C4', 'E4'], harmonic: true },
                     ],
                 },
             ],
@@ -83,115 +81,51 @@ export const level5: Level = {
         // ── 2 ────────────────────────────────────────────────────────────────
         {
             id: '5-minor-field',
-            title: 'El campo armónico menor',
-            summary: 'Un campo que toma grados de las tres escalas menores.',
-            minutes: 12,
+            title: 'Los acordes de la tonalidad menor',
+            summary: 'Tres escalas, una sola tonalidad: la paleta de acordes que se usa de verdad.',
+            minutes: 10,
             blocks: [
                 {
                     type: 'text',
-                    text: 'Las funciones armónicas están siempre en la **tónica**, el **subdominante** y el **dominante**, tanto en mayor como en menor, pero en menor con algunas variantes en las estructuras. El campo armónico menor de referencia es el de la **menor armónica**:',
+                    text: 'En mayor todo es sencillo: una escala, siete acordes. En menor tenemos tres escalas, y ninguna funciona sola. La natural tiene acordes estables pero un V sin fuerza; la armónica tiene el V7 pero un I y un III raros; la melódica aporta un IV7 con mucho carácter. En la práctica, los músicos **toman de cada una lo que les sirve**.',
                 },
                 {
                     type: 'table',
-                    headers: ['I', 'II', 'bIII', 'IV', 'V', 'bVI', 'VII'],
-                    rows: [['Im(Maj7)', 'IIm7(b5)', 'bIIIMaj7(#5)', 'IVm7', 'V7', 'bVIMaj7', 'VII°7']],
-                    caption: 'En La menor: AmMaj7, Bm7(b5), CMaj7(#5), Dm7, E7, FMaj7, G#°7.',
-                },
-                { type: 'heading', text: 'Sonoridades poco estables' },
-                {
-                    type: 'list',
-                    items: [
-                        'El **III** es un acorde aumentado con séptima mayor: no tiene sonoridad estable. Casi siempre aparece como **mayor con séptima mayor**, tomado de la menor natural (bIIIMaj7).',
-                        'La **tónica** suele aparecer como **tríada**, porque la séptima mayor sobre un acorde menor no suena equilibrada. Si lleva séptima, normalmente será la menor: **Im7**, de la menor natural.',
+                    headers: ['Función', 'Acorde (en La menor)', 'Viene de', 'Cuándo se usa'],
+                    rows: [
+                        ['**Reposo**', 'Am · Am7 · Am6', 'natural / melódica', 'La tónica. Am6 es habitual en jazz y bossa.'],
+                        ['', 'CMaj7 (bIII)', 'natural', 'Sustituye a la tónica: comparte tres notas con Am7.'],
+                        ['**Preparación**', 'Dm7 (IVm7)', 'natural / armónica', 'El subdominante más común.'],
+                        ['', 'Bm7(b5) (IIm7(b5))', 'natural / armónica', 'Antes del V7, en el II – V menor.'],
+                        ['', 'FMaj7 (bVIMaj7)', 'natural / armónica', 'Muy usado en pop y rock.'],
+                        ['', 'D7 (IV7)', 'melódica', 'Color luminoso; muy de blues, soul y Santana.'],
+                        ['**Tensión**', 'E7 (V7)', 'armónica', 'El dominante de verdad.'],
+                        ['', 'G#°7 (VII°7)', 'armónica', 'Sustituye al V7: contiene su tritono.'],
+                        ['**Sin tensión**', 'G7 (bVII7) · Em7 (Vm7)', 'natural', 'Llevan a la tónica sin tritono: sonido de rock, folk y modal.'],
                     ],
-                },
-                { type: 'heading', text: 'Sonoridades alternativas' },
-                {
-                    type: 'text',
-                    text: 'El **subdominante** puede ser menor con séptima menor (**IVm7**, el más usado) o mayor con séptima menor (**IV7**), tomado de la menor melódica, que tiene el 6º grado ascendido. En ese caso se le llama **IV melódico**. El IV7 se usa en el blues, asociado al V7 o alternando con el IVm7; produce un movimiento cadencial hacia el I y da una sonoridad jazzera.',
+                    caption: 'El III se escribe bIII por convención: aunque no lleve alteración, está un semitono por debajo del III de La mayor.',
                 },
                 {
                     type: 'progression',
                     playable: true,
+                    caption: 'La misma tónica con tres preparaciones distintas: IVm7, IV7 y bVI – bVII.',
                     sections: [
-                        { label: 'IVm7 frente a IV7 (IV melódico) · La menor', bars: [{ c: 'Am', d: 'Im' }, { c: 'Dm7', d: 'IVm7' }, { c: 'Am', d: 'Im' }, { c: 'D7', d: 'IV7' }, { c: 'Am', d: 'Im' }] },
+                        { label: 'Con IVm7', bars: [{ c: 'Am7', d: 'Im7' }, { c: 'Dm7', d: 'IVm7' }, { c: 'E7', d: 'V7' }, { c: 'Am7', d: 'Im7' }] },
+                        { label: 'Con IV7', bars: [{ c: 'Am7', d: 'Im7' }, { c: 'D7', d: 'IV7' }, { c: 'Am7', d: 'Im7' }, { c: 'D7', d: 'IV7' }] },
+                        { label: 'Con bVI – bVII', bars: [{ c: 'Am', d: 'Im' }, { c: 'F', d: 'bVI' }, { c: 'G', d: 'bVII' }, { c: 'Am', d: 'Im' }] },
                     ],
-                },
-                {
-                    type: 'text',
-                    text: 'No hay un campo armónico menor totalmente estable: unos grados toman la estructura de la natural y otros de la armónica o la melódica.',
-                },
-                {
-                    type: 'list',
-                    items: [
-                        'La **natural** es muy estable, armónica y melódicamente, pero no tiene **sensible**: su V es Vm7, sin tritono que empuje a la tónica, de sonido más oscuro y modal. Y su IIm7(b5) en mayor sería el II estable del campo mayor, así que no refleja bien la tonalidad menor.',
-                        'La **armónica** es la más usada porque tiene el **dominante V7**, aunque su I (menor con 7ª mayor) y su III (aumentado con 7ª mayor) no son estables.',
-                        'La **melódica** también tiene sensible y V7, pero su I y su III siguen igual de inestables, y su VI y VII se vuelven semidisminuidos, poco útiles.',
-                    ],
-                },
-                {
-                    type: 'table',
-                    headers: ['Grado', 'Escala menor'],
-                    rows: [
-                        ['Im', 'natural · armónica · melódica'],
-                        ['Im7', 'natural'],
-                        ['IIm7(b5)', 'natural · armónica'],
-                        ['bIIIMaj7', 'natural'],
-                        ['IVm7', 'natural · armónica'],
-                        ['IV7', 'melódica'],
-                        ['bVIMaj7', 'natural · armónica'],
-                        ['bVII7', 'natural'],
-                        ['VII°7', 'armónica'],
-                    ],
-                    caption: 'Grados más utilizados en el campo armónico menor.',
                 },
                 {
                     type: 'callout',
                     tone: 'rule',
-                    title: 'Cómo se escriben',
-                    text: 'El III se escribe **bIII** por convención (en ninguna de las tres escalas está alterado). El VI y el VII se escriben **bVI** y **bVII** cuando son los de la menor natural, para diferenciarlos del VII ascendido de la armónica y del VI y VII ascendidos de la melódica.',
-                },
-                { type: 'heading', text: 'Un ejemplo: Summertime' },
-                {
-                    type: 'text',
-                    text: '*Summertime* (Gershwin) es un buen ejemplo de campo armónico menor: es más difícil de analizar que uno mayor, porque no es habitual que un tema use una sola de las tres escalas. Está en **Fa menor**.',
-                },
-                {
-                    type: 'progression',
-                    playable: true,
-                    sections: [
-                        { label: 'Summertime · armonía original', bars: [
-                            { c: ['Fm6', 'C7'], d: ['Im6', 'V7'] }, { c: ['Fm6', 'C7'], d: ['Im6', 'V7'] }, { c: ['Fm6', 'C7'], d: ['Im6', 'V7'] }, { c: ['Fm6', 'Bb7'], d: ['Im6', 'IV7'] },
-                            { c: ['Ab', 'Fm'], d: ['bIII', 'Im'] }, { c: ['Bb7', 'Ebsus4'], d: ['IV7', 'bVIIsus4'] }, { c: 'Fm', d: 'Im' },
-                        ] },
-                    ],
-                },
-                {
-                    type: 'list',
-                    items: [
-                        '**Compases 1–3**: el I aparece como acorde con **sexta**, una variante para no usar la tríada ni la séptima menor (aquí la melodía lo permite). El dominante es el de la menor armónica, el más usado: solo se sabrá qué escala se usa cuando el V aparezca como acorde menor.',
-                        '**Compás 4**: el IV7 es un **IV melódico**.',
-                        '**Compás 5**: el III y el I aparecen como tríadas.',
-                        '**Compás 6**: vuelve el IV melódico. El bVII es de la menor natural, en versión con cuarta suspendida (sostiene la nota de la melodía). Como Bb está una quinta justa por encima de Eb, también podría verse como **dominante secundario del bVII**.',
-                        '**Compás 7**: el Im cierra como tríada.',
-                    ],
+                    title: 'Cómo saber qué escala tocar',
+                    text: 'Mira el acorde, no la tonalidad. Sobre Am7, Dm7, FMaj7 o G7: menor natural. Sobre E7 o G#°7: menor armónica (aparece el G#). Sobre D7 o AmMaj7: menor melódica (aparece el F#). Las tres comparten cinco notas; solo cambian la 6ª y la 7ª.',
                 },
                 {
                     type: 'callout',
-                    tone: 'tip',
-                    title: 'Más de un análisis posible',
-                    text: 'Un acorde puede cumplir varias funciones, y que un análisis sea correcto no hace incorrecto al otro: muchas veces se escriben las dos opciones. Fijarse en **hacia dónde se dirige** el acorde da la pauta más coherente. La práctica es el mejor entrenamiento.',
-                },
-                {
-                    type: 'intervalDrill',
-                    mode: 'degreeChord',
-                    title: 'Escribe la tétrada de cada grado según la escala indicada',
-                    items: [
-                        { key: 'A', scale: 'harmonicMinor', degree: 5 }, { key: 'A', scale: 'melodicMinor', degree: 4 },
-                        { key: 'A', scale: 'naturalMinor', degree: 3 }, { key: 'E', scale: 'harmonicMinor', degree: 7 },
-                        { key: 'E', scale: 'naturalMinor', degree: 7 }, { key: 'D', scale: 'harmonicMinor', degree: 2 },
-                        { key: 'D', scale: 'melodicMinor', degree: 4 }, { key: 'G', scale: 'naturalMinor', degree: 6 },
-                    ],
+                    tone: 'guitar',
+                    title: 'Escúchalo en la radio',
+                    text: 'El vaivén Im7 – IV7 (Am7 – D7) es el de *Oye cómo va* y de muchos temas de Santana. Y el Im – bVI – bVII – Im es la columna vertebral de medio repertorio de rock épico y de bandas sonoras.',
                 },
             ],
         },
@@ -199,98 +133,66 @@ export const level5: Level = {
         // ── 3 ────────────────────────────────────────────────────────────────
         {
             id: '5-minor-functions',
-            title: 'Funciones y cadencias en menor',
-            summary: 'Tónica, subdominante y dominante en menor, sus sustitutas y los tipos de cadencia.',
-            minutes: 12,
+            title: 'Cadencias en menor',
+            summary: 'Cómo se cierra una frase en menor, del jazz al flamenco.',
+            minutes: 9,
             blocks: [
                 {
-                    type: 'table',
-                    headers: ['Función', 'Grado principal', 'Variantes'],
-                    rows: [
-                        ['**Tónica**', 'Im (tríada; con 7ª, la menor)', '—'],
-                        ['**Subdominante**', 'IVm7 (menor armónica)', 'IV7 de la melódica: función de subdominante **mayor**'],
-                        ['**Dominante**', 'V7 (menor armónica)', 'Vm7 de la natural: misma modalidad, pero sin tritono no funciona como dominante'],
-                    ],
-                    caption: 'El más usado como subdominante es el IVm7, porque da la modalidad menor del campo.',
+                    type: 'text',
+                    text: 'Las cadencias en menor se parecen a las de mayor, pero la paleta mezclada de la lección anterior da más variedad. Estas son las que más vas a oír:',
                 },
-                { type: 'heading', text: 'Funciones sustitutas' },
                 {
                     type: 'table',
-                    headers: ['Función', 'Sustitutas'],
+                    headers: ['Cadencia', 'Acordes (en La menor)', 'Carácter'],
                     rows: [
-                        ['Tónica (Im7)', 'bIIIMaj7'],
-                        ['Subdominante (IVm7)', 'IIm7(b5) · bVIMaj7 · bVII7'],
-                        ['Dominante (V7)', 'VII°7 (disminuido con 7ª disminuida)'],
+                        ['**Perfecta**', 'E7 – Am', 'El final más rotundo.'],
+                        ['**II – V – I menor**', 'Bm7(b5) – E7(b9) – Am', 'La del jazz y el bolero.'],
+                        ['**Plagal menor**', 'Dm – Am', 'Suave y oscura.'],
+                        ['**Eólica**', 'F – G – Am', 'Sin tritono: épica, de rock y de cine.'],
+                        ['**Rota**', 'E7 – F', 'El V7 promete Am y entrega el bVI: sorpresa dramática.'],
                     ],
                 },
                 {
                     type: 'progression',
                     playable: true,
-                    caption: 'En La menor. Como en mayor, las sustitutas pueden reemplazar a la tónica, al subdominante o al dominante porque comparten notas.',
                     sections: [
-                        { label: 'Tónica', bars: [{ c: 'CMaj7', d: 'bIIIMaj7' }, { c: 'Am7', d: 'Im7' }] },
-                        { label: 'Subdominante', bars: [{ c: 'Bm7(b5)', d: 'IIm7(b5)' }, { c: 'FMaj7', d: 'bVIMaj7' }, { c: 'G7', d: 'bVII7' }, { c: 'Dm7', d: 'IVm7' }] },
-                        { label: 'Dominante', bars: [{ c: 'G#°7', d: 'VII°7' }, { c: 'E7', d: 'V7' }] },
+                        { label: 'Perfecta', bars: [{ c: 'E7', d: 'V7' }, { c: 'Am', d: 'Im' }] },
+                        { label: 'II – V – I menor', bars: [{ c: 'Bm7(b5)', d: 'IIm7(b5)' }, { c: 'E7(b9)', d: 'V7' }, { c: 'Am7', d: 'Im7' }] },
+                        { label: 'Eólica', bars: [{ c: 'F', d: 'bVI' }, { c: 'G', d: 'bVII' }, { c: 'Am', d: 'Im' }] },
+                        { label: 'Rota', bars: [{ c: 'E7', d: 'V7' }, { c: 'FMaj7', d: 'bVIMaj7' }] },
                     ],
                 },
+                { type: 'heading', text: 'La cadencia andaluza' },
                 {
                     type: 'text',
-                    text: 'En la función subdominante, el bVIMaj7 y el bVII7 son de la menor natural; en la dominante, el VII°7 es de la armónica. **No tienen sustitutas** el IV7 (de la melódica) ni el Vm7 (de la natural). Se pueden probar sustituciones siempre que la melodía lo permita y se quiera cambiar la armonía original.',
+                    text: 'Es la que más nos toca de cerca: **Am – G – F – E**, bajando por grados hasta el acorde mayor del V. Es la base del flamenco y aparece en el rock and roll (*Hit the Road Jack*, *Runaway* de Del Shannon), la música clásica y el pop. Su gracia está en que la frase termina en el **E mayor**, no en Am: se queda suspendida y pide volver a empezar.',
                 },
                 {
                     type: 'progression',
                     playable: true,
-                    caption: '*Summertime* con funciones sustitutas: E°7 en lugar del dominante, AbMaj7 en lugar de la tónica, Fm directo como tríada y Bbm7 (subdominante menor) en lugar del bVIIsus4.',
-                    sections: [
-                        { label: 'Summertime · con sustitutas', bars: [
-                            { c: ['Fm6', 'E°7'], d: ['Im6', 'VII°7'] }, { c: ['AbMaj7', 'C7'], d: ['bIIIMaj7', 'V7'] }, { c: ['Fm6', 'C7'], d: ['Im6', 'V7'] }, { c: ['Fm6', 'Bb7'], d: ['Im6', 'IV7'] },
-                            { c: 'Fm', d: 'Im' }, { c: ['Bb7', 'Bbm7'], d: ['IV7', 'IVm7'] }, { c: 'Fm', d: 'Im' },
-                        ] },
-                    ],
+                    sections: [{ label: 'Cadencia andaluza', bars: [{ c: 'Am', d: 'Im' }, { c: 'G', d: 'bVII' }, { c: 'F', d: 'bVI' }, { c: 'E', d: 'V' }] }],
                 },
-
-                { type: 'heading', text: 'Cadencias en menor' },
+                {
+                    type: 'callout',
+                    tone: 'guitar',
+                    title: 'En el flamenco',
+                    text: 'En el flamenco se oye más bien al revés: el **E** es el centro y Am – G – F son acordes que vuelven a él. Ese "E con sabor menor" es el modo frigio, y la escala que lo acompaña sale de la menor armónica. Los dos los verás en los niveles VI y IX.',
+                },
+                { type: 'heading', text: 'La tercera de picardía' },
                 {
                     type: 'text',
-                    text: 'Como en mayor, la cadencia es **auténtica** si resuelve en la tónica y **rota** si resuelve en una función de tónica (en menor, el bIIIMaj7).',
+                    text: 'Un recurso antiguo que sigue funcionando: terminar una pieza en menor con el acorde de tónica **en mayor** (… E7 – A en lugar de E7 – Am). El último acorde suena como una luz que se enciende al final. Bach lo hacía constantemente, y también muchos temas de rock que acaban "a lo grande".',
                 },
                 {
-                    type: 'table',
-                    headers: ['', 'Subdominante', 'Dominante', 'Compuesta'],
-                    rows: [
-                        ['**Auténtica**', 'IVm7 – Im', 'V7 – Im', 'IVm7 – V7 – Im'],
-                        ['**Rota**', 'IVm7 – bIIIMaj7', 'V7 – bIIIMaj7', 'IVm7 – V7 – bIIIMaj7'],
-                    ],
+                    type: 'progression',
+                    playable: true,
+                    sections: [{ label: 'Final con picardía', bars: [{ c: 'Dm', d: 'IVm' }, { c: 'E7', d: 'V7' }, { c: 'A', d: 'I (mayor)' }, { c: 'A', d: 'I' }] }],
                 },
                 {
-                    type: 'text',
-                    text: 'También se pueden **sustituir el subdominante y el dominante** por sus funciones. Como son los grados que dan nombre a la cadencia, se siguen llamando subdominante, dominante o compuesta, especificando que tienen sustituciones.',
-                },
-                {
-                    type: 'table',
-                    headers: ['Con sustitución', 'Auténtica', 'Rota'],
-                    rows: [
-                        ['**Subdominante**', 'IIm7(b5) – Im · bVIMaj7 – Im · bVII7 – Im', 'IIm7(b5) – bIIIMaj7 · bVIMaj7 – bIIIMaj7 · bVII7 – bIIIMaj7'],
-                        ['**Dominante**', 'VII°7 – Im', 'VII°7 – bIIIMaj7'],
-                        ['**Compuesta**', 'IIm7(b5) – VII°7 – Im · bVIMaj7 – VII°7 – Im · bVII7 – VII°7 – Im', 'IIm7(b5) – VII°7 – bIIIMaj7 · bVIMaj7 – VII°7 – bIIIMaj7 · bVII7 – VII°7 – bIIIMaj7'],
-                    ],
-                },
-                { type: 'heading', text: 'Análisis de cadencias en Summertime' },
-                {
-                    type: 'table',
-                    headers: ['Versión', 'Cadencias'],
-                    rows: [
-                        ['**Original**', '**C7 – Fm6** (×3): dominante auténtica · **Bb7 – Ab**: subdominante rota con subdominante mayor · **Bb7 – Ebsus4 – Fm**: subdominante auténtica, con IV7 y el bVII sustituyendo al IVm'],
-                        ['**Con sustitutas**', '**E°7 – AbMaj7**: dominante rota con el V sustituido por el VII°7 · **C7 – Fm6** (×2): dominante auténtica · **Bb7 – Fm**: subdominante auténtica (subdominante mayor) · **Bbm7 – Fm**: subdominante auténtica'],
-                    ],
-                },
-                {
-                    type: 'list',
-                    items: [
-                        'En la cadencia **Bb7 – Ab** el subdominante es mayor. Sería el equivalente a la cadencia de subdominante alterado del modo mayor, pero como el IV7 está incluido en la menor melódica, **no se considera alterado**: se aclara que el subdominante es mayor.',
-                        'En **Bb7 – Ebsus4 – Fm** están el subdominante mayor y el menor; también puede analizarse solo **bVII – Im** como cadencia subdominante auténtica.',
-                        'En la versión con sustitutas, cambiar la tónica por el bIIIMaj7 convirtió la primera cadencia en **rota**, y cambiar la sustituta por la tónica convirtió la del IV7 en **auténtica**.',
-                    ],
+                    type: 'practice',
+                    text: 'Improvisa sobre una base en La menor y cambia a la menor armónica cada vez que aparezca el E7.',
+                    href: '/practice?mode=improvisation&trackId=new&key=A&tonality=minor',
+                    cta: 'Abrir improvisación',
                 },
             ],
         },
@@ -298,235 +200,181 @@ export const level5: Level = {
         // ── 4 ────────────────────────────────────────────────────────────────
         {
             id: '5-melodic-analysis',
-            title: 'Análisis melódico',
-            summary: 'Qué papel juega cada nota de la melodía respecto al acorde.',
+            title: 'Melodía y armonía',
+            summary: 'Qué hace cada nota de una melodía respecto al acorde que suena debajo.',
             minutes: 10,
             blocks: [
                 {
                     type: 'text',
-                    text: 'Conocer la relación entre la **melodía** y la **armonía** es una de las herramientas más importantes para cualquier músico, tanto para componer como para improvisar: saber cómo la melodía afecta al acorde dice qué escalas o recursos convienen en cada momento y por qué.',
+                    text: 'Una melodía no son notas sueltas: cada una tiene una relación con el acorde que suena en ese momento. Algunas son el esqueleto (notas del acorde), otras le dan color (tensiones) y otras son adornos que van de una nota importante a otra. Saber distinguirlas te sirve para sacar temas, para componer y, sobre todo, para que tus solos suenen con intención.',
                 },
                 {
-                    type: 'text',
-                    text: 'Al analizar una melodía, cada nota puede cumplir uno de estos papeles:',
-                },
-                {
-                    type: 'list',
-                    ordered: true,
-                    items: [
-                        '**Nota del acorde**: se identifica qué intervalo es (tónica, tercera, quinta o séptima). No altera el acorde porque forma parte de él.',
-                        '**Tensión**: una nota **larga** que no es del acorde. Altera su sonoridad sumándole una nota más (9ª, 11ª, 13ª…).',
-                        '**Nota de paso**: nota **corta** que no es del acorde y conecta dos notas que sí lo son, por grado conjunto (segunda menor o mayor). Suele caer en contratiempos o tiempos débiles.',
-                        '**Bordado**: la nota sale de una nota del acorde hacia arriba o hacia abajo y **vuelve** a ella.',
-                    ],
+                    type: 'callout',
+                    tone: 'rule',
+                    title: 'La pregunta clave',
+                    text: 'Para cada nota, pregúntate dos cosas: **¿es del acorde?** y **¿dura mucho o poco?** Una nota larga fuera del acorde es una tensión (color). Una nota corta fuera del acorde es casi siempre un adorno que lleva a otra.',
                 },
                 { type: 'heading', text: 'Notas del acorde' },
                 {
                     type: 'staff',
                     groups: [
-                        { pitches: ['D4'], label: 'Dm7: T' }, { pitches: ['F4'], label: 'b3' }, { pitches: ['A4'], label: '5' }, { pitches: ['C5'], label: 'b7' },
-                        { pitches: ['B4'], label: 'G7: 3', bar: true }, { pitches: ['G4'], label: 'T' }, { pitches: ['F4'], label: 'b7' }, { pitches: ['D4'], label: '5' },
-                        { pitches: ['E4'], label: 'CMaj7: 3', bar: true }, { pitches: ['G4'], label: '5' }, { pitches: ['B4'], label: '7' }, { pitches: ['C5'], label: 'T' },
+                        { pitches: ['A4'], label: 'Am7: T' }, { pitches: ['C5'], label: 'b3' }, { pitches: ['E5'], label: '5' }, { pitches: ['G5'], label: 'b7' },
+                        { pitches: ['F#5'], label: 'D7: 3', bar: true }, { pitches: ['D5'], label: 'T' }, { pitches: ['C5'], label: 'b7' }, { pitches: ['A4'], label: '5' },
+                        { pitches: ['B4'], label: 'GMaj7: 3', bar: true }, { pitches: ['D5'], label: '5' }, { pitches: ['F#5'], label: '7' }, { pitches: ['G5'], label: 'T' },
                     ],
-                    caption: 'Una melodía hecha solo con notas de los acordes: queda completamente ligada a la armonía.',
-                    playable: true,
-                },
-                { type: 'heading', text: 'Tensiones' },
-                {
-                    type: 'staff',
-                    groups: [
-                        { pitches: ['A4'], label: 'Gm7: 9' }, { pitches: ['D5'], label: 'C7: 9', bar: true }, { pitches: ['D5'], label: 'FMaj7: 13', bar: true },
-                    ],
-                    caption: 'Notas largas fuera del acorde: la novena sobre Gm7 lo convierte en Gm9; sobre C7, en C9; la trecena (o sexta) sobre FMaj7 le da su color.',
+                    caption: 'Un II – V – I en Sol solo con notas de los acordes. Suena correcto, pero un poco rígido.',
                     playable: true,
                 },
                 { type: 'heading', text: 'Notas de paso' },
                 {
                     type: 'staff',
                     groups: [
-                        { pitches: ['F4'], label: 'Fm7: T' }, { pitches: ['G4'], label: '2 (paso)' }, { pitches: ['Ab4'], label: 'b3' },
-                        { pitches: ['Bb4'], label: '4 (paso)' }, { pitches: ['C5'], label: '5' }, { pitches: ['D5'], label: '6 (paso)' }, { pitches: ['Eb5'], label: 'b7' },
+                        { pitches: ['C4'], label: 'C: T' }, { pitches: ['D4'], label: 'paso' }, { pitches: ['E4'], label: '3' },
+                        { pitches: ['F4'], label: 'paso' }, { pitches: ['G4'], label: '5' },
                     ],
-                    caption: 'Las notas 2, 4 y 6 conectan notas del acorde (1–3, 3–5, 5–7): las tensiones funcionan aquí como notas de paso.',
+                    caption: 'Rellenan el hueco entre dos notas del acorde por grados. Suelen ir en partes débiles.',
                     playable: true,
                 },
-                { type: 'heading', text: 'Cromatismo' },
                 {
                     type: 'staff',
                     groups: [
-                        { pitches: ['E4'], label: 'C: 3' }, { pitches: ['F4'], label: '4 (paso)' }, { pitches: ['F#4'], label: 'cromatismo' }, { pitches: ['G4'], label: '5' },
+                        { pitches: ['C4'], label: 'C: T' }, { pitches: ['D4'], label: 'paso' }, { pitches: ['D#4'], label: 'cromática' }, { pitches: ['E4'], label: '3' },
                     ],
-                    caption: 'Una nota que conecta otras dos por semitonos sin tener relación con la escala.',
+                    caption: 'Si la nota de paso no es de la escala, es **cromática**: el sonido del bebop y del blues.',
                     playable: true,
                 },
-                { type: 'heading', text: 'Bordado' },
+                { type: 'heading', text: 'Bordaduras' },
                 {
                     type: 'staff',
                     groups: [
-                        { pitches: ['C5'], label: 'Am7: b3' }, { pitches: ['D5'], label: 'bordado' }, { pitches: ['C5'], label: 'b3' },
-                        { pitches: ['B4'], label: 'bordado' }, { pitches: ['C5'], label: 'b3' },
+                        { pitches: ['B4'], label: 'G: 3' }, { pitches: ['C5'], label: 'bordadura' }, { pitches: ['B4'], label: '3' },
+                        { pitches: ['A4'], label: 'bordadura' }, { pitches: ['B4'], label: '3' },
                     ],
-                    caption: 'Bordado superior e inferior: la melodía sale de la nota del acorde y vuelve a ella.',
+                    caption: 'Salir de una nota del acorde a su vecina (por arriba o por abajo) y volver. Es un adorno típico de riffs y melodías vocales.',
                     playable: true,
                 },
+                { type: 'heading', text: 'Rodear la nota' },
                 {
-                    type: 'intervalDrill',
-                    mode: 'nameInterval',
-                    title: '¿Qué intervalo forma la nota de la melodía con la tónica del acorde?',
-                    items: [
-                        { root: 'D', note: 'F' }, { root: 'G', note: 'F' }, { root: 'C', note: 'B' }, { root: 'F', note: 'Ab' },
-                        { root: 'A', note: 'G' }, { root: 'Bb', note: 'D' }, { root: 'E', note: 'G#' }, { root: 'Eb', note: 'Db' },
+                    type: 'staff',
+                    groups: [
+                        { pitches: ['F4'], label: 'arriba' }, { pitches: ['D#4'], label: 'abajo' }, { pitches: ['E4'], label: 'C: 3' },
+                        { pitches: ['A4'], label: 'arriba', bar: true }, { pitches: ['F#4'], label: 'abajo' }, { pitches: ['G4'], label: 'C: 5' },
                     ],
+                    caption: 'Llegar a una nota del acorde tocando antes la de arriba y la de abajo. En el jazz se llama *enclosure*; con él, cualquier nota del acorde suena como un destino.',
+                    playable: true,
+                },
+                { type: 'heading', text: 'Retardos y anticipaciones' },
+                {
+                    type: 'staff',
+                    groups: [
+                        { pitches: ['F4'], label: 'G7: b7' }, { pitches: ['F4'], label: 'C: retardo', bar: true }, { pitches: ['E4'], label: '3' },
+                        { pitches: ['B4'], label: 'G7: 3', bar: true }, { pitches: ['C5'], label: 'anticipación' }, { pitches: ['C5'], label: 'C: T', bar: true },
+                    ],
+                    caption: 'Retardo: una nota del acorde anterior se queda sonando sobre el nuevo y luego resuelve. Anticipación: la nota del acorde siguiente llega antes de tiempo.',
+                    playable: true,
                 },
                 {
                     type: 'callout',
                     tone: 'guitar',
-                    title: 'Hazlo con tus temas',
-                    text: 'El análisis melódico se aprende haciéndolo de forma constante. Saca la melodía de un tema que estés tocando y escribe debajo de cada nota su relación con el acorde: notarás qué notas "apoyan" y cuáles son de paso, y podrás usarlo al improvisar.',
+                    title: 'Aplícalo a tus solos',
+                    text: 'Elige una nota del acorde como destino de cada frase (la 3ª funciona muy bien) y llega a ella por un camino distinto cada vez: por paso, por bordadura, rodeándola o anticipándola. Con eso, la pentatónica de siempre empieza a sonar a otra cosa.',
                 },
             ],
         },
 
         // ── 5 ────────────────────────────────────────────────────────────────
         {
-            id: '5-analysis-minor-mishap',
-            title: 'Análisis: Minor Mishap',
-            summary: 'Un tema en menor que mezcla las tres escalas menores.',
-            minutes: 10,
+            id: '5-minor-blues',
+            title: 'El blues menor',
+            summary: 'Los 12 compases del blues con los acordes de la tonalidad menor.',
+            minutes: 8,
             blocks: [
                 {
                     type: 'text',
-                    text: '*Minor Mishap* (Tommy Flanagan) está en **Si bemol menor**. Es un buen ejercicio de campo armónico menor: el I y el IV son menores, el V aparece como **Vm** (menor natural) pero también tonicizado con dominantes, y en el puente aparecen acordes de la menor natural y uno de **intercambio modal**.',
-                },
-                {
-                    type: 'table',
-                    headers: ['I', 'II', 'bIII', 'IV', 'V', 'bVI', 'bVII'],
-                    rows: [['Bbm7', 'C°', 'DbMaj7', 'Ebm7', 'Fm7', 'GbMaj7', 'Ab7']],
-                    caption: 'Campo armónico de Si bemol menor natural, la referencia para este tema.',
+                    text: 'El blues del Nivel II era mayor (o, más bien, de dominantes). Su versión **menor** tiene la misma forma de 12 compases pero con **Im7** y **IVm7**, y un final que aprovecha la tonalidad menor: **bVI7 – V7 – Im**. Es más oscuro y dramático, y lo encontrarás en el blues eléctrico y en el jazz: *The Thrill Is Gone* (B.B. King) o *Mr. P.C.* (John Coltrane) usan esta forma.',
                 },
                 {
                     type: 'progression',
                     playable: true,
+                    caption: 'Blues menor en La. En los compases 9–10, F7 baja medio tono hasta E7 (F7 es, además, el sustituto tritonal del V/V).',
                     sections: [
-                        { label: 'A', bars: [
-                            { c: ['Bbm', 'Gm7(b5)'], d: ['Im', 'IIm7(b5) rel.'] }, { c: ['C7', 'F7'], d: ['V/V', 'V7'] }, { c: ['Bbm', 'Gm7(b5)'], d: ['Im', 'IIm7(b5) rel.'] }, { c: ['C7', 'F7'], d: ['V/V', 'V7'] },
-                            { c: 'Bbm', d: 'Im' }, { c: ['Ebm', 'Bbm6'], d: ['IVm', 'Im6'] }, { c: 'Gm7(b5)', d: 'IIm7(b5) rel.' }, { c: 'C7', d: 'V/V' },
-                        ] },
-                        { label: 'A2 · hacia el V menor', bars: [
-                            { c: ['Fm', 'Dm7(b5)'], d: ['Vm', 'IIm7(b5) rel.'] }, { c: ['G7', 'C7'], d: ['V/II', 'V/V'] }, { c: ['Fm', 'Dm7(b5)'], d: ['Vm', 'IIm7(b5) rel.'] }, { c: ['G7', 'C7'], d: ['V/II', 'V/V'] },
-                            { c: 'Fm', d: 'Vm' }, { c: ['Bbm', 'Fm6'], d: ['Im', 'Vm6'] }, { c: ['G7', 'C7'], d: ['V/II', 'V/V'] }, { c: 'Fm', d: 'Vm' },
-                        ] },
-                        { label: 'B', bars: [
-                            { c: 'Fm7', d: 'Vm7' }, { c: 'Bb7', d: 'V/IV' }, { c: 'EbMaj7', d: 'IVMaj7 (int. modal)' }, { c: 'EbMaj7', d: 'IVMaj7' },
-                            { c: 'Ebm7', d: 'IVm7' }, { c: 'Ab7', d: 'bVII7' }, { c: 'DbMaj7', d: 'bIIIMaj7' }, { c: ['C7', 'F7'], d: ['V/V', 'V7'] },
-                        ] },
-                        { label: 'A', bars: [
-                            { c: ['Bbm', 'Gm7(b5)'], d: ['Im', 'IIm7(b5) rel.'] }, { c: ['C7', 'F7'], d: ['V/V', 'V7'] }, { c: ['Bbm', 'Gm7(b5)'], d: ['Im', 'IIm7(b5) rel.'] }, { c: ['C7', 'F7'], d: ['V/V', 'V7'] },
-                            { c: 'Bbm', d: 'Im' }, { c: ['Ebm', 'Bbm6'], d: ['IVm', 'Im6'] }, { c: ['C7', 'F7'], d: ['V/V', 'V7'] }, { c: 'Bbm', d: 'Im' },
+                        { label: 'Blues menor', bars: [
+                            { c: 'Am7', d: 'Im7' }, { c: 'Am7', d: 'Im7' }, { c: 'Am7', d: 'Im7' }, { c: 'Am7', d: 'Im7' },
+                            { c: 'Dm7', d: 'IVm7' }, { c: 'Dm7', d: 'IVm7' }, { c: 'Am7', d: 'Im7' }, { c: 'Am7', d: 'Im7' },
+                            { c: 'F7', d: 'bVI7' }, { c: 'E7', d: 'V7' }, { c: 'Am7', d: 'Im7' }, { c: 'E7', d: 'V7' },
                         ] },
                     ],
                 },
                 {
                     type: 'list',
                     items: [
-                        '**Gm7(b5) – C7**: el semidisminuido está una cuarta justa por debajo de C7, así que es un **IIm7 relativo modal**. C7 es el dominante secundario del V (V/V) y F7 el dominante principal (de la menor armónica).',
-                        'En la segunda sección la misma fórmula se traslada al **Fm**: Dm7(b5) – G7 – C7 – Fm. Por un momento el Fm suena como tónica (se dice que se **toniciza**), aunque sigue siendo el Vm del tema.',
-                        '**Bb7 – EbMaj7**: Bb7 es el V/IV y resuelve en un IV **mayor**, que no está en ninguna de las tres escalas menores de Si bemol: viene de **intercambio modal** (Nivel VI).',
-                        '**Ebm7 – Ab7 – DbMaj7**: IVm7 y bVII7 de la menor natural llevando al bIIIMaj7 (función de tónica). Ab7 también puede verse como el V/bIII.',
-                        'El I aparece como tríada o con sexta (**Bbm6**), como vimos en *Summertime*.',
+                        'El compás 9 admite variantes: **FMaj7** (más suave), **F7** (más jazz) o el II – V **Bm7(b5) – E7** repartido en los compases 9 y 10.',
+                        'El IVm7 a menudo se toca como **IVm9** o **IVm6** para darle más color.',
+                        'En *The Thrill Is Gone* el compás 9 es un acorde **mayor** de bVI que baja al V7: el mismo movimiento en versión más sencilla.',
                     ],
+                },
+                {
+                    type: 'callout',
+                    tone: 'guitar',
+                    title: 'Qué tocar encima',
+                    text: 'La **pentatónica menor** y la **escala de blues** funcionan en los 12 compases. Para sonar más elaborado: menor natural sobre Am7 y Dm7, y menor armónica sobre el E7 (con G#, la 3ª del acorde). Apoyar ese G# justo cuando cambia el acorde es lo que distingue un solo de blues menor con intención.',
+                },
+                {
+                    type: 'practice',
+                    text: 'Improvisa sobre un blues menor en La.',
+                    href: '/practice?mode=improvisation&trackId=new&key=A&tonality=minor',
+                    cta: 'Abrir improvisación',
                 },
             ],
         },
 
         // ── 6 ────────────────────────────────────────────────────────────────
         {
-            id: '5-analysis-misty',
-            title: 'Análisis: Misty',
-            summary: 'Análisis armónico y melódico de una balada.',
-            minutes: 10,
+            id: '5-analysis-blue-bossa',
+            title: 'Análisis: Blue Bossa',
+            summary: 'Un tema en menor con un viaje de ida y vuelta a otra tonalidad.',
+            minutes: 9,
             blocks: [
                 {
                     type: 'text',
-                    text: '*Misty* (Erroll Garner) está en **Mi bemol mayor**. Armónicamente es un repaso de IIm7 relativos y dominantes secundarios; melódicamente, un buen ejemplo de cómo una melodía apoya sus notas largas en **tensiones** y notas del acorde.',
-                },
-                {
-                    type: 'callout',
-                    tone: 'tip',
-                    title: 'Campo armónico de Mi bemol mayor',
-                    text: 'EbMaj7 (I) · Fm7 (II) · Gm7 (III) · AbMaj7 (IV) · Bb7 (V) · Cm7 (VI) · D°/Dm7(b5) (VII).',
+                    text: '*Blue Bossa* (Kenny Dorham, 1963) es un clásico de las jam sessions: 16 compases, ritmo de bossa nova y una armonía que resume este nivel. Está en **Do menor** y a mitad de camino se va a **Reb mayor** durante cuatro compases.',
                 },
                 {
                     type: 'progression',
                     playable: true,
                     sections: [
-                        { label: 'A', bars: [
-                            { c: 'EbMaj7', d: 'I' }, { c: ['Bbm7', 'Eb7'], d: ['IIm7 rel.', 'V/IV'] }, { c: 'AbMaj7', d: 'IV' }, { c: ['Abm7', 'Db7'], d: ['IIm7 rel.', 'susV/VI'] },
-                            { c: ['EbMaj7', 'Cm7'], d: ['I', 'VIm7'] }, { c: ['Fm7', 'Bb7'], d: ['IIm7', 'V7'] }, { c: ['Gm7', 'C7'], d: ['IIIm7', 'V/II'] }, { c: ['Fm7', 'Bb7'], d: ['IIm7', 'V7'] },
+                        { label: 'Do menor', bars: [
+                            { c: 'Cm7', d: 'Im7' }, { c: 'Cm7', d: 'Im7' }, { c: 'Fm7', d: 'IVm7' }, { c: 'Fm7', d: 'IVm7' },
+                            { c: 'Dm7(b5)', d: 'IIm7(b5)' }, { c: 'G7(b9)', d: 'V7' }, { c: 'Cm7', d: 'Im7' }, { c: 'Cm7', d: 'Im7' },
                         ] },
-                        { label: 'B', bars: [
-                            { c: 'Bbm7', d: 'IIm7 rel.' }, { c: 'Eb7(b9)', d: 'V/IV' }, { c: 'AbMaj7', d: 'IV' }, { c: 'AbMaj7', d: 'IV' },
-                            { c: 'Am7', d: 'IIm7 rel.' }, { c: ['D7', 'F7'], d: ['V/III', 'V/V'] }, { c: ['Gm7(b5)', 'C7(b9)'], d: ['IIm7(b5) rel.', 'V/II'] }, { c: ['Fm7', 'Bb7'], d: ['IIm7', 'V7'] },
-                        ] },
-                        { label: 'A', bars: [
-                            { c: 'EbMaj7', d: 'I' }, { c: ['Bbm7', 'Eb7'], d: ['IIm7 rel.', 'V/IV'] }, { c: 'AbMaj7', d: 'IV' }, { c: ['Abm7', 'Db7'], d: ['IIm7 rel.', 'susV/VI'] },
-                            { c: ['EbMaj7', 'Cm7'], d: ['I', 'VIm7'] }, { c: ['Fm7', 'Bb7'], d: ['IIm7', 'V7'] }, { c: 'Eb6', d: 'I' }, { c: ['Fm7', 'Bb7'], d: ['IIm7', 'V7'] },
+                        { label: 'Reb mayor y vuelta', bars: [
+                            { c: 'Ebm7', d: 'IIm7 (Reb)' }, { c: 'Ab7', d: 'V7 (Reb)' }, { c: 'DbMaj7', d: 'I (Reb) = bII' }, { c: 'DbMaj7', d: 'bIIMaj7' },
+                            { c: 'Dm7(b5)', d: 'IIm7(b5)' }, { c: 'G7(b9)', d: 'V7' }, { c: 'Cm7', d: 'Im7' }, { c: ['Dm7(b5)', 'G7(b9)'], d: ['IIm7(b5)', 'V7'] },
                         ] },
                     ],
                 },
+                { type: 'heading', text: 'Qué está pasando' },
                 {
                     type: 'list',
                     items: [
-                        '**Bbm7 – Eb7 – AbMaj7**: IIm7 relativo, dominante secundario del IV y resolución. Es la fórmula más típica para llegar al IV.',
-                        '**Abm7 – Db7**: Db7 está medio tono por encima de Cm7, así que es el **sustituto tritonal del VI**, y Abm7 su IIm7 relativo (no diatónico). En lugar de ir al Cm7 directamente, vuelve al I, que comparte función de tónica con el VI.',
-                        '**Gm7 – C7 – Fm7**: Gm7 es diatónico (III) y a la vez IIm7 relativo de C7 (V/II).',
-                        'En el puente, **Gm7(b5) – C7(b9)** es un **IIm7 relativo modal**: semidisminuido, como los de la tonalidad menor, aunque resuelve en el Fm7 del campo mayor.',
-                    ],
-                },
-                { type: 'heading', text: 'Análisis melódico' },
-                {
-                    type: 'list',
-                    items: [
-                        'Sobre **EbMaj7** la melodía arranca en la **7ª** (Re) y baja por notas del acorde: la séptima mayor larga es lo que da el color de balada.',
-                        'Sobre los IIm7 relativos (**Bbm7**, **Abm7**) la melodía insiste en la **novena** y en la tercera menor: las notas repetidas de la melodía son tensiones del acorde.',
-                        'En las cadencias **Fm7 – Bb7** aparecen la **11ª** sobre el Bb7 (sus4) y notas de paso que llevan a la 5ª o la tónica.',
-                        'Al final, **Eb6**: la melodía termina en la tónica, sostenida sobre un acorde de sexta.',
+                        '**Cm7 – Fm7**: tónica y subdominante menor, de la menor natural.',
+                        '**Dm7(b5) – G7(b9) – Cm7**: el II – V – I menor completo. El G7 sale de la menor armónica (B natural).',
+                        '**Ebm7 – Ab7 – DbMaj7**: un II – V – I **mayor** en Reb. Durante cuatro compases el centro se desplaza: es una **modulación** breve (el tema del Nivel VIII).',
+                        'Visto desde Do menor, DbMaj7 es el **bII**, un acorde con nombre propio en la música clásica: el **napolitano**. Está a un semitono de la tónica y da un color muy característico.',
+                        'De DbMaj7 se vuelve con el II – V menor: Dm7(b5) está a un semitono de Db, así que el regreso se hace casi sin mover las voces.',
                     ],
                 },
                 {
                     type: 'callout',
                     tone: 'guitar',
-                    title: 'Pruébalo tú',
-                    text: 'Busca la melodía de *Misty* (o de cualquier balada que toques), escribe debajo de cada nota larga su relación con el acorde y compárala con este resumen. Después improvisa usando como notas de apoyo las mismas tensiones.',
+                    title: 'Para improvisar',
+                    text: 'Do menor natural (o dórica, que verás en el Nivel VI) para los compases en Do menor; **Reb mayor** para el bloque Ebm7 – Ab7 – DbMaj7; y Do menor armónica sobre G7(b9). Practica el paso de una escala a otra buscando la nota más cercana: de Cm7 a Ebm7, por ejemplo, la b3 de Cm7 (Eb) es la tónica del acorde siguiente.',
                 },
-            ],
-        },
-
-        // ── + ────────────────────────────────────────────────────────────────
-        {
-            id: '5-ear',
-            title: 'Entrena el oído: las tres menores',
-            summary: 'Natural, armónica y melódica, y los grados del campo menor.',
-            minutes: 8,
-            blocks: [
                 {
-                    type: 'scaleListen',
-                    root: 'A',
-                    items: [{ scale: 'naturalMinor' }, { scale: 'harmonicMinor' }, { scale: 'melodicMinor' }],
-                    caption: 'Fíjate en el 6º y el 7º grado: es lo único que cambia.',
-                },
-                { type: 'earQuiz', mode: 'scale', title: '¿Qué escala menor suena?', options: ['naturalMinor', 'harmonicMinor', 'melodicMinor'], rounds: 9 },
-                {
-                    type: 'earQuiz',
-                    mode: 'progression',
-                    title: '¿Qué acorde suena entre las dos tónicas menores?',
-                    rounds: 8,
-                    options: [
-                        { label: 'IVm7', chords: ['Am', 'Dm7', 'Am'] },
-                        { label: 'IV7 (IV melódico)', chords: ['Am', 'D7', 'Am'] },
-                        { label: 'V7 (menor armónica)', chords: ['Am', 'E7', 'Am'] },
-                        { label: 'Vm7 (menor natural)', chords: ['Am', 'Em7', 'Am'] },
-                    ],
+                    type: 'practice',
+                    text: 'Practica sobre una base en Do menor.',
+                    href: '/practice?mode=improvisation&trackId=new&key=C&tonality=minor',
+                    cta: 'Abrir improvisación',
                 },
             ],
         },
