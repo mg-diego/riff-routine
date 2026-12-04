@@ -1217,10 +1217,14 @@
   },
   "SidebarControls": {
     "take": {
-      "record": "Grabar toma",
-      "stop": "Parar toma",
-      "hint": "Toca encima y te digo cómo ha ido: con cuenta atrás y click (R). «Reproducir» es para escuchar y practicar, sin evaluar.",
-      "hintSetup": "Primero elige tu entrada en «Evaluar mi toque»."
+      "record": "Evaluar",
+      "stop": "Parar",
+      "hint": "Tócalo con cuenta atrás y clic y te digo qué notas y compases fallas (R). «Reproducir» es solo para escuchar.",
+      "hintSetup": "Primero conecta la guitarra o el micro («Conectar guitarra», arriba).",
+      "needsInput": "Para evaluar, conecta la guitarra o el micro.",
+      "connect": "Conectar",
+      "nudge": "¿Quieres saber qué tal te sale? Pulsa Evaluar (R).",
+      "nudgeToast": "¿Qué tal te sale? Pulsa Evaluar (R) y te lo digo"
     },
     "toasts": {
       "pause": "Pausar",
@@ -1244,11 +1248,7 @@
       "tone": "Sonido de guitarra"
     },
     "labels": {
-      "shortcutPlay": "Reproducir / pausa",
-      "keySpace": "Espacio",
-      "shortcutStop": "Detener",
       "playShortcut": "Reproducir / pausar (Espacio)",
-      "stopShortcut": "Detener (Esc)",
       "shortcuts": "Atajos:",
       "trackClick": "Click de la pista",
       "trackClickHint": "Un click que suena con la reproducción y sigue sus cambios de tempo",
@@ -2820,7 +2820,7 @@
     "strictHint": "±{fast} ms en semicorcheas a 120 BPM, ±{slow} ms en negras a 60 (crece con el hueco entre notas). Pasada limpia desde el {pct} %.",
     "gridHint": "Contra la subdivisión del metrónomo (elige la figura más rápida). Los silencios no cuentan como fallo.",
     "micHint": "Con micrófono, usa auriculares.",
-    "micScoreMuted": "Con micrófono, la guitarra de la partitura se silencia durante las tomas: si no, la oiría como si la tocaras tú. El click sigue sonando.",
+    "micScoreMuted": "Con micrófono, la guitarra de la partitura se silencia mientras evalúas: si no, la oiría como si la tocaras tú. El click sigue sonando.",
     "errors": {
       "denied": "Permiso de audio denegado. Actívalo desde el candado de la barra de direcciones.",
       "notFound": "No se encontró ningún dispositivo de entrada.",
@@ -2985,7 +2985,7 @@
     "channelAutoHint": "Auto usa la entrada que suene más fuerte. Si tienes una señal limpia (DI), elígela.",
     "channelHint": "Solo se escucha esta entrada.",
     "patternHint": "Contra el patrón de «Toco en…»: las notas que te saltes cuentan como falladas.",
-    "scoreHint": "Contra la primera pista de guitarra, en cada toma («Grabar toma», en el panel de la derecha; en bucle, cada vuelta es una toma). «Reproducir» no evalúa. Ligados y adornos no cuentan si no se oyen; en notas sueltas también se comprueba la nota.",
+    "scoreHint": "Contra la primera pista de guitarra, cada vez que pulsas «Evaluar» (en el panel de la derecha; en bucle, cada vuelta cuenta aparte). «Reproducir» no evalúa. Ligados y adornos no cuentan si no se oyen; en notas sueltas también se comprueba la nota.",
     "scoreOffset": "Sincronía con Guitar Pro",
     "scoreOffsetValue": "{ms} ms",
     "scoreOffsetLess": "Restar 5 ms",
@@ -3007,6 +3007,7 @@
     "channelsSame": "Este dispositivo envía una sola señal (sus {count} canales son idénticos). Si tu equipo tiene una señal limpia (DI) aparte, al navegador no le llega: para practicar, usa un preset limpio, sin distorsión ni delay.",
     "calibrationAnalysing": "Comprobando las notas…",
     "buttonOn": "Entrada lista",
+    "buttonScore": "Conectar guitarra",
     "introTitle": "Toca y la app te escucha",
     "introWrong": "Te dice qué notas fallas y cuáles van a destiempo.",
     "introWhere": "Te marca en la partitura dónde se te va el ritmo.",
@@ -3091,7 +3092,7 @@
     "missingMigration": "Falta aplicar la migración 20261203_rhythm_passes.sql en Supabase para guardar las pasadas evaluadas.",
     "empty": {
       "title": "Aún no hay pasadas evaluadas",
-      "description": "Activa «Evaluar mi toque» en el reproductor, toca el ejercicio entero con la guitarra enchufada y cada pasada se guardará aquí: precisión, tempo y los compases que más fallas."
+      "description": "Conecta la guitarra en el reproductor, pulsa «Evaluar» y toca el ejercicio entero: cada pasada se guardará aquí, con la precisión, el tempo y los compases que más fallas."
     },
     "kpi": {
       "passes": "Pasadas evaluadas",
@@ -3385,17 +3386,17 @@
     },
     "sound": {
       "title": "Prepara el sonido",
-      "bodyLine": "Abre «Evaluar mi toque», elige tu interfaz o pedalera y calibra: toca una nota corta en cada clic. Son unos segundos.",
-      "bodyMic": "Abre «Evaluar mi toque», elige el micro y calibra: toca una nota corta en cada clic. Con auriculares va mejor; si no, acerca el micro a la guitarra.",
-      "open": "Abrir «Evaluar mi toque»"
+      "bodyLine": "Abre «Conectar guitarra», elige tu interfaz o pedalera y calibra: toca una nota corta en cada clic. Son unos segundos.",
+      "bodyMic": "Abre «Conectar guitarra», elige el micro y calibra: toca una nota corta en cada clic. Con auriculares va mejor; si no, acerca el micro a la guitarra.",
+      "open": "Abrir «Conectar guitarra»"
     },
     "play": {
       "title": "Ahora tú",
-      "body": "Pulsa «Grabar toma» en el panel de la derecha (o la tecla R): suena la cuenta atrás y tocas encima. Al terminar verás cómo ha ido."
+      "body": "Pulsa «Evaluar» en el panel de la derecha (o la tecla R): suena la cuenta atrás y tocas encima. Al terminar verás cómo ha ido."
     },
     "trouble": {
       "title": "No te he oído bien",
-      "body": "Seguramente es el sonido, no tú. Con micro: auriculares y el micro cerca de la guitarra. Con interfaz: sube la ganancia hasta que el punto se encienda con cada nota. Después, «Grabar toma» otra vez."
+      "body": "Seguramente es el sonido, no tú. Con micro: auriculares y el micro cerca de la guitarra. Con interfaz: sube la ganancia hasta que el punto se encienda con cada nota. Después, «Evaluar» otra vez."
     },
     "again": {
       "title": "Primera pasada: {pct} %",

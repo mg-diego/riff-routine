@@ -1217,10 +1217,14 @@
   },
   "SidebarControls": {
     "take": {
-      "record": "Record take",
-      "stop": "Stop take",
-      "hint": "Play along and I’ll tell you how it went: with count-in and click (R). “Play” is for listening and practising, nothing is rated.",
-      "hintSetup": "First pick your input in “Rate my playing”."
+      "record": "Evaluate",
+      "stop": "Stop",
+      "hint": "Play along with count-in and click and I’ll tell you which notes and bars you miss (R). “Play” is just for listening.",
+      "hintSetup": "First connect your guitar or mic (“Connect guitar”, at the top).",
+      "needsInput": "To be evaluated, connect your guitar or mic.",
+      "connect": "Connect",
+      "nudge": "Want to know how it’s going? Press Evaluate (R).",
+      "nudgeToast": "How’s it going? Press Evaluate (R) and I’ll tell you"
     },
     "toasts": {
       "pause": "Pause",
@@ -1244,11 +1248,7 @@
       "tone": "Guitar tone"
     },
     "labels": {
-      "shortcutPlay": "Play / Pause",
-      "keySpace": "Space",
-      "shortcutStop": "Stop",
       "playShortcut": "Play / pause (Space)",
-      "stopShortcut": "Stop (Esc)",
       "shortcuts": "Shortcuts:",
       "trackClick": "Track click",
       "trackClickHint": "A click that plays along with playback and follows its tempo changes",
@@ -2820,7 +2820,7 @@
     "strictHint": "±{fast} ms on 16ths at 120 BPM, ±{slow} ms on quarters at 60 (it grows with the gap between notes). Clean run from {pct}%.",
     "gridHint": "Against the metronome subdivision (pick the fastest note value). Rests don’t count as misses.",
     "micHint": "With a mic, use headphones.",
-    "micScoreMuted": "With a mic, the score’s guitar is muted during takes: otherwise I’d hear it as if you were playing it. The click keeps playing.",
+    "micScoreMuted": "With a mic, the score’s guitar is muted while you’re evaluated: otherwise I’d hear it as if you were playing it. The click keeps playing.",
     "errors": {
       "denied": "Audio permission denied. Allow it from the padlock in the address bar.",
       "notFound": "No input device was found.",
@@ -2985,7 +2985,7 @@
     "channelAutoHint": "Auto uses the loudest input. If you have a clean (DI) signal, pick it.",
     "channelHint": "Only this input is heard.",
     "patternHint": "Against the “I play…” pattern: notes you skip count as missed.",
-    "scoreHint": "Against the first guitar track, on every take (“Record take”, in the right-hand panel; when looping, every round is a take). “Play” doesn’t rate. Hammer-ons and grace notes don’t count if unheard; single notes are also checked for pitch.",
+    "scoreHint": "Against the first guitar track, every time you press “Evaluate” (in the right-hand panel; when looping, every round counts on its own). “Play” doesn’t rate. Hammer-ons and grace notes don’t count if unheard; single notes are also checked for pitch.",
     "scoreOffset": "Guitar Pro sync",
     "scoreOffsetValue": "{ms} ms",
     "scoreOffsetLess": "Subtract 5 ms",
@@ -3007,6 +3007,7 @@
     "channelsSame": "This device sends a single signal (its {count} channels are identical). If your unit has a separate clean (DI) signal, the browser doesn’t get it: to practise, use a clean preset with no distortion or delay.",
     "calibrationAnalysing": "Checking the notes…",
     "buttonOn": "Input ready",
+    "buttonScore": "Connect guitar",
     "introTitle": "Play and the app listens",
     "introWrong": "It tells you which notes you miss and which are off time.",
     "introWhere": "It marks on the score where your timing slips.",
@@ -3091,7 +3092,7 @@
     "missingMigration": "Apply the migration 20261203_rhythm_passes.sql in Supabase to keep evaluated passes.",
     "empty": {
       "title": "No evaluated passes yet",
-      "description": "Turn on “Evaluate my playing” in the player, play the whole exercise with your guitar plugged in and every pass is kept here: accuracy, tempo and the bars you miss most."
+      "description": "Connect your guitar in the player, press “Evaluate” and play the whole exercise: every pass is kept here, with accuracy, tempo and the bars you miss most."
     },
     "kpi": {
       "passes": "Evaluated passes",
@@ -3385,17 +3386,17 @@
     },
     "sound": {
       "title": "Set up your sound",
-      "bodyLine": "Open \"Rate my playing\", pick your interface or pedalboard and calibrate: play a short note on each click. It takes a few seconds.",
-      "bodyMic": "Open \"Rate my playing\", pick the mic and calibrate: play a short note on each click. Headphones work best; otherwise, keep the mic close to the guitar.",
-      "open": "Open \"Rate my playing\""
+      "bodyLine": "Open \"Connect guitar\", pick your interface or pedalboard and calibrate: play a short note on each click. It takes a few seconds.",
+      "bodyMic": "Open \"Connect guitar\", pick the mic and calibrate: play a short note on each click. Headphones work best; otherwise, keep the mic close to the guitar.",
+      "open": "Open \"Connect guitar\""
     },
     "play": {
       "title": "Your turn",
-      "body": "Press Record take in the right-hand panel (or the R key): the count-in plays and you play along. When it ends you'll see how it went."
+      "body": "Press Evaluate in the right-hand panel (or the R key): the count-in plays and you play along. When it ends you'll see how it went."
     },
     "trouble": {
       "title": "I couldn't hear you well",
-      "body": "It's most likely the sound, not you. With a mic: headphones on and the mic close to the guitar. With an interface: raise the gain until the dot lights up with every note. Then press Record take again."
+      "body": "It's most likely the sound, not you. With a mic: headphones on and the mic close to the guitar. With an interface: raise the gain until the dot lights up with every note. Then press Evaluate again."
     },
     "again": {
       "title": "First pass: {pct} %",

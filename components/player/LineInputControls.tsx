@@ -199,8 +199,8 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
                 }}
                 aria-expanded={open} aria-haspopup="dialog" title={t('buttonTitle')}>
                 <ListenCheckIcon />
-                {/* Off: what it does for you; on: that it's listening. */}
-                <span>{on ? t('buttonOn') : t('button')}</span>
+                {/* Off: what it does for you (with a score it only connects: the sidebar's Evaluate rates); on: that it's listening. */}
+                <span>{on ? t('buttonOn') : t(context === 'score' ? 'buttonScore' : 'button')}</span>
                 {on && <InputMeter input={input} compact />}
                 {on && !calibration && <span className={styles.badge}>{t('needsCalibration')}</span>}
                 {!on && !seen && <span className={cx(styles.badge, styles.badgeNew)}>{t('new')}</span>}

@@ -94,6 +94,66 @@ function resetCanvasColorPerPartial(alphaTab: NonNullable<Window['alphaTab']>) {
     };
 }
 
+type CursorHandler = NonNullable<AlphaTabApi['customCursorHandler']>;
+
+/**
+ * alphaTab's animated beat cursor slides each beat towards twice the distance to the next one,
+ * over twice its duration, counting on the next position update to catch it up. During the
+ * count-in the synth reports no position (only the score's own), so a cursor refresh landing in
+ * that time (a render, a position update queued just before play) sent the cursor sliding two
+ * beats ahead, and it sat there until the score started. From a play with count-in until the seek
+ * that ends it (the synth jumps to the score's position), the cursor is placed instead of
+ * animated. Otherwise it behaves as alphaTab's own animated handler (internal, so redone here).
+ * Returns the cleanup.
+ */
+function holdCursorDuringCountIn(api: AlphaTabApi, alphaTab: NonNullable<Window['alphaTab']>) {
+    const PLAYING = alphaTab.synth.PlayerState.Playing;
+    const TO_NEXT_BEAT = alphaTab.midi.MidiTickLookupFindBeatResultCursorMode.ToNextBext;
+    let holding = false;
+    let wasPlaying = false;
+
+    const handler: CursorHandler = {
+        onAttach() { /* nothing to set up */ },
+        onDetach() { /* nothing to tear down */ },
+        placeBarCursor(barCursor, beatBounds) {
+            const bar = beatBounds.barBounds.masterBarBounds.visualBounds;
+            barCursor.setBounds(bar.x, bar.y, bar.w, bar.h);
+        },
+        placeBeatCursor(beatCursor, beatBounds, startBeatX) {
+            const bar = beatBounds.barBounds.masterBarBounds.visualBounds;
+            beatCursor.transitionToX(0, startBeatX);
+            beatCursor.setBounds(startBeatX, bar.y, 1, bar.h);
+        },
+        transitionBeatCursor(beatCursor, beatBounds, startBeatX, nextBeatX, duration, cursorMode) {
+            if (holding) {
+                handler.placeBeatCursor(beatCursor, beatBounds, startBeatX);
+                return;
+            }
+            const factor = cursorMode === TO_NEXT_BEAT ? 2 : 1;
+            beatCursor.transitionToX(duration * factor, startBeatX + (nextBeatX - startBeatX) * factor);
+        },
+    };
+
+    // Only a pause → play starts a count-in: the synth announces "playing" again when it ends.
+    const onState = (e: synth.PlayerStateChangedEventArgs) => {
+        const playing = e.state === PLAYING;
+        if (playing && !wasPlaying) holding = api.countInVolume > 0;
+        if (!playing) holding = false;
+        wasPlaying = playing;
+    };
+    const onPosition = (e: synth.PositionChangedEventArgs) => {
+        if (e.isSeek) holding = false;
+    };
+
+    api.customCursorHandler = handler;
+    api.playerStateChanged.on(onState);
+    api.playerPositionChanged.on(onPosition);
+    return () => {
+        api.playerStateChanged.off(onState);
+        api.playerPositionChanged.off(onPosition);
+    };
+}
+
 export function useAlphaTab(
     wrapperRef: RefObject<HTMLDivElement | null>,
     mainScrollRef: RefObject<HTMLDivElement | null>,
@@ -155,6 +215,8 @@ export function useAlphaTab(
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setIsApiReady(true);
         try { hardenAudioOutput(api); } catch { /* player without audio worklets */ }
+        let releaseCursor: (() => void) | null = null;
+        try { releaseCursor = holdCursorDuringCountIn(api, alphaTab); } catch { /* alphaTab's own cursor handler stays */ }
         loadSoundFonts()
             .then(([base, guitars]) => {
                 if (destroyedRef.current || apiRef.current !== api) return;
@@ -205,6 +267,7 @@ export function useAlphaTab(
                 api.scoreLoaded.off(onScoreLoaded);
                 api.playerStateChanged.off(onPlayerStateChanged);
                 api.playerFinished.off(onPlayerFinished);
+                releaseCursor?.();
             } catch { /* ignorar */ }
 
             document.removeEventListener('visibilitychange', handleVisibilityChange);

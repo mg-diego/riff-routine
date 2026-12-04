@@ -36,13 +36,14 @@ Documento de trabajo (diciembre 2026). Sale de recorrer la app con una cuenta nu
 
 ---
 
-**Reproducir y Grabar toma** (diciembre 2026). En el reproductor con partitura, escuchar y evaluar van separados ([`lib/takeMode.ts`](../lib/takeMode.ts), botón en [`SidebarControls`](../components/player/SidebarControls.tsx), captura en [`useScoreRhythm`](../hooks/useScoreRhythm.ts)):
+**Reproducir y Evaluar** (diciembre 2026; el botón se llamó «Grabar toma» unos días: «toma» es jerga de estudio y «grabar» sonaba a guardar tu audio, cuando lo que aporta es saber qué fallas). En el reproductor con partitura, escuchar y evaluar van separados ([`lib/takeMode.ts`](../lib/takeMode.ts), botón en [`SidebarControls`](../components/player/SidebarControls.tsx), captura en [`useScoreRhythm`](../hooks/useScoreRhythm.ts)):
 
 - «Reproducir» es para escuchar y practicar: no se evalúa ni se guarda nada.
-- «Grabar toma» (tecla R) es una pasada evaluada: siempre con cuenta atrás y click, desde el principio o la selección; al parar, todo vuelve a como estaba. Solo se guardan las tomas, no cada vez que se le da al play.
+- «Evaluar» (tecla R) graba una toma, una pasada evaluada: siempre con cuenta atrás y click, desde el principio o la selección; al parar, todo vuelve a como estaba. Solo se guardan las tomas, no cada vez que se le da al play. Va al lado de «Reproducir», con la misma píldora en color secundario y un punto rojo; los atajos (Espacio, R) están en sus descripciones emergentes, sin fila propia. Ya no hay botón de parar (⏹): solo volvía al principio, y Evaluar ya empieza desde ahí; Esc lo sigue haciendo.
+- Descubrimiento: sin entrada, Evaluar está deshabilitado y debajo dice «Para evaluar, conecta la guitarra o el micro. Conectar» (abre la entrada). Con entrada no hay texto fijo (una línea de explicación bajo los botones sobrecargaba la zona y no se entendía a qué se refería): lo que hace está en su descripción emergente y lo enseña la primera sesión. Tras 3 reproducciones con la entrada conectada sin haber evaluado nunca, un aviso (una sola vez por navegador) y el botón resaltado. La primera sesión guiada lleva a pulsarlo.
 - En bucle, cada vuelta es una toma propia (su audio sigue 0,5 s tras el punto de vuelta, por la latencia); las tomas que llegan mientras el modelo analiza la anterior esperan en cola para que todas se muestren y se guarden.
-- Con micro ([`lib/inputKind.ts`](../lib/inputKind.ts): por la etiqueta del dispositivo, y si no dice nada, por la respuesta de la bienvenida), la pista evaluada se silencia durante la toma: con altavoces, el micro la oía y contaba como acierto (prueba sin tocar: 19 % con 5 notas «bien»). Con interfaz o pedalera sigue sonando de guía. Las demás pistas siguen sonando (pendiente: ignorar sus notas conocidas, como el click).
-- El botón de la cabecera pasa de «Evaluando» a «Entrada lista»: es la configuración del sonido, no un modo.
+- Con micro ([`lib/inputKind.ts`](../lib/inputKind.ts): por la etiqueta del dispositivo, y si no dice nada, por la respuesta de la bienvenida), la pista evaluada se silencia durante la toma (y sigue a la entrada si se cambia a mitad): con altavoces, el micro la oía y contaba como acierto (prueba sin tocar: 19 % con 5 notas «bien»). Con interfaz o pedalera sigue sonando de guía. Las demás pistas siguen sonando (pendiente: ignorar sus notas conocidas, como el click).
+- El botón de la cabecera, con partitura, se llama «Conectar guitarra» (y «Entrada lista» al conectarla): es la configuración del sonido, no un modo, y así no hay dos «Evaluar». Con el metrónomo sigue siendo «Evaluar mi toque», porque ahí conectar ya evalúa.
 - Pendiente: lo mismo para el metrónomo sin partitura.
 
 ## Diagnóstico
@@ -87,7 +88,7 @@ Arreglado aparte (diciembre 2026): «Empieza gratis» abre el registro, errores 
 - Se abre `/practice?id=<ejercicio>&first=1`. Con `first=1`, la cabecera muestra una **tarjeta guía** con un paso cada vez, en su sitio, que avanza sola con lo que hace el usuario:
   1. **Escúchalo**: «Pulsa Play y escucha el ejercicio». Avanza al sonar la partitura.
   2. **Más lento**: el tempo se deja al 75 % de la partitura antes de empezar («más lento de lo que crees»).
-  3. **Prepara el sonido** (solo con audio): «Abre Evaluar mi toque, elige tu entrada y calibra». Avanza al terminar la calibración. Si falla, «Seguir sin evaluación».
+  3. **Prepara el sonido** (solo con audio): «Abre Conectar guitarra, elige tu entrada y calibra». Avanza al terminar la calibración. Si falla, «Seguir sin evaluación».
   4. **Tócalo tú**: «Pulsa Play y toca encima». Avanza al llegar el resultado de la pasada.
   5. **Otra pasada**: tras la primera, se pide una segunda; la mejora es el momento que engancha.
   6. **Termina**: «Terminar» lleva al cierre en lugar de a Rutinas.

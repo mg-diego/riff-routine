@@ -266,7 +266,8 @@ export function PlayerHeader({
     // Takes (lib/takeMode): the sidebar's Record button starts one; the input's state decides whether it can and
     // whether the evaluated part has to be muted for it (a microphone hears the speakers).
     const takeReady = scoreActive && lineInput.status === 'on';
-    const takeHearsSpeakers = takeReady && inputHearsSpeakers(lineInput.activeLabel, readAnswers()?.audio);
+    // From the device's label alone (kept while switching devices): a take in course mutes or unmutes with it.
+    const takeHearsSpeakers = scoreActive && inputHearsSpeakers(lineInput.activeLabel, readAnswers()?.audio);
     useEffect(() => { setTakeState({ ready: takeReady, hearsSpeakers: takeHearsSpeakers }); }, [takeReady, takeHearsSpeakers]);
     const { setPanelOpen: setInputPanelOpen } = lineInput;
     useEffect(() => {

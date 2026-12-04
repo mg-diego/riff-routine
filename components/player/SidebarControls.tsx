@@ -12,6 +12,25 @@ import { getScoreFretboardPrefs, toggleScoreFretboard, useScoreFretboardPrefs } 
 import { getTakeState, requestTakeSetup, setTakeState, useTakeState } from '@/lib/takeMode';
 import { pickTrack } from '@/lib/scoreRhythm';
 
+/** Evaluate was used once in this browser: its explanation is no longer shown. */
+const TAKE_USED_KEY = 'riff-routine:take-used';
+/** The "want to know how it's going?" nudge was shown (once ever). */
+const TAKE_NUDGED_KEY = 'riff-routine:take-nudged';
+/** Plain playbacks (input on, never evaluated) before the nudge. */
+const NUDGE_AFTER_PLAYS = 3;
+const readFlag = (key: string) => {
+  try { return window.localStorage.getItem(key) === '1'; } catch { return true; }
+};
+const writeFlag = (key: string) => {
+  try { window.localStorage.setItem(key, '1'); } catch { /* storage blocked */ }
+};
+
+/** Mutes or unmutes a track in playback and in the score model (which the track list reads). */
+function setTrackMute(api: NonNullable<AlphaTabApiRef['current']>, track: model.Track, mute: boolean) {
+  track.playbackInfo.isMute = mute;
+  api.changeTrackMute([track], mute);
+}
+
 const TONE_LABELS = {
   score: 'labels.toneScore',
   clean: 'labels.toneClean',
@@ -91,11 +110,11 @@ export function SidebarControls({
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastId = useRef(0);
 
-  const showToast = useCallback((icon: string, label: string) => {
+  const showToast = useCallback((icon: string, label: string, ms = 1400) => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
     toastId.current += 1;
     setToast({ id: toastId.current, icon, label });
-    toastTimer.current = setTimeout(() => setToast(null), 1400);
+    toastTimer.current = setTimeout(() => setToast(null), ms);
   }, []);
 
   // Toggles closer together than this are dropped: alphaTab's audio output needs a moment to
@@ -136,10 +155,34 @@ export function SidebarControls({
   // Takes (lib/takeMode): Record plays with count-in and click and, when the input hears the speakers (a
   // microphone), the evaluated part muted; when playback pauses or stops, everything goes back as it was.
   const takeState = useTakeState();
+  // Discovery (docs/primera-experiencia.md): one nudge after a few plain playbacks with the input on, unless
+  // Evaluate was already used (what it does is in its tooltip and the first session).
+  const [takeUsed, setTakeUsed] = useState(() => readFlag(TAKE_USED_KEY));
+  const [nudging, setNudging] = useState(false);
+  const plainPlaysRef = useRef(0);
   const takeRestoreRef = useRef<{ click: boolean; countIn: boolean; muted: model.Track | null; started: boolean } | null>(null);
   const clickOnRef = useRef(isMetronomeOn);
   const countInOnRef = useRef(isCountIn);
   useEffect(() => { clickOnRef.current = isMetronomeOn; countInOnRef.current = isCountIn; });
+
+  /** Mutes the evaluated part for the take (unless it was muted already: then it stays as the player left it). */
+  const mutePart = useCallback((restore: { muted: model.Track | null }) => {
+    const api = apiRef.current;
+    const part = api && pickTrack(api.tracks);
+    if (!api || !part || restore.muted || part.playbackInfo.isMute) return;
+    setTrackMute(api, part, true);
+    restore.muted = part;
+    setTracks(prev => [...prev]);
+  }, [apiRef, setTracks]);
+  /** Undoes mutePart. */
+  const unmutePart = useCallback((restore: { muted: model.Track | null }) => {
+    const api = apiRef.current;
+    const part = restore.muted;
+    restore.muted = null;
+    if (!api || !part) return;
+    setTrackMute(api, part, false);
+    setTracks(prev => [...prev]);
+  }, [apiRef, setTracks]);
 
   const endTake = useCallback(() => {
     const restore = takeRestoreRef.current;
@@ -151,12 +194,8 @@ export function SidebarControls({
     api.countInVolume = restore.countIn ? TRACK_CLICK_VOLUME : 0;
     setIsMetronomeOn(restore.click);
     setIsCountIn(restore.countIn);
-    if (restore.muted) {
-      restore.muted.playbackInfo.isMute = false;
-      api.changeTrackMute([restore.muted], false);
-      setTracks(prev => [...prev]);
-    }
-  }, [apiRef, setTracks]);
+    unmutePart(restore);
+  }, [apiRef, unmutePart]);
 
   const handleTake = useCallback(() => {
     const api = apiRef.current;
@@ -169,19 +208,16 @@ export function SidebarControls({
     api.countInVolume = TRACK_CLICK_VOLUME;
     setIsMetronomeOn(true);
     setIsCountIn(true);
-    const part = take.hearsSpeakers ? pickTrack(api.tracks) : null;
-    if (part && !part.playbackInfo.isMute) {
-      part.playbackInfo.isMute = true;
-      api.changeTrackMute([part], true);
-      restore.muted = part;
-      setTracks(prev => [...prev]);
-    }
+    if (take.hearsSpeakers) mutePart(restore);
     takeRestoreRef.current = restore;
     setTakeState({ recording: true });
+    if (!readFlag(TAKE_USED_KEY)) writeFlag(TAKE_USED_KEY);
+    setTakeUsed(true);
+    setNudging(false);
     // From the start (or the selection's): a take is the whole part, with its count-in.
     api.stop();
     window.setTimeout(() => api.play(), 120);
-  }, [apiRef, setTracks]);
+  }, [apiRef, mutePart]);
 
   // The take ends when its playback pauses or stops (after it started; one that never starts is dropped).
   useEffect(() => {
@@ -192,6 +228,36 @@ export function SidebarControls({
     const timer = window.setTimeout(() => { if (takeRestoreRef.current && !takeRestoreRef.current.started) endTake(); }, 3000);
     return () => window.clearTimeout(timer);
   }, [isPlaying, takeState.recording, endTake]);
+  // A plain playback (input on, not a take) ended: after a few, and only if Evaluate was never used, one nudge.
+  const nudgeCtxRef = useRef({ ready: takeState.ready, used: takeUsed, off: !!forceDisabled, showToast, t });
+  useEffect(() => { nudgeCtxRef.current = { ready: takeState.ready, used: takeUsed, off: !!forceDisabled, showToast, t }; });
+  useEffect(() => {
+    const api = apiRef.current;
+    if (!isLoaded || !api) return;
+    let plain = false;
+    const onState = (e: { state: number }) => {
+      const c = nudgeCtxRef.current;
+      if (e.state === 1) { plain = !takeRestoreRef.current && c.ready; return; } // 1 = PlayerState.Playing
+      if (!plain) return;
+      plain = false;
+      if (c.off || c.used || readFlag(TAKE_NUDGED_KEY)) return;
+      plainPlaysRef.current += 1;
+      if (plainPlaysRef.current < NUDGE_AFTER_PLAYS) return;
+      writeFlag(TAKE_NUDGED_KEY);
+      setNudging(true);
+      c.showToast('', c.t('take.nudgeToast'), 5000);
+    };
+    api.playerStateChanged.on(onState);
+    return () => { try { api.playerStateChanged.off(onState); } catch { /* api destroyed */ } };
+  }, [isLoaded, apiRef]);
+
+  // The input changed mid-take (microphone ⇄ interface): the part follows it, muted or back on.
+  useEffect(() => {
+    const restore = takeRestoreRef.current;
+    if (!restore || !takeState.recording) return;
+    if (takeState.hearsSpeakers) mutePart(restore);
+    else unmutePart(restore);
+  }, [takeState.recording, takeState.hearsSpeakers, mutePart, unmutePart]);
   // Another score or the player closing mid-take.
   useEffect(() => () => { if (takeRestoreRef.current) setTakeState({ recording: false }); }, []);
 
@@ -396,22 +462,25 @@ export function SidebarControls({
               <button className={styles['sb-play']} onClick={handlePlayPause} disabled={!isLoaded} title={t('labels.playShortcut')}>
                 {isPlaying ? `⏸ ${t('labels.pause')}` : `▶ ${t('labels.play')}`}
               </button>
-              <button className={styles['sb-stop']} onClick={handleStop} disabled={!isLoaded} title={t('labels.stopShortcut')} aria-label={t('labels.stopShortcut')}>⏹</button>
+              {!forceDisabled && (
+                <button className={cx(styles['sb-take'], takeState.recording && styles['sb-take-on'], nudging && !takeState.recording && styles['sb-take-nudge'])}
+                  onClick={handleTake} disabled={!isLoaded || (!takeState.ready && !takeState.recording)}
+                  aria-pressed={takeState.recording} title={takeState.ready ? t('take.hint') : t('take.hintSetup')}>
+                  <span className={styles['sb-take-dot']} aria-hidden="true" />
+                  {takeState.recording ? t('take.stop') : t('take.record')}
+                </button>
+              )}
             </div>
-            {!forceDisabled && (
-              <button className={cx(styles['sb-take'], takeState.recording && styles['sb-take-on'])} onClick={handleTake} disabled={!isLoaded}
-                aria-pressed={takeState.recording} title={takeState.ready ? t('take.hint') : t('take.hintSetup')}>
-                <span className={styles['sb-take-dot']} aria-hidden="true" />
-                {takeState.recording ? t('take.stop') : t('take.record')}
-                <span className={styles['sb-kbd']}>R</span>
-              </button>
+            {!forceDisabled && !takeState.recording && (
+              !takeState.ready ? (
+                <p className={styles['sb-take-hint']}>
+                  {t('take.needsInput')}{' '}
+                  <button type="button" className={styles['sb-take-link']} onClick={requestTakeSetup}>{t('take.connect')}</button>
+                </p>
+              ) : nudging ? (
+                <p className={cx(styles['sb-take-hint'], styles['sb-take-hint-strong'])}>{t('take.nudge')}</p>
+              ) : null
             )}
-            <div className={styles.row}>
-              <span className={styles.label}>{t('labels.shortcutPlay')}</span>
-              <span className={styles['sb-kbd']}>{t('labels.keySpace')}</span>
-              <span className={styles.openLabel}>{t('labels.shortcutStop')}</span>
-              <span className={styles['sb-kbd']}>Esc</span>
-            </div>
           </div>
 
           <div className={styles.toolsStack}>
