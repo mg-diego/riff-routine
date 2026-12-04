@@ -422,6 +422,7 @@
     "difficultyPlaceholder": "Difficulty...",
     "difficultyLevel": "Lv. {level} - {label}",
     "sortBy": {
+      "practicedDesc": "Recently practised",
       "createdDesc": "Newest first",
       "nameAsc": "Name (A-Z)",
       "nameDesc": "Name (Z-A)",
@@ -489,6 +490,13 @@
       }
     },
     "showMore": "Show {count} more · {remaining} left",
+    "overview": {
+      "inProgress": "In progress",
+      "seeAll": "See all {count}",
+      "seeLess": "See less",
+      "startHint": "Not sure where to start? Collections order the core exercises from easy to hard.",
+      "startCta": "See collections"
+    },
     "hidden": {
       "toggle": "{count, plural, one {# hidden core exercise} other {# hidden core exercises}}",
       "show": "Show",
@@ -960,7 +968,8 @@
     "freePractice": "Free P.",
     "lockedTooltip": "This exercise requires a PRO subscription",
     "lockedDescription": "Only your 10 most recent exercises are available on the free plan.",
-    "lockedBadge": "LOCKED"
+    "lockedBadge": "LOCKED",
+    "ownBadge": "Mine"
   },
   "AlphaTabContainer": {
     "noScoreMessage": "Exercise without sheet music. Use the timer and start playing!"

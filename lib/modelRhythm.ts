@@ -163,7 +163,7 @@ export function evaluateWithModel(
         const offsetMs = hit ? (hit.t - latencyS - e.time) * 1000 : null;
         const status: NoteStatus = offsetMs === null ? 'missed'
             : Math.abs(offsetMs) <= tol[i] ? 'hit' : offsetMs < 0 ? 'early' : 'late';
-        const note: NoteResult = { time: e.time, key: e.key, required: e.required, status, offsetMs, toleranceMs: tol[i] };
+        const note: NoteResult = { time: e.time, key: e.key, required: e.required, status, offsetMs, toleranceMs: tol[i], ...(e.place && { place: e.place }) };
         notes.push(note);
         if (hit && e.pitches?.length) {
             pitchExpected++;

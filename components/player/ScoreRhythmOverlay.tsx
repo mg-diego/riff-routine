@@ -76,15 +76,19 @@ export function ScoreRhythmOverlay({ apiRef, view }: ScoreRhythmOverlayProps) {
 
     const names = t('noteNames').split(',');
     // Positions in the beat that slip every time: their notes are marked on the tab.
-    const profile = beatProfile(view.notes, view.bpm);
+    const profile = beatProfile(view.notes);
     const hot = new Map((profile?.slots ?? []).filter(s => s.pattern).map(s => [s.position, s.meanMs]));
-    const hotOf = (m: Extract<ScoreMark, { kind: 'note' }>) => (profile && hot.size ? hot.get(slotOf(profile, m.time)) : undefined);
+    const slotOfMark = (m: Extract<ScoreMark, { kind: 'note' }>) => (profile ? slotOf(profile, m.place) : null);
+    const hotOf = (m: Extract<ScoreMark, { kind: 'note' }>) => {
+        const slot = hot.size ? slotOfMark(m) : null;
+        return slot === null ? undefined : hot.get(slot);
+    };
     const tip = (m: Extract<ScoreMark, { kind: 'note' }>) => {
         const what = m.offsetMs === null ? t('tipMissed')
             : noteTip(t, { status: m.status, offsetMs: m.offsetMs, toleranceMs: m.toleranceMs, pitch: m.pitch }, names);
         const lean = hotOf(m);
         const extra = [
-            lean !== undefined && profile && t('tipSlot', { n: slotOf(profile, m.time), dir: t(lean > 0 ? 'patternLate' : 'patternEarly') }),
+            lean !== undefined && t('tipSlot', { n: slotOfMark(m)!, dir: t(lean > 0 ? 'patternLate' : 'patternEarly') }),
             m.pass > 0 && t('tipPass', { n: m.pass + 1 }), !m.required && t('tipOptional'),
         ].filter(Boolean);
         return [what, ...extra].join(' · ');

@@ -21,8 +21,6 @@ export type CoachTip =
 
 export interface CoachInput {
     result: RhythmResult;
-    /** Tempo played (BPM), for patterns inside the beat. */
-    bpm: number;
     /** Score passes: the string each note is played on (single notes). */
     stringOf?: (n: NoteResult) => number | null | undefined;
     /** Score passes: the weakest run of bars (0-based), if any. */
@@ -39,7 +37,7 @@ const onTimePct = (ns: NoteResult[]) => (ns.length ? Math.round((100 * ns.filter
 const meanOf = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : 0);
 
 /** Tips, most important first (at most `max`); the tempo tip, if any, comes last. */
-export function coachTips({ result: r, bpm, stringOf, weakest, cleanPct }: CoachInput, max = 3): CoachTip[] {
+export function coachTips({ result: r, stringOf, weakest, cleanPct }: CoachInput, max = 3): CoachTip[] {
     const notes = [...r.notes].sort((a, b) => a.time - b.time);
     const timed = notes.filter(n => n.offsetMs !== null);
     const tol = meanOf(notes.map(n => n.toleranceMs)) || 35;
@@ -62,7 +60,7 @@ export function coachTips({ result: r, bpm, stringOf, weakest, cleanPct }: Coach
     }
 
     // The same place in every beat slips (a sweep's turnaround, the last note of a group).
-    const leans = positionLeans(r.notes, bpm);
+    const leans = positionLeans(r.notes);
     if (leans.length) {
         const [a, b] = leans;
         add({

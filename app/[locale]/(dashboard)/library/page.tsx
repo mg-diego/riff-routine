@@ -26,6 +26,8 @@ import { cx } from '@/lib/cx';
 
 interface ExerciseWithProgress extends LibraryExercise {
   max_bpm_achieved?: number;
+  /** ISO date of the user's last practice log for it. */
+  last_practiced_at?: string;
 }
 
 const LIBRARY_TABS = ['exercises', 'collections', 'goals', 'rotation'] as const;
@@ -34,6 +36,22 @@ type LibraryTab = typeof LIBRARY_TABS[number];
 // Everything is already loaded client-side: show it in chunks instead of pages.
 // Cards use 24 so full rows work for 2, 3 and 4 columns.
 const CHUNK = { rows: 50, cards: 24 } as const;
+
+// With no search or filters the tab opens as an overview: what's in progress, then a short
+// preview per area. Cards preview one row of three.
+const PREVIEW = { rows: 4, cards: 3 } as const;
+
+const DEFAULT_SORT = 'practiced_desc';
+
+/** Practised ones first (most recent first), then the rest from easy to hard. */
+const byPracticeThenLevel = (a: ExerciseWithProgress, b: ExerciseWithProgress) => {
+  if (a.last_practiced_at || b.last_practiced_at) {
+    return (b.last_practiced_at ?? '').localeCompare(a.last_practiced_at ?? '');
+  }
+  return (a.difficulty || 0) - (b.difficulty || 0) || a.title.localeCompare(b.title);
+};
+const byLevel = (a: ExerciseWithProgress, b: ExerciseWithProgress) =>
+  (a.difficulty || 0) - (b.difficulty || 0) || a.title.localeCompare(b.title);
 
 // ── Tooltip ──────────────────────────────────────────────────────────────────
 function Tooltip({ text, children }: { text: string; children: React.ReactNode }) {
@@ -108,7 +126,8 @@ export default function LibraryPage() {
   const [showHidden, setShowHidden] = useState(false);
   const { t: tx, areaLabel, formatLabel, techniqueLabel, searchText } = useTaxonomy();
   const [difficultyFilter, setDifficultyFilter] = useState<number | ''>('');
-  const [sortBy, setSortBy] = useState<string>('created_desc');
+  const [sortBy, setSortBy] = useState<string>(DEFAULT_SORT);
+  const [inProgressOpen, setInProgressOpen] = useState(false);
 
   // Filter panel
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -163,19 +182,23 @@ export default function LibraryPage() {
     const exerciseIds = translatedExercises.map(ex => ex.id);
     if (exerciseIds.length > 0) {
       const { data: logsData, error: logsError } = await supabase
-        .from('practice_logs').select('exercise_id, bpm_used')
+        .from('practice_logs').select('exercise_id, bpm_used, created_at')
         .in('exercise_id', exerciseIds).eq('user_id', user.id);
 
       if (!logsError && logsData) {
         const maxBpms: Record<string, number> = {};
+        const lastAt: Record<string, string> = {};
         logsData.forEach(log => {
           if (!maxBpms[log.exercise_id] || log.bpm_used > maxBpms[log.exercise_id])
             maxBpms[log.exercise_id] = log.bpm_used;
+          if (log.created_at && (!lastAt[log.exercise_id] || log.created_at > lastAt[log.exercise_id]))
+            lastAt[log.exercise_id] = log.created_at;
         });
 
         setFiles(translatedExercises.map(ex => ({
           ...ex,
-          max_bpm_achieved: maxBpms[ex.id] || undefined
+          max_bpm_achieved: maxBpms[ex.id] || undefined,
+          last_practiced_at: lastAt[ex.id],
         })));
       } else {
         setFiles(translatedExercises);
@@ -252,7 +275,7 @@ export default function LibraryPage() {
 
   const clearAllFilters = () => {
     setSearchTerm(''); setSelectedAreas([]); setSelectedFormats([]); setSelectedTechniques([]); setSelectedScores([]); setSelectedSources([]);
-    setDifficultyFilter(''); setSortBy('created_desc');
+    setDifficultyFilter(''); setSortBy(DEFAULT_SORT);
   };
 
   const handleEditNavigation = (exercise: Exercise) => router.push(`/library/${exercise.id}`);
@@ -303,7 +326,8 @@ export default function LibraryPage() {
       case 'difficulty_asc': return (a.difficulty || 0) - (b.difficulty || 0);
       case 'current_bpm_desc': return (b.max_bpm_achieved || 0) - (a.max_bpm_achieved || 0);
       case 'goal_bpm_desc': return (b.bpm_goal || 0) - (a.bpm_goal || 0);
-      default: return new Date(b.added_at).getTime() - new Date(a.added_at).getTime();
+      case 'created_desc': return new Date(b.added_at).getTime() - new Date(a.added_at).getTime();
+      default: return byPracticeThenLevel(a, b);
     }
   });
 
@@ -337,7 +361,35 @@ export default function LibraryPage() {
   // The panel's own badge leaves the area out: that lives in the bar above the list.
   const panelFilterCount = activeFilterCount - (selectedAreas.length > 0 ? 1 : 0);
 
+  // Nothing narrowed and the default order: show the overview instead of one long list.
+  const isOverview = !searchTerm.trim() && activeFilterCount === 0 && sortBy === DEFAULT_SORT;
+  const previewSize = PREVIEW[viewMode];
+  const inProgress = files.filter(f => f.last_practiced_at).sort(byPracticeThenLevel);
+  const areaSections = AREAS
+    .map(a => ({ area: a, items: files.filter(f => getClassification(f).area === a).sort(byLevel) }))
+    .filter(sec => sec.items.length > 0);
+
+  const listClass = cx(styles.block2, viewMode === 'rows' && styles.rowsList);
+  const listStyle: React.CSSProperties = {
+    display: viewMode === 'cards' ? 'grid' : 'flex',
+    gridTemplateColumns: viewMode === 'cards' ? 'repeat(auto-fill, minmax(320px, 1fr))' : 'none',
+    flexDirection: viewMode === 'rows' ? 'column' : 'row',
+  };
+  const renderExercise = (file: ExerciseWithProgress) => {
+    const isReadonly = isFreeTier(userTier) && !file.is_catalog && ownFiles.findIndex(f => f.id === file.id) >= FREE_TIER_LIMITS.exercises;
+    return viewMode === 'cards' ? (
+      <ExerciseCard key={file.id} file={file} currentBpm={file.max_bpm_achieved} onEdit={handleEditNavigation} onHistory={handleHistoryNavigation} onDelete={() => handleDeleteRequest(file)} readonly={isReadonly} />
+    ) : (
+      <ExerciseRow key={file.id} file={file} currentBpm={file.max_bpm_achieved} onEdit={handleEditNavigation} onHistory={handleHistoryNavigation} onDelete={() => handleDeleteRequest(file)} readonly={isReadonly} />
+    );
+  };
+  const openArea = (a: Area) => {
+    selectArea(a);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const sortLabel: Record<string, string> = {
+    practiced_desc: t('sortBy.practicedDesc'),
     created_desc: t('sortBy.createdDesc'),
     name_asc: t('sortBy.nameAsc'),
     name_desc: t('sortBy.nameDesc'),
@@ -525,7 +577,7 @@ export default function LibraryPage() {
               </div>
 
               <div className={styles.panelFooter}>
-                <button onClick={() => { setSelectedFormats([]); setSelectedTechniques([]); setSelectedScores([]); setDifficultyFilter(''); }}
+                <button onClick={() => { setSelectedFormats([]); setSelectedTechniques([]); setSelectedScores([]); setSelectedSources([]); setDifficultyFilter(''); }}
                   disabled={panelFilterCount === 0} className={styles.panelClear}>
                   {t('clearFilters')}
                 </button>
@@ -630,17 +682,55 @@ export default function LibraryPage() {
             {t('noMatchState.clearFilters')}
           </button>
         </div>
+      ) : isOverview ? (
+        <>
+          {inProgress.length > 0 ? (
+            <section className={styles.section}>
+              <div className={styles.sectionHead}>
+                <h2 className={styles.sectionTitle}>
+                  {t('overview.inProgress')} <span className={styles.facetCount}>{inProgress.length}</span>
+                </h2>
+                {inProgress.length > previewSize && (
+                  <button type="button" className={styles.sectionMore} onClick={() => setInProgressOpen(v => !v)}>
+                    {inProgressOpen ? t('overview.seeLess') : t('overview.seeAll', { count: inProgress.length })}
+                  </button>
+                )}
+              </div>
+              <div className={listClass} style={listStyle}>
+                {(inProgressOpen ? inProgress : inProgress.slice(0, previewSize)).map(renderExercise)}
+              </div>
+            </section>
+          ) : (
+            <div className={styles.startHint}>
+              <span>{t('overview.startHint')}</span>
+              <button type="button" className={styles.startHintButton} onClick={() => setTab('collections')}>
+                {t('overview.startCta')}
+              </button>
+            </div>
+          )}
+
+          {areaSections.map(({ area, items }) => (
+            <section key={area} className={styles.section}>
+              <div className={styles.sectionHead}>
+                <h2 className={styles.sectionTitle}>
+                  {areaLabel(area)} <span className={styles.facetCount}>{items.length}</span>
+                </h2>
+                {items.length > previewSize && (
+                  <button type="button" className={styles.sectionMore} onClick={() => openArea(area)}>
+                    {t('overview.seeAll', { count: items.length })}
+                  </button>
+                )}
+              </div>
+              <div className={listClass} style={listStyle}>
+                {items.slice(0, previewSize).map(renderExercise)}
+              </div>
+            </section>
+          ))}
+        </>
       ) : (
         <>
-          <div className={cx(styles.block2, viewMode === 'rows' && styles.rowsList)} style={{ display: viewMode === 'cards' ? 'grid' : 'flex', gridTemplateColumns: viewMode === 'cards' ? 'repeat(auto-fill, minmax(320px, 1fr))' : 'none', flexDirection: viewMode === 'rows' ? 'column' : 'row' }}>
-            {currentFiles.map((file) => {
-              const isReadonly = isFreeTier(userTier) && !file.is_catalog && ownFiles.findIndex(f => f.id === file.id) >= FREE_TIER_LIMITS.exercises;
-              return viewMode === 'cards' ? (
-                <ExerciseCard key={file.id} file={file} currentBpm={file.max_bpm_achieved} onEdit={handleEditNavigation} onHistory={handleHistoryNavigation} onDelete={() => handleDeleteRequest(file)} readonly={isReadonly} />
-              ) : (
-                <ExerciseRow key={file.id} file={file} currentBpm={file.max_bpm_achieved} onEdit={handleEditNavigation} onHistory={handleHistoryNavigation} onDelete={() => handleDeleteRequest(file)} readonly={isReadonly} />
-              );
-            })}
+          <div className={listClass} style={listStyle}>
+            {currentFiles.map(renderExercise)}
           </div>
 
           {remaining > 0 && (

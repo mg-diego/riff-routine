@@ -58,6 +58,17 @@ const SAME_NOTE_S = 0.008;
 const DOUBLE_SHARE = 0.35;
 const DOUBLE_MAX_S = 0.09;
 
+/**
+ * Where a note is written inside its beat: `pos` 0–1 from the start of the
+ * beat (0 = on the beat; as written, before any swing), and `beat`, an id
+ * that changes from one beat to the next. From the score or the metronome,
+ * never guessed from the timing: the beat profile groups notes by it.
+ */
+export interface BeatPlace {
+    pos: number;
+    beat: number;
+}
+
 export interface ExpectedNote {
     /** When the attack should sound (AudioContext clock, input latency not included). */
     time: number;
@@ -71,6 +82,8 @@ export interface ExpectedNote {
     key?: number;
     /** MIDI notes it should sound (one for a single note, several for a chord); absent = pitch not judged. */
     pitches?: number[];
+    /** Its place inside the beat (absent: unknown, left out of the beat profile). */
+    place?: BeatPlace;
 }
 
 /** 'wrong': played on time or not, but a different note (pitch checked). */
@@ -82,6 +95,8 @@ export interface NoteResult {
     key?: number;
     required: boolean;
     status: NoteStatus;
+    /** Its place inside the beat, from the expected note. */
+    place?: BeatPlace;
     /** Positive = late, negative = early; null when missed. */
     offsetMs: number | null;
     /** Tolerance this note was judged with (narrower on fast passages). */
@@ -368,7 +383,7 @@ export function evaluateRhythm(
         const offsetMs = off === null ? null : off * 1000;
         const status: NoteStatus = offsetMs === null ? 'missed'
             : Math.abs(offsetMs) <= tol[i] ? 'hit' : offsetMs < 0 ? 'early' : 'late';
-        notes.push({ time: e.time, key: e.key, required: e.required, status, offsetMs, toleranceMs: tol[i] });
+        notes.push({ time: e.time, key: e.key, required: e.required, status, offsetMs, toleranceMs: tol[i], ...(e.place && { place: e.place }) });
         noteIndex.push(i);
         minSpacing = Math.min(minSpacing, gaps[i].own);
     }
@@ -464,20 +479,29 @@ export interface GridClick {
 
 /** Every click (subdivisions included) up to `until`, all optional: rests are fine. */
 export function gridNotes(clicks: GridClick[], until: number): ExpectedNote[] {
-    return clicks
-        .filter(c => !c.countIn && c.time <= until)
-        .map(c => ({ time: c.time, required: false }));
+    const out: ExpectedNote[] = [];
+    let beat = -1;
+    let beatStart = 0;
+    for (const c of clicks) {
+        if (c.countIn || c.time > until) continue;
+        if (c.onBeat || beat < 0) { beat++; beatStart = c.time; }
+        const pos = c.beatDur > 0 ? Math.min(1, Math.max(0, (c.time - beatStart) / c.beatDur)) : 0;
+        out.push({ time: c.time, required: false, place: { pos, beat } });
+    }
+    return out;
 }
 
 /** A known pattern: `perBeat` notes evenly spread over every beat, all required. */
 export function patternNotes(clicks: GridClick[], until: number, perBeat: number): ExpectedNote[] {
     const out: ExpectedNote[] = [];
+    let beat = 0;
     for (const c of clicks) {
         if (c.countIn || !c.onBeat) continue;
         for (let k = 0; k < perBeat; k++) {
             const time = c.time + (k * c.beatDur) / perBeat;
-            if (time <= until) out.push({ time, required: true });
+            if (time <= until) out.push({ time, required: true, place: { pos: k / perBeat, beat } });
         }
+        beat++;
     }
     return out;
 }

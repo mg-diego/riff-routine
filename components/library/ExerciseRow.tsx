@@ -37,7 +37,8 @@ export function ExerciseRow({ file, currentBpm, onEdit, onHistory, onDelete, rea
   const isCurrent = !!currentBpm;
   const isSuggested = !currentBpm && !!file.bpm_suggested;
 
-  const hasProgressBpms = activeBpm && file.bpm_goal;
+  // The bar shows real progress only: a suggested tempo is not progress.
+  const hasProgressBpms = isCurrent && !!file.bpm_goal;
   const progressPercent = hasProgressBpms ? Math.min(100, (activeBpm! / file.bpm_goal!) * 100) : 0;
 
   const missingFile = !file.file_url;
@@ -68,7 +69,7 @@ export function ExerciseRow({ file, currentBpm, onEdit, onHistory, onDelete, rea
             <span key={cat} className={styles.tag}>{cat}</span>
           ))}
           {cats.length > 3 && <span className={styles.tag}>+{cats.length - 3}</span>}
-          {isFromSystem && <span className={styles.systemBadge}>{t('systemBadge')}</span>}
+          {!isFromSystem && <span className={styles.systemBadge}>{t('ownBadge')}</span>}
           {readonly && <span className={styles.lockedBadge}>{t('lockedBadge')}</span>}
         </div>
 
@@ -98,11 +99,11 @@ export function ExerciseRow({ file, currentBpm, onEdit, onHistory, onDelete, rea
                 </span>
               )}
             </div>
-            <div className={styles.track}>
-              {hasProgressBpms && (
+            {hasProgressBpms && (
+              <div className={styles.track}>
                 <div className={styles.fill} style={{ width: `${progressPercent}%` }} />
-              )}
-            </div>
+              </div>
+            )}
           </>
         ) : (
           <span className={styles.bpmEmpty}>—</span>
@@ -136,24 +137,27 @@ export function ExerciseRow({ file, currentBpm, onEdit, onHistory, onDelete, rea
           {missingFile ? t('freePractice') : t('play')}
         </button>
 
-        <div
-          title={readonly ? t('lockedTooltip') : undefined}
-          className={cx(styles.editWrap, readonly && styles.editLocked)}
-          onClick={(e) => {
-            if (readonly) {
-              e.stopPropagation();
-            } else {
-              onEdit(file);
-            }
-          }}
-        >
-          <div style={{ pointerEvents: readonly ? 'none' : 'auto' }}>
-            <EditButton onClick={() => { }} />
+        {/* Secondary actions: shown on hover / focus so the list reads as titles, not buttons */}
+        <div className={styles.secondary}>
+          <div
+            title={readonly ? t('lockedTooltip') : undefined}
+            className={cx(styles.editWrap, readonly && styles.editLocked)}
+            onClick={(e) => {
+              if (readonly) {
+                e.stopPropagation();
+              } else {
+                onEdit(file);
+              }
+            }}
+          >
+            <div style={{ pointerEvents: readonly ? 'none' : 'auto' }}>
+              <EditButton onClick={() => { }} />
+            </div>
           </div>
-        </div>
 
-        <HistoryButton onClick={() => onHistory(file)} />
-        <DeleteButton onClick={() => onDelete(file)} />
+          <HistoryButton onClick={() => onHistory(file)} />
+          <DeleteButton onClick={() => onDelete(file)} />
+        </div>
       </div>
     </div>
   );

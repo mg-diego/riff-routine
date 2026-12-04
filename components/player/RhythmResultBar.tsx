@@ -58,8 +58,9 @@ function BeatProfileChart({ profile, title, hint, earlyLabel, lateLabel, slotLab
     profile: BeatProfile; title: string; hint: string; earlyLabel: string; lateLabel: string;
     slotLabel: (n: number) => string; slotTip: (s: BeatProfile['slots'][number]) => string;
 }) {
-    const tolMax = Math.max(...profile.slots.map(s => s.toleranceMs), 1);
-    const reach = Math.max(...profile.slots.map(s => Math.abs(s.meanMs) + s.spreadMs), tolMax);
+    const used = profile.slots.filter(s => s.n > 0);
+    const tolMax = Math.max(...used.map(s => s.toleranceMs), 1);
+    const reach = Math.max(...used.map(s => Math.abs(s.meanMs) + s.spreadMs), tolMax);
     const range = Math.max(tolMax * 1.6, reach * 1.1);
     const y = (ms: number) => 50 + (clampNum(ms, -range, range) / range) * 50;
     return (
@@ -75,17 +76,21 @@ function BeatProfileChart({ profile, title, hint, earlyLabel, lateLabel, slotLab
                 </span>
                 <div className={styles.profileCols}>
                     {profile.slots.map(s => (
-                        <div key={s.position} className={styles.pcol} title={slotTip(s)}>
+                        <div key={s.position} className={cx(styles.pcol, !s.n && styles.pcolEmpty)} title={slotTip(s)}>
                             <div className={styles.pplot}>
-                                <span className={styles.pband} style={{ top: `${y(-s.toleranceMs)}%`, bottom: `${100 - y(s.toleranceMs)}%` }} />
                                 <span className={styles.pcenter} />
-                                <span className={cx(styles.pbar, s.pattern && styles.pbarHot)}
-                                    style={{ top: `${Math.min(50, y(s.meanMs))}%`, bottom: `${100 - Math.max(50, y(s.meanMs))}%` }} />
-                                <span className={styles.pwhisker} style={{ top: `${y(s.meanMs - s.spreadMs)}%`, bottom: `${100 - y(s.meanMs + s.spreadMs)}%` }} />
-                                <span className={cx(styles.pdot, s.pattern && styles.pdotHot)} style={{ top: `${y(s.meanMs)}%` }} />
+                                {s.n > 0 && <>
+                                    <span className={styles.pband} style={{ top: `${y(-s.toleranceMs)}%`, bottom: `${100 - y(s.toleranceMs)}%` }} />
+                                    <span className={cx(styles.pbar, s.pattern && styles.pbarHot)}
+                                        style={{ top: `${Math.min(50, y(s.meanMs))}%`, bottom: `${100 - Math.max(50, y(s.meanMs))}%` }} />
+                                    <span className={styles.pwhisker} style={{ top: `${y(s.meanMs - s.spreadMs)}%`, bottom: `${100 - y(s.meanMs + s.spreadMs)}%` }} />
+                                    <span className={cx(styles.pdot, s.pattern && styles.pdotHot)} style={{ top: `${y(s.meanMs)}%` }} />
+                                </>}
                             </div>
                             <span className={cx(styles.plabel, s.pattern && styles.plabelHot)}>{slotLabel(s.position)}</span>
-                            <span className={cx(styles.ppct, PCT_CLASS[slotLevel(s.onTimePct)])}>{s.onTimePct} %</span>
+                            {s.n > 0
+                                ? <span className={cx(styles.ppct, PCT_CLASS[slotLevel(s.onTimePct)])}>{s.onTimePct} %</span>
+                                : <span className={styles.ppct}>–</span>}
                         </div>
                     ))}
                 </div>
@@ -389,18 +394,22 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
     ].filter(g => g.count > 0);
 
     // The pass folded onto one beat, and the positions that stand out in it.
-    const profile = beatProfile(r.notes, run.bpm);
-    const leans = positionLeans(r.notes, run.bpm);
+    const profile = beatProfile(r.notes);
+    const leans = positionLeans(r.notes);
     const profileChart = profile && (
-        <BeatProfileChart profile={profile} title={t('profileTitle')} hint={t('profileHint', { beats: profile.beats })}
+        <BeatProfileChart profile={profile} title={t('profileTitle')}
+            hint={[
+                t('profileHint', { beats: profile.beats, perBeat: profile.perBeat }),
+                profile.skipped > 0 && t('profileSkipped', { count: profile.skipped }),
+            ].filter(Boolean).join(' · ')}
             earlyLabel={t('early')} lateLabel={t('late')} slotLabel={n => t('slotN', { n })}
-            slotTip={s => t('slotTip', { n: s.position, ms: signedMs(s.meanMs), spread: s.spreadMs, pct: s.onTimePct })} />
+            slotTip={s => (s.n ? t('slotTip', { n: s.position, ms: signedMs(s.meanMs), spread: s.spreadMs, pct: s.onTimePct }) : t('slotEmpty', { n: s.position }))} />
     );
 
     // The one thing to work on: the biggest kind of fault (or a clean pass).
     // The coach: plain-language tips from rules that can always be checked, most important first.
     const cleanPct = STRICTNESS[run.strictness].cleanPct;
-    const tips = coachTips({ result: r, bpm: run.bpm, stringOf: bars?.stringOf, weakest: sections[0] ?? null, cleanPct });
+    const tips = coachTips({ result: r, stringOf: bars?.stringOf, weakest: sections[0] ?? null, cleanPct });
     const dirWord = (d: 'late' | 'early') => t(d === 'late' ? 'patternLate' : 'patternEarly');
     const where = (from: number, to: number) => (from === to ? t('weakBar', { bar: from + 1 }) : t('weakBars', { from: from + 1, to: to + 1 }));
     const tipText = (tip: CoachTip): string => {

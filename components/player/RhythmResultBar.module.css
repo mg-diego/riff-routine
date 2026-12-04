@@ -476,6 +476,11 @@
   gap: 3px;
 }
 
+/* A position the part never plays (a dotted rhythm's 2nd and 3rd sixteenths). */
+.pcolEmpty {
+  opacity: 0.45;
+}
+
 .pplot {
   position: relative;
   width: 100%;

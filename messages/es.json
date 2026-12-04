@@ -422,6 +422,7 @@
     "difficultyPlaceholder": "Dificultad...",
     "difficultyLevel": "Nv. {level} - {label}",
     "sortBy": {
+      "practicedDesc": "Practicados recientemente",
       "createdDesc": "Más recientes",
       "nameAsc": "Nombre (A-Z)",
       "nameDesc": "Nombre (Z-A)",
@@ -489,6 +490,13 @@
       }
     },
     "showMore": "Mostrar {count} más · quedan {remaining}",
+    "overview": {
+      "inProgress": "En curso",
+      "seeAll": "Ver los {count}",
+      "seeLess": "Ver menos",
+      "startHint": "¿No sabes por dónde empezar? Las colecciones ordenan los ejercicios base de fácil a difícil.",
+      "startCta": "Ver colecciones"
+    },
     "hidden": {
       "toggle": "{count, plural, one {# ejercicio base oculto} other {# ejercicios base ocultos}}",
       "show": "Mostrar",
@@ -960,7 +968,8 @@
     "freePractice": "P. Libre",
     "lockedTooltip": "Este ejercicio requiere suscripción PRO",
     "lockedDescription": "Solo tus 10 ejercicios más recientes están disponibles en el plan gratuito.",
-    "lockedBadge": "BLOQUEADO"
+    "lockedBadge": "BLOQUEADO",
+    "ownBadge": "Propio"
   },
   "AlphaTabContainer": {
     "noScoreMessage": "Ejercicio sin partitura. ¡Usa el cronómetro y a tocar!"

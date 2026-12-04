@@ -223,3 +223,23 @@
   filter: grayscale(1);
 }
 
+
+/* Edit / history / delete stay out of the way until the card is hovered or focused. */
+.secondary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.card:hover .secondary,
+.card:focus-within .secondary {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .secondary {
+    opacity: 1;
+  }
+}

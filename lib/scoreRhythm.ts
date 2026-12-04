@@ -1,7 +1,7 @@
 // Guitar Pro (alphaTab) side of rhythm evaluation: which attacks the score asks
 // for, and when each one sounded on the clock the line input timestamps with.
 import type { AlphaTabApi, midi, model } from '@coderline/alphatab';
-import type { ExpectedNote, NoteResult } from '@/lib/rhythm';
+import type { BeatPlace, ExpectedNote, NoteResult } from '@/lib/rhythm';
 
 // alphaTab enum values (the runtime enums live on the CDN global).
 const GRACE_NONE = 0;
@@ -78,6 +78,8 @@ export interface ScoreAttack {
     string: number | null;
     /** MIDI notes it should sound (several for a chord); empty when none can be checked (dead notes, harmonics, pre-bends, slides in). */
     pitches: number[];
+    /** Where it is written inside its beat (beat = the absolute tick the beat starts on). */
+    place: BeatPlace;
 }
 
 /** A scored playback, as the tab overlay draws it: note keys are indexes into `attacks`. */
@@ -252,12 +254,35 @@ function beatAttack(beat: model.Beat): { required: boolean; repeatTicks: number;
     return { required: !legato && !ghost && !grace, repeatTicks, pitches: attackPitches(attacking), string: attacking.length === 1 ? attacking[0].string : null };
 }
 
+const QUARTER_TICKS = 960;
+
+/**
+ * The beat a bar is counted in (ticks): the time signature's denominator,
+ * except compound meters (6/8, 9/8, 12/8), felt in dotted quarters.
+ */
+function beatTicksOf(mb: model.MasterBar): number {
+    const num = mb.timeSignatureNumerator || 4;
+    const den = mb.timeSignatureDenominator || 4;
+    if (den >= 8 && num > 3 && num % 3 === 0) return (QUARTER_TICKS * 4 * 3) / den;
+    return (QUARTER_TICKS * 4) / den;
+}
+
 /** Every attack of `track` in playback order, from alphaTab's tick lookup (one entry per bar as played). */
 export function scoreAttacks(lookup: midi.MidiTickLookup, track: model.Track): ScoreAttack[] {
     const staves = track.staves.filter(s => !s.isPercussion);
     const out: ScoreAttack[] = [];
     for (const mb of lookup.masterBars) {
         const index = mb.masterBar.index;
+        const beatTicks = beatTicksOf(mb.masterBar);
+        // A pickup bar is the end of a full bar: its first note isn't on beat 1.
+        const fullTicks = (mb.masterBar.timeSignatureNumerator || 4) * (QUARTER_TICKS * 4) / (mb.masterBar.timeSignatureDenominator || 4);
+        const pickup = mb.masterBar.isAnacrusis ? Math.max(0, fullTicks - (mb.end - mb.start)) : 0;
+        /** Place of a tick written `written` ticks into the bar. */
+        const placeAt = (written: number): BeatPlace => {
+            const inBar = written + pickup;
+            const k = Math.floor(inBar / beatTicks + 1e-6);
+            return { pos: Math.min(1, Math.max(0, inBar / beatTicks - k)), beat: mb.start - pickup + k * beatTicks };
+        };
         for (const staff of staves) {
             const bar = staff.bars[index];
             if (!bar) continue;
@@ -271,7 +296,12 @@ export function scoreAttacks(lookup: midi.MidiTickLookup, track: model.Track): S
                     if (start >= mb.end) return;
                     const count = a.repeatTicks > 0 ? Math.max(1, Math.round(beat.playbackDuration / a.repeatTicks)) : 1;
                     for (let k = 0; k < count; k++) {
-                        out.push({ tick: start + k * a.repeatTicks, required: a.required, beatId: beat.id, frac: k / count, bar: index, pitches: a.pitches, string: a.string });
+                        out.push({
+                            tick: start + k * a.repeatTicks, required: a.required, beatId: beat.id, frac: k / count, bar: index,
+                            pitches: a.pitches, string: a.string,
+                            // As written (playbackStart, before the triplet feel): swung eighths are still eighths.
+                            place: placeAt(beat.playbackStart + k * a.repeatTicks),
+                        });
                     }
                 });
             }
@@ -374,7 +404,7 @@ export class ScoreClock {
     }
 
     /** Expected notes on the input's clock for every attack played, once per pass (loops, repeats); key = index in `attacks`. */
-    expected(attacks: Pick<ScoreAttack, 'tick' | 'required' | 'pitches'>[]): ExpectedNote[] {
+    expected(attacks: (Pick<ScoreAttack, 'tick' | 'required' | 'pitches'> & { place?: BeatPlace })[]): ExpectedNote[] {
         if (!Number.isFinite(this.ctxOffset)) return [];
         const out: ExpectedNote[] = [];
         for (const seg of this.segments) {
@@ -403,7 +433,10 @@ export class ScoreClock {
                 }
                 const anchor = anchorAt(seg, ms, settleUntil);
                 if (anchor === null) continue;
-                out.push({ time: (anchor + ms) / 1000 + this.ctxOffset, required: a.required, key, ...(a.pitches.length && { pitches: a.pitches }) });
+                out.push({
+                    time: (anchor + ms) / 1000 + this.ctxOffset, required: a.required, key,
+                    ...(a.pitches.length && { pitches: a.pitches }), ...(a.place && { place: a.place }),
+                });
             }
         }
         return out;
