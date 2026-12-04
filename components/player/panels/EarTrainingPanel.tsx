@@ -12,6 +12,7 @@ import {
     EAR_LEVELS, EAR_MODES, INTERVAL_SEMITONES, degreeChords, keyName, midiToNote, newQuestion,
     qualityVoicing, recordAnswer, type EarMode, type EarQuestion, type IntervalDirection, type SessionStats,
 } from '@/lib/earTraining';
+import type { EarTrainingPreset } from '@/lib/toolPresets';
 import { MiniFretboard } from '@/components/player/MiniFretboard';
 import { cx } from '@/lib/cx';
 import { ToolHeader } from './ToolHeader';
@@ -37,17 +38,27 @@ const writeBest = (best: Record<string, number>) => {
     bestListeners.forEach(l => l());
 };
 
-export function EarTrainingPanel() {
+/** Level index of a preset's level (1–4), clamped to the levels that exist. */
+const presetLevelIdx = (preset: EarTrainingPreset) =>
+    Math.min(Math.max(preset.level - 1, 0), EAR_LEVELS[preset.mode].length - 1);
+
+/** `preset`: opened from a catalog preset (lib/toolPresets.ts), it starts on that mode, level and direction. */
+export function EarTrainingPanel({ preset }: { preset?: EarTrainingPreset | null } = {}) {
     const t = useTranslations('EarTrainingPanel');
     const { playNotesAt, isLoaded } = useAudioSynth();
 
-    const [mode, setMode] = useState<EarMode>('chords');
-    const [levelIdx, setLevelIdx] = useState<Record<EarMode, number>>({ intervals: 0, chords: 0, degrees: 0 });
-    const [direction, setDirection] = useState<IntervalDirection>('up');
+    const [mode, setMode] = useState<EarMode>(preset?.mode ?? 'chords');
+    const [levelIdx, setLevelIdx] = useState<Record<EarMode, number>>(() => ({
+        intervals: 0, chords: 0, degrees: 0,
+        ...(preset ? { [preset.mode]: presetLevelIdx(preset) } : {}),
+    }));
+    const [direction, setDirection] = useState<IntervalDirection>(preset?.direction ?? 'up');
     const level = EAR_LEVELS[mode][levelIdx[mode]];
     const statsKey = `${mode}-${level.id}`;
 
-    const [question, setQuestion] = useState<EarQuestion>(() => newQuestion('chords', EAR_LEVELS.chords[0], null));
+    const [question, setQuestion] = useState<EarQuestion>(() => preset
+        ? newQuestion(preset.mode, EAR_LEVELS[preset.mode][presetLevelIdx(preset)], null)
+        : newQuestion('chords', EAR_LEVELS.chords[0], null));
     const [status, setStatus] = useState<Status>('idle');
     const [chosen, setChosen] = useState<string | null>(null);
     const [hasPlayed, setHasPlayed] = useState(false);

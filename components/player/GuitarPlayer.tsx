@@ -19,7 +19,8 @@ import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { ChordsPanel } from './panels/ChordsPanel';
 import { cachedBackingTrack, fetchBackingTrack } from '@/lib/backingTracks';
 import { ALPHATAB_SCRIPT_URL, CHROMATIC_NOTES } from '@/lib/constants';
-import { resolveSpecialMode, supportsHeaderMetronome, supportsRhythmEval } from '@/lib/practiceModes';
+import { isToolPreset, resolveSpecialMode, supportsHeaderMetronome, supportsRhythmEval } from '@/lib/practiceModes';
+import { presetFor } from '@/lib/toolPresets';
 import { BackingTracksLibrary } from '@/components/backing-tracks/BackingTracksLibrary';
 import { RhythmPanel } from './panels/RhythmPanel';
 import { EarTrainingPanel } from './panels/EarTrainingPanel';
@@ -152,6 +153,29 @@ export default function GuitarPlayer() {
 
     const specialMode = resolveSpecialMode(mode, activeExercise?.slug);
     const isSpecialMode = specialMode !== null;
+    // A catalog preset of the tool (an ear-training level, a backing track): the panel starts set up.
+    const toolPreset = presetFor(activeExercise?.slug);
+    const presetTrackId = toolPreset?.tool === 'improvisation' ? toolPreset.preset.trackId : null;
+
+    // Improvisation preset: its backing track opens straight away (and goes when the routine moves on).
+    const openedPresetTrack = useRef<string | null>(null);
+    useEffect(() => {
+        if (!presetTrackId) {
+            if (openedPresetTrack.current) { openedPresetTrack.current = null; setImprovTrack(null); }
+            return;
+        }
+        openedPresetTrack.current = presetTrackId;
+        const cached = cachedBackingTrack(presetTrackId);
+        if (cached) { setImprovTrack(cached); return; }
+        let alive = true;
+        setIsLoadingTrack(true);
+        fetchBackingTrack(presetTrackId).then(track => {
+            if (!alive) return;
+            if (track) setImprovTrack(track);
+            setIsLoadingTrack(false);
+        });
+        return () => { alive = false; };
+    }, [presetTrackId]);
     // Rhythm and speed generate their own score (alphaTex) and show it under the panel.
     const hasGeneratedScore = specialMode === 'rhythm' || specialMode === 'speed';
 
@@ -172,6 +196,7 @@ export default function GuitarPlayer() {
             return (
                 <div className={styles.stack}>
                     <ImprovPanel
+                        key={improvTrack.id}
                         initialTrack={improvTrack}
                         onBack={() => {
                             if (mode === 'routine') {
@@ -221,7 +246,11 @@ export default function GuitarPlayer() {
                     metronomeBpm={metronomeBpm} isScorePlaying={isPlaying} focus={isPlaying || isMetronomePlaying}
                 />
             );
-            case 'earTraining': return <EarTrainingPanel />;
+            case 'earTraining': return (
+                // Keyed by exercise: a routine moving from one preset to another starts the panel afresh.
+                <EarTrainingPanel key={activeExercise?.id ?? 'ear'}
+                    preset={toolPreset?.tool === 'earTraining' ? toolPreset.preset : null} />
+            );
             case 'improvisation': return renderImprovPanel();
             case 'composition': return <CompositionPanel allowLeave={mode !== 'routine'} />;
             case 'chords': return <ChordsPanel />;
@@ -347,6 +376,14 @@ export default function GuitarPlayer() {
                     />}
 
                     <div ref={mainScrollRef} className={styles.titleStack}>
+                        {/* A preset's brief (its notes): what this session asks of you, above the tool. */}
+                        {isSpecialMode && isToolPreset(activeExercise?.slug) && translatedExercise?.notes && (
+                            <div className={styles.presetBrief}>
+                                <span className={styles.presetBriefLabel}>{t('presetBrief')}</span>
+                                <p className={styles.presetBriefText}>{translatedExercise.notes}</p>
+                            </div>
+                        )}
+
                         {isSpecialMode && (
                             <div className={hasGeneratedScore ? `${styles.specialPanelStack} ${styles.specialPanelStackCompact}` : styles.specialPanelStack}>
                                 {specialPanel}

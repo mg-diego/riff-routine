@@ -1,0 +1,84 @@
+{
+  "slug": "improvisation",
+  "order": 9,
+  "area": "creativity",
+  "title": { "es": "Improvisación", "en": "Improvisation" },
+  "description": {
+    "es": "Seis retos de improvisación sobre backing tracks de blues, rock y metal. Cada uno pone una regla que obliga a pensar en frases y no en escalas.",
+    "en": "Six improvisation challenges over blues, rock and metal backing tracks. Each sets a rule that makes you think in phrases rather than scales."
+  },
+  "exercises": [
+    {
+      "slug": "improvisation--three-notes",
+      "tool": "improvisation",
+      "preset": { "trackId": "82d66ecb-a747-4cca-bd54-2b5c34a839ec" },
+      "difficulty": 1,
+      "format": "exercise",
+      "title": { "es": "Improvisa con tres notas", "en": "Improvise with three notes" },
+      "notes": {
+        "es": "Sobre un groove en La menor, solo puedes usar La, Do y Re (trastes 5 y 8 de la 1.ª cuerda y 7 de la 3.ª, por ejemplo). Con tan pocas notas, lo que hace interesante el solo es el ritmo, los silencios, los bends y el vibrato. Prueba a repetir una idea y variarla.",
+        "en": "Over an A minor groove you may only use A, C and D (frets 5 and 8 on the 1st string and 7 on the 3rd, for instance). With so few notes, what makes the solo interesting is rhythm, rests, bends and vibrato. Try repeating an idea and varying it."
+      }
+    },
+    {
+      "slug": "improvisation--call-response",
+      "tool": "improvisation",
+      "preset": { "trackId": "de071211-1477-4736-89dc-af0f6f39acbf" },
+      "difficulty": 2,
+      "format": "exercise",
+      "title": { "es": "Pregunta y respuesta", "en": "Call and response" },
+      "notes": {
+        "es": "Blues en La menor al estilo de B.B. King. Toca una frase corta (la pregunta), deja el mismo tiempo en silencio y contéstala con otra que empiece igual y termine distinto, mejor en la tónica. Es como se construye un solo de blues: frases que dialogan, no notas sin parar.",
+        "en": "A minor blues in the B.B. King style. Play a short phrase (the call), leave the same length of silence and answer it with one that starts the same but ends differently, ideally on the root. That's how a blues solo is built: phrases in dialogue, not a stream of notes."
+      }
+    },
+    {
+      "slug": "improvisation--major-minor-blues",
+      "tool": "improvisation",
+      "preset": { "trackId": "6b558831-d959-46cd-bfc9-0dfeae49177c" },
+      "difficulty": 2,
+      "format": "exercise",
+      "title": { "es": "Blues mayor: pentatónica mayor y menor", "en": "Major blues: major and minor pentatonic" },
+      "notes": {
+        "es": "Blues de 12 compases en La con acordes de séptima. Alterna la pentatónica menor (posición 1, traste 5) con la mayor (la misma forma en el traste 2) y escucha la diferencia: la menor suena a rock duro, la mayor a country y blues alegre. Sobre el La7 funcionan las dos; prueba a pasar de una a otra en mitad de una frase.",
+        "en": "A 12-bar blues in A with seventh chords. Alternate the minor pentatonic (position 1, 5th fret) with the major (the same shape at the 2nd fret) and hear the difference: minor sounds like hard rock, major like country and happy blues. Over the A7 both work; try switching mid-phrase."
+      }
+    },
+    {
+      "slug": "improvisation--slow-blues",
+      "tool": "improvisation",
+      "preset": { "trackId": "7c26b2c4-331d-4381-a963-bef0af622b83" },
+      "difficulty": 2,
+      "format": "exercise",
+      "title": { "es": "Blues lento: menos notas", "en": "Slow blues: fewer notes" },
+      "notes": {
+        "es": "Blues lento en Do. La regla: como mucho cuatro notas por compás. Lo que llena el espacio son los bends lentos, el vibrato y dejar respirar las notas largas. Cuando te sobre tiempo, no lo rellenes: el silencio también es parte del solo.",
+        "en": "Slow blues in C. The rule: four notes per bar at most. Slow bends, vibrato and letting long notes breathe fill the space. When you have time to spare, don't fill it: silence is part of the solo too."
+      }
+    },
+    {
+      "slug": "improvisation--metal-am",
+      "tool": "improvisation",
+      "preset": { "trackId": "948ca369-07fc-4aba-b80f-89592ea2e13f" },
+      "difficulty": 3,
+      "format": "exercise",
+      "title": { "es": "Metal en La menor: apunta a los acordes", "en": "Metal in A minor: target the chords" },
+      "notes": {
+        "es": "Heavy metal en La menor (Lam, Fa, Sol, Do). Usa la escala de La menor completa y, en cada cambio de acorde, cae en una nota de ese acorde: La o Do sobre Lam, Fa sobre Fa, Sol o Si sobre Sol, Do o Mi sobre Do. Así el solo sigue la armonía en vez de ir por libre.",
+        "en": "Heavy metal in A minor (Am, F, G, C). Use the full A minor scale and, on each chord change, land on a note of that chord: A or C over Am, F over F, G or B over G, C or E over C. That way the solo follows the harmony instead of wandering."
+      }
+    },
+    {
+      "slug": "improvisation--phrygian",
+      "tool": "improvisation",
+      "preset": { "trackId": "016da8f2-726c-4ab6-b5d5-6e34583c43d9" },
+      "difficulty": 3,
+      "format": "exercise",
+      "title": { "es": "Mi frigio: el color oscuro del metal", "en": "E Phrygian: metal's dark colour" },
+      "notes": {
+        "es": "Sobre Mim y Fa, usa la escala de Mi frigio (las notas de Do mayor partiendo de Mi). Su nota característica es el Fa, medio tono por encima de la tónica: insiste en el paso Fa-Mi y oirás el sonido del metal y el flamenco. Prueba frases que vuelvan siempre a la 6.ª cuerda al aire.",
+        "en": "Over Em and F, use the E Phrygian scale (the notes of C major starting on E). Its signature note is F, a half step above the root: lean on the F-E move and you'll hear the sound of metal and flamenco. Try phrases that keep returning to the open 6th string."
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+# Catalog (content/catalog → Supabase). See content/catalog/README.md.
+#
+# check:  on every push or PR that touches the catalog, build and validate it and make sure the
+#         generated indexes in lib/catalog/ are committed (the app reads them).
+# upload: after each successful Production deploy on Vercel, upload the catalog of that exact commit.
+#         Running after the deploy (not on push) keeps the order safe: the code that understands
+#         new content is live before the content appears. The script only writes what changed,
+#         so a deploy without catalog changes uploads nothing.
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+name: Catalog
+
+on:
+  push:
+    branches: [main]
+    paths: ['content/catalog/**', 'scripts/build-catalog.mjs', 'lib/catalog/**']
+  pull_request:
+    paths: ['content/catalog/**', 'scripts/build-catalog.mjs', 'lib/catalog/**']
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run catalog
+      - name: Generated indexes are committed
+        run: |
+          if ! git diff --exit-code -- lib/catalog; then
+            echo "::error::lib/catalog/ no coincide con content/catalog. Ejecuta 'npm run catalog' y commitea el resultado."
+            exit 1
+          fi
+
+  upload:
+    # Vercel reports each deploy to GitHub; only a finished Production deploy uploads.
+    # workflow_dispatch: manual run from the Actions tab (uploads the catalog on main).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'deployment_status' &&
+       github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: catalog-upload
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run catalog -- --upload
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

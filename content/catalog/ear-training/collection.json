@@ -1,0 +1,120 @@
+{
+  "slug": "ear-training",
+  "order": 8,
+  "area": "ear",
+  "title": { "es": "Oído", "en": "Ear training" },
+  "description": {
+    "es": "Del sonido al nombre: intervalos, tipos de acorde y grados de la tonalidad, de lo que más se oye en el rock y el blues a lo más fino.",
+    "en": "From sound to name: intervals, chord types and scale degrees, from what you hear most in rock and blues to the finer stuff."
+  },
+  "exercises": [
+    {
+      "slug": "earTraining--intervals-1",
+      "tool": "earTraining",
+      "preset": { "mode": "intervals", "level": 1, "direction": "up" },
+      "difficulty": 1,
+      "format": "exercise",
+      "title": { "es": "Intervalos básicos: terceras, quinta y octava", "en": "Basic intervals: thirds, fifth and octave" },
+      "notes": {
+        "es": "Dos notas, una detrás de otra, y tienes que decir la distancia: tercera menor, tercera mayor, quinta u octava. Son los intervalos de los acordes, así que reconocerlos es el primer paso para sacar canciones de oído. Asocia cada uno a un comienzo de canción que conozcas.",
+        "en": "Two notes, one after the other, and you name the distance: minor third, major third, fifth or octave. They are the intervals chords are built from, so recognising them is the first step to working out songs by ear. Link each one to the opening of a song you know."
+      }
+    },
+    {
+      "slug": "earTraining--intervals-2",
+      "tool": "earTraining",
+      "preset": { "mode": "intervals", "level": 2, "direction": "up" },
+      "difficulty": 2,
+      "format": "exercise",
+      "title": { "es": "Intervalos de la escala", "en": "Scale intervals" },
+      "notes": {
+        "es": "Se añaden la segunda y la cuarta: ya están todos los intervalos que salen al moverte por la escala desde la tónica. Canta la nota de arriba antes de contestar; si puedes cantarla, puedes encontrarla en el mástil.",
+        "en": "The second and fourth join in: now you have every interval you meet moving up the scale from the root. Sing the top note before answering; if you can sing it, you can find it on the neck."
+      }
+    },
+    {
+      "slug": "earTraining--intervals-2-down",
+      "tool": "earTraining",
+      "preset": { "mode": "intervals", "level": 2, "direction": "down" },
+      "difficulty": 2,
+      "format": "exercise",
+      "title": { "es": "Intervalos descendentes", "en": "Descending intervals" },
+      "notes": {
+        "es": "Los mismos intervalos, pero la segunda nota es más grave. Las melodías y los solos bajan tanto como suben, y de bajada cuesta más reconocerlos. Si dudas, piensa en la nota de abajo como tónica y canta hacia arriba.",
+        "en": "The same intervals, but the second note is lower. Melodies and solos go down as often as up, and intervals are harder to spot on the way down. When in doubt, take the lower note as the root and sing upwards."
+      }
+    },
+    {
+      "slug": "earTraining--intervals-harmonic",
+      "tool": "earTraining",
+      "preset": { "mode": "intervals", "level": 3, "direction": "together" },
+      "difficulty": 3,
+      "format": "exercise",
+      "title": { "es": "Intervalos a la vez", "en": "Harmonic intervals" },
+      "notes": {
+        "es": "Las dos notas suenan juntas, como en una doble nota o un acorde de quinta, y ya entran el tritono y las sextas. Aquí se oye el color más que la distancia: consonante (quinta, octava), dulce (terceras, sextas) o tenso (segundas, tritono).",
+        "en": "Both notes sound together, as in a double stop or a power chord, and the tritone and sixths join in. Here you hear colour more than distance: consonant (fifth, octave), sweet (thirds, sixths) or tense (seconds, tritone)."
+      }
+    },
+    {
+      "slug": "earTraining--chords-1",
+      "tool": "earTraining",
+      "preset": { "mode": "chords", "level": 1 },
+      "difficulty": 1,
+      "format": "exercise",
+      "title": { "es": "Mayor o menor", "en": "Major or minor" },
+      "notes": {
+        "es": "Suena un acorde y dices si es mayor o menor. Es la diferencia más importante en armonía: casi todas las canciones se construyen con estos dos colores. Escucha la nota del medio, la tercera: es la única que cambia.",
+        "en": "A chord plays and you say whether it's major or minor. It's the most important difference in harmony: nearly every song is built from these two colours. Listen to the middle note, the third: it's the only one that changes."
+      }
+    },
+    {
+      "slug": "earTraining--chords-2",
+      "tool": "earTraining",
+      "preset": { "mode": "chords", "level": 2 },
+      "difficulty": 2,
+      "format": "exercise",
+      "title": { "es": "Quintas y acordes sus", "en": "Power chords and sus chords" },
+      "notes": {
+        "es": "Mayor, menor, sus2, sus4 y el acorde de quinta, el del rock y el metal. La quinta y los sus no tienen tercera, así que no son ni mayores ni menores: suenan abiertos, sin resolver.",
+        "en": "Major, minor, sus2, sus4 and the power chord, the sound of rock and metal. The power chord and the sus chords have no third, so they are neither major nor minor: they sound open, unresolved."
+      }
+    },
+    {
+      "slug": "earTraining--chords-3",
+      "tool": "earTraining",
+      "preset": { "mode": "chords", "level": 3 },
+      "difficulty": 3,
+      "format": "exercise",
+      "title": { "es": "Acordes de séptima", "en": "Seventh chords" },
+      "notes": {
+        "es": "Los acordes de séptima: el dominante (7) del blues, el menor séptima (m7) del funk y el rock suave, y el maj7, más jazzístico. El 7 es tenso y pide moverse; el maj7 suena soñador; el m7, relajado.",
+        "en": "Seventh chords: the dominant (7) of the blues, the minor seventh (m7) of funk and soft rock, and the jazzier maj7. The 7 is tense and wants to move; the maj7 sounds dreamy; the m7, relaxed."
+      }
+    },
+    {
+      "slug": "earTraining--degrees-1",
+      "tool": "earTraining",
+      "preset": { "mode": "degrees", "level": 1 },
+      "difficulty": 2,
+      "format": "exercise",
+      "title": { "es": "Grados I, IV y V", "en": "Degrees I, IV and V" },
+      "notes": {
+        "es": "Primero suena una cadencia que fija la tonalidad y después un acorde: ¿es el I, el IV o el V? Son los tres acordes del blues y de medio rock clásico. Con esto puedes sacar de oído la progresión de muchísimas canciones.",
+        "en": "A cadence plays first to set the key, then a chord: is it the I, the IV or the V? They are the three chords of the blues and half of classic rock. With this you can work out the progression of a huge number of songs by ear."
+      }
+    },
+    {
+      "slug": "earTraining--degrees-2",
+      "tool": "earTraining",
+      "preset": { "mode": "degrees", "level": 2 },
+      "difficulty": 3,
+      "format": "exercise",
+      "title": { "es": "Grados con el vi", "en": "Degrees with the vi" },
+      "notes": {
+        "es": "Se añade el vi, el acorde menor de la tonalidad mayor: con I, IV, V y vi tienes las progresiones del pop-rock. El vi suena como el I pero triste; si dudas entre los dos, escucha si el acorde es mayor o menor.",
+        "en": "The vi joins in, the minor chord of the major key: with I, IV, V and vi you have the pop-rock progressions. The vi sounds like the I but sad; if you're torn between them, listen for whether the chord is major or minor."
+      }
+    }
+  ]
+}

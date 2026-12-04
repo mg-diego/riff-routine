@@ -13,6 +13,7 @@ import { DeleteConfirmModal } from '@/components/ui/DeleteConfirmModal';
 import { useTranslations } from 'next-intl';
 import { BecomeProModal } from '@/components/ui/BecomeProModal';
 import { PlanCard } from '@/components/routines/PlanCard';
+import { RoutineTemplates } from '@/components/routines/RoutineTemplates';
 import styles from './page.module.css';
 import ui from '@/components/ui/ui.module.css';
 
@@ -149,6 +150,8 @@ export default function RoutinesPage() {
           })}
         </div>
       )}
+
+      {!loading && <RoutineTemplates canCreate={canCreateRoutine} onLimit={() => setShowProModal(true)} />}
 
       {routineToDelete && (
         <DeleteConfirmModal

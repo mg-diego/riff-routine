@@ -1,0 +1,120 @@
+/* Routines page: ready-made sessions. No gold (no data here); "use" is a repeated row action, so surface2. */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 2.5rem;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.heading {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.intro {
+  margin: 0;
+  max-width: 64ch;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.kicker {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.cardText {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.items {
+  margin: 4px 0 0;
+  padding: 10px 0 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.itemRow {
+  display: flex;
+  gap: 10px;
+  font-size: 0.78rem;
+  min-width: 0;
+}
+
+.itemMinutes {
+  flex: none;
+  width: 44px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.itemTitle {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.useBtn {
+  width: auto; /* globals.css gives every button width: 100% */
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--surface2);
+  color: var(--text);
+  font: 600 0.8rem var(--font-body), sans-serif;
+  cursor: pointer;
+}
+
+.useBtn:hover:not(:disabled) {
+  background: var(--surface3);
+}
+
+.useBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

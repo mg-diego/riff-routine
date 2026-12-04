@@ -986,6 +986,7 @@
     }
   },
   "GuitarPlayer": {
+    "presetBrief": "Objetivo",
     "noScore": {
       "title": "Práctica Sin Partitura",
       "description": "Este ejercicio no tiene un archivo asociado. Utiliza el metrónomo, el drone pedal y el temporizador superior para guiar tu sesión libremente."
@@ -2649,9 +2650,23 @@
     "history": "Historial",
     "empty": "Las colecciones aún no están disponibles.",
     "notFound": "Esta colección no existe.",
+    "createRoutine": "Crear rutina",
+    "creatingRoutine": "Creando…",
+    "createRoutineHint": "Una rutina tuya con todos los ejercicios de la colección, {minutes} minutos cada uno. Después puedes editarla.",
     "errors": {
-      "load": "No se pudieron cargar las colecciones."
+      "load": "No se pudieron cargar las colecciones.",
+      "createRoutine": "No se pudo crear la rutina."
     }
+  },
+  "RoutineTemplates": {
+    "title": "Plantillas",
+    "intro": "Sesiones ya montadas con ejercicios del catálogo. Al usar una se crea una rutina tuya, que puedes cambiar como quieras.",
+    "minutes": "{count} min",
+    "minutesShort": "{count} min",
+    "exercises": "{count, plural, one {# ejercicio} other {# ejercicios}}",
+    "use": "Usar plantilla",
+    "creating": "Creando…",
+    "error": "No se pudo crear la rutina."
   },
   "Rotation": {
     "list": {

@@ -38,7 +38,16 @@ const RHYTHM_EVAL_MODES: readonly SpecialMode[] = ['scales', 'rhythm', 'speed'];
  */
 const TEMPO_TOOL_MODES: readonly string[] = ['scales', 'rhythm', 'speed'];
 
-export const isTempoTool = (slug: string | null | undefined) => !!slug && TEMPO_TOOL_MODES.includes(slug);
+/**
+ * The tool a catalog tool row opens. A preset of a tool (content/catalog, lib/toolPresets.ts) is
+ * its own row with the slug "<tool>--<preset>", so it logs its own practice but opens that tool.
+ */
+export const toolOf = (slug: string | null | undefined): string | null => (slug ? slug.split('--')[0] : null);
+
+/** A tool preset's row (not the tool itself). */
+export const isToolPreset = (slug: string | null | undefined) => !!slug && slug.includes('--');
+
+export const isTempoTool = (slug: string | null | undefined) => TEMPO_TOOL_MODES.includes(toolOf(slug) ?? '');
 
 /** Regular exercises (library, routine, free) are always measurable. */
 export const supportsRhythmEval = (specialMode: SpecialMode | null) =>
@@ -60,7 +69,7 @@ export const isSpecialMode = (value: string): value is SpecialMode =>
 // A special mode is active either because the player was opened with `?mode=` or because
 // the current exercise (e.g. inside a routine) is the matching tool.
 export const matchesSpecialMode = (target: SpecialMode, mode: PracticeMode, exerciseSlug?: string | null) =>
-  mode === target || exerciseSlug === target;
+  mode === target || toolOf(exerciseSlug) === target;
 
 export const resolveSpecialMode = (mode: PracticeMode, exerciseSlug?: string | null): SpecialMode | null =>
   SPECIAL_MODES.find(target => matchesSpecialMode(target, mode, exerciseSlug)) ?? null;

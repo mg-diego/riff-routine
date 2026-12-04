@@ -986,6 +986,7 @@
     }
   },
   "GuitarPlayer": {
+    "presetBrief": "Goal",
     "noScore": {
       "title": "Practice Without Sheet Music",
       "description": "This exercise has no associated file. Use the metronome, the drone pedal, and the top timer to guide your session freely."
@@ -2649,9 +2650,23 @@
     "history": "History",
     "empty": "Collections are not available yet.",
     "notFound": "This collection does not exist.",
+    "createRoutine": "Create routine",
+    "creatingRoutine": "Creating…",
+    "createRoutineHint": "A routine of your own with every exercise in the collection, {minutes} minutes each. You can edit it afterwards.",
     "errors": {
-      "load": "Couldn't load the collections."
+      "load": "Couldn't load the collections.",
+      "createRoutine": "Couldn't create the routine."
     }
+  },
+  "RoutineTemplates": {
+    "title": "Templates",
+    "intro": "Ready-made sessions with catalog exercises. Using one creates a routine of your own that you can change as you like.",
+    "minutes": "{count} min",
+    "minutesShort": "{count} min",
+    "exercises": "{count, plural, one {# exercise} other {# exercises}}",
+    "use": "Use template",
+    "creating": "Creating…",
+    "error": "Couldn't create the routine."
   },
   "Rotation": {
     "list": {

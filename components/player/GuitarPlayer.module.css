@@ -106,6 +106,42 @@
   width: 100%;
 }
 
+/* A catalog preset's brief, above its tool: one quiet line, no colour. */
+.presetBrief {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  margin: 1.25rem 2rem 0;
+  padding: 12px 16px;
+  border-radius: var(--radius-inner);
+  background: var(--surface2);
+}
+
+.presetBriefLabel {
+  flex: none;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.presetBriefText {
+  margin: 0;
+  max-width: var(--measure);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+@media (max-width: 760px) {
+  .presetBrief {
+    flex-direction: column;
+    gap: 4px;
+    margin: 1rem 1rem 0;
+  }
+}
+
 .specialPanelStack {
   padding: 1.5rem 2rem;
   flex: 1 0 auto;

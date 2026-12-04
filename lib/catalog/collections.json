@@ -133,6 +133,49 @@
     ]
   },
   {
+    "slug": "ear-training",
+    "area": "ear",
+    "title": {
+      "es": "Oído",
+      "en": "Ear training"
+    },
+    "description": {
+      "es": "Del sonido al nombre: intervalos, tipos de acorde y grados de la tonalidad, de lo que más se oye en el rock y el blues a lo más fino.",
+      "en": "From sound to name: intervals, chord types and scale degrees, from what you hear most in rock and blues to the finer stuff."
+    },
+    "exercises": [
+      "earTraining--intervals-1",
+      "earTraining--intervals-2",
+      "earTraining--intervals-2-down",
+      "earTraining--intervals-harmonic",
+      "earTraining--chords-1",
+      "earTraining--chords-2",
+      "earTraining--chords-3",
+      "earTraining--degrees-1",
+      "earTraining--degrees-2"
+    ]
+  },
+  {
+    "slug": "improvisation",
+    "area": "creativity",
+    "title": {
+      "es": "Improvisación",
+      "en": "Improvisation"
+    },
+    "description": {
+      "es": "Seis retos de improvisación sobre backing tracks de blues, rock y metal. Cada uno pone una regla que obliga a pensar en frases y no en escalas.",
+      "en": "Six improvisation challenges over blues, rock and metal backing tracks. Each sets a rule that makes you think in phrases rather than scales."
+    },
+    "exercises": [
+      "improvisation--three-notes",
+      "improvisation--call-response",
+      "improvisation--major-minor-blues",
+      "improvisation--slow-blues",
+      "improvisation--metal-am",
+      "improvisation--phrygian"
+    ]
+  },
+  {
     "slug": "blues-licks",
     "area": "repertoire",
     "title": {

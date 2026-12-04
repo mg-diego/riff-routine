@@ -5,7 +5,7 @@
 
 import { supabase } from './supabase';
 import type { Exercise } from './types';
-import { TOOL_HREFS, isSpecialMode } from './practiceModes';
+import { TOOL_HREFS, isSpecialMode, isToolPreset } from './practiceModes';
 
 /** Exercise columns shared by the `exercises` table and the `library_exercises` view. */
 export const EXERCISE_LIST_COLUMNS =
@@ -17,6 +17,8 @@ export const isTool = (ex: Pick<Exercise, 'kind'>) => ex.kind === 'tool';
 /** Where "Practise" goes: tools open their player mode, everything else the player by id. */
 export function practiceHref(ex: Pick<Exercise, 'id' | 'kind' | 'slug'>): string {
     if (ex.kind === 'tool' && ex.slug) {
+        // A preset opens by id: the player finds its tool and its preset from the slug.
+        if (isToolPreset(ex.slug)) return `/practice?id=${ex.id}`;
         return TOOL_HREFS[ex.slug] ?? (isSpecialMode(ex.slug) ? `/practice?mode=${ex.slug}` : '/practice');
     }
     return `/practice?id=${ex.id}`;

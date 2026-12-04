@@ -1,0 +1,115 @@
+[
+  {
+    "slug": "warmup-15",
+    "minutes": 15,
+    "title": { "es": "Calentamiento de 15 minutos", "en": "15-minute warm-up" },
+    "description": {
+      "es": "Para empezar cualquier sesión: sincroniza las dos manos, despierta los dedos y repasa la pentatónica antes de tocar en serio.",
+      "en": "To open any session: syncs both hands, wakes up the fingers and runs the pentatonic before you play for real."
+    },
+    "items": [
+      { "exercise": "ap-02-chromatic", "minutes": 4 },
+      { "exercise": "lg-02-trills", "minutes": 4 },
+      { "exercise": "ap-01-one-string", "minutes": 3 },
+      { "exercise": "pt-01-position-1", "minutes": 4 }
+    ]
+  },
+  {
+    "slug": "rock-technique-30",
+    "minutes": 30,
+    "title": { "es": "Técnica de rock, 30 minutos", "en": "Rock technique, 30 minutes" },
+    "description": {
+      "es": "Púa alterna, legato y bends en una sola sesión, de lo más mecánico a un estudio que lo junta todo.",
+      "en": "Alternate picking, legato and bends in one session, from the most mechanical to a study that puts it all together."
+    },
+    "items": [
+      { "exercise": "ap-02-chromatic", "minutes": 5 },
+      { "exercise": "ap-03-pentatonic-2nps", "minutes": 5 },
+      { "exercise": "lg-03-pentatonic", "minutes": 5 },
+      { "exercise": "bv-02-bend-release", "minutes": 5 },
+      { "exercise": "bl-02-repeating-triplets", "minutes": 5 },
+      { "exercise": "ap-08-groups-of-three", "minutes": 5 }
+    ]
+  },
+  {
+    "slug": "blues-30",
+    "minutes": 30,
+    "title": { "es": "Blues, 30 minutos", "en": "Blues, 30 minutes" },
+    "description": {
+      "es": "Shuffle de 12 compases, bends afinados, licks y un turnaround, y al final improvisar sobre un backing track con lo aprendido.",
+      "en": "A 12-bar shuffle, in-tune bends, licks and a turnaround, then improvising over a backing track with what you learned."
+    },
+    "items": [
+      { "exercise": "rb-01-shuffle-12-bar", "minutes": 6 },
+      { "exercise": "bv-04-bend-sizes", "minutes": 4 },
+      { "exercise": "bl-01-bend-descent", "minutes": 4 },
+      { "exercise": "bl-03-slide", "minutes": 4 },
+      { "exercise": "bl-06-turnaround", "minutes": 4 },
+      { "exercise": "improvisation--call-response", "minutes": 8 }
+    ]
+  },
+  {
+    "slug": "metal-right-hand-30",
+    "minutes": 30,
+    "title": { "es": "Metal: mano derecha, 30 minutos", "en": "Metal right hand, 30 minutes" },
+    "description": {
+      "es": "Púa abajo, galopes, semicorcheas con acentos y dos riffs para aplicarlo. Todo con palm mute y metrónomo.",
+      "en": "Downpicking, gallops, accented sixteenths and two riffs to apply it. All palm-muted, all to the metronome."
+    },
+    "items": [
+      { "exercise": "rm-01-downpicked-eighths", "minutes": 5 },
+      { "exercise": "rm-02-gallop", "minutes": 5 },
+      { "exercise": "rm-03-reverse-gallop", "minutes": 5 },
+      { "exercise": "rm-04-sixteenth-accents", "minutes": 5 },
+      { "exercise": "ap-07-metal-pedal", "minutes": 5 },
+      { "exercise": "rr-03-thrash-chromatic", "minutes": 5 }
+    ]
+  },
+  {
+    "slug": "fretboard-20",
+    "minutes": 20,
+    "title": { "es": "Mástil y teoría, 20 minutos", "en": "Fretboard and theory, 20 minutes" },
+    "description": {
+      "es": "Las cinco posiciones de la pentatónica seguidas y tríadas en las cuerdas agudas, para dejar de tocar siempre en la misma caja.",
+      "en": "The five pentatonic positions back to back and triads on the high strings, to stop always playing in the same box."
+    },
+    "items": [
+      { "exercise": "pt-01-position-1", "minutes": 3 },
+      { "exercise": "pt-02-position-2", "minutes": 3 },
+      { "exercise": "pt-03-position-3", "minutes": 3 },
+      { "exercise": "pt-04-position-4", "minutes": 3 },
+      { "exercise": "pt-05-position-5", "minutes": 3 },
+      { "exercise": "ta-01-strings-123", "minutes": 5 }
+    ]
+  },
+  {
+    "slug": "ear-improv-20",
+    "minutes": 20,
+    "title": { "es": "Oído e improvisación, 20 minutos", "en": "Ear and improvisation, 20 minutes" },
+    "description": {
+      "es": "Reconocer intervalos, acordes y grados, y después usarlo improvisando con solo tres notas sobre un groove en La menor.",
+      "en": "Recognise intervals, chords and degrees, then put it to use improvising with just three notes over an A minor groove."
+    },
+    "items": [
+      { "exercise": "earTraining--intervals-1", "minutes": 5 },
+      { "exercise": "earTraining--chords-1", "minutes": 4 },
+      { "exercise": "earTraining--degrees-1", "minutes": 5 },
+      { "exercise": "improvisation--three-notes", "minutes": 6 }
+    ]
+  },
+  {
+    "slug": "speed-20",
+    "minutes": 20,
+    "title": { "es": "Velocidad, 20 minutos", "en": "Speed, 20 minutes" },
+    "description": {
+      "es": "Ráfagas, el entrenador de velocidad y escalas a tres notas por cuerda pulsadas y ligadas, para subir el tempo sin tensión.",
+      "en": "Bursts, the speed trainer and three-notes-per-string scales picked and legato, to raise your tempo without tension."
+    },
+    "items": [
+      { "exercise": "ap-04-bursts", "minutes": 5 },
+      { "exercise": "speed", "minutes": 5 },
+      { "exercise": "ap-05-3nps-triplets", "minutes": 5 },
+      { "exercise": "lg-04-3nps", "minutes": 5 }
+    ]
+  }
+]

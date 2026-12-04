@@ -11,6 +11,7 @@ import type { Exercise } from '@/lib/types';
 import { AREAS, getClassification, type Area, type Format } from '@/lib/taxonomy';
 import { EXERCISE_LIST_COLUMNS } from '@/lib/library';
 import { daysSince } from '@/lib/rotation';
+import { toolOf } from '@/lib/practiceModes';
 import { isMissingTableError } from '@/lib/dbErrors';
 import { fetchRecentPasses, recentAccuracy, stubbornBars, type PassRow } from '@/lib/passHistory';
 
@@ -165,7 +166,7 @@ const REPEAT_AREA_PENALTY = 10;
 function baseSlot(c: PlanCandidate): number {
     if (c.format === 'warmup') return WARMUP_MINUTES;
     if (c.goal) return 6;
-    if (c.isTool) return c.exercise.slug === 'improvisation' || c.exercise.slug === 'composition' ? 10 : 6;
+    if (c.isTool) return ['improvisation', 'composition'].includes(toolOf(c.exercise.slug) ?? '') ? 10 : 6;
     if (c.format === 'song') return 10;
     if (c.format === 'study' || c.format === 'solo') return 8;
     return 5;

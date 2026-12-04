@@ -1,0 +1,105 @@
+{
+  "earTraining--intervals-1": {
+    "tool": "earTraining",
+    "preset": {
+      "mode": "intervals",
+      "level": 1,
+      "direction": "up"
+    }
+  },
+  "earTraining--intervals-2": {
+    "tool": "earTraining",
+    "preset": {
+      "mode": "intervals",
+      "level": 2,
+      "direction": "up"
+    }
+  },
+  "earTraining--intervals-2-down": {
+    "tool": "earTraining",
+    "preset": {
+      "mode": "intervals",
+      "level": 2,
+      "direction": "down"
+    }
+  },
+  "earTraining--intervals-harmonic": {
+    "tool": "earTraining",
+    "preset": {
+      "mode": "intervals",
+      "level": 3,
+      "direction": "together"
+    }
+  },
+  "earTraining--chords-1": {
+    "tool": "earTraining",
+    "preset": {
+      "mode": "chords",
+      "level": 1
+    }
+  },
+  "earTraining--chords-2": {
+    "tool": "earTraining",
+    "preset": {
+      "mode": "chords",
+      "level": 2
+    }
+  },
+  "earTraining--chords-3": {
+    "tool": "earTraining",
+    "preset": {
+      "mode": "chords",
+      "level": 3
+    }
+  },
+  "earTraining--degrees-1": {
+    "tool": "earTraining",
+    "preset": {
+      "mode": "degrees",
+      "level": 1
+    }
+  },
+  "earTraining--degrees-2": {
+    "tool": "earTraining",
+    "preset": {
+      "mode": "degrees",
+      "level": 2
+    }
+  },
+  "improvisation--three-notes": {
+    "tool": "improvisation",
+    "preset": {
+      "trackId": "82d66ecb-a747-4cca-bd54-2b5c34a839ec"
+    }
+  },
+  "improvisation--call-response": {
+    "tool": "improvisation",
+    "preset": {
+      "trackId": "de071211-1477-4736-89dc-af0f6f39acbf"
+    }
+  },
+  "improvisation--major-minor-blues": {
+    "tool": "improvisation",
+    "preset": {
+      "trackId": "6b558831-d959-46cd-bfc9-0dfeae49177c"
+    }
+  },
+  "improvisation--slow-blues": {
+    "tool": "improvisation",
+    "preset": {
+      "trackId": "7c26b2c4-331d-4381-a963-bef0af622b83"
+    }
+  },
+  "improvisation--metal-am": {
+    "tool": "improvisation",
+    "preset": {
+      "trackId": "948ca369-07fc-4aba-b80f-89592ea2e13f"
+    }
+  },
+  "improvisation--phrygian": {
+    "tool": "improvisation",
+    "preset": {
+      "trackId": "016da8f2-726c-4ab6-b5d5-6e34583c43d9"
+    }
+  }
+}

@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { BecomeProModal } from '@/components/ui/BecomeProModal';
+import { COLLECTION_ITEM_MINUTES, canCreateOwnRoutine, createRoutineFromItems } from '@/lib/routineTemplates';
 import { useLocale, useTranslations } from 'next-intl';
 import { AreaGlyph } from '@/components/library/AreaGlyph';
 import { useTaxonomy } from '@/hooks/useTaxonomy';
@@ -28,8 +31,13 @@ export function CollectionDetail({ slug }: { slug: string }) {
     const { areaLabel } = useTaxonomy();
     const { formatExercise } = useTranslatedExercise();
     const collection = findCollection(slug);
+    const p = useTranslations('BecomeProModal');
+    const router = useRouter();
     const [items, setItems] = useState<Map<string, CollectionItem> | null>(null);
     const [error, setError] = useState(false);
+    const [creatingRoutine, setCreatingRoutine] = useState(false);
+    const [routineError, setRoutineError] = useState(false);
+    const [showProModal, setShowProModal] = useState(false);
 
     useEffect(() => {
         if (!collection) return;
@@ -51,6 +59,24 @@ export function CollectionDetail({ slug }: { slug: string }) {
 
     const view = items ? buildCollectionView(collection, items) : null;
     const titleOf = (item: CollectionItem) => formatExercise(item.exercise).title;
+
+    // The whole collection as a routine of the user's own, a few minutes per exercise.
+    const createRoutine = async () => {
+        if (!view) return;
+        setCreatingRoutine(true); setRoutineError(false);
+        try {
+            if (!(await canCreateOwnRoutine())) { setShowProModal(true); setCreatingRoutine(false); return; }
+            const id = await createRoutineFromItems(
+                localized(collection.title, locale), localized(collection.description, locale),
+                view.items.map(i => ({ exercise: i.exercise.slug as string, minutes: COLLECTION_ITEM_MINUTES })),
+            );
+            router.push(`/routines/${id}`);
+        } catch (e) {
+            console.error(e);
+            setRoutineError(true);
+            setCreatingRoutine(false);
+        }
+    };
 
     return (
         <div className={styles.root}>
@@ -88,13 +114,24 @@ export function CollectionDetail({ slug }: { slug: string }) {
                                 <span className={styles.meta}>{t('tempo', { start: view.next.exercise.bpm_suggested, goal: view.next.exercise.bpm_goal })}</span>
                             )}
                         </div>
-                        <Link href={practiceHref(view.next.exercise)} className={styles.primaryBtn}>
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z" /></svg>
-                            {view.practiced === 0 ? t('start') : t('continue')}
-                        </Link>
-                    </>) : (
+                        <div className={styles.nextActions}>
+                            <button type="button" className={styles.secondaryBtn} onClick={createRoutine} disabled={creatingRoutine}
+                                title={t('createRoutineHint', { minutes: COLLECTION_ITEM_MINUTES })}>
+                                {creatingRoutine ? t('creatingRoutine') : t('createRoutine')}
+                            </button>
+                            <Link href={practiceHref(view.next.exercise)} className={styles.primaryBtn}>
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4l14 8-14 8z" /></svg>
+                                {view.practiced === 0 ? t('start') : t('continue')}
+                            </Link>
+                        </div>
+                    </>) : (<>
                         <p className={styles.allDone}>{t('allDone')}</p>
-                    )}
+                        <button type="button" className={styles.secondaryBtn} onClick={createRoutine} disabled={creatingRoutine}
+                            title={t('createRoutineHint', { minutes: COLLECTION_ITEM_MINUTES })}>
+                            {creatingRoutine ? t('creatingRoutine') : t('createRoutine')}
+                        </button>
+                    </>)}
+                    {routineError && <span className={styles.inlineError}>{t('errors.createRoutine')}</span>}
                     {view.practiced > 0 && (
                         <span className={styles.progress}>
                             <span className={styles.progressTrack} aria-hidden="true">
@@ -153,6 +190,8 @@ export function CollectionDetail({ slug }: { slug: string }) {
                     })}
                 </ol>
             </>)}
+
+            {showProModal && <BecomeProModal onClose={() => setShowProModal(false)} description={p('routineLimit')} />}
         </div>
     );
 }

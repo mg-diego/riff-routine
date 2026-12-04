@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase';
 import { Exercise } from '@/lib/types';
 import { AREAS, getClassification, type Area } from '@/lib/taxonomy';
 import { EXERCISE_LIST_COLUMNS, practiceHref } from '@/lib/library';
+import { isToolPreset } from '@/lib/practiceModes';
 import { useTaxonomy } from '@/hooks/useTaxonomy';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { usePracticeBreakdown } from '@/hooks/usePracticeBreakdown';
@@ -48,7 +49,9 @@ export default function TrainingPage() {
             if (!alive) return;
             if (dbError) { setError(dbError.message); setLoading(false); return; }
 
+            // The tools themselves; their presets live in the library's collections (Ear training, Improvisation).
             const rows = formatExerciseList((data ?? []) as unknown as Exercise[])
+                .filter(ex => !isToolPreset(ex.slug))
                 .sort((a, b) => a.title.localeCompare(b.title));
             setTools(rows);
 
