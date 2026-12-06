@@ -20,12 +20,8 @@ export type NeckDot = {
     label: string;
     /** Score states (note sounding now, the one before it, the dimmed shape); following chords
      *  (a note of the chord sounding, its root, a scale note outside the chord, a note of the next
-     *  chord, a note the next scale brings in or leaves out). */
-    variant?: 'live' | 'trail' | 'map' | 'chord' | 'chordRoot' | 'ghost' | 'next' | 'ghostNext' | 'ghostLeaving';
-    /** Following chords: the note is also in the next chord (a common tone). */
-    common?: boolean;
-    /** Following chords: the next chord has the note a semitone above (up) or below (down). */
-    arrow?: 'up' | 'down';
+     *  chord). */
+    variant?: 'live' | 'trail' | 'map' | 'chord' | 'chordRoot' | 'ghost' | 'next' | 'leaving' | 'incoming';
     /** Plain fill (interval colour, finger colour…); `background` wins (e.g. a gradient). */
     color?: string;
     background?: string;
@@ -34,6 +30,8 @@ export type NeckDot = {
 };
 
 export type NeckBarre = { fret: number; fromRow: number; toRow: number };
+/** An arrow along one string, from one fret's dot to another's (a note that leaves → the one that comes in). */
+export type NeckArrow = { row: number; from: number; to: number };
 
 export interface NeckProps {
     /** Open-string pitches (MIDI), top row first. Standard tuning by default. */
@@ -43,6 +41,7 @@ export interface NeckProps {
     capo?: number;
     dots: NeckDot[];
     barres?: NeckBarre[];
+    arrows?: NeckArrow[];
     /** Strings not played (chords): an ✕ instead of the open-string name. */
     mutedRows?: number[];
     lefty?: boolean;
@@ -64,7 +63,7 @@ function fretColumns(frets: number) {
 }
 
 export function Neck({
-    tuning = STANDARD_BASES, frets = 24, capo = 0, dots, barres = [], mutedRows = [],
+    tuning = STANDARD_BASES, frets = 24, capo = 0, dots, barres = [], arrows = [], mutedRows = [],
     lefty = false, size = 'regular', editing = false, onCellClick,
 }: NeckProps) {
     const strings = tuning.length;
@@ -98,12 +97,24 @@ export function Neck({
                     />
                 ))}
 
+                {arrows.map(a => {
+                    const lo = Math.min(a.from, a.to);
+                    const hi = Math.max(a.from, a.to);
+                    if (hi > frets || a.row >= strings || lo === hi) return null;
+                    return (
+                        <span
+                            key={`a${a.row}:${a.from}:${a.to}`}
+                            className={cx(styles.arrow, a.to < a.from && styles.arrowBack)}
+                            style={{ gridRow: a.row + 2, gridColumn: `${lo + 1} / ${hi + 2}`, '--cells': hi - lo + 1 } as CSSProperties}
+                            aria-hidden
+                        />
+                    );
+                })}
+
                 {dots.map(d => d.fret <= frets && d.row < strings && (
                     <span
                         key={`${d.row}:${d.fret}`}
-                        className={cx(styles.dot, d.variant && styles[d.variant], d.common && styles.common,
-                            d.arrow === 'up' && styles.arrowUp, d.arrow === 'down' && styles.arrowDown,
-                            d.fret === 0 && styles.open, clickable && styles.playable)}
+                        className={cx(styles.dot, d.variant && styles[d.variant], d.fret === 0 && styles.open, clickable && styles.playable)}
                         style={{
                             gridRow: d.row + 2,
                             gridColumn: d.fret + 1,

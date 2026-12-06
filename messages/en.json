@@ -1087,24 +1087,20 @@
       "outro": "Ending"
     },
     "followChords": "Follow the chords",
+    "followNext": "{chord}, before the change",
+    "followHowTo": "The neck draws the chosen scale. With the video playing, its notes in the chord sounding show in gold (the root ringed): they sound best over it. The others are passing notes. Just before each change, those of the next chord show as rings; in \"Per chord\", if the next chord changes scale, the neck shows both: common notes neutral, those leaving faded and those coming in highlighted, so you can choose between staying on the common notes or moving to the new ones. You see one position by default; move around the neck with the numbers under it.",
     "followRoot": "Root {note}",
-    "followChordTones": "{chord}: {notes}",
-    "followCommon": "Common: {notes}",
-    "followSemitone": "A semitone away: {pairs}",
-    "followRest": "Rest of the scale: passing notes",
-    "followIncoming": "Note the next scale brings in",
-    "followIn": "in {bars, plural, one {# bar} other {# bars}}",
-    "followChangeNow": "changing now",
-    "followIdle": "Press play: the neck shows the notes of the chord playing in gold and the next chord's as rings.",
+    "followChordTones": "{chord} notes: {notes}",
+    "followScale": "Scale: {scale}",
+    "overlapTitle": "{from} → {to}",
+    "overlapCommon": "Common: {notes}",
+    "overlapLeaving": "Out: {notes}",
+    "overlapIncoming": "In: {notes}",
     "scaleModeLabel": "How to improvise",
     "scaleModeKey": "One scale",
     "scaleModeChord": "Per chord",
     "chordScaleFor": "Scale for {chord}",
     "chordScaleHint": "By default, the one that changes the fewest notes from {scale}, the key's scale.",
-    "scaleChanges": "Scale changes: {changes}",
-    "scaleSame": "Same scale",
-    "scaleSameNotes": "Same notes, new centre",
-    "followOutside": "{notes} isn't in the scale: it adds tension, resolve it",
     "formExpand": "Show the whole form ({bars} bars)",
     "formCollapse": "Show less"
   },
@@ -1192,21 +1188,22 @@
     }
   },
   "ScalesPanel": {
-    "playScale": "Play Scale",
+    "playScale": "Play",
     "leftyMode": "Lefty",
     "scaleConfig": "Scale theory",
     "positionTitle": "Position {pos}",
     "positionFretTitle": "Position {pos} (fret {fret})",
     "labelMode": {
+      "label": "Labels",
       "notes": "Notes",
       "intervals": "Intervals"
     },
     "viewMode": {
-      "full": "Full Fretboard",
-      "positions": "Positions / Shapes",
+      "label": "Neck view",
+      "full": "Full neck",
+      "positions": "Positions",
       "carousel": "Carousel",
-      "list": "List",
-      "positionsDisabledInCompare": "Not available in compare mode"
+      "list": "List"
     },
     "chordType": {
       "triads": "Triads",

@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { getIntervalColor as resolveIntervalColor } from '@/lib/constants';
-import { Fretboard } from './Fretboard';
+import { Fretboard, shapeSounds } from './Fretboard';
+import { Segmented } from './panels/PanelControls';
+import { cx } from '@/lib/cx';
 import { useScaleLogic } from '@/hooks/useScaleLogic';
 import { supabase } from '@/lib/supabase';
 import { useAudioSynth } from '@/hooks/useAudioSynth';
@@ -23,12 +25,22 @@ interface SmartFretboardProps {
   chordRoot?: string;
   nextChordNotes?: string[];
   nextChordRoot?: string;
-  nextNear?: boolean;
-  incomingScaleNotes?: string[];
-  leavingScaleNotes?: string[];
+  /** Just before a change of scale: the next scale's notes, drawn over this one (see Fretboard). */
+  overlapScaleNotes?: string[];
   /** The scale follows the chords: on a change of scale, stay in the same region of the neck
    *  (the nearest position) instead of going back to the first one. */
   keepRegion?: boolean;
+  /** Whole neck or one position when it opens. */
+  defaultView?: 'full' | 'positions';
+  /** One slim row of view options either way (view, position picker, labels, lefty).
+   *  study (scales): the row above the neck, with the position's name and "▶ Play"; a position shows
+   *  the rest of the scale faded.
+   *  play (improvisation): the neck first, so it sits right under the chord chart, and the row under it
+   *  with `legend` on the left; nothing shows outside a position. */
+  variant?: 'study' | 'play';
+  legend?: ReactNode;
+  /** An extra option at the start of the view options (play only). */
+  toolbarExtra?: ReactNode;
 }
 
 export function SmartFretboard({
@@ -43,17 +55,19 @@ export function SmartFretboard({
   chordRoot,
   nextChordNotes,
   nextChordRoot,
-  nextNear,
-  incomingScaleNotes,
-  leavingScaleNotes,
+  overlapScaleNotes,
   keepRegion = false,
+  defaultView = 'full',
+  variant = 'study',
+  legend,
+  toolbarExtra,
 }: SmartFretboardProps) {
   const t = useTranslations('ScalesPanel');
 
   const [labelMode, setLabelMode] = useState<'notes' | 'intervals'>('notes');
   const [leftyMode, setLeftyMode] = useState(false);
   // Positions view is incompatible with compare mode — reset if needed
-  const [viewMode, setViewMode] = useState<'full' | 'positions'>('full');
+  const [viewMode, setViewMode] = useState<'full' | 'positions'>(defaultView);
   const [carouselIndex, setCarouselIndex] = useState(0);
 
   const { scaleData, scaleNotes, positionsData } = useScaleLogic(rootNote, scaleKey, viewMode, t);
@@ -134,110 +148,88 @@ export function SmartFretboard({
     chordRoot,
     nextChordNotes,
     nextChordRoot,
-    nextNear,
-    incomingScaleNotes,
-    leavingScaleNotes,
+    overlapScaleNotes,
+    compact: true,
   };
+  const playing = variant === 'play';
+
+  const positionCount = viewMode === 'positions' ? positionsData?.length ?? 0 : 0;
+  const position = positionCount ? positionsData?.[carouselIndex] : undefined;
+  const goTo = (idx: number) => setCarouselIndex(Math.max(0, Math.min(positionCount - 1, idx)));
+
+  // Positions don't apply when comparing two scales: the switch hides and the whole neck shows.
+  const viewSwitch = !compareMode && (
+    <Segmented ariaLabel={t('viewMode.label')} value={viewMode} onChange={setViewMode}
+      options={[{ value: 'full', label: t('viewMode.full') }, { value: 'positions', label: t('viewMode.positions') }]} />
+  );
+
+  // "‹ 1 2 3 4 5 ›", the position's name on hover (and, to study it, next to it).
+  const picker = position && (
+    <div className={styles.picker} role="group" aria-label={t('viewMode.positions')}>
+      <button type="button" className={styles.pickerArrow} onClick={() => goTo(carouselIndex - 1)} disabled={carouselIndex === 0} aria-label="‹">‹</button>
+      {positionsData?.map((pos, idx) => (
+        <button key={idx} type="button" onClick={() => setCarouselIndex(idx)} aria-pressed={carouselIndex === idx}
+          title={pos.title} className={styles.pickerItem}>
+          {idx + 1}
+        </button>
+      ))}
+      <button type="button" className={styles.pickerArrow} onClick={() => goTo(carouselIndex + 1)} disabled={carouselIndex === positionCount - 1} aria-label="›">›</button>
+    </div>
+  );
+
+  const positionInfo = !playing && position && (
+    <>
+      <span className={styles.positionName}>{position.title}</span>
+      <button type="button" className={styles.playButton} onClick={() => playRealSound(shapeSounds(position.activeNotes), false)}>
+        <span aria-hidden="true">▶</span> {t('playScale')}
+      </button>
+    </>
+  );
+
+  const labelOptions = (
+    <>
+      {/* In compare mode, only note names make sense */}
+      {!compareMode && (
+        <Segmented ariaLabel={t('labelMode.label')} value={labelMode} onChange={setLabelMode}
+          options={[{ value: 'notes', label: t('labelMode.notes') }, { value: 'intervals', label: t('labelMode.intervals') }]} />
+      )}
+      <button type="button" onClick={() => setLeftyMode(!leftyMode)} aria-pressed={leftyMode}
+        className={cx(styles.toggle, leftyMode && styles.toggleOn)}>
+        {t('leftyMode')}
+      </button>
+    </>
+  );
+
+  const neck = viewMode === 'full' ? (
+    <Fretboard {...fretboardProps} />
+  ) : position ? (
+    <Fretboard
+      activeNotesList={position.activeNotes}
+      title=""
+      positionIndex={position.id}
+      showGhostNotes={!playing}
+      {...fretboardProps}
+    />
+  ) : null;
+
+  const bar = (
+    <div className={styles.bar}>
+      {playing && <div className={styles.legend}>{legend}</div>}
+      <div className={styles.options}>
+        {playing && toolbarExtra}
+        {viewSwitch}
+        {picker}
+        {positionInfo}
+      </div>
+      <div className={styles.options}>{labelOptions}</div>
+    </div>
+  );
 
   return (
-    <div className={styles.fullStack}>
-      {/* Toolbar */}
-      <div className={styles.fullRow}>
-
-        {/* View mode — positions disabled in compare mode */}
-        <div className={styles.fullRow2}>
-          <button
-            onClick={() => setViewMode('full')}
-            className={styles.fullButton} style={{ background: viewMode === 'full' ? 'var(--primary)' : 'transparent', color: viewMode === 'full' ? 'var(--on-primary)' : 'var(--muted)' }}
-          >
-            {t('viewMode.full')}
-          </button>
-          <button
-            onClick={() => !compareMode && setViewMode('positions')}
-            disabled={compareMode}
-            title={compareMode ? t('viewMode.positionsDisabledInCompare') : undefined}
-            className={styles.button} style={{ background: viewMode === 'positions' ? 'var(--primary)' : 'transparent', color: compareMode ? 'rgba(255,255,255,0.2)' : viewMode === 'positions' ? 'var(--on-primary)' : 'var(--muted)', cursor: compareMode ? 'not-allowed' : 'pointer' }}
-          >
-            {t('viewMode.positions')}
-          </button>
-        </div>
-
-        {/* Label & lefty */}
-        <div className={styles.notesRow}>
-          {/* In compare mode, only note names make sense */}
-          {!compareMode && (
-            <>
-              <button onClick={() => setLabelMode('notes')} className={styles.notesButton} style={{ background: labelMode === 'notes' ? 'rgba(255,255,255,0.1)' : 'transparent', color: labelMode === 'notes' ? '#fff' : 'var(--muted)' }}>
-                {t('labelMode.notes')}
-              </button>
-              <button onClick={() => setLabelMode('intervals')} className={styles.notesButton} style={{ background: labelMode === 'intervals' ? 'rgba(255,255,255,0.1)' : 'transparent', color: labelMode === 'intervals' ? '#fff' : 'var(--muted)' }}>
-                {t('labelMode.intervals')}
-              </button>
-              <div className={styles.box} />
-            </>
-          )}
-          <button onClick={() => setLeftyMode(!leftyMode)} className={styles.notesButton} style={{ background: leftyMode ? 'var(--primary)' : 'transparent', color: leftyMode ? 'var(--on-primary)' : 'var(--muted)' }}>
-            {t('leftyMode')}
-          </button>
-        </div>
-      </div>
-
-      {/* Fretboard */}
-      <div className={styles.stack}>
-        {viewMode === 'full' ? (
-          <Fretboard {...fretboardProps} />
-        ) : (
-          <>
-            {(positionsData?.length ?? 0) > 0 && (
-              <div className={styles.stack}>
-                <div className={styles.row}>
-                  <button
-                    onClick={() => setCarouselIndex(prev => Math.max(0, prev - 1))}
-                    disabled={carouselIndex === 0}
-                    className={styles.fullStackButton} style={{ color: carouselIndex === 0 ? 'rgba(255,255,255,0.2)' : 'var(--gold)', cursor: carouselIndex === 0 ? 'default' : 'pointer' }}
-                  >
-                    &lt;
-                  </button>
-
-                  <div className={styles.fullStackRow}>
-                    {positionsData?.map((pos: any, idx: number) => (
-                      <button
-                        key={idx}
-                        onClick={() => setCarouselIndex(idx)}
-                        className={styles.fullStackRowButton} style={{ background: carouselIndex === idx ? 'var(--primary)' : 'rgba(255,255,255,0.1)', color: carouselIndex === idx ? 'var(--on-primary)' : '#fff' }}
-                      >
-                        {idx + 1}
-                      </button>
-                    ))}
-                  </div>
-
-                  <button
-                    onClick={() => setCarouselIndex(prev => Math.min((positionsData?.length ?? 1) - 1, prev + 1))}
-                    disabled={carouselIndex === (positionsData?.length ?? 1) - 1}
-                    className={styles.fullStackButton} style={{ color: carouselIndex === (positionsData?.length ?? 1) - 1 ? 'rgba(255,255,255,0.2)' : 'var(--gold)', cursor: carouselIndex === (positionsData?.length ?? 1) - 1 ? 'default' : 'pointer' }}
-                  >
-                    &gt;
-                  </button>
-                </div>
-
-                <div className={styles.block}>
-                  {positionsData?.[carouselIndex]?.title || `Posición ${carouselIndex + 1}`}
-                </div>
-
-                {positionsData?.[carouselIndex] && (
-                  <Fretboard
-                    activeNotesList={positionsData[carouselIndex].activeNotes}
-                    title=""
-                    positionIndex={positionsData[carouselIndex].id}
-                    showGhostNotes={true}
-                    {...fretboardProps}
-                  />
-                )}
-              </div>
-            )}
-          </>
-        )}
-      </div>
+    <div className={styles.stack}>
+      {!playing && bar}
+      {neck}
+      {playing && bar}
     </div>
   );
 }

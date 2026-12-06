@@ -3,6 +3,10 @@
   margin-bottom: 3rem;
 }
 
+.blockCompact {
+  width: 100%;
+}
+
 .row {
   display: flex;
   margin-bottom: 1rem;

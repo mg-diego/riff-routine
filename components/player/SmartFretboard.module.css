@@ -1,119 +1,119 @@
-.fullStack {
+/* The neck and one slim row of view options: above it to study a scale, under it while improvising
+   (so the neck sits right under the chord chart). Same controls as the other tool panels. */
+.stack {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 0.75rem;
   width: 100%;
 }
 
-.fullRow {
+.bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
   align-items: center;
   justify-content: space-between;
-  background: var(--surface2);
-  padding: 0.8rem;
-  border-radius: 8px;
+  gap: 0.5rem 1rem;
 }
 
-.fullRow2 {
+.legend {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.options {
   display: flex;
-  gap: 0.5rem;
-}
-
-.fullButton {
-  border: none;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.85rem;
-  font-weight: 600;
-  transition: all 0.2s;
-}
-
-.button {
-  border: none;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  transition: all 0.2s;
-}
-
-.notesRow {
-  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.5rem 0.75rem;
+  min-width: 0;
 }
 
-.notesButton {
-  border: none;
-  padding: 0.4rem 0.8rem;
-  border-radius: 6px;
+/* "‹ 1 2 3 4 5 ›": the active one marked like a segment that is on. */
+.picker {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.pickerArrow,
+.pickerItem {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.8rem var(--font-body), sans-serif;
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.pickerArrow {
+  font-size: 1rem;
+}
+
+.pickerArrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.pickerItem:hover,
+.pickerArrow:not(:disabled):hover {
+  color: var(--text);
+}
+
+.pickerItem[aria-pressed='true'] {
+  border-color: rgba(var(--gold-rgb), 0.5);
+  background: rgba(var(--gold-rgb), 0.12);
+  color: var(--gold);
+}
+
+.positionName {
+  color: var(--muted);
   font-size: 0.8rem;
   font-weight: 600;
-  transition: all 0.2s;
+  white-space: nowrap;
 }
 
-.box {
-  width: 1px;
-  height: 16px;
-  background: rgba(255,255,255,0.2);
-  margin: 0 4px;
-}
-
-.stack {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
+.playButton,
+.toggle {
+  width: auto;
+  display: inline-flex;
   align-items: center;
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  background: rgba(0,0,0,0.3);
-  padding: 0.8rem 1.5rem;
-  border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.05);
-}
-
-.fullStackButton {
-  background: transparent;
-  border: none;
-  font-size: 1.5rem;
-  font-weight: 600;
-  padding: 0 0.5rem;
-}
-
-.fullStackRow {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-.fullStackRowButton {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: none;
-  font-weight: 600;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--surface2);
+  color: var(--muted);
+  font: 600 0.8rem var(--font-body), sans-serif;
+  white-space: nowrap;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
-  font-size: 0.9rem;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 
-.block {
-  text-align: center;
-  margin-bottom: 1rem;
+.playButton:hover,
+.toggle:hover {
+  color: var(--text);
+}
+
+.playButton span {
+  font-size: 0.7rem;
+}
+
+.toggleOn {
+  border-color: rgba(var(--gold-rgb), 0.5);
+  background: rgba(var(--gold-rgb), 0.12);
   color: var(--gold);
-  font-weight: 600;
-  font-size: 1.1rem;
+}
+
+.pickerItem:focus-visible,
+.pickerArrow:focus-visible,
+.playButton:focus-visible,
+.toggle:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }

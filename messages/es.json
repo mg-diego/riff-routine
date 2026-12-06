@@ -1087,24 +1087,20 @@
       "outro": "Final"
     },
     "followChords": "Seguir los acordes",
+    "followNext": "{chord}, antes del cambio",
+    "followHowTo": "El mástil pinta la escala elegida. Con el vídeo en marcha, sus notas que forman el acorde que suena salen en dorado (la raíz con anillo): son las que mejor suenan sobre él. Las demás son notas de paso. Justo antes de cada cambio, las del acorde siguiente aparecen en anillo; en «Por acorde», si el acorde siguiente cambia de escala, el mástil muestra las dos: las notas comunes en neutro, las que salen atenuadas y las que entran resaltadas, para elegir entre quedarte en las comunes o pasar a las nuevas. Por defecto ves una posición; cambia de zona con los números bajo el mástil.",
     "followRoot": "Raíz {note}",
-    "followChordTones": "{chord}: {notes}",
-    "followCommon": "Comunes: {notes}",
-    "followSemitone": "A medio tono: {pairs}",
-    "followRest": "Resto de la escala: notas de paso",
-    "followIncoming": "Nota que trae la escala siguiente",
-    "followIn": "en {bars, plural, one {# compás} other {# compases}}",
-    "followChangeNow": "cambia ya",
-    "followIdle": "Dale al play: en el mástil verás en dorado las notas del acorde que suena y en anillo las del siguiente.",
+    "followChordTones": "Notas de {chord}: {notes}",
+    "followScale": "Escala: {scale}",
+    "overlapTitle": "{from} → {to}",
+    "overlapCommon": "Comunes: {notes}",
+    "overlapLeaving": "Salen: {notes}",
+    "overlapIncoming": "Entran: {notes}",
     "scaleModeLabel": "Cómo improvisar",
     "scaleModeKey": "Una escala",
     "scaleModeChord": "Por acorde",
     "chordScaleFor": "Escala para {chord}",
     "chordScaleHint": "Por defecto, la que menos notas cambia respecto a {scale}, la escala de la tonalidad.",
-    "scaleChanges": "Cambia la escala: {changes}",
-    "scaleSame": "Misma escala",
-    "scaleSameNotes": "Mismas notas, cambia el centro",
-    "followOutside": "{notes} no está en la escala: suena a tensión, resuélvela",
     "formExpand": "Ver toda la forma ({bars} compases)",
     "formCollapse": "Ver menos"
   },
@@ -1192,21 +1188,22 @@
     }
   },
   "ScalesPanel": {
-    "playScale": "Reproducir Escala",
+    "playScale": "Tocar",
     "leftyMode": "Zurdo",
     "scaleConfig": "Teoría de la escala",
     "positionTitle": "Posición {pos}",
     "positionFretTitle": "Posición {pos} (traste {fret})",
     "labelMode": {
+      "label": "Etiquetas",
       "notes": "Notas",
       "intervals": "Intervalos"
     },
     "viewMode": {
-      "full": "Mástil Completo",
-      "positions": "Posiciones / Shapes",
+      "label": "Vista del mástil",
+      "full": "Mástil completo",
+      "positions": "Posiciones",
       "carousel": "Carrusel",
-      "list": "Lista",
-      "positionsDisabledInCompare": "No disponible en modo comparación"
+      "list": "Lista"
     },
     "chordType": {
       "triads": "Tríadas",

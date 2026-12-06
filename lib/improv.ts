@@ -145,12 +145,23 @@ export function analyzeProgression(chords: ChordDefinition[], preferredRoot?: st
   const chordRoots = [...new Set(valid.map(c => pc(c.note)))];
   const preferred = preferredRoot ? pc(preferredRoot) : -1;
 
+  /** Whether the chord on `root` is minor; null when there is none or it has no third (E5, Asus4). */
   const minorOnRoot = (root: number) => {
     const chord = valid.find(c => pc(c.note) === root);
-    return chord ? isMinorQuality(splitSuffix(chord.type).quality) : null;
+    if (!chord) return null;
+    const { quality } = splitSuffix(chord.type);
+    const intervals = SUFFIX_INTERVALS[quality];
+    if (!intervals) return isMinorQuality(quality);
+    return intervals.includes(3) ? true : intervals.includes(4) ? false : null;
   };
   const build = (root: number, scales: string[], fit: SuggestionFit, keyMismatch = false): ProgressionAnalysis => {
-    const ordered = fit === 'exact' ? orderForTonic(scales, minorOnRoot(root)) : scales;
+    const sorted = fit === 'exact' ? orderForTonic(scales, minorOnRoot(root)) : scales;
+    // The tonic's pentatonic always comes first, even when it doesn't hold every chord tone (Am–E7,
+    // Cm–Fm–Gm–G7): it is the scale everyone knows and it works over the whole progression. Minor
+    // (and blues) on a minor tonic chord, major on a major one.
+    const minorTonic = minorOnRoot(root) ?? tonalityOf(sorted) === 'minor';
+    const pentatonics = minorTonic ? ['pentatonic-minor', 'blues'] : ['pentatonic-major'];
+    const ordered = fit === 'blues' ? sorted : [...pentatonics, ...sorted.filter(s => !pentatonics.includes(s))];
     return {
       tonic: CHROMATIC_NOTES[root],
       tonality: fit === 'blues' ? 'major' : tonalityOf(ordered),
@@ -213,36 +224,44 @@ export function keyScaleFor(suggestions: ScaleSuggestion[], tonic: string, tonal
 
 /** Scales for a chord inside the key, best first: on the chord's root, holding its tones and changing
  *  the fewest notes of the key's scale. A in E major gives A lydian (no change), G7 in C minor gives
- *  G phrygian dominant (only B♭ → B). Without a key, the chord's own scales. */
+ *  G phrygian dominant (only B♭ → B). The chord's pentatonic is always among them (see
+ *  chordPentatonic). Without a key, the chord's own scales. */
 export function chordScalesInKey(chord: ChordDefinition, key: ScaleSuggestion | null): ScaleSuggestion[] {
   const root = pc(chord.note);
   if (root < 0) return [];
   if (!key) return scalesForChord(chord);
   const tones = chordPitchClasses(chord);
   const keySet = scalePcs(pc(key.root), key.name);
-  return CHORD_SCALES
+  const changesOf = (notes: Set<number>) => [...notes].filter(n => !keySet.has(n)).length;
+  const full = CHORD_SCALES
     .map((name, order) => {
       const notes = scalePcs(root, name);
-      return { name, order, notes, changes: [...notes].filter(n => !keySet.has(n)).length };
+      return { name, order, notes, changes: changesOf(notes) };
     })
     .filter(s => isSubset(tones, s.notes))
     .sort((a, b) => a.changes - b.changes || a.order - b.order)
-    .slice(0, 5)
-    .map(s => ({ root: CHROMATIC_NOTES[root], name: s.name }));
+    .slice(0, 4)
+    .map(s => ({ name: s.name, changes: s.changes }));
+  const pent = chordPentatonic(chord, changesOf);
+  // First unless it brings in more notes from outside the key than the best seven-note scale.
+  const ranked = pent ? [...full.filter(s => s.changes < pent.changes), pent, ...full.filter(s => s.changes >= pent.changes)] : full;
+  return ranked.map(s => ({ root: CHROMATIC_NOTES[root], name: s.name }));
 }
 
-/** Notes that change from one scale to the next, each paired with the note it replaces (the one a
- *  semitone away when there is one): A → G#, A# → B. `from` is null for a note only added. */
-export function scaleChanges(fromNotes: string[], toNotes: string[]): { from: string | null; to: string }[] {
-  const removed = fromNotes.filter(n => !toNotes.includes(n));
-  const added = toNotes.filter(n => !fromNotes.includes(n));
-  const left = [...removed];
-  return added.map(to => {
-    const t = pc(to);
-    const i = left.findIndex(n => Math.min((pc(n) - t + 12) % 12, (t - pc(n) + 12) % 12) === 1);
-    const from = i >= 0 ? left.splice(i, 1)[0] : left.shift() ?? null;
-    return { from, to };
-  });
+/** The pentatonic on a chord's root that holds its triad: minor on a minor chord, major on a major or
+ *  dominant one; on a chord without a third (E5, Asus4) the one closer to the key. None for
+ *  diminished or augmented chords, whose fifth no pentatonic has. */
+function chordPentatonic(chord: ChordDefinition, changesOf: (notes: Set<number>) => number) {
+  const root = pc(chord.note);
+  const { quality } = splitSuffix(chord.type);
+  const intervals = SUFFIX_INTERVALS[quality] ?? (isMinorQuality(quality) ? SUFFIX_INTERVALS.m : SUFFIX_INTERVALS.major);
+  const triad = new Set(intervals.filter(i => [0, 3, 4, 6, 7, 8].includes(i)).map(i => (root + i) % 12));
+  const names = intervals.includes(3) ? ['pentatonic-minor'] : intervals.includes(4) ? ['pentatonic-major'] : ['pentatonic-minor', 'pentatonic-major'];
+  return names
+    .map(name => ({ name, notes: scalePcs(root, name) }))
+    .filter(p => isSubset(triad, p.notes))
+    .map(p => ({ name: p.name, changes: changesOf(p.notes) }))
+    .sort((a, b) => a.changes - b.changes)[0] ?? null;
 }
 
 /** Scales that fit a single chord, on its own root (for the per-chord view). */

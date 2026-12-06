@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslations } from 'next-intl';
 import { CHROMATIC_NOTES, INTERVAL_NAMES, STANDARD_BASES, STANDARD_TUNING } from '@/lib/constants';
-import { Neck, type NeckBarre, type NeckDot } from './Neck';
+import { Neck, type NeckArrow, type NeckBarre, type NeckDot } from './Neck';
 import styles from './Fretboard.module.css';
 
 /** Frets drawn after the nut: the whole neck. */
@@ -19,6 +19,17 @@ const CHORD_INTERVALS = ['R', 'b9', '9', 'b3', '3', '11', 'b5', '5', '#5', '6', 
 
 /** A spot of a position or chord shape: string 0 is high E; fret -1 = string not played. */
 export type FretNote = { string: number; fret: number; finger?: number };
+
+/** The notes of a shape, low to high, as the synth plays them. */
+export function shapeSounds(notes: FretNote[]) {
+  return notes.filter(n => n.fret >= 0).map(n => {
+    const stringRootIndex = CHROMATIC_NOTES.indexOf(STANDARD_TUNING[n.string]);
+    const baseOctave = Math.floor(STANDARD_BASES[n.string] / 12) - 1;
+    const noteName = CHROMATIC_NOTES[(stringRootIndex + n.fret) % 12];
+    const octave = baseOctave + Math.floor((stringRootIndex + n.fret) / 12);
+    return { note: noteName, octave, string: n.string, fret: n.fret };
+  }).sort((a, b) => (STANDARD_BASES[a.string] + a.fret) - (STANDARD_BASES[b.string] + b.fret));
+}
 
 export interface FretboardProps {
   activeNotesList?: FretNote[];
@@ -42,18 +53,22 @@ export interface FretboardProps {
   colorA?: string;
   colorB?: string;
 
-  /** Following the chords (improvisation): the notes of the chord sounding show in gold (its root
-   *  ringed, labelled R/3/5/7 in interval mode) and the rest of the scale as small unlabelled dots. */
+  /** Following the chords (improvisation): the scale stays on the neck, every note labelled; those
+   *  in the chord sounding show in gold (its root ringed) and the rest neutral. In interval mode the
+   *  labels count from the chord's root (R/3/5/7…). Only scale notes show, and in a position only
+   *  its shape. */
   chordNotes?: string[];
   chordRoot?: string;
-  /** The chord after it: empty rings (stronger when `nextNear`), a cream ring around the notes both
-   *  chords share and an arrow on the notes a semitone from one of the next chord. */
+  /** The chord after it (the caller passes it just before the change): its notes in the scale as rings. */
   nextChordNotes?: string[];
   nextChordRoot?: string;
-  nextNear?: boolean;
-  /** The scale following the chords changes with the next chord: notes it brings in and drops. */
-  incomingScaleNotes?: string[];
-  leavingScaleNotes?: string[];
+  /** Just before a change of scale (per chord): the next scale's notes. The neck shows both scales at
+   *  once, with no chord colours: notes in both neutral, those only in this scale faded (they clash
+   *  after the change) and those only in the next one highlighted. In a position, the new notes show
+   *  around its shape (one fret either side on each string). */
+  overlapScaleNotes?: string[];
+  /** No header ("▶ Play" over a position: the caller has its own) and no space below. */
+  compact?: boolean;
 
   initAudio?: () => void;
   audioCtx?: AudioContext | null;
@@ -100,9 +115,8 @@ export function Fretboard({
   chordRoot,
   nextChordNotes = [],
   nextChordRoot,
-  nextNear = false,
-  incomingScaleNotes = [],
-  leavingScaleNotes = [],
+  overlapScaleNotes,
+  compact = false,
 }: FretboardProps) {
 
   const rootIndexGlobal = CHROMATIC_NOTES.indexOf(rootNote);
@@ -117,15 +131,7 @@ export function Fretboard({
     const playableNotes = displayedNotes.filter(n => n.fret >= 0);
 
     if (playRealSound) {
-      const mappedNotes = playableNotes.map(n => {
-        const stringRootIndex = CHROMATIC_NOTES.indexOf(STANDARD_TUNING[n.string]);
-        const baseOctave = Math.floor(STANDARD_BASES[n.string] / 12) - 1;
-        const noteName = CHROMATIC_NOTES[(stringRootIndex + n.fret) % 12];
-        const octave = baseOctave + Math.floor((stringRootIndex + n.fret) / 12);
-        return { note: noteName, octave, string: n.string, fret: n.fret };
-      }).sort((a, b) => (STANDARD_BASES[a.string] + a.fret) - (STANDARD_BASES[b.string] + b.fret));
-
-      playRealSound(mappedNotes, isChordMode);
+      playRealSound(shapeSounds(playableNotes), isChordMode);
       return;
     }
 
@@ -168,14 +174,15 @@ export function Fretboard({
 
   // ─── What each spot of the neck shows (fret 0 = open string) ──────────────
   const dots: NeckDot[] = [];
-  // In a position, notes outside its shape (the next chord's, a chord tone off the scale) still show
-  // when they sit within its frets.
-  const shapeFrets = activeNotesList.filter(n => n.fret >= 0).map(n => n.fret);
-  const nearShape = (fret: number) =>
-    !shapeFrets.length || (fret >= Math.min(...shapeFrets) - 1 && fret <= Math.max(...shapeFrets) + 1);
   const chordInterval = (noteIndex: number, root?: string) =>
     CHORD_INTERVALS[root ? (noteIndex - CHROMATIC_NOTES.indexOf(root) + 12) % 12 : 0];
   const mutedRows: number[] = [];
+  // Per string, the frets of the shape on screen, one fret wider either side: where a note of the
+  // next scale counts as part of the region.
+  const shapeSpan = (row: number) => {
+    const frets = activeNotesList.filter(n => n.string === row && n.fret >= 0).map(n => n.fret);
+    return frets.length ? [Math.min(...frets) - 1, Math.max(...frets) + 1] : null;
+  };
 
   STANDARD_TUNING.forEach((openNote, stringIndex) => {
     const stringRootIndex = CHROMATIC_NOTES.indexOf(openNote);
@@ -232,36 +239,27 @@ export function Fretboard({
         noteOpacity = 1;
       }
 
-      // Following the chords: chord notes are the targets (even outside the scale), the next chord's
-      // are rings to aim at, the rest of the scale stays as passing dots. In a position, its shape
-      // (and what lies within its frets) counts as playable.
+      // Following the chords: the neck still draws the chosen scale, every note labelled. Its notes in
+      // the chord sounding are the targets (gold), those of the next chord rings to aim at, the rest
+      // neutral. A chord note the scale doesn't have isn't drawn. In a position, only its shape.
       let followVariant: NeckDot['variant'];
-      let common = false;
-      let arrow: NeckDot['arrow'];
       if (followsChord) {
-        const inShape = !activeNotesList?.length || isInActiveList || (!isNoteInScale && nearShape(fret));
-        const isNextTone = nextChordNotes.includes(currentNote);
-        if (isChordTone && inShape) {
-          isActive = true;
-          noteOpacity = 1;
-          followVariant = currentNote === chordRoot ? 'chordRoot' : 'chord';
-          common = isNextTone;
-          if (!isNextTone && nextChordNotes.length) {
-            const up = CHROMATIC_NOTES[(currentNoteIndex + 1) % 12];
-            const down = CHROMATIC_NOTES[(currentNoteIndex + 11) % 12];
-            arrow = nextChordNotes.includes(up) ? 'up' : nextChordNotes.includes(down) ? 'down' : undefined;
+        const inShape = !activeNotesList?.length || isInActiveList;
+        isActive = !!isNoteInScale && inShape;
+        if (isChordTone) followVariant = currentNote === chordRoot ? 'chordRoot' : 'chord';
+        else if (nextChordNotes.includes(currentNote)) followVariant = 'next';
+        else followVariant = 'ghost';
+        noteOpacity = 1;
+        if (overlapScaleNotes?.length) {
+          const inNext = overlapScaleNotes.includes(currentNote);
+          if (isNoteInScale) {
+            isActive = inShape;
+            followVariant = inNext ? 'ghost' : 'leaving';
+          } else if (inNext) {
+            const span = activeNotesList?.length ? shapeSpan(stringIndex) : [0, FRETS];
+            isActive = !!span && fret >= span[0] && fret <= span[1];
+            followVariant = 'incoming';
           }
-        } else if (isNextTone && inShape) {
-          isActive = true;
-          noteOpacity = nextNear ? 1 : 0.5;
-          followVariant = 'next';
-        } else if (isActive) {
-          followVariant = leavingScaleNotes.includes(currentNote) ? 'ghostLeaving' : 'ghost';
-          noteOpacity = inShape ? 1 : 0.35;
-        } else if (incomingScaleNotes.includes(currentNote) && nearShape(fret)) {
-          isActive = true;
-          followVariant = 'ghostNext';
-          noteOpacity = nextNear ? 1 : 0.6;
         }
       }
 
@@ -281,8 +279,9 @@ export function Fretboard({
         displayText = labelMode === 'notes' ? currentNote : chordInterval(currentNoteIndex, chordRoot);
       } else if (followVariant === 'next') {
         displayText = labelMode === 'notes' ? currentNote : chordInterval(currentNoteIndex, nextChordRoot);
-      } else if (followVariant) {
-        displayText = '';
+      } else if (followVariant === 'ghost' || followVariant === 'leaving' || followVariant === 'incoming') {
+        // Intervals from the chord sounding too, so every label on the neck has the same reference.
+        displayText = labelMode === 'notes' ? currentNote : chordInterval(currentNoteIndex, chordRoot);
       }
       // In compare mode always show note names for clarity
       if (compareMode) displayText = currentNote;
@@ -302,8 +301,6 @@ export function Fretboard({
         fret,
         label: displayText,
         variant: followVariant,
-        common,
-        arrow,
         // Notes in both scales: half A, half B. Following the chords: the variant's own colours.
         background: followVariant ? undefined : isCompareShared ? `linear-gradient(90deg, ${colorA} 50%, ${colorB} 50%)` : bgColor,
         textColor: followVariant ? undefined : isCompareShared ? '#fff' : textColor,
@@ -327,6 +324,19 @@ export function Fretboard({
     }
   }
 
+  // ─── Before a change of scale: an arrow from each note that leaves to the new note that replaces
+  // it, on the same string within a tone (G → G# from C minor to F minor pentatonic). ──
+  const arrows: NeckArrow[] = [];
+  if (overlapScaleNotes?.length) {
+    const leaving = dots.filter(d => d.variant === 'leaving');
+    for (const d of dots.filter(d => d.variant === 'incoming')) {
+      const near = leaving
+        .filter(l => l.row === d.row && Math.abs(l.fret - d.fret) <= 2)
+        .sort((a, b) => Math.abs(a.fret - d.fret) - Math.abs(b.fret - d.fret))[0];
+      if (near) arrows.push({ row: d.row, from: near.fret, to: d.fret });
+    }
+  }
+
   const canClick = isCurrentlyEditing || !!initAudio || !!playRealSound;
   const onCellClick = canClick ? (stringIndex: number, fret: number) => {
     const stringRootIndex = CHROMATIC_NOTES.indexOf(STANDARD_TUNING[stringIndex]);
@@ -339,10 +349,11 @@ export function Fretboard({
     );
   } : undefined;
 
-  const showHeader = title || (displayedNotes && displayedNotes.length > 0 && !isCurrentlyEditing && (playRealSound || initAudio));
+  const canPlay = !compact && displayedNotes && displayedNotes.length > 0 && !isCurrentlyEditing && (playRealSound || initAudio);
+  const showHeader = title || canPlay;
 
   return (
-    <div className={styles.block}>
+    <div className={compact ? styles.blockCompact : styles.block}>
       {showHeader ? (
         <div className={styles.row} style={{ justifyContent: title ? 'space-between' : 'flex-end' }}>
           {title && (
@@ -373,7 +384,7 @@ export function Fretboard({
             </div>
           )}
 
-          {displayedNotes && displayedNotes.length > 0 && !isCurrentlyEditing && (playRealSound || initAudio) && (
+          {canPlay && (
             <button
               onClick={handlePlayPos}
               className={styles.button5}
@@ -388,6 +399,7 @@ export function Fretboard({
         frets={FRETS}
         dots={dots}
         barres={barres}
+        arrows={arrows}
         mutedRows={mutedRows}
         lefty={leftyMode}
         editing={isCurrentlyEditing}
