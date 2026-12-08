@@ -852,7 +852,11 @@
     "inUse": "In the song",
     "inUseHint": "The shape shown in the panel and played back",
     "use": "Use",
-    "useHint": "Show and play this shape in the song"
+    "useHint": "Show and play this shape in the song",
+    "subtitlePickProgression": "{count} positions · tap one to hear it and \"Use\" to put it in the progression",
+    "inUseProgression": "In the progression",
+    "inUseHintProgression": "The position shown and played in the progression",
+    "useHintProgression": "Use this position; the other chords adapt to it"
   },
   "Navbar": {
     "links": {
@@ -2363,7 +2367,48 @@
     "fingerIndex": "Index",
     "fingerMiddle": "Middle",
     "fingerRing": "Ring",
-    "fingerPinky": "Pinky"
+    "fingerPinky": "Pinky",
+    "typedLabel": "Type",
+    "typedPlaceholder": "Type a chord: Bb7#11, F#m7b5, D/F#…",
+    "typedPlaceholderProgression": "Type the wheel: C Am F G, Dm7 G7 Cmaj7…",
+    "typedShow": "Show",
+    "typedAdd": "Add",
+    "typedUnknown": "Can't read: {chords}",
+    "typedOne": "Type a single chord (several at once in Progression mode)",
+    "typedChip": "Typed",
+    "typedChipHint": "The chord you typed",
+    "generated": "Not in the dictionary: positions worked out from its notes.",
+    "mode": "Mode",
+    "modes": {
+      "single": "One chord",
+      "progression": "Progression"
+    },
+    "progressionInfo": "In \"Progression\", add the chords in the order they are played and you get a position for each one chosen for the change: the hand moves little and fingers stay put or slide along the string. Fingers with a gold ring stay down from the previous chord. Use the arrows to try other positions of a chord; the rest adapts to it.",
+    "progression": {
+      "add": "Add {chord}",
+      "addUnavailable": "Pick a chord",
+      "count": "{count} of {max}",
+      "empty": "Pick a chord above and add it; repeat with the others in the order they are played. You get positions that chain well together.",
+      "listen": "Listen",
+      "listening": "Playing…",
+      "reset": "Reset path",
+      "resetHint": "Back to the suggested positions",
+      "clear": "Clear",
+      "remove": "Remove {chord}",
+      "pinned": "Your pick",
+      "pinnedHint": "You moved this chord: the others adapt to this position",
+      "loading": "Loading…",
+      "noShapes": "No positions in the dictionary",
+      "from": "From {chord}",
+      "jump": "{count, plural, one {jumps # fret} other {jumps # frets}}",
+      "held": "{count, plural, one {# finger stays} other {# fingers stay}}",
+      "slid": "{count, plural, one {# finger slides} other {# fingers slide}}",
+      "allNew": "new fingers",
+      "option": "Option {current} of {total}",
+      "prevOption": "Previous option",
+      "nextOption": "Next option",
+      "all": "All"
+    }
   },
   "Fretboard": {
     "playChord": "Play chord",

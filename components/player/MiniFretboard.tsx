@@ -14,6 +14,8 @@ export interface MiniFretboardProps {
   rootNote: string;
   leftyMode?: boolean;
   chordDisplayMode?: 'notes' | 'fingers';
+  /** Notes to ring in gold (diagram strings, high E = 0): fingers that stay from the previous chord. */
+  ringed?: { string: number; fret: number }[];
   playRealSound?: (notesToPlay: { note: string; octave: number; string: number }[], isChord: boolean) => void;
 }
 
@@ -22,6 +24,7 @@ export function MiniFretboard({
   rootNote,
   leftyMode = false,
   chordDisplayMode = 'fingers',
+  ringed,
   playRealSound
 }: MiniFretboardProps) {
   const { activeNotesList, absoluteBarres } = positionData;
@@ -133,7 +136,7 @@ export function MiniFretboard({
                     )}
 
                     {isActive && (
-                      <div className={styles.row4} style={{ backgroundColor: bgColor, color: textColor, transform: leftyMode ? 'scaleX(-1)' : 'none' }}>
+                      <div className={ringed?.some(r => r.string === stringIndex && r.fret === fret) ? `${styles.row4} ${styles.ringed}` : styles.row4} style={{ backgroundColor: bgColor, color: textColor, transform: leftyMode ? 'scaleX(-1)' : 'none' }}>
                         {displayText}
                       </div>
                     )}

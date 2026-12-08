@@ -2,8 +2,11 @@
 
 import { promises as fs } from 'fs';
 import path from 'path';
+import { parseChord } from '@/lib/chordSymbols';
+import { generateVoicings } from '@/lib/chordGenerator';
+import type { RawChordPosition } from '@/lib/chordVoicing';
 
-type ChordDb = Record<string, any[]>;
+type ChordDb = Record<string, RawChordPosition[]>;
 
 let cachedChords: ChordDb | null = null;
 let cachedOptions: Record<string, string[]> | null = null;
@@ -51,10 +54,12 @@ export async function getChordData(rootNote: string, suffix: string) {
   const db = await loadDb();
   const queryKey = suffix === "major" ? rootNote : `${rootNote}${suffix}`;
   const chordPositions = db[queryKey];
-  
-  if (!chordPositions) return null;
-  
-  return {
-    positions: chordPositions
-  };
+
+  if (chordPositions) return { positions: chordPositions, generated: false };
+
+  // Not in the database (Bb7#11, Cm7b9…): work the positions out from the chord's notes.
+  const parsed = parseChord(queryKey);
+  if (!parsed) return null;
+  const positions = generateVoicings(parsed.rootPc, parsed.bassPc, parsed.tones);
+  return positions.length ? { positions, generated: true } : null;
 }

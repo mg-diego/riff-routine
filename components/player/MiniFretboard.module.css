@@ -86,6 +86,11 @@
   z-index: 3;
 }
 
+/* A finger that stays put from the previous chord */
+.ringed {
+  box-shadow: 0 0 0 2px #2a1a0a, 0 0 0 4px var(--gold);
+}
+
 .box:hover {
   border-color: rgba(212, 175, 55, 0.4);
 }

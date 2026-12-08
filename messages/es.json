@@ -852,7 +852,11 @@
     "inUse": "En la canción",
     "inUseHint": "La forma que se ve en el panel y la que suena al reproducir",
     "use": "Usar",
-    "useHint": "Ver y tocar esta forma en la canción"
+    "useHint": "Ver y tocar esta forma en la canción",
+    "subtitlePickProgression": "{count} posiciones · pulsa una para oírla y «Usar» para ponerla en la progresión",
+    "inUseProgression": "En la progresión",
+    "inUseHintProgression": "La posición que se ve y suena en la progresión",
+    "useHintProgression": "Usar esta posición; los demás acordes se adaptan a ella"
   },
   "Navbar": {
     "links": {
@@ -2363,7 +2367,48 @@
     "fingerIndex": "Índice",
     "fingerMiddle": "Medio",
     "fingerRing": "Anular",
-    "fingerPinky": "Meñique"
+    "fingerPinky": "Meñique",
+    "typedLabel": "Escribir",
+    "typedPlaceholder": "Escribe un acorde: Bb7#11, F#m7b5, D/F#…",
+    "typedPlaceholderProgression": "Escribe la rueda: C Am F G, Dm7 G7 Cmaj7…",
+    "typedShow": "Ver",
+    "typedAdd": "Añadir",
+    "typedUnknown": "No reconozco: {chords}",
+    "typedOne": "Escribe un solo acorde (varios a la vez, en el modo Progresión)",
+    "typedChip": "Escrito",
+    "typedChipHint": "El acorde que has escrito",
+    "generated": "No está en el diccionario: posiciones calculadas a partir de sus notas.",
+    "mode": "Modo",
+    "modes": {
+      "single": "Un acorde",
+      "progression": "Progresión"
+    },
+    "progressionInfo": "En «Progresión», añade los acordes en el orden en que suenan y te proponemos una posición para cada uno pensando en el cambio: la mano se mueve poco y los dedos se quedan en su sitio o se deslizan por la cuerda. Los dedos con anillo dorado no se levantan desde el acorde anterior. Con las flechas pruebas otras posiciones de un acorde y el resto se adapta a ella.",
+    "progression": {
+      "add": "Añadir {chord}",
+      "addUnavailable": "Elige un acorde",
+      "count": "{count} de {max}",
+      "empty": "Elige un acorde arriba y añádelo; repite con los demás en el orden en que suenan. Te proponemos posiciones que encadenan bien entre sí.",
+      "listen": "Escuchar",
+      "listening": "Sonando…",
+      "reset": "Restablecer camino",
+      "resetHint": "Volver a las posiciones propuestas",
+      "clear": "Vaciar",
+      "remove": "Quitar {chord}",
+      "pinned": "Tu elección",
+      "pinnedHint": "Has movido este acorde: los demás se adaptan a esta posición",
+      "loading": "Cargando…",
+      "noShapes": "Sin posiciones en el diccionario",
+      "from": "Desde {chord}",
+      "jump": "{count, plural, one {salta # traste} other {salta # trastes}}",
+      "held": "{count, plural, one {se queda # dedo} other {se quedan # dedos}}",
+      "slid": "{count, plural, one {# dedo se desliza} other {# dedos se deslizan}}",
+      "allNew": "dedos nuevos",
+      "option": "Opción {current} de {total}",
+      "prevOption": "Opción anterior",
+      "nextOption": "Opción siguiente",
+      "all": "Todas"
+    }
   },
   "Fretboard": {
     "playChord": "Escuchar acorde",

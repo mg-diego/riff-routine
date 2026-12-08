@@ -17,6 +17,11 @@
   width: auto;
 }
 
+/* One chord / progression: sits at the start of the row, not stretched */
+.modeSwitch {
+  align-self: flex-start;
+}
+
 /* ── Picker: root / type / bass ──────────────────── */
 .picker {
   display: flex;
@@ -52,6 +57,68 @@
   justify-content: space-between;
   gap: 0.75rem 1rem;
   min-width: 0;
+}
+
+/* Text box: type a chord ("Bb7#11") or a whole wheel in progression mode */
+.typedBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.typedRow {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 640px;
+}
+
+.typedInput {
+  flex: 1;
+  min-width: 0;
+  height: var(--control-height);
+  padding: 0 0.8rem;
+  border-radius: var(--radius-control);
+  background: var(--surface2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-family: var(--font-body), sans-serif;
+}
+
+.typedInput:focus {
+  outline: none;
+  border-color: rgba(var(--gold-rgb), 0.6);
+}
+
+.typedInput[aria-invalid="true"] {
+  border-color: rgba(239, 68, 68, 0.6);
+}
+
+.panel .typedSubmit {
+  height: var(--control-height);
+  padding: 0 1rem;
+  border-radius: var(--radius-control);
+  background: var(--surface2);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.panel .typedSubmit:hover:not(:disabled) {
+  background: var(--surface3);
+}
+
+.typedError {
+  margin: 0;
+  color: #f87171;
+  font-size: 0.8rem;
+}
+
+.generated {
+  margin: 0;
+  color: var(--faint);
+  font-size: 0.8rem;
 }
 
 /* Root: the twelve notes in one strip */

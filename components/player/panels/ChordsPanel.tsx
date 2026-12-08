@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { ToolHeader } from './ToolHeader';
 import { useSearchParams } from 'next/navigation';
@@ -12,10 +12,19 @@ import { BASIC_SUFFIXES, FLAT_NOTES, SHARP_NOTES, STANDARD_TUNING } from '@/lib/
 import { sortPositions, toPositionData, type RawChordPosition } from '@/lib/chordVoicing';
 import { clearToolParams } from '@/lib/toolLinks';
 import { cx } from '@/lib/cx';
+import { ProgressionView, type ProgressionHandle } from './chords/ProgressionView';
+import { parseChord, suffixTones, toneSignature } from '@/lib/chordSymbols';
 import styles from './ChordsPanel.module.css';
 
 type Spelling = 'sharp' | 'flat';
 type Family = 'triads' | 'sevenths' | 'sixths' | 'extended';
+/** One chord in every position, or a wheel of chords with positions that chain well. */
+type Mode = 'single' | 'progression';
+
+const MODE_KEY = 'riffroutine:chords-mode';
+const readMode = (): Mode => {
+    try { return window.localStorage.getItem(MODE_KEY) === 'progression' ? 'progression' : 'single'; } catch { return 'single'; }
+};
 
 const FAMILIES: Family[] = ['triads', 'sevenths', 'sixths', 'extended'];
 
@@ -56,7 +65,47 @@ const pcOf = (note: string) => {
 const pretty = (text: string) => text.replace(/b/g, '♭').replace(/#/g, '♯');
 /** "Bb" → "B♭" (only the accidental after the letter). */
 const prettyRoot = (root: string) => root[0] + pretty(root.slice(1));
-const prettySuffix = (suffix: string) => (suffix === 'major' ? '' : pretty(suffix));
+/** Database suffixes whose names don't say what they are, shown the way chord charts write them. */
+const SUFFIX_NAMES: Record<string, string> = {
+    aug7: '7♯5', augmaj7: 'maj7♯5', aug9: '9♯5', augmaj9: 'maj9♯5', majb5: '(♭5)', 'maj#11': 'maj7♯11',
+};
+const prettySuffix = (suffix: string) => (suffix === 'major' ? '' : SUFFIX_NAMES[suffix] ?? pretty(suffix));
+
+/** Order of the degrees when a chord's notes come from its symbol (types the table above lacks). */
+const DEGREE_ORDER = ['1', '2', '♭3', '3', '4', '♭♭5', '♭5', '5', '♯5', '6', '♭♭7', '♭7', '7', '♭9', '9', '♯9', '11', '♯11', '♭13', '13'];
+
+/** A typed chord in the panel's terms: the database's suffix and bass if it has those notes, else as typed. */
+interface Resolved { flat: boolean; rootPc: number; baseSuffix: string; activeBass: string | null; inDb: boolean }
+
+function resolveTyped(text: string, optionsMap: Record<string, string[]>): Resolved | null {
+    const chord = parseChord(text);
+    if (!chord) return null;
+    const flat = chord.root.includes('b') || !!chord.bass?.includes('b');
+    const names = flat ? FLAT_NOTES : SHARP_NOTES;
+    const list = optionsMap[names[chord.rootPc]] ?? [];
+    const typed = chord.suffix === '' ? 'major' : chord.suffix;
+    const signature = toneSignature(chord.tones);
+    // The same notes may go by another name in the database ("7#5" is its "aug7").
+    const dbSuffix = list.includes(typed) && !typed.includes('/') ? typed : list.find(s => {
+        if (s.includes('/')) return false;
+        const tones = suffixTones(s === 'major' ? '' : s);
+        return !!tones && toneSignature(tones) === signature;
+    });
+
+    if (dbSuffix) {
+        if (!chord.bass || chord.bassPc === chord.rootPc) return { flat, rootPc: chord.rootPc, baseSuffix: dbSuffix, activeBass: null, inDb: true };
+        const prefix = dbSuffix === 'major' ? '' : dbSuffix;
+        const slash = list.find(s => s.startsWith(`${prefix}/`) && s.indexOf('/', prefix.length + 1) === -1 && pcOf(s.slice(prefix.length + 1)) === chord.bassPc);
+        if (slash) return { flat, rootPc: chord.rootPc, baseSuffix: dbSuffix, activeBass: slash.slice(prefix.length), inDb: true };
+    }
+    const bass = chord.bass ? `/${names[chord.bassPc]}` : '';
+    return { flat, rootPc: chord.rootPc, baseSuffix: `${chord.suffix}${bass}` || 'major', activeBass: null, inDb: false };
+}
+
+/** "B♭7♯11", "C/E": the root, the type and the bass (a database bass suffix "/E", if any). */
+function nameOf(names: string[], rootPc: number, baseSuffix: string, activeBass: string | null) {
+    return `${prettyRoot(names[rootPc])}${prettySuffix(baseSuffix)}${activeBass ? `/${names[pcOf(activeBass.slice(1))]}` : ''}`;
+}
 
 export function ChordsPanel() {
     const t = useTranslations('ChordsPanel');
@@ -72,6 +121,13 @@ export function ChordsPanel() {
         return { root, type: type && /^[\w#]{1,12}$/.test(type) ? type : 'major' };
     });
 
+    // Opened on a given chord: show that chord, whatever mode was used last.
+    const [mode, setMode] = useState<Mode>(() => (linked || typeof window === 'undefined' ? 'single' : readMode()));
+    const pickMode = (next: Mode) => {
+        setMode(next);
+        try { window.localStorage.setItem(MODE_KEY, next); } catch { /* storage unavailable */ }
+    };
+
     const [spelling, setSpelling] = useState<Spelling>(linked?.root.includes('b') ? 'flat' : 'sharp');
     const [rootPc, setRootPc] = useState(linked ? pcOf(linked.root) : 0);
     const [baseSuffix, setBaseSuffix] = useState(linked?.type ?? 'major');
@@ -86,7 +142,13 @@ export function ChordsPanel() {
     /** Last chord the database answered, tagged with what was asked for. */
     const [result, setResult] = useState<{ key: string; data: { positions?: RawChordPosition[] } | null } | null>(null);
 
-    const { playRealSound } = useAudioSynth();
+    /** The text box: a chord ("Bb7#11") or, in progression mode, a whole wheel ("C Am F G"). */
+    const [typed, setTyped] = useState('');
+    const [typedError, setTypedError] = useState<string | null>(null);
+    const progressionRef = useRef<ProgressionHandle>(null);
+
+    const audio = useAudioSynth();
+    const { playRealSound } = audio;
 
     const names = spelling === 'flat' ? FLAT_NOTES : SHARP_NOTES;
     /** Root as the database and the chord name spell it. */
@@ -115,6 +177,7 @@ export function ChordsPanel() {
 
     const loading = result?.key !== requestKey;
     const rawChord = result?.data ?? null;
+    const generated = !!(rawChord as { generated?: boolean } | null)?.generated;
 
     // ── Choices ──
     const rootSuffixes = useMemo(() => optionsMap[rootNote] ?? [], [optionsMap, rootNote]);
@@ -137,11 +200,17 @@ export function ChordsPanel() {
         .filter(s => (baseSuffix === 'major' ? s.startsWith('/') && s.indexOf('/', 1) === -1 : s.startsWith(`${baseSuffix}/`)))
         .map(s => (baseSuffix === 'major' ? s : s.slice(baseSuffix.length))), [rootSuffixes, baseSuffix]);
 
+    /** A typed chord the type list doesn't have ("7#11"): shown as its own chip. */
+    const isCustom = Object.keys(optionsMap).length > 0 && !rootSuffixes.includes(baseSuffix);
+
     const degrees = SUFFIX_DEGREES[baseSuffix];
-    const tones = useMemo(() => degrees?.map(degree => ({
-        degree,
-        pc: (rootPc + DEGREE_SEMITONES[degree]) % 12,
-    })) ?? [], [degrees, rootPc]);
+    const tones = useMemo(() => {
+        if (degrees) return degrees.map(degree => ({ degree, pc: (rootPc + DEGREE_SEMITONES[degree]) % 12 }));
+        const fromSymbol = suffixTones(baseSuffix === 'major' ? '' : baseSuffix.replace(/\/[A-G][#b]?$/, '').replace('6/9', '69'));
+        return (fromSymbol ?? [])
+            .map(tone => ({ degree: tone.degree, pc: (rootPc + tone.pc) % 12 }))
+            .sort((a, b) => DEGREE_ORDER.indexOf(a.degree) - DEGREE_ORDER.indexOf(b.degree));
+    }, [degrees, baseSuffix, rootPc]);
 
     /** Chord tones other than the root (up to the 7th) that the database has as a bass. */
     const inversions = useMemo(() => tones.slice(1, 4).flatMap((tone, i) => {
@@ -151,7 +220,12 @@ export function ChordsPanel() {
 
     const otherBasses = bassOptions.filter(b => !inversions.some(inv => inv.bass === b));
 
-    const pickRoot = (pc: number) => { setRootPc(pc); setActiveBass(null); };
+    const pickRoot = (pc: number) => {
+        setRootPc(pc);
+        setActiveBass(null);
+        // A typed slash chord keeps its type on another root, not its bass.
+        if (isCustom) setBaseSuffix(b => b.replace(/\/[A-G][#b]?$/, '') || 'major');
+    };
     const pickType = (suffix: string) => { setBaseSuffix(suffix); setActiveBass(null); };
     const toggleAllTypes = (all: boolean) => {
         setShowAllTypes(all);
@@ -161,8 +235,40 @@ export function ChordsPanel() {
         }
     };
 
+    const showResolved = (r: Resolved) => {
+        setSpelling(r.flat ? 'flat' : 'sharp');
+        setRootPc(r.rootPc);
+        setBaseSuffix(r.baseSuffix);
+        setActiveBass(r.activeBass);
+        if (r.inDb && !BASIC_SUFFIXES.includes(r.baseSuffix)) setShowAllTypes(true);
+    };
+
+    const submitTyped = (e: FormEvent) => {
+        e.preventDefault();
+        const parts = typed.split(/[\s,|]+/).filter(Boolean);
+        if (!parts.length) return;
+        const resolved = parts.map(part => ({ part, r: resolveTyped(part, optionsMap) }));
+        const unknown = resolved.filter(x => !x.r).map(x => x.part);
+        if (unknown.length) { setTypedError(t('typedUnknown', { chords: unknown.join(', ') })); return; }
+        setTypedError(null);
+        const list = resolved.map(x => x.r!);
+        showResolved(list[list.length - 1]);
+        if (mode === 'progression') {
+            // Typed chords go straight into the wheel.
+            progressionRef.current?.add(list.map(r => {
+                const n = r.flat ? FLAT_NOTES : SHARP_NOTES;
+                const suffix = r.activeBass ? (r.baseSuffix === 'major' ? r.activeBass : `${r.baseSuffix}${r.activeBass}`) : r.baseSuffix;
+                return { root: n[r.rootPc], suffix, name: nameOf(n, r.rootPc, r.baseSuffix, r.activeBass) };
+            }));
+        } else if (parts.length > 1) {
+            setTypedError(t('typedOne'));
+            return;
+        }
+        setTyped('');
+    };
+
     // ── Result ──
-    const chordName = `${prettyRoot(rootNote)}${prettySuffix(baseSuffix)}${activeBass ? `/${names[pcOf(activeBass.slice(1))]}` : ''}`;
+    const chordName = nameOf(names, rootPc, baseSuffix, activeBass);
 
     const chordPositions = useMemo(() => {
         if (!rawChord?.positions?.length) return [];
@@ -205,10 +311,48 @@ export function ChordsPanel() {
 
     return (
         <section className={styles.panel}>
-            <ToolHeader tool="chords" as="h2" title={t('title')} info={<p>{t('subtitle')}</p>} />
+            <ToolHeader tool="chords" as="h2" title={t('title')} info={<><p>{t('subtitle')}</p><p>{t('progressionInfo')}</p></>} />
+
+            <div className={cx(styles.segmented, styles.modeSwitch)} role="radiogroup" aria-label={t('mode')}>
+                {(['single', 'progression'] as Mode[]).map(m => (
+                    <button
+                        key={m}
+                        type="button"
+                        role="radio"
+                        aria-checked={mode === m}
+                        onClick={() => pickMode(m)}
+                        className={cx(styles.segment, mode === m && styles.segmentActive)}
+                    >
+                        {t(`modes.${m}`)}
+                    </button>
+                ))}
+            </div>
 
             {/* ── What chord ── */}
             <div className={styles.picker}>
+                <form className={styles.pickerRow} onSubmit={submitTyped}>
+                    <label className={styles.rowLabel} htmlFor="chords-typed">{t('typedLabel')}</label>
+                    <div className={styles.typedBody}>
+                        <div className={styles.typedRow}>
+                            <input
+                                id="chords-typed"
+                                className={styles.typedInput}
+                                value={typed}
+                                onChange={e => { setTyped(e.target.value); setTypedError(null); }}
+                                placeholder={t(mode === 'progression' ? 'typedPlaceholderProgression' : 'typedPlaceholder')}
+                                autoComplete="off"
+                                spellCheck={false}
+                                aria-invalid={!!typedError}
+                                aria-describedby={typedError ? 'chords-typed-error' : undefined}
+                            />
+                            <button type="submit" className={styles.typedSubmit} disabled={!typed.trim()}>
+                                {t(mode === 'progression' ? 'typedAdd' : 'typedShow')}
+                            </button>
+                        </div>
+                        {typedError && <p id="chords-typed-error" className={styles.typedError}>{typedError}</p>}
+                    </div>
+                </form>
+
                 <div className={styles.pickerRow}>
                     <span className={styles.rowLabel} id="chords-root">{t('root')}</span>
                     <div className={styles.rowBody}>
@@ -249,6 +393,14 @@ export function ChordsPanel() {
                     <span className={styles.rowLabel} id="chords-type">{t('type')}</span>
                     <div className={styles.rowBody}>
                         <div className={styles.typeArea} role="radiogroup" aria-labelledby="chords-type">
+                            {isCustom && (
+                                <div className={styles.chips}>
+                                    <button type="button" role="radio" aria-checked className={cx(styles.chip, styles.chipActive)} title={t('typedChipHint')}>
+                                        <span className={styles.chipName}>{prettyRoot(rootNote)}{prettySuffix(baseSuffix)}</span>
+                                        <span className={styles.chipCaption}>{t('typedChip')}</span>
+                                    </button>
+                                </div>
+                            )}
                             {showAllTypes ? (
                                 typeGroups.map(group => (
                                     <div key={group.family} className={styles.family}>
@@ -326,7 +478,14 @@ export function ChordsPanel() {
                 )}
             </div>
 
-            {/* ── How to play it ── */}
+            {mode === 'progression' ? (
+                <ProgressionView
+                    ref={progressionRef}
+                    pick={!loading && chordPositions.length ? { root: rootNote, suffix: finalSuffix, name: chordName } : null}
+                    audio={audio}
+                />
+            ) : (
+            /* ── How to play it ── */
             <div className={styles.result}>
                 {firstLoad ? (
                     <p className={styles.loading}>{t('loading')}</p>
@@ -340,6 +499,7 @@ export function ChordsPanel() {
                                         <span className={styles.bassBadge}>{t('inversion', { note: prettyRoot(names[current.bassPc]) })}</span>
                                     )}
                                 </div>
+                                {generated && chordPositions.length > 0 && <p className={styles.generated}>{t('generated')}</p>}
                                 {tones.length > 0 && (
                                     <ul className={styles.tones} aria-label={t('tones')}>
                                         {tones.map(tone => (
@@ -455,6 +615,7 @@ export function ChordsPanel() {
                     </div>
                 )}
             </div>
+            )}
         </section>
     );
 }
