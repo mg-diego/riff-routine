@@ -12,7 +12,7 @@ import { notePc } from '@/lib/composition';
 import { chordNoteNames, chordTones, degreeLabels } from '@/lib/chordSymbols';
 import { ChordTones } from './ChordTones';
 import { SHARP_NOTES } from '@/lib/constants';
-import { analyzeProgression, bestPath, describeChange, heldNotes, rankPositions, type ProgressionChord } from '@/lib/voiceLeading';
+import { analyzeProgression, bestFollowing, bestPath, describeChange, handAt, heldNotes, rankPositions, type ProgressionChord } from '@/lib/voiceLeading';
 import { cx } from '@/lib/cx';
 import styles from './ProgressionView.module.css';
 
@@ -29,7 +29,10 @@ interface Item {
     root: string;
     suffix: string;
     name: string;
-    /** fretsKey of a position the player moved this chord to; the others adapt to it. */
+    /**
+     * fretsKey of the position this chord stays at. Unset until the player first moves a chord:
+     * from then on every chord stays put and only changes when moved or adapted on request.
+     */
     pin?: string;
 }
 
@@ -82,6 +85,8 @@ export function ProgressionView({ pick, audio, labelMode, labelsToggle, tonesLab
     const [selected, setSelected] = useState(0);
     /** While listening: the chord sounding and, just before the change, the one coming. */
     const [playing, setPlaying] = useState<{ current: number; next: number | null } | null>(null);
+    /** The chord the player moved last: adapting one by one keeps to its zone of the neck. */
+    const [anchor, setAnchor] = useState<number | null>(null);
     const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
     useEffect(() => {
@@ -104,7 +109,7 @@ export function ProgressionView({ pick, audio, labelMode, labelsToggle, tonesLab
         [items, get],
     );
 
-    const { path, ranks, pins } = useMemo(() => {
+    const { prog, path, ranks, pins } = useMemo(() => {
         const prog = analyzeProgression(chords);
         const pins: Record<number, number> = {};
         items.forEach((item, i) => {
@@ -113,11 +118,26 @@ export function ProgressionView({ pick, audio, labelMode, labelsToggle, tonesLab
             if (at !== -1) pins[i] = at;
         });
         return {
+            prog,
             path: bestPath(chords, prog, pins),
             ranks: items.map((_, i) => rankPositions(prog, i, pins)),
             pins,
         };
     }, [chords, items]);
+
+    /**
+     * The chords after `i` follow it one step at a time: each takes the easiest change from the one
+     * before, staying near `i`'s fret, while every other chord stays where it is now.
+     */
+    const adaptedAfter = (i: number, free: number[]) => {
+        const next = [...path];
+        const hand = handAt(prog, i, path[i]) ?? undefined;
+        free.forEach(j => {
+            const fit = bestFollowing(prog, j, next, hand);
+            if (fit >= 0) next[j] = fit;
+        });
+        return next;
+    };
 
     const shapeAt = (i: number) => (path[i] >= 0 ? chords[i].positions[path[i]] : undefined);
     /** Chords that have a shape, in order: the change into each comes from the previous one of these. */
@@ -134,21 +154,36 @@ export function ProgressionView({ pick, audio, labelMode, labelsToggle, tonesLab
     const add = () => {
         if (pick && items.length < MAX_CHORDS) addChords([pick]);
     };
-    const remove = (id: string) => setItems(prev => prev.filter(item => item.id !== id));
-    const pinTo = (i: number, position: number) => {
-        const shape = chords[i].positions[position];
-        if (!shape) return;
-        setItems(prev => prev.map((item, j) => (j === i ? { ...item, pin: fretsKey(shape) } : item)));
+    const remove = (id: string) => {
+        setItems(prev => prev.filter(item => item.id !== id));
+        setAnchor(null);
     };
+    /** Fixes every chord at the given positions: nothing moves again unless the player asks. */
+    const freeze = (next: number[]) =>
+        setItems(prev => prev.map((item, i) => {
+            const shape = next[i] >= 0 ? chords[i]?.positions[next[i]] : undefined;
+            return shape ? { ...item, pin: fretsKey(shape) } : item;
+        }));
+    /** Moves one chord; the others stay where they are. */
+    const pinTo = (i: number, position: number) => {
+        if (!chords[i].positions[position]) return;
+        const next = [...path];
+        next[i] = position;
+        freeze(next);
+        setAnchor(i);
+    };
+    /** Chords after `i` in the list (the wheel's start stays as it is). */
+    const following = (i: number) => items.map((_, j) => j).filter(j => j > i);
     const step = (i: number, dir: 1 | -1) => {
         const order = ranks[i];
         const at = order.indexOf(path[i]);
         const next = order[at + dir];
         if (next !== undefined) pinTo(i, next);
     };
-    /** Releases one moved chord: it goes back to adapting to its neighbours. */
-    const unpin = (i: number) => setItems(prev => prev.map((item, j) => (j === i ? { ...item, pin: undefined } : item)));
-    const resetPath = () => setItems(prev => prev.map(item => ({ ...item, pin: undefined })));
+    const resetPath = () => {
+        setItems(prev => prev.map(item => ({ ...item, pin: undefined })));
+        setAnchor(null);
+    };
     const clear = () => setItems([]);
 
     /** Strums the wheel once and comes back to the first chord, so the closing change is heard too. */
@@ -217,6 +252,16 @@ export function ProgressionView({ pick, audio, labelMode, labelsToggle, tonesLab
     const shownOrder = ranks[shown] ?? [];
     const shownAt = shownOrder.indexOf(path[shown]);
     const nextShape = playing?.next != null ? shapeAt(playing.next)?.activeNotesList : undefined;
+    // Offered only when they would change something: they also tell that a chord does not fit.
+    // Only once the player has moved something: the suggested path needs no adapting.
+    const canAdapt = anyPinned && !!shownShape && !playing;
+    const anchorHand = anchor !== null && anchor !== shown && anchor < items.length ? handAt(prog, anchor, path[anchor]) : null;
+    const oneFit = canAdapt && anchor !== shown ? bestFollowing(prog, shown, path, anchorHand ?? undefined) : -1;
+    const adaptOne = oneFit >= 0 ? path.map((p, j) => (j === shown ? oneFit : p)) : null;
+    const canAdaptOne = !!adaptOne && oneFit !== path[shown];
+    const after = following(shown);
+    const adaptAfter = canAdapt && after.length ? adaptedAfter(shown, after) : null;
+    const canAdaptAfter = !!adaptAfter && after.some(j => adaptAfter[j] !== path[j]);
     const shownTones = shownItem ? chordTones(shownItem.root, shownItem.suffix) : [];
     const modalItem = openAll !== null ? items[openAll] : null;
     const modalPositions = openAll !== null ? chords[openAll]?.positions : undefined;
@@ -256,10 +301,7 @@ export function ProgressionView({ pick, audio, labelMode, labelsToggle, tonesLab
                             return (
                                 <li key={item.id} className={cx(styles.chip, i === shown && styles.chipActive, playing?.next === i && styles.chipNext)}>
                                     <button type="button" className={styles.chipMain} onClick={() => select(i)} aria-pressed={i === shown} disabled={!!playing}>
-                                        <span className={styles.chipName}>
-                                            {item.name}
-                                            {pins[i] !== undefined && <span className={styles.chipPin} title={t('pinnedHint')} aria-label={t('pinned')} />}
-                                        </span>
+                                        <span className={styles.chipName}>{item.name}</span>
                                         <span className={styles.chipChange}>
                                             {list === undefined ? t('loading') : !shape ? t('noShapes') : changeText(i) ?? '\u00a0'}
                                         </span>
@@ -276,14 +318,6 @@ export function ProgressionView({ pick, audio, labelMode, labelsToggle, tonesLab
                         <div className={styles.stage}>
                             <div className={styles.current}>
                                 <span className={styles.currentName}>{shownItem.name}</span>
-                                {pins[shown] !== undefined && (
-                                    <span className={styles.pinned} title={t('pinnedHint')}>
-                                        {t('pinned')}
-                                        <button type="button" className={styles.unpin} onClick={() => unpin(shown)} disabled={!!playing} aria-label={t('unpin', { chord: shownItem.name })} title={t('unpin', { chord: shownItem.name })}>
-                                            ×
-                                        </button>
-                                    </span>
-                                )}
                                 <div className={styles.currentNav}>
                                     <button type="button" className={styles.arrow} onClick={() => step(shown, -1)} disabled={!!playing || shownAt <= 0} aria-label={t('prevOption')}>
                                         &#10094;
@@ -295,6 +329,16 @@ export function ProgressionView({ pick, audio, labelMode, labelsToggle, tonesLab
                                     <button type="button" className={styles.all} onClick={() => setOpenAll(shown)} disabled={!!playing}>
                                         {t('all')}
                                     </button>
+                                    {canAdaptOne && (
+                                        <button type="button" className={styles.adapt} onClick={() => freeze(adaptOne!)} title={t('adaptOneHint')}>
+                                            {t('adaptOne')}
+                                        </button>
+                                    )}
+                                    {canAdaptAfter && (
+                                        <button type="button" className={styles.adapt} onClick={() => freeze(adaptAfter!)} title={t('adaptAfterHint')}>
+                                            {t('adaptAfter', { count: after.length })}
+                                        </button>
+                                    )}
                                 </div>
                                 <div className={styles.labels}>{labelsToggle}</div>
                             </div>

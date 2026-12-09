@@ -3,6 +3,7 @@
 // The sound comes second (top note moving little, root in the bass) and only breaks near-ties.
 // Everything here is pure: the chord dictionary renders the path and lets the player move chords.
 import type { ChordPositionData } from './chordVoicing';
+import { isCommonShape } from './commonShapes';
 
 /** One chord of the progression: its pitch class and every position the database has. */
 export interface ProgressionChord {
@@ -82,15 +83,30 @@ function describe(pos: ChordPositionData, rootPc: number): Shape {
     if (barreStrings >= 5) own += 2.5;
     else if (barreStrings >= 3) own += 1.6;
     else if (barreStrings === 2) own += 0.6;
+    // Barring with the index is the normal thing; with another finger, or two barres at once, is hard.
+    const barreFingers = [...byFinger].filter(([, ns]) => ns.length >= 2).map(([f]) => f);
+    barreFingers.forEach(f => { if (f === 3) own += 0.5; else if (f !== 1) own += 1.5; });
+    if (barreFingers.length > 1) own += 1;
     if (span === 3) own += 0.5;
     else if (span > 3) own += 0.5 + (span - 3) * 1.5;
+    // Stretches between neighbouring fingers: each fret past one per finger costs, most of all
+    // between middle and ring (xx7699: index 6, middle 7, ring 9 is harder than a barre).
+    const fingerFret = [...byFinger].map(([f, ns]) => [f, Math.min(...ns.map(n => n.fret))] as const).sort((a, b) => a[0] - b[0]);
+    for (let j = 1; j < fingerFret.length; j++) {
+        const [fa, ra] = fingerFret[j - 1];
+        const [fb, rb] = fingerFret[j];
+        const extra = rb - ra - (fb - fa);
+        if (extra > 0) own += extra * (fa === 2 && fb === 3 ? 2 : 1.5);
+    }
     // A muted string between sounding ones is hard to strum clean.
-    own += innerMutes * 4;
+    own += innerMutes * 5;
     own -= opens * 0.15;
     if (pitches.length < 4) own += 0.6;
     if (hand > 10) own += (hand - 10) * 0.15;
     // Sound: the root in the bass is what anyone expects to hear by default.
     if (bassPc !== null && bassPc !== rootPc) own += 2;
+    // The shapes everyone learns first (open chords, E and A barres) are worth a little more.
+    if (isCommonShape(frets.map(f => (f === 'X' ? null : f)))) own -= 1.2;
 
     const shape: Shape = {
         fretted,
@@ -134,11 +150,42 @@ function compare(a: Shape, b: Shape): ChangeInfo & { placed: number; barreIn: bo
     return { held, slid, placed, shift: Math.abs(a.hand - b.hand), barreIn: barreB && !barreA };
 }
 
+/**
+ * How much the change weighs against the shapes' own difficulty: closeness first, then ease (an
+ * easy open chord far from the previous shape loses to a known shape right next to it).
+ */
+const CHANGE_WEIGHT = 1.5;
+
+/** Where a finger sits: its fret and the middle of the strings it presses. */
+const fingerSpot = (notes: Note[]) => ({ fret: notes[0].fret, string: notes.reduce((t, n) => t + n.string, 0) / notes.length });
+
+/**
+ * How far the fingers travel: each finger that plays in both shapes pays for the frets and strings
+ * it crosses; a finger that comes down fresh pays a flat amount. Closeness of the shapes, finger by
+ * finger, is what makes a change easy (6767xx → xx7654 keeps the hand in place but sends the index
+ * from the low E to the high E).
+ */
+function travel(a: Shape, b: Shape): number {
+    let cost = 0;
+    b.byFinger.forEach((notesB, finger) => {
+        const notesA = a.byFinger.get(finger);
+        if (!notesA) { cost += 0.9; return; }
+        const pa = fingerSpot(notesA);
+        const pb = fingerSpot(notesB);
+        const d = Math.abs(pa.fret - pb.fret) * 0.45 + Math.abs(pa.string - pb.string) * 0.35;
+        // A finger that stays exactly where it was is a free anchor.
+        cost += d === 0 && notesA.length === notesB.length ? -0.4 : d;
+        // Going from a barre to a single note or back means re-forming the finger.
+        if ((notesA.length > 1) !== (notesB.length > 1)) cost += 0.6;
+    });
+    return cost;
+}
+
 function changeCost(a: Shape, b: Shape): number {
     const c = compare(a, b);
     // A fret or two is nothing; a jump across the neck is what breaks the time.
-    let cost = 0.3 * c.shift + 0.08 * c.shift * c.shift;
-    cost += c.placed * 0.6 + c.slid * 0.25 - c.held * 0.3;
+    let cost = 0.2 * c.shift + 0.06 * c.shift * c.shift;
+    cost += travel(a, b);
     if (c.barreIn) cost += 0.8;
     // Sound: a top note that barely moves makes the change sing.
     if (a.top !== null && b.top !== null) cost += Math.min(Math.abs(a.top - b.top), 12) * 0.08;
@@ -172,6 +219,8 @@ export interface Progression {
     playable: number[];
     sizes: number[];
     own: number[][];
+    /** hands[k][p]: fret the index sits at for position p of playable chord k (1 = open position). */
+    hands: number[][];
     /** change[k][q][p]: from position q of playable chord k to position p of the next one (wrapping). */
     change: number[][][];
 }
@@ -181,9 +230,15 @@ export function analyzeProgression(chords: ProgressionChord[]): Progression {
     const shapes = playable.map(i => chords[i].positions.map(p => describe(p, chords[i].rootPc)));
     const change = shapes.map((from, k) => {
         const to = shapes[(k + 1) % shapes.length];
-        return from.map(a => to.map(b => changeCost(a, b)));
+        return from.map(a => to.map(b => CHANGE_WEIGHT * changeCost(a, b)));
     });
-    return { playable, sizes: shapes.map(s => s.length), own: shapes.map(s => s.map(x => x.own)), change };
+    return {
+        playable,
+        sizes: shapes.map(s => s.length),
+        own: shapes.map(s => s.map(x => x.own)),
+        hands: shapes.map(s => s.map(x => x.hand)),
+        change,
+    };
 }
 
 /**
@@ -267,4 +322,35 @@ export function rankPositions(prog: Progression, index: number, pins: Record<num
     return solveFrom(prog, k, allowedFor(prog, others))
         .sort((a, b) => a.cost - b.cost || a.start - b.start)
         .map(r => r.start);
+}
+
+/** Where the hand sits for chord `index` at `position` (1 = open position), or null without positions. */
+export function handAt(prog: Progression, index: number, position: number): number | null {
+    const k = prog.playable.indexOf(index);
+    return k === -1 || position < 0 ? null : prog.hands[k][position] ?? null;
+}
+
+/** Extra cost per fret away from the player's zone, past a fret of slack either way. */
+const ZONE_WEIGHT = 0.5;
+
+
+/**
+ * The position of chord `index` that follows best from the chord before it in the loop, as that
+ * one is now (its own ease plus the change into it), staying near `hand` if given. The chord after
+ * it is not looked at: adapting one by one walks forward from the chord the player moved.
+ */
+export function bestFollowing(prog: Progression, index: number, path: number[], hand?: number): number {
+    const k = prog.playable.indexOf(index);
+    if (k === -1) return -1;
+    const n = prog.playable.length;
+    const kp = (k - 1 + n) % n;
+    const from = path[prog.playable[kp]];
+    let best = -1;
+    let min = Infinity;
+    for (let p = 0; p < prog.sizes[k]; p++) {
+        let cost = prog.own[k][p] + (n > 1 && from >= 0 ? prog.change[kp][from][p] : 0);
+        if (hand !== undefined) cost += ZONE_WEIGHT * Math.max(0, Math.abs(prog.hands[k][p] - hand) - 1);
+        if (cost < min) { min = cost; best = p; }
+    }
+    return best;
 }

@@ -5,7 +5,7 @@ El diccionario tiene dos modos: **Un acorde** (todas las posiciones de un acorde
 ## Decisiones (dic. 2026)
 
 - **Criterio:** primero la facilidad del cambio y después el sonido. El sonido solo desempata.
-- **Guía:** por defecto se muestra un camino ya calculado. El usuario puede mover cualquier acorde (flechas «Opción n de N» o «Todas»). El acorde movido queda fijado («Tu elección») y el resto de la rueda se recoloca alrededor. Se pueden fijar varios acordes para montar un camino propio: cada chip fijado lleva un punto, la × de «Tu elección» suelta ese acorde para que vuelva a adaptarse y «Restablecer camino» quita todas las fijaciones.
+- **Guía:** por defecto se muestra un camino ya calculado. El usuario puede mover cualquier acorde (flechas «Opción n de N» o «Todas»). Al mover un acorde, el resto de la rueda se queda congelada donde estaba: nada cambia sin que el usuario lo pida. Para recolocar hay tres acciones: «Adaptar este» (solo el acorde que se ve, contra sus vecinos tal y como están), «Adaptar los N siguientes» (los que van detrás en la lista; ese y los anteriores no se mueven) y «Recalcular todo» (el camino propuesto desde cero). Adaptar avanza paso a paso (`bestFollowing`): cada acorde toma el cambio más fácil desde el anterior tal y como está, sin mirar el siguiente, y paga 0,5 por cada traste que se aleja de la zona del acorde de referencia, a partir de un traste de margen. Para «Adaptar los N siguientes» la referencia es el acorde que se ve; para «Adaptar este», el último acorde movido. Primero se probó con el camino óptimo de toda la rueda, pero sacrificaba el primer cambio para mejorar los de más adelante (con B♭7♯11 en 6767xx, Amaj7 volvía a x02120 o subía al traste 10). El usuario valora que cada paso desde su acorde sea fácil. Los dos botones de adaptar solo aparecen cuando el usuario ya ha movido algo y cambiarían algo, así que también avisan de que un acorde no encaja. Se probó primero con acordes «fijados» que arrastraban a los demás; el usuario quería control explícito y se cambió (dic. 2026).
 - **Entrada:** de momento solo se escribe en el propio panel. No viene de Composición, Armonización ni de los ejercicios.
 - **Sin controles extra:** nada de «sin cejillas», «zona» ni similares.
 - **Escuchar:** un botón que toca la rueda una vez y vuelve al primer acorde, para oír también el cambio de cierre.
@@ -19,16 +19,19 @@ La rueda se trata como un ciclo: el cambio del último acorde al primero tambié
 - dedos usados
 - cejilla (de 2 cuerdas, de 3–4 o completa)
 - apertura de más de 3 trastes
-- cuerdas apagadas entre cuerdas que suenan (muy penalizado, porque cuesta rasguearlas limpias)
+- apertura entre dedos vecinos: cada traste de más respecto a «un dedo por traste» suma 1,5, y 2 entre medio y anular (xx7699 —índice 6, medio 7, anular 9— cuesta más que la cejilla 577655)
+- cejilla con un dedo que no es el índice, o dos cejillas a la vez
+- cuerdas apagadas entre cuerdas que suenan (5 cada una, porque cuesta rasguearlas limpias)
+- forma conocida (−1,2): los acordes abiertos de siempre y las cejillas de forma de Mi y de La en mayor, menor, 7, m7 y maj7 (`lib/commonShapes.ts`)
 - pocas notas
 - posición muy aguda
 - bajo que no es la fundamental
 
-**Coste del cambio:**
-- desplazamiento de la mano (crece con la distancia: uno o dos trastes casi no cuestan y un salto por el mástil sí)
-- dedos que hay que colocar de nuevo
-- dedos que deslizan por la cuerda (coste bajo)
-- dedos que se quedan (restan coste)
+**Coste del cambio:** lo principal es cuánto viaja cada dedo (dic. 2026, a petición del usuario: «siempre acordes cercanos, luego que no sean muy difíciles»).
+- recorrido de cada dedo que toca en los dos acordes: 0,45 por traste y 0,35 por cuerda (en una cejilla cuenta el centro de las cuerdas que pisa); un dedo que no se mueve resta 0,4
+- dedo que se coloca de nuevo: 0,9; pasar de cejilla a nota suelta, o al revés: 0,6
+- todo el coste del cambio pesa ×1,5 frente al coste propio: primero la cercanía y después la facilidad (de 353434, Cmaj7 va a x35453 y no a x32000)
+- desplazamiento de la mano, con menos peso que antes porque el recorrido de los dedos ya lo recoge (6767xx → xx7654 deja la mano quieta pero lleva el índice de la sexta cuerda a la primera)
 - montar una cejilla
 - salto de la nota aguda (criterio de sonido, peso pequeño)
 
@@ -38,11 +41,27 @@ La mano no se deduce de la digitación de la base de datos, porque varía demasi
 
 | Rueda | Camino |
 |---|---|
-| C Am F G | x32010 · x02210 · 10321x · 320003 |
+| C Am F G | x32010 · x02210 · 133211 · 320003 |
 | G D Em C | 320003 · xx0232 · 022000 · x32010 |
 | Dm7 G7 Cmaj7 | xx0211 · 320001 · x32000 |
 | Bm G D A | x24432 · 320003 · xx0232 · x02220 |
 | Am7 D7 Gmaj7 Cmaj7 F#m7b5 B7 Em | todo en posición abierta, con B7 x21202 |
+
+## Digitaciones (`lib/fingering.ts`)
+
+Las digitaciones de `data/chords.json` no son fiables: unas 27 000 formas ponen un dedo en dos trastes distintos y unas 18 000 tienen cejillas sobre cuerdas al aire o más bajas. El motor puntúa con los dedos, así que una forma imposible parecía fácil (G7♭9 353464 con el meñique en los trastes 6 y 4).
+
+`toPositionData` valida cada forma. Busca la digitación más natural entre todas las asignaciones posibles y se queda con la de la base de datos si es igual de buena. Si no existe ninguna, marca la forma `unplayable` y las listas la descartan: son unas 21 800 (13 %), con C, D y los acordes abiertos intactos.
+
+Una digitación se puede tocar si cumple estas reglas:
+
+- Cada dedo pisa un solo traste.
+- Una cejilla no cruza cuerdas al aire, apagadas o más bajas.
+- Solo el índice hace cejilla con otros dedos encima. Los demás dedos solo la hacen plana, como el anular en la forma de La.
+- Los dedos no se cruzan. La excepción es el dedo siguiente un traste por detrás en una cuerda más aguda (353434: anular en la A, meñique en la mi aguda).
+- Entre dos dedos consecutivos hay como mucho dos trastes.
+
+La de la base de datos solo se mantiene si es tan natural como la mejor encontrada. Por ejemplo, 353434 viene con el meñique en la A y se usa la habitual, con el anular. Para elegir entre digitaciones válidas, cuentan más los dedos usados y las cejillas, y se prefiere un dedo por traste y el meñique del lado agudo respecto al anular. En el coste del motor, una cejilla con un dedo que no es el índice suma (0,5 con el anular, 1,5 con el medio o el meñique), y dos cejillas a la vez suman 1 más.
 
 ## Caja de texto y acordes fuera de la base de datos
 

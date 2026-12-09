@@ -4,6 +4,8 @@
  * diagrams number them high E = 0 → low E = 5.
  */
 
+import { resolveFingering } from './fingering';
+
 /** One entry of data/chords.json: frets low E → high E ('x' = muted) and finger options. */
 export interface RawChordPosition {
     positions?: (string | number)[];
@@ -19,6 +21,8 @@ export interface ChordPositionData {
     fingers: number[];
     /** Frets low E → high E as numbers, 'X' for muted strings. */
     originalFrets: (number | 'X')[];
+    /** No hand can play the shape as written (the database has a few): leave it out of lists. */
+    unplayable?: true;
 }
 
 const isMuted = (f: unknown) => { const s = String(f).toLowerCase(); return s === 'x' || s === '-1'; };
@@ -55,13 +59,16 @@ export function positionNotes(data: ChordPositionData): string[] {
         .map(m => `${NOTE_NAMES[m % 12]}${Math.floor(m / 12) - 1}`);
 }
 
+const parseFinger = (f: unknown) => (typeof f === 'string' && f.toLowerCase() === 'x' ? 0 : parseInt(String(f), 10) || 0);
+
 export function toPositionData(position: RawChordPosition): ChordPositionData {
     const rawFrets: unknown[] = position.positions || [];
-    const rawFingers: unknown[] = position.fingerings && position.fingerings.length > 0 ? position.fingerings[0] : [];
-
-    const fingers = Array.isArray(rawFingers)
-        ? rawFingers.map(f => (typeof f === 'string' && f.toLowerCase() === 'x' ? 0 : parseInt(String(f), 10) || 0))
-        : [];
+    const candidates = (position.fingerings ?? []).filter(Array.isArray).map(list => list.map(parseFinger));
+    // The database's fingerings are often impossible (one finger on two frets…): use one a hand
+    // can play, or work one out; keep the shape only if some fingering exists.
+    const frets = rawFrets.map(f => (isMuted(f) ? null : parseInt(String(f), 10)));
+    const resolved = resolveFingering(frets, candidates);
+    const fingers = resolved ?? candidates[0] ?? [];
 
     const activeNotesList = rawFrets.reduce<ChordNote[]>((acc, fretVal, stringIndex) => {
         const fret = String(fretVal).toLowerCase() === 'x' ? -1 : parseInt(String(fretVal), 10);
@@ -76,8 +83,7 @@ export function toPositionData(position: RawChordPosition): ChordPositionData {
 
     // A finger pressing the same fret on two or more strings is a barre.
     const barreCandidates: Record<string, { fret: number; count: number }> = {};
-    rawFingers.forEach((f, stringIndex) => {
-        const finger = parseInt(String(f), 10);
+    fingers.forEach((finger, stringIndex) => {
         const fret = fretNumber(rawFrets[stringIndex]);
         if (finger > 0 && fret > 0) {
             const key = `${finger}_${fret}`;
@@ -86,5 +92,7 @@ export function toPositionData(position: RawChordPosition): ChordPositionData {
     });
     const absoluteBarres = [...new Set(Object.values(barreCandidates).filter(c => c.count > 1).map(c => c.fret))];
 
-    return { activeNotesList, absoluteBarres, fingers, originalFrets };
+    return resolved
+        ? { activeNotesList, absoluteBarres, fingers, originalFrets }
+        : { activeNotesList, absoluteBarres, fingers, originalFrets, unplayable: true };
 }

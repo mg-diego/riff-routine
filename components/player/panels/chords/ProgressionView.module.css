@@ -127,9 +127,6 @@
 }
 
 .chipName {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -187,42 +184,19 @@
   text-align: center;
 }
 
-/* A chord the player moved: it stays put while the others adapt */
-.chipPin {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--muted);
-  flex-shrink: 0;
-}
-
-.pinned {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.15rem;
-  padding: 0.1rem 0.15rem 0.1rem 0.5rem;
+/* Adapt this chord / the ones after it to their neighbours */
+.wrap .adapt {
+  height: 28px;
+  padding: 0 0.75rem;
   border-radius: 999px;
+  background: var(--surface2);
   border: 1px solid var(--line-strong);
-  color: var(--muted);
-  font-size: 0.7rem;
-}
-
-.wrap .unpin {
-  display: inline-grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--faint);
-  font-size: 0.9rem;
-  line-height: 1;
-}
-
-.wrap .unpin:hover:not(:disabled) {
-  background: var(--surface3);
   color: var(--text);
+  font-size: 0.78rem;
+}
+
+.wrap .adapt:hover {
+  background: var(--surface3);
 }
 
 .wrap .remove {

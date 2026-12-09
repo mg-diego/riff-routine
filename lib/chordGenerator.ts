@@ -97,7 +97,9 @@ export function generateVoicings(rootPc: number, bassPc: number, tones: ChordTon
     for (let lo = 1; lo <= LAST_WINDOW; lo++) walk(0, lo, lo + 3, false);
 
     return [...found.values()]
-        .map(raw => ({ raw, cost: positionCost(toPositionData(raw), bassPc) }))
+        .map(raw => ({ raw, data: toPositionData(raw) }))
+        .filter(r => !r.data.unplayable)
+        .map(r => ({ raw: r.raw, cost: positionCost(r.data, bassPc) }))
         .sort((a, b) => a.cost - b.cost)
         .slice(0, MAX_RESULTS)
         .map(r => r.raw);

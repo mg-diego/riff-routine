@@ -271,8 +271,7 @@ export function ChordsPanel() {
 
     const chordPositions = useMemo(() => {
         if (!rawChord?.positions?.length) return [];
-        return sortPositions(rawChord.positions).map(position => {
-            const data = toPositionData(position);
+        return sortPositions(rawChord.positions).map(toPositionData).filter(data => !data.unplayable).map(data => {
             // Strings run low E → high E in the database; STANDARD_TUNING lists them high → low.
             const bassString = data.originalFrets.findIndex(f => f !== 'X');
             const bassFret = data.originalFrets[bassString];

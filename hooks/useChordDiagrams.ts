@@ -31,7 +31,7 @@ export function useChordDiagrams() {
             inFlight.current.add(key);
             getChordData(chord.root, chord.suffix)
                 .then(data => {
-                    const positions = data?.positions?.length ? sortPositions(data.positions).map(toPositionData) : [];
+                    const positions = data?.positions?.length ? sortPositions(data.positions).map(toPositionData).filter(p => !p.unplayable) : [];
                     setCache(prev => ({ ...prev, [key]: positions }));
                 })
                 .catch(() => setCache(prev => ({ ...prev, [key]: [] })))

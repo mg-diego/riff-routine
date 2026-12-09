@@ -80,7 +80,7 @@ export function EarTrainingPanel({ preset }: { preset?: EarTrainingPreset | null
         if (!voicingCache.current.has(key)) {
             try {
                 const data = await getChordData(SHARP_NOTES[rootPc], quality);
-                voicingCache.current.set(key, data?.positions?.length ? toPositionData(sortPositions(data.positions)[0]) : null);
+                voicingCache.current.set(key, data?.positions?.length ? sortPositions(data.positions).map(toPositionData).find(p => !p.unplayable) ?? null : null);
             } catch {
                 voicingCache.current.set(key, null);
             }
