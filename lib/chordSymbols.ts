@@ -160,3 +160,70 @@ export function parseChord(text: string): ParsedChord | null {
 export function toneSignature(tones: ChordTone[]): string {
     return tones.map(t => `${t.pc}${t.required ? '' : '?'}`).sort().join(',');
 }
+
+const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const SHARP_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const FLAT_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+const glyphs = (name: string) => name[0] + name.slice(1).replace(/#/g, '♯').replace(/b/g, '♭');
+
+/**
+ * How to write each of the twelve notes (index = pitch class, C = 0) on a diagram of this chord:
+ * its notes with the letter their degree calls for (B♭7♯11 → B♭ D F A♭ E, not A♯ … G♯), a written
+ * bass as written, anything else with sharps or flats like the root.
+ */
+export function chordNoteNames(root: string, suffix: string): string[] {
+    const m = root.match(/^([A-G])([#b]?)$/);
+    const names = [...(root.includes('b') ? FLAT_NAMES : SHARP_NAMES)];
+    if (!m) return names;
+    const rootPc = notePcOf(m[1], m[2]);
+
+    let rest = (suffix === 'major' ? '' : suffix).replace(/6\/9/, '69');
+    const bass = rest.match(/\/([A-Ga-g])([#b]?)$/);
+    if (bass) {
+        rest = rest.slice(0, rest.length - bass[0].length);
+        names[notePcOf(bass[1], bass[2])] = glyphs(bass[1].toUpperCase() + bass[2]);
+    }
+
+    const rootLetter = LETTERS.indexOf(m[1]);
+    for (const tone of suffixTones(rest) ?? []) {
+        const step = (Number(tone.degree.replace(/[♭♯]/g, '')) - 1) % 7;
+        const letter = LETTERS[(rootLetter + step) % 7];
+        const pc = (rootPc + tone.pc) % 12;
+        let acc = (pc - LETTER_PC[letter] + 12) % 12;
+        if (acc > 6) acc -= 12;
+        if (Math.abs(acc) > 2) continue;
+        names[pc] = letter + (acc > 0 ? '♯'.repeat(acc) : '♭'.repeat(-acc));
+    }
+    return names;
+}
+
+/** Order of the degrees when a chord's notes are listed. */
+const DEGREE_ORDER = ['1', '2', '♭3', '3', '4', '♭♭5', '♭5', '5', '♯5', '6', '♭♭7', '♭7', '7', '♭9', '9', '♯9', '11', '♯11', '♭13', '13'];
+
+/** A note of a chord: its degree, pitch class (C = 0) and how it is written in this chord. */
+export interface SpelledTone {
+    degree: string;
+    pc: number;
+    name: string;
+    /** False for notes a guitar voicing may leave out (the fifth, the ninth under an eleventh…). */
+    required: boolean;
+}
+
+/** The notes of a chord in degree order (A♭m7 → A♭ 1, C♭ ♭3, E♭ 5, G♭ ♭7); a written bass is not one of them. */
+export function chordTones(root: string, suffix: string): SpelledTone[] {
+    const m = root.match(/^([A-G])([#b]?)$/);
+    if (!m) return [];
+    const rootPc = notePcOf(m[1], m[2]);
+    const rest = (suffix === 'major' ? '' : suffix).replace(/6\/9/, '69').replace(/\/[A-Ga-g][#b]?$/, '');
+    const names = chordNoteNames(root, suffix);
+    return (suffixTones(rest) ?? [])
+        .map(t => ({ degree: t.degree, pc: (rootPc + t.pc) % 12, name: names[(rootPc + t.pc) % 12], required: t.required }))
+        .sort((a, b) => DEGREE_ORDER.indexOf(a.degree) - DEGREE_ORDER.indexOf(b.degree));
+}
+
+/** Degree of each pitch class in the chord (index = pitch class), to label a diagram by degrees. */
+export function degreeLabels(tones: SpelledTone[]): string[] {
+    const out: string[] = new Array(12).fill('');
+    tones.forEach(t => { out[t.pc] = t.degree; });
+    return out;
+}

@@ -43,7 +43,7 @@ export interface FretboardProps {
   labelMode?: 'notes' | 'intervals';
   showGhostNotes?: boolean;
   isChordMode?: boolean;
-  chordDisplayMode?: 'notes' | 'fingers';
+  chordDisplayMode?: 'notes' | 'fingers' | 'degrees';
   absoluteBarres?: number[];
   getIntervalColor?: (interval: number) => string;
 
@@ -67,6 +67,16 @@ export interface FretboardProps {
    *  after the change) and those only in the next one highlighted. In a position, the new notes show
    *  around its shape (one fret either side on each string). */
   overlapScaleNotes?: string[];
+  /** Chord mode, in a progression: notes of the shape pressed by a finger that stays down from the
+   *  previous chord (ringed in gold). */
+  heldNotes?: { string: number; fret: number }[];
+  /** Chord mode, just before a change: the next chord's shape, drawn as empty rings where it differs. */
+  nextShape?: FretNote[];
+  /** Chord mode: how to write each note (index = pitch class, C = 0), e.g. lib/chordSymbols
+   *  chordNoteNames (A♭ in B♭7, not G♯). Sharps by default. */
+  noteNames?: string[];
+  /** Chord mode, labels by degree: the degree of each pitch class ('' if not a chord note). */
+  noteDegrees?: string[];
   /** No header ("▶ Play" over a position: the caller has its own) and no space below. */
   compact?: boolean;
 
@@ -116,6 +126,10 @@ export function Fretboard({
   nextChordNotes = [],
   nextChordRoot,
   overlapScaleNotes,
+  heldNotes,
+  nextShape,
+  noteNames,
+  noteDegrees,
   compact = false,
 }: FretboardProps) {
 
@@ -287,12 +301,13 @@ export function Fretboard({
       if (compareMode) displayText = currentNote;
 
       if (isChordMode && isInActiveList) {
+        const written = (chordDisplayMode === 'degrees' && noteDegrees?.[currentNoteIndex]) || (noteNames?.[currentNoteIndex] ?? currentNote);
         if (currentFinger > 0) {
           bgColor = FINGER_COLORS[currentFinger] || bgColor;
           textColor = '#fff';
-          displayText = chordDisplayMode === 'fingers' ? currentFinger.toString() : currentNote;
+          displayText = chordDisplayMode === 'fingers' ? currentFinger.toString() : written;
         } else {
-          displayText = currentNote;
+          displayText = written;
         }
       }
 
@@ -305,9 +320,18 @@ export function Fretboard({
         background: followVariant ? undefined : isCompareShared ? `linear-gradient(90deg, ${colorA} 50%, ${colorB} 50%)` : bgColor,
         textColor: followVariant ? undefined : isCompareShared ? '#fff' : textColor,
         opacity: noteOpacity,
+        ringed: isChordMode && isInActiveList && !!heldNotes?.some(h => h.string === stringIndex && h.fret === fret),
       });
     }
   });
+
+  // ─── The next chord, just before the change: empty rings where its notes differ from this one ──
+  if (isChordMode && nextShape?.length) {
+    for (const n of nextShape) {
+      if (n.fret < 0 || dots.some(d => d.row === n.string && d.fret === n.fret)) continue;
+      dots.push({ row: n.string, fret: n.fret, label: '', variant: 'next' });
+    }
+  }
 
   // ─── Barres: from the top string of the chord down to the last note on that fret ──
   const barres: NeckBarre[] = [];

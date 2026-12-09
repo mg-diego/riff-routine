@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { useTranslations } from 'next-intl';
 import * as Tone from 'tone';
-import { MiniFretboard } from '@/components/player/MiniFretboard';
+import { Fretboard, shapeSounds } from '@/components/player/Fretboard';
 import { ChordPositionsModal } from '@/components/player/ChordPositionsModal';
 import { useChordDiagrams } from '@/hooks/useChordDiagrams';
 import type { useAudioSynth } from '@/hooks/useAudioSynth';
-import { fretsKey, positionNotes } from '@/lib/chordVoicing';
+import { fretsKey, playedPcs, positionNotes } from '@/lib/chordVoicing';
 import { notePc } from '@/lib/composition';
+import { chordNoteNames, chordTones, degreeLabels } from '@/lib/chordSymbols';
+import { ChordTones } from './ChordTones';
 import { SHARP_NOTES } from '@/lib/constants';
 import { analyzeProgression, bestPath, describeChange, heldNotes, rankPositions, type ProgressionChord } from '@/lib/voiceLeading';
 import { cx } from '@/lib/cx';
@@ -18,6 +20,8 @@ const STORAGE_KEY = 'riffroutine:chord-progression:v1';
 const MAX_CHORDS = 8;
 /** Seconds each chord rings when listening to the loop. */
 const LISTEN_STEP = 1.6;
+/** Seconds before each change when the next chord shows as rings on the neck. */
+const NEXT_LEAD = 0.55;
 
 /** A chord of the wheel: how the database names it, how the panel spells it, and the shape the player chose. */
 interface Item {
@@ -53,6 +57,12 @@ interface ProgressionViewProps {
     /** The chord the picker shows, ready to add; null while it loads or if no position exists. */
     pick: NewChord | null;
     audio: ReturnType<typeof useAudioSynth>;
+    /** Fingers or note names on the neck, and the panel's control to switch them (shared with one-chord mode). */
+    labelMode: 'fingers' | 'notes' | 'degrees';
+    labelsToggle: ReactNode;
+    /** Texts of the chord-notes row, from the panel's own messages. */
+    tonesLabel: string;
+    missingHint: string;
     ref?: Ref<ProgressionHandle>;
 }
 
@@ -61,14 +71,17 @@ interface ProgressionViewProps {
  * for each one that chains well with its neighbours (lib/voiceLeading). Any chord can be moved to
  * another position; the rest of the wheel adapts around it.
  */
-export function ProgressionView({ pick, audio, ref }: ProgressionViewProps) {
+export function ProgressionView({ pick, audio, labelMode, labelsToggle, tonesLabel, missingHint, ref }: ProgressionViewProps) {
     const t = useTranslations('ChordsPanel.progression');
     const diagrams = useChordDiagrams();
     const { playRealSound, playNotesAt } = audio;
 
     const [items, setItems] = useState<Item[]>(() => (typeof window === 'undefined' ? [] : readStored()));
     const [openAll, setOpenAll] = useState<number | null>(null);
-    const [playing, setPlaying] = useState<number | null>(null);
+    /** The chord on the neck when not listening (tap a chip or use ← →). */
+    const [selected, setSelected] = useState(0);
+    /** While listening: the chord sounding and, just before the change, the one coming. */
+    const [playing, setPlaying] = useState<{ current: number; next: number | null } | null>(null);
     const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
     useEffect(() => {
@@ -133,6 +146,8 @@ export function ProgressionView({ pick, audio, ref }: ProgressionViewProps) {
         const next = order[at + dir];
         if (next !== undefined) pinTo(i, next);
     };
+    /** Releases one moved chord: it goes back to adapting to its neighbours. */
+    const unpin = (i: number) => setItems(prev => prev.map((item, j) => (j === i ? { ...item, pin: undefined } : item)));
     const resetPath = () => setItems(prev => prev.map(item => ({ ...item, pin: undefined })));
     const clear = () => setItems([]);
 
@@ -146,10 +161,38 @@ export function ProgressionView({ pick, audio, ref }: ProgressionViewProps) {
         const order = playable.length > 1 ? [...playable, playable[0]] : playable;
         order.forEach((i, k) => {
             playNotesAt(positionNotes(shapeAt(i)!), start + k * LISTEN_STEP, { strum: 0.02, duration: LISTEN_STEP + 0.4, velocity: 0.8 });
-            timers.current.push(setTimeout(() => setPlaying(i), k * LISTEN_STEP * 1000));
+            timers.current.push(setTimeout(() => setPlaying({ current: i, next: null }), k * LISTEN_STEP * 1000));
+            const next = order[k + 1];
+            if (next !== undefined && next !== i) {
+                timers.current.push(setTimeout(() => setPlaying({ current: i, next }), ((k + 1) * LISTEN_STEP - NEXT_LEAD) * 1000));
+            }
         });
         timers.current.push(setTimeout(() => setPlaying(null), order.length * LISTEN_STEP * 1000));
     };
+
+    // ← → walk the wheel on the neck (not while typing in the panel's text box).
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            const el = e.target as HTMLElement | null;
+            if (el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))) return;
+            if (!items.length || playing) return;
+            e.preventDefault();
+            const dir = e.key === 'ArrowLeft' ? -1 : 1;
+            setSelected(s => (Math.min(s, items.length - 1) + dir + items.length) % items.length);
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [items.length, playing]);
+
+    /** Selecting a chord plays it too: you hear the shape you are looking at. */
+    const select = (i: number) => {
+        setSelected(i);
+        const shape = shapeAt(i);
+        if (shape) playRealSound(shapeSounds(shape.activeNotesList), true);
+    };
+
+    const shown = playing ? playing.current : Math.min(selected, Math.max(0, items.length - 1));
 
     const changeText = (i: number) => {
         const prev = previousOf(i);
@@ -167,6 +210,14 @@ export function ProgressionView({ pick, audio, ref }: ProgressionViewProps) {
 
     const full = items.length >= MAX_CHORDS;
     const anyPinned = Object.keys(pins).length > 0;
+    const shownItem = items[shown];
+    const shownShape = shapeAt(shown);
+    const shownPrev = previousOf(shown);
+    const shownPrevShape = shownPrev === null ? undefined : shapeAt(shownPrev);
+    const shownOrder = ranks[shown] ?? [];
+    const shownAt = shownOrder.indexOf(path[shown]);
+    const nextShape = playing?.next != null ? shapeAt(playing.next)?.activeNotesList : undefined;
+    const shownTones = shownItem ? chordTones(shownItem.root, shownItem.suffix) : [];
     const modalItem = openAll !== null ? items[openAll] : null;
     const modalPositions = openAll !== null ? chords[openAll]?.positions : undefined;
 
@@ -197,56 +248,76 @@ export function ProgressionView({ pick, audio, ref }: ProgressionViewProps) {
                         </button>
                     </div>
 
-                    <ol className={styles.cards}>
+                    {/* The wheel, right above the neck: tap a chord to see and hear it. */}
+                    <ol className={styles.strip}>
                         {items.map((item, i) => {
-                            const shape = shapeAt(i);
                             const list = positions[i];
-                            const order = ranks[i] ?? [];
-                            const at = order.indexOf(path[i]);
-                            const prev = previousOf(i);
-                            const prevShape = prev === null ? undefined : shapeAt(prev);
-                            const rootSharp = SHARP_NOTES[notePc(item.root)] ?? 'C';
+                            const shape = shapeAt(i);
                             return (
-                                <li key={item.id} className={cx(styles.card, playing === i && styles.cardPlaying)}>
-                                    <div className={styles.cardHead}>
-                                        <span className={styles.cardName}>{item.name}</span>
-                                        {pins[i] !== undefined && <span className={styles.pinned} title={t('pinnedHint')}>{t('pinned')}</span>}
-                                        <button type="button" className={styles.remove} onClick={() => remove(item.id)} aria-label={t('remove', { chord: item.name })} title={t('remove', { chord: item.name })}>
-                                            ×
-                                        </button>
-                                    </div>
-
-                                    {list === undefined ? (
-                                        <p className={styles.cardNote}>{t('loading')}</p>
-                                    ) : !shape ? (
-                                        <p className={styles.cardNote}>{t('noShapes')}</p>
-                                    ) : (
-                                        <>
-                                            <p className={styles.change}>{changeText(i) ?? ' '}</p>
-                                            <MiniFretboard
-                                                positionData={shape}
-                                                rootNote={rootSharp}
-                                                ringed={prevShape ? heldNotes(prevShape, shape) : undefined}
-                                                playRealSound={playRealSound}
-                                            />
-                                            <div className={styles.cardNav}>
-                                                <button type="button" className={styles.arrow} onClick={() => step(i, -1)} disabled={at <= 0} aria-label={t('prevOption')}>
-                                                    &#10094;
-                                                </button>
-                                                <span className={styles.option}>{t('option', { current: at + 1, total: order.length })}</span>
-                                                <button type="button" className={styles.arrow} onClick={() => step(i, 1)} disabled={at === -1 || at >= order.length - 1} aria-label={t('nextOption')}>
-                                                    &#10095;
-                                                </button>
-                                                <button type="button" className={styles.all} onClick={() => setOpenAll(i)}>
-                                                    {t('all')}
-                                                </button>
-                                            </div>
-                                        </>
-                                    )}
+                                <li key={item.id} className={cx(styles.chip, i === shown && styles.chipActive, playing?.next === i && styles.chipNext)}>
+                                    <button type="button" className={styles.chipMain} onClick={() => select(i)} aria-pressed={i === shown} disabled={!!playing}>
+                                        <span className={styles.chipName}>
+                                            {item.name}
+                                            {pins[i] !== undefined && <span className={styles.chipPin} title={t('pinnedHint')} aria-label={t('pinned')} />}
+                                        </span>
+                                        <span className={styles.chipChange}>
+                                            {list === undefined ? t('loading') : !shape ? t('noShapes') : changeText(i) ?? '\u00a0'}
+                                        </span>
+                                    </button>
+                                    <button type="button" className={styles.remove} onClick={() => remove(item.id)} aria-label={t('remove', { chord: item.name })} title={t('remove', { chord: item.name })}>
+                                        ×
+                                    </button>
                                 </li>
                             );
                         })}
                     </ol>
+
+                    {shownItem && shownShape ? (
+                        <div className={styles.stage}>
+                            <div className={styles.current}>
+                                <span className={styles.currentName}>{shownItem.name}</span>
+                                {pins[shown] !== undefined && (
+                                    <span className={styles.pinned} title={t('pinnedHint')}>
+                                        {t('pinned')}
+                                        <button type="button" className={styles.unpin} onClick={() => unpin(shown)} disabled={!!playing} aria-label={t('unpin', { chord: shownItem.name })} title={t('unpin', { chord: shownItem.name })}>
+                                            ×
+                                        </button>
+                                    </span>
+                                )}
+                                <div className={styles.currentNav}>
+                                    <button type="button" className={styles.arrow} onClick={() => step(shown, -1)} disabled={!!playing || shownAt <= 0} aria-label={t('prevOption')}>
+                                        &#10094;
+                                    </button>
+                                    <span className={styles.option}>{t('option', { current: shownAt + 1, total: shownOrder.length })}</span>
+                                    <button type="button" className={styles.arrow} onClick={() => step(shown, 1)} disabled={!!playing || shownAt === -1 || shownAt >= shownOrder.length - 1} aria-label={t('nextOption')}>
+                                        &#10095;
+                                    </button>
+                                    <button type="button" className={styles.all} onClick={() => setOpenAll(shown)} disabled={!!playing}>
+                                        {t('all')}
+                                    </button>
+                                </div>
+                                <div className={styles.labels}>{labelsToggle}</div>
+                            </div>
+                            <ChordTones tones={shownTones} played={playedPcs(shownShape)} label={tonesLabel} missingHint={missingHint} />
+                            <div className={styles.neck}>
+                                <Fretboard
+                                    activeNotesList={shownShape.activeNotesList}
+                                    rootNote={SHARP_NOTES[notePc(shownItem.root)] ?? 'C'}
+                                    isChordMode
+                                    chordDisplayMode={labelMode}
+                                    noteNames={chordNoteNames(shownItem.root, shownItem.suffix)}
+                                    noteDegrees={degreeLabels(shownTones)}
+                                    absoluteBarres={shownShape.absoluteBarres}
+                                    heldNotes={shownPrevShape ? heldNotes(shownPrevShape, shownShape) : undefined}
+                                    nextShape={nextShape}
+                                    playRealSound={playRealSound}
+                                    compact
+                                />
+                            </div>
+                        </div>
+                    ) : (
+                        <p className={styles.stageNote}>{positions[shown] === undefined ? t('loading') : t('noShapes')}</p>
+                    )}
                 </>
             )}
 

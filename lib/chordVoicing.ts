@@ -42,6 +42,11 @@ export function sortPositions<T extends RawChordPosition>(positions: T[]): T[] {
 const OPEN_STRING_MIDI = [40, 45, 50, 55, 59, 64]; // E2 A2 D3 G3 B3 E4, database order
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 
+/** Pitch classes a diagram sounds (C = 0): which notes of the chord the position plays. */
+export function playedPcs(data: ChordPositionData): Set<number> {
+    return new Set(data.originalFrets.flatMap((fret, dbString) => (fret === 'X' ? [] : [(OPEN_STRING_MIDI[dbString] + fret) % 12])));
+}
+
 /** The sounding notes of a diagram as Tone note names, low to high (what a strum plays). */
 export function positionNotes(data: ChordPositionData): string[] {
     return data.originalFrets

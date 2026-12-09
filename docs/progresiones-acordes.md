@@ -5,7 +5,7 @@ El diccionario tiene dos modos: **Un acorde** (todas las posiciones de un acorde
 ## Decisiones (dic. 2026)
 
 - **Criterio:** primero la facilidad del cambio y después el sonido. El sonido solo desempata.
-- **Guía:** por defecto se muestra un camino ya calculado. El usuario puede mover cualquier acorde (flechas «Opción n de N» o «Todas»). El acorde movido queda fijado («Tu elección») y el resto de la rueda se recoloca alrededor. «Restablecer camino» quita las fijaciones.
+- **Guía:** por defecto se muestra un camino ya calculado. El usuario puede mover cualquier acorde (flechas «Opción n de N» o «Todas»). El acorde movido queda fijado («Tu elección») y el resto de la rueda se recoloca alrededor. Se pueden fijar varios acordes para montar un camino propio: cada chip fijado lleva un punto, la × de «Tu elección» suelta ese acorde para que vuelva a adaptarse y «Restablecer camino» quita todas las fijaciones.
 - **Entrada:** de momento solo se escribe en el propio panel. No viene de Composición, Armonización ni de los ejercicios.
 - **Sin controles extra:** nada de «sin cejillas», «zona» ni similares.
 - **Escuchar:** un botón que toca la rueda una vez y vuelve al primer acorde, para oír también el cambio de cierre.

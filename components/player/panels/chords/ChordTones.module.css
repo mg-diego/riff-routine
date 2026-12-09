@@ -1,0 +1,39 @@
+.tones {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.tone {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: var(--surface2);
+  border: 1px solid var(--line);
+}
+
+.note {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.degree {
+  font-size: 0.75rem;
+  color: var(--faint);
+}
+
+/* A note of the chord this position leaves out (often the fifth) */
+.missing {
+  background: transparent;
+  border-style: dashed;
+}
+
+.missing .note {
+  color: var(--faint);
+}

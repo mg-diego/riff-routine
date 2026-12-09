@@ -13,9 +13,13 @@ export interface MiniFretboardProps {
   positionData: any;
   rootNote: string;
   leftyMode?: boolean;
-  chordDisplayMode?: 'notes' | 'fingers';
+  chordDisplayMode?: 'notes' | 'fingers' | 'degrees';
   /** Notes to ring in gold (diagram strings, high E = 0): fingers that stay from the previous chord. */
   ringed?: { string: number; fret: number }[];
+  /** How to write each note (index = pitch class, C = 0): lib/chordSymbols chordNoteNames. Sharps by default. */
+  noteNames?: string[];
+  /** Labels by degree: the degree of each pitch class ('' if not a chord note). */
+  noteDegrees?: string[];
   playRealSound?: (notesToPlay: { note: string; octave: number; string: number }[], isChord: boolean) => void;
 }
 
@@ -25,6 +29,8 @@ export function MiniFretboard({
   leftyMode = false,
   chordDisplayMode = 'fingers',
   ringed,
+  noteNames,
+  noteDegrees,
   playRealSound
 }: MiniFretboardProps) {
   const { activeNotesList, absoluteBarres } = positionData;
@@ -99,7 +105,8 @@ export function MiniFretboard({
 
                 let bgColor = '#c4b5fd';
                 const textColor = '#fff';
-                let displayText = currentNote;
+                const pc = (stringRootIndex + fret) % 12;
+                let displayText = (chordDisplayMode === 'degrees' && noteDegrees?.[pc]) || (noteNames?.[pc] ?? currentNote);
 
                 if (isActive) {
                   if (currentFinger > 0) {

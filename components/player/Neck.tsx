@@ -27,6 +27,8 @@ export type NeckDot = {
     background?: string;
     textColor?: string;
     opacity?: number;
+    /** A gold ring around the dot: a finger that stays down from the previous chord. */
+    ringed?: boolean;
 };
 
 export type NeckBarre = { fret: number; fromRow: number; toRow: number };
@@ -114,7 +116,7 @@ export function Neck({
                 {dots.map(d => d.fret <= frets && d.row < strings && (
                     <span
                         key={`${d.row}:${d.fret}`}
-                        className={cx(styles.dot, d.variant && styles[d.variant], d.fret === 0 && styles.open, clickable && styles.playable)}
+                        className={cx(styles.dot, d.variant && styles[d.variant], d.ringed && styles.ringed, d.fret === 0 && styles.open, clickable && styles.playable)}
                         style={{
                             gridRow: d.row + 2,
                             gridColumn: d.fret + 1,

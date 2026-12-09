@@ -72,56 +72,162 @@
   color: var(--muted);
 }
 
-/* ── Chord cards ─────────────────────────────────── */
-.cards {
+/* ── The wheel: one chip per chord, right above the neck ── */
+.strip {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
-.card {
+.chip {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: 220px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface2);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.chip:hover:not(.chipActive) {
+  background: var(--surface3);
+}
+
+/* The chord on the neck (selected, or sounding while listening) */
+.chipActive {
+  border-color: rgba(var(--gold-rgb), 0.6);
+  background: rgba(var(--gold-rgb), 0.12);
+}
+
+/* While listening, the chord about to come */
+.chipNext {
+  border-color: var(--line-strong);
+  border-style: dashed;
+}
+
+.wrap .chipMain {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  transition: border-color 0.15s;
-}
-
-/* The chord sounding while listening */
-.cardPlaying {
-  border-color: rgba(var(--gold-rgb), 0.6);
-}
-
-.cardHead {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  align-items: flex-start;
+  gap: 0.1rem;
   min-width: 0;
+  padding: 0.45rem 0.25rem 0.5rem 0.75rem;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
 }
 
-.cardName {
-  color: var(--text);
-  font-size: 1.15rem;
+.wrap .chipMain:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.chipName {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 1rem;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
+.chipChange {
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+
+/* ── The chord on the neck ── */
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.currentName {
+  color: var(--text);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.currentNav {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Fingers / notes, at the end of the row */
+.labels {
+  margin-left: auto;
+}
+
+.neck {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.stageNote {
+  margin: 0;
+  padding: 3rem 0;
+  color: var(--faint);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* A chord the player moved: it stays put while the others adapt */
+.chipPin {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+}
+
 .pinned {
-  padding: 0.1rem 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.1rem 0.15rem 0.1rem 0.5rem;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
   color: var(--muted);
   font-size: 0.7rem;
 }
 
+.wrap .unpin {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--faint);
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.wrap .unpin:hover:not(:disabled) {
+  background: var(--surface3);
+  color: var(--text);
+}
+
 .wrap .remove {
-  margin-left: auto;
+  flex-shrink: 0;
+  margin: 0.35rem 0.3rem 0 0;
   display: inline-grid;
   place-items: center;
   width: 26px;
@@ -137,28 +243,6 @@
 .wrap .remove:hover {
   background: var(--surface2);
   color: var(--text);
-}
-
-.change {
-  margin: 0;
-  min-height: 2.4em;
-  color: var(--muted);
-  font-size: 0.78rem;
-  line-height: 1.2;
-}
-
-.cardNote {
-  margin: 0;
-  padding: 2rem 0;
-  color: var(--faint);
-  font-size: 0.85rem;
-  text-align: center;
-}
-
-.cardNav {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
 }
 
 .wrap .arrow {
@@ -187,7 +271,6 @@
 }
 
 .all {
-  margin-left: auto;
   padding: 0.2rem 0.4rem;
   background: transparent;
   color: var(--muted);

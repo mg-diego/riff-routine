@@ -215,6 +215,11 @@
   color: rgba(240, 232, 220, 0.85);
 }
 
+/* Chord shapes in a progression: a finger that stays down from the previous chord. */
+.ringed {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--gold);
+}
+
 /* The next chord, just before the change: an empty ring in cream (gold stays for what sounds now). */
 .next {
   background: transparent;

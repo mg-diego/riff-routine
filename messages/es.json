@@ -2368,6 +2368,8 @@
     "fingerMiddle": "Medio",
     "fingerRing": "Anular",
     "fingerPinky": "Meñique",
+    "degrees": "Grados",
+    "toneMissing": "Esta posición no toca esta nota",
     "typedLabel": "Escribir",
     "typedPlaceholder": "Escribe un acorde: Bb7#11, F#m7b5, D/F#…",
     "typedPlaceholderProgression": "Escribe la rueda: C Am F G, Dm7 G7 Cmaj7…",
@@ -2383,7 +2385,7 @@
       "single": "Un acorde",
       "progression": "Progresión"
     },
-    "progressionInfo": "En «Progresión», añade los acordes en el orden en que suenan y te proponemos una posición para cada uno pensando en el cambio: la mano se mueve poco y los dedos se quedan en su sitio o se deslizan por la cuerda. Los dedos con anillo dorado no se levantan desde el acorde anterior. Con las flechas pruebas otras posiciones de un acorde y el resto se adapta a ella.",
+    "progressionInfo": "En «Progresión», añade los acordes en el orden en que suenan y te proponemos una posición para cada uno pensando en el cambio: la mano se mueve poco y los dedos se quedan en su sitio o se deslizan por la cuerda. Pulsa un acorde (o usa ← →) para verlo en el mástil; los dedos con anillo dorado no se levantan desde el anterior. Con las flechas de «Opción» pruebas otras posiciones y el resto se adapta. Al escuchar, el mástil sigue la música y el siguiente acorde aparece en contorno justo antes del cambio.",
     "progression": {
       "add": "Añadir {chord}",
       "addUnavailable": "Elige un acorde",
@@ -2397,6 +2399,7 @@
       "remove": "Quitar {chord}",
       "pinned": "Tu elección",
       "pinnedHint": "Has movido este acorde: los demás se adaptan a esta posición",
+      "unpin": "Soltar {chord}: vuelve a adaptarse a los demás",
       "loading": "Cargando…",
       "noShapes": "Sin posiciones en el diccionario",
       "from": "Desde {chord}",

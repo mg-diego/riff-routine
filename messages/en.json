@@ -2368,6 +2368,8 @@
     "fingerMiddle": "Middle",
     "fingerRing": "Ring",
     "fingerPinky": "Pinky",
+    "degrees": "Degrees",
+    "toneMissing": "This position leaves this note out",
     "typedLabel": "Type",
     "typedPlaceholder": "Type a chord: Bb7#11, F#m7b5, D/F#…",
     "typedPlaceholderProgression": "Type the wheel: C Am F G, Dm7 G7 Cmaj7…",
@@ -2383,7 +2385,7 @@
       "single": "One chord",
       "progression": "Progression"
     },
-    "progressionInfo": "In \"Progression\", add the chords in the order they are played and you get a position for each one chosen for the change: the hand moves little and fingers stay put or slide along the string. Fingers with a gold ring stay down from the previous chord. Use the arrows to try other positions of a chord; the rest adapts to it.",
+    "progressionInfo": "In \"Progression\", add the chords in the order they are played and you get a position for each one chosen for the change: the hand moves little and fingers stay put or slide along the string. Tap a chord (or use ← →) to see it on the neck; fingers with a gold ring stay down from the previous one. The \"Option\" arrows try other positions and the rest adapts. When listening, the neck follows the music and the next chord shows as rings just before the change.",
     "progression": {
       "add": "Add {chord}",
       "addUnavailable": "Pick a chord",
@@ -2397,6 +2399,7 @@
       "remove": "Remove {chord}",
       "pinned": "Your pick",
       "pinnedHint": "You moved this chord: the others adapt to this position",
+      "unpin": "Release {chord}: it adapts to the others again",
       "loading": "Loading…",
       "noShapes": "No positions in the dictionary",
       "from": "From {chord}",

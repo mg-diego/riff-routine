@@ -9,11 +9,12 @@ import { MiniFretboard } from '@/components/player/MiniFretboard';
 import { getChordData, getChordOptions } from '@/app/actions/chords';
 import { useAudioSynth } from '@/hooks/useAudioSynth';
 import { BASIC_SUFFIXES, FLAT_NOTES, SHARP_NOTES, STANDARD_TUNING } from '@/lib/constants';
-import { sortPositions, toPositionData, type RawChordPosition } from '@/lib/chordVoicing';
+import { playedPcs, sortPositions, toPositionData, type RawChordPosition } from '@/lib/chordVoicing';
 import { clearToolParams } from '@/lib/toolLinks';
 import { cx } from '@/lib/cx';
 import { ProgressionView, type ProgressionHandle } from './chords/ProgressionView';
-import { parseChord, suffixTones, toneSignature } from '@/lib/chordSymbols';
+import { chordNoteNames, chordTones, degreeLabels, parseChord, suffixTones, toneSignature } from '@/lib/chordSymbols';
+import { ChordTones } from './chords/ChordTones';
 import styles from './ChordsPanel.module.css';
 
 type Spelling = 'sharp' | 'flat';
@@ -44,20 +45,6 @@ const PREFERRED_ORDER = [
 ];
 const orderOf = (s: string) => { const i = PREFERRED_ORDER.indexOf(s); return i === -1 ? 999 : i; };
 
-/** Degrees of the chords whose notes the panel can spell out (others just show the diagram). */
-const SUFFIX_DEGREES: Record<string, string[]> = {
-    major: ['1', '3', '5'], m: ['1', '♭3', '5'], dim: ['1', '♭3', '♭5'], aug: ['1', '3', '♯5'],
-    sus2: ['1', '2', '5'], sus4: ['1', '4', '5'], '5': ['1', '5'],
-    '7': ['1', '3', '5', '♭7'], m7: ['1', '♭3', '5', '♭7'], maj7: ['1', '3', '5', '7'], mmaj7: ['1', '♭3', '5', '7'],
-    m7b5: ['1', '♭3', '♭5', '♭7'], dim7: ['1', '♭3', '♭5', '♭♭7'], aug7: ['1', '3', '♯5', '♭7'], augmaj7: ['1', '3', '♯5', '7'],
-    '7b5': ['1', '3', '♭5', '♭7'], '7sus4': ['1', '4', '5', '♭7'], '7sus2': ['1', '2', '5', '♭7'],
-    '6': ['1', '3', '5', '6'], m6: ['1', '♭3', '5', '6'], add9: ['1', '3', '5', '9'],
-    '9': ['1', '3', '5', '♭7', '9'], m9: ['1', '♭3', '5', '♭7', '9'], maj9: ['1', '3', '5', '7', '9'],
-};
-const DEGREE_SEMITONES: Record<string, number> = {
-    '1': 0, '2': 2, '♭3': 3, '3': 4, '4': 5, '♭5': 6, '5': 7, '♯5': 8, '6': 9, '♭♭7': 9, '♭7': 10, '7': 11, '9': 2,
-};
-
 const pcOf = (note: string) => {
     const i = SHARP_NOTES.indexOf(note);
     return i !== -1 ? i : FLAT_NOTES.indexOf(note);
@@ -70,9 +57,6 @@ const SUFFIX_NAMES: Record<string, string> = {
     aug7: '7♯5', augmaj7: 'maj7♯5', aug9: '9♯5', augmaj9: 'maj9♯5', majb5: '(♭5)', 'maj#11': 'maj7♯11',
 };
 const prettySuffix = (suffix: string) => (suffix === 'major' ? '' : SUFFIX_NAMES[suffix] ?? pretty(suffix));
-
-/** Order of the degrees when a chord's notes come from its symbol (types the table above lacks). */
-const DEGREE_ORDER = ['1', '2', '♭3', '3', '4', '♭♭5', '♭5', '5', '♯5', '6', '♭♭7', '♭7', '7', '♭9', '9', '♯9', '11', '♯11', '♭13', '13'];
 
 /** A typed chord in the panel's terms: the database's suffix and bass if it has those notes, else as typed. */
 interface Resolved { flat: boolean; rootPc: number; baseSuffix: string; activeBass: string | null; inDb: boolean }
@@ -136,7 +120,7 @@ export function ChordsPanel() {
     const [showAllTypes, setShowAllTypes] = useState(!!linked && !BASIC_SUFFIXES.includes(linked.type));
 
     const [positionIndex, setPositionIndex] = useState(0);
-    const [chordDisplayMode, setChordDisplayMode] = useState<'notes' | 'fingers'>('fingers');
+    const [chordDisplayMode, setChordDisplayMode] = useState<'notes' | 'fingers' | 'degrees'>('fingers');
     const [isGridView, setIsGridView] = useState(false);
 
     /** Last chord the database answered, tagged with what was asked for. */
@@ -203,14 +187,8 @@ export function ChordsPanel() {
     /** A typed chord the type list doesn't have ("7#11"): shown as its own chip. */
     const isCustom = Object.keys(optionsMap).length > 0 && !rootSuffixes.includes(baseSuffix);
 
-    const degrees = SUFFIX_DEGREES[baseSuffix];
-    const tones = useMemo(() => {
-        if (degrees) return degrees.map(degree => ({ degree, pc: (rootPc + DEGREE_SEMITONES[degree]) % 12 }));
-        const fromSymbol = suffixTones(baseSuffix === 'major' ? '' : baseSuffix.replace(/\/[A-G][#b]?$/, '').replace('6/9', '69'));
-        return (fromSymbol ?? [])
-            .map(tone => ({ degree: tone.degree, pc: (rootPc + tone.pc) % 12 }))
-            .sort((a, b) => DEGREE_ORDER.indexOf(a.degree) - DEGREE_ORDER.indexOf(b.degree));
-    }, [degrees, baseSuffix, rootPc]);
+    /** The chord's notes with their degrees (the bass of a slash chord is not one of them). */
+    const tones = useMemo(() => chordTones(rootNote, baseSuffix), [rootNote, baseSuffix]);
 
     /** Chord tones other than the root (up to the 7th) that the database has as a bass. */
     const inversions = useMemo(() => tones.slice(1, 4).flatMap((tone, i) => {
@@ -267,8 +245,29 @@ export function ChordsPanel() {
         setTyped('');
     };
 
+    /** Fingers or note names on the diagrams: in both modes, one choice for the panel. */
+    const labelsToggle = (
+        <div className={styles.segmented} role="radiogroup" aria-label={t('labels')}>
+            {(['fingers', 'notes', 'degrees'] as const).map(m => (
+                <button
+                    key={m}
+                    type="button"
+                    role="radio"
+                    aria-checked={chordDisplayMode === m}
+                    onClick={() => setChordDisplayMode(m)}
+                    className={cx(styles.segment, chordDisplayMode === m && styles.segmentActive)}
+                >
+                    {t(m)}
+                </button>
+            ))}
+        </div>
+    );
+
     // ── Result ──
     const chordName = nameOf(names, rootPc, baseSuffix, activeBass);
+    /** Each note written as this chord calls for it (A♭ in B♭7♯11, D♯ in C7♯9). */
+    const noteNames = useMemo(() => chordNoteNames(rootNote, finalSuffix), [rootNote, finalSuffix]);
+    const noteDegrees = useMemo(() => degreeLabels(tones), [tones]);
 
     const chordPositions = useMemo(() => {
         if (!rawChord?.positions?.length) return [];
@@ -483,6 +482,10 @@ export function ChordsPanel() {
                     ref={progressionRef}
                     pick={!loading && chordPositions.length ? { root: rootNote, suffix: finalSuffix, name: chordName } : null}
                     audio={audio}
+                    labelMode={chordDisplayMode}
+                    missingHint={t('toneMissing')}
+                    tonesLabel={t('tones')}
+                    labelsToggle={labelsToggle}
                 />
             ) : (
             /* ── How to play it ── */
@@ -496,20 +499,16 @@ export function ChordsPanel() {
                                 <div className={styles.chordTitleRow}>
                                     <h3 className={styles.chordName}>{chordPositions.length ? chordName : t('notFound')}</h3>
                                     {current && current.bassPc !== rootPc && (
-                                        <span className={styles.bassBadge}>{t('inversion', { note: prettyRoot(names[current.bassPc]) })}</span>
+                                        <span className={styles.bassBadge}>{t('inversion', { note: noteNames[current.bassPc] })}</span>
                                     )}
                                 </div>
                                 {generated && chordPositions.length > 0 && <p className={styles.generated}>{t('generated')}</p>}
-                                {tones.length > 0 && (
-                                    <ul className={styles.tones} aria-label={t('tones')}>
-                                        {tones.map(tone => (
-                                            <li key={tone.degree} className={styles.tone}>
-                                                <span className={styles.toneNote}>{prettyRoot(names[tone.pc])}</span>
-                                                <span className={styles.toneDegree}>{tone.degree}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                )}
+                                <ChordTones
+                                    tones={tones}
+                                    played={!isGridView && current ? playedPcs(current) : null}
+                                    label={t('tones')}
+                                    missingHint={t('toneMissing')}
+                                />
                             </div>
 
                             <div className={styles.viewControls}>
@@ -527,20 +526,7 @@ export function ChordsPanel() {
                                         </button>
                                     ))}
                                 </div>
-                                <div className={styles.segmented} role="radiogroup" aria-label={t('labels')}>
-                                    {(['fingers', 'notes'] as const).map(mode => (
-                                        <button
-                                            key={mode}
-                                            type="button"
-                                            role="radio"
-                                            aria-checked={chordDisplayMode === mode}
-                                            onClick={() => setChordDisplayMode(mode)}
-                                            className={cx(styles.segment, chordDisplayMode === mode && styles.segmentActive)}
-                                        >
-                                            {t(mode)}
-                                        </button>
-                                    ))}
-                                </div>
+                                {labelsToggle}
                             </div>
                         </div>
 
@@ -554,6 +540,8 @@ export function ChordsPanel() {
                                                 positionData={pos}
                                                 rootNote={rootSharp}
                                                 chordDisplayMode={chordDisplayMode}
+                                                noteNames={noteNames}
+                                                noteDegrees={noteDegrees}
                                                 playRealSound={playRealSound}
                                             />
                                         </div>
@@ -595,6 +583,8 @@ export function ChordsPanel() {
                                             isChordMode={true}
                                             chordDisplayMode={chordDisplayMode}
                                             absoluteBarres={current?.absoluteBarres}
+                                            noteNames={noteNames}
+                                            noteDegrees={noteDegrees}
                                             playRealSound={playRealSound}
                                         />
                                     </div>
