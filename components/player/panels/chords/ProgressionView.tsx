@@ -17,7 +17,6 @@ import { cx } from '@/lib/cx';
 import styles from './ProgressionView.module.css';
 
 const STORAGE_KEY = 'riffroutine:chord-progression:v1';
-const MAX_CHORDS = 8;
 /** Seconds each chord rings when listening to the loop. */
 const LISTEN_STEP = 1.6;
 /** Seconds before each change when the next chord shows as rings on the neck. */
@@ -40,7 +39,7 @@ function readStored(): Item[] {
     try {
         const raw = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || '[]');
         return Array.isArray(raw)
-            ? raw.filter(i => i && typeof i.root === 'string' && typeof i.suffix === 'string' && typeof i.name === 'string').slice(0, MAX_CHORDS)
+            ? raw.filter(i => i && typeof i.root === 'string' && typeof i.suffix === 'string' && typeof i.name === 'string')
             : [];
     } catch {
         return [];
@@ -149,10 +148,10 @@ export function ProgressionView({ pick, audio, labelMode, labelsToggle, tonesLab
 
     // ── Editing ──
     const addChords = (chords: NewChord[]) =>
-        setItems(prev => [...prev, ...chords.map(c => ({ id: newId(), ...c }))].slice(0, MAX_CHORDS));
+        setItems(prev => [...prev, ...chords.map(c => ({ id: newId(), ...c }))]);
     useImperativeHandle(ref, () => ({ add: addChords }), []);
     const add = () => {
-        if (pick && items.length < MAX_CHORDS) addChords([pick]);
+        if (pick) addChords([pick]);
     };
     const remove = (id: string) => {
         setItems(prev => prev.filter(item => item.id !== id));
@@ -243,7 +242,6 @@ export function ProgressionView({ pick, audio, labelMode, labelsToggle, tonesLab
         return `${t('from', { chord: items[prev].name })} · ${parts.join(' · ')}`;
     };
 
-    const full = items.length >= MAX_CHORDS;
     const anyPinned = Object.keys(pins).length > 0;
     const shownItem = items[shown];
     const shownShape = shapeAt(shown);
@@ -269,10 +267,10 @@ export function ProgressionView({ pick, audio, labelMode, labelsToggle, tonesLab
     return (
         <div className={styles.wrap}>
             <div className={styles.addRow}>
-                <button type="button" className={styles.addButton} onClick={add} disabled={!pick || full}>
+                <button type="button" className={styles.addButton} onClick={add} disabled={!pick}>
                     {pick ? t('add', { chord: pick.name }) : t('addUnavailable')}
                 </button>
-                <span className={styles.count}>{t('count', { count: items.length, max: MAX_CHORDS })}</span>
+                <span className={styles.count}>{t('count', { count: items.length })}</span>
             </div>
 
             {items.length === 0 ? (

@@ -1,6 +1,6 @@
 # Diccionario de acordes: modo Progresión
 
-El diccionario tiene dos modos: **Un acorde** (todas las posiciones de un acorde) y **Progresión**. En Progresión el usuario escribe una rueda de hasta 8 acordes y el panel propone una posición para cada uno pensando en el cambio.
+El diccionario tiene dos modos: **Un acorde** (todas las posiciones de un acorde) y **Progresión**. En Progresión el usuario escribe una rueda de cualquier número de acordes y el panel propone una posición para cada uno pensando en el cambio.
 
 ## Decisiones (dic. 2026)
 

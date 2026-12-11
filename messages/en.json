@@ -2389,7 +2389,7 @@
     "progression": {
       "add": "Add {chord}",
       "addUnavailable": "Pick a chord",
-      "count": "{count} of {max}",
+      "count": "{count, plural, one {# chord} other {# chords}}",
       "empty": "Pick a chord above and add it; repeat with the others in the order they are played. You get positions that chain well together.",
       "listen": "Listen",
       "listening": "Playing…",

@@ -2389,7 +2389,7 @@
     "progression": {
       "add": "Añadir {chord}",
       "addUnavailable": "Elige un acorde",
-      "count": "{count} de {max}",
+      "count": "{count, plural, one {# acorde} other {# acordes}}",
       "empty": "Elige un acorde arriba y añádelo; repite con los demás en el orden en que suenan. Te proponemos posiciones que encadenan bien entre sí.",
       "listen": "Escuchar",
       "listening": "Sonando…",
