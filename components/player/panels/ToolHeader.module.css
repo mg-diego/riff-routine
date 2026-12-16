@@ -87,6 +87,23 @@
   color: var(--text);
 }
 
+/* Narrow places (the player's sidebar, inside a card): text then "Got it", one column, a step lighter. */
+.infoCompact {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 0.6rem 0.7rem;
+  background: var(--surface3);
+}
+.infoCompact .infoBody {
+  grid-template-columns: 1fr;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.infoCompact .gotIt {
+  align-self: flex-end;
+}
+
 /* Standing alone: the ⓘ with its label, as a pill. */
 .infoBtnLabelled {
   width: auto;

@@ -16,6 +16,7 @@ import {
     type ExerciseAudio, type SyncPoint,
 } from '@/lib/exerciseAudio';
 import { cleanPoints, startOf, withStart } from '@/lib/songSync';
+import { ToolInfoButton, ToolInfoPanel, useToolInfo } from './panels/ToolHeader';
 import sb from './SidebarControls.module.css';
 import styles from './SongAudio.module.css';
 
@@ -23,6 +24,9 @@ const ACCEPT = 'audio/*,video/mp4,video/webm,.mp3,.m4a,.aac,.wav,.ogg,.oga,.flac
 
 type LinkState = 'loading' | 'none' | 'linked';
 type Problem = 'migration' | 'failed' | 'decode' | 'tooLong' | 'unsupported' | 'badLink' | null;
+
+/** Where the song's audio comes from (null = none linked). */
+export type SongAudioKind = 'file' | 'youtube' | null;
 
 interface Props {
     exerciseId: string;
@@ -40,10 +44,15 @@ interface Props {
      * mounted out of sight, paused, keeping what it loaded.
      */
     selected: boolean;
-    /** Once: whether the song has a recording linked (the switch starts on it if so). */
-    onLinkLoaded?: (linked: boolean) => void;
+    /**
+     * The song's audio source once known, and on every change (null = none): the switch is named
+     * after it, and starts on it when the song has one.
+     */
+    onLinkKind?: (kind: SongAudioKind) => void;
     /** Hands the sidebar's Play / Stop / Loop to the recording while it is loaded (null = the tab's synth). */
     onTransport: (transport: AudioTransport | null) => void;
+    /** The video's own play was pressed (and undone): the sidebar's Play runs instead, count-in included. */
+    onExternalPlay?: () => void;
 }
 
 /**
@@ -53,7 +62,7 @@ interface Props {
  * browser, or in the account if it was saved there as Pro. The full set of audio tools
  * (waveform, markers, channels, trainer) stays in Training > Repertoire.
  */
-export function SongAudio({ exerciseId, apiRef, isApiReady, isScoreLoaded, isScorePlaying, speedPct, selected, onLinkLoaded, onTransport }: Props) {
+export function SongAudio({ exerciseId, apiRef, isApiReady, isScoreLoaded, isScorePlaying, speedPct, selected, onLinkKind, onTransport, onExternalPlay }: Props) {
     const t = useTranslations('SongAudio');
     const [linkState, setLinkState] = useState<LinkState>('loading');
     const [link, setLink] = useState<ExerciseAudio | null>(null);
@@ -62,7 +71,7 @@ export function SongAudio({ exerciseId, apiRef, isApiReady, isScoreLoaded, isSco
     const filePlayer = useAudioPlayer();
     const ytHost = useRef<HTMLDivElement>(null);
     const isYouTube = link?.source === 'youtube';
-    const yt = useYouTubeSource(ytHost, isYouTube ? link.video_id : null, isYouTube);
+    const yt = useYouTubeSource(ytHost, isYouTube ? link.video_id : null, isYouTube, onExternalPlay);
     const player: PracticePlayer = isYouTube ? yt : filePlayer;
     // Space and the letters belong to the score here: no keyboard shortcuts on the recording.
     const practice = useAudioPractice(player, { keyboard: false });
@@ -104,8 +113,6 @@ export function SongAudio({ exerciseId, apiRef, isApiReady, isScoreLoaded, isSco
     const { pause } = player;
     useEffect(() => { if (!selected) pause(); }, [selected, pause]);
 
-    const onLinkLoadedRef = useRef(onLinkLoaded);
-    useEffect(() => { onLinkLoadedRef.current = onLinkLoaded; }, [onLinkLoaded]);
     useEffect(() => {
         let alive = true;
         getExerciseAudio(exerciseId)
@@ -114,16 +121,19 @@ export function SongAudio({ exerciseId, apiRef, isApiReady, isScoreLoaded, isSco
                 setLink(found);
                 setPoints(cleanPoints(found?.sync_points));
                 setLinkState(found ? 'linked' : 'none');
-                onLinkLoadedRef.current?.(!!found);
             })
             .catch(err => {
                 console.warn('[SongAudio] link', err);
-                if (!alive) return;
-                setLinkState('none');
-                onLinkLoadedRef.current?.(false);
+                if (alive) setLinkState('none');
             });
         return () => { alive = false; };
     }, [exerciseId]);
+
+    // The switch names the source (MP3 / YouTube): told once known, and on every change.
+    const kind: SongAudioKind | undefined = linkState === 'loading' ? undefined : link?.source ?? null;
+    const onLinkKindRef = useRef(onLinkKind);
+    useEffect(() => { onLinkKindRef.current = onLinkKind; }, [onLinkKind]);
+    useEffect(() => { if (kind !== undefined) onLinkKindRef.current?.(kind); }, [kind]);
 
     const loadFile = useCallback(async (file: File, saved: SavedState | undefined, cloud: CloudTrack | null) => {
         setProblem(null);
@@ -234,6 +244,7 @@ export function SongAudio({ exerciseId, apiRef, isApiReady, isScoreLoaded, isSco
         }
     };
 
+    const info = useToolInfo('song-audio');
     const start = startOf(points);
     /** "Synced ✓" for a moment after Sync here, so the press is seen to have done something. */
     const [synced, setSynced] = useState(false);
@@ -339,6 +350,7 @@ export function SongAudio({ exerciseId, apiRef, isApiReady, isScoreLoaded, isSco
                 <div className={styles.card}>
                     <div className={styles.head}>
                         <span className={styles.name} title={link.name ?? ''}>{isYouTube ? '▶' : '♪'} {link.name ?? track?.name ?? 'YouTube'}</span>
+                        {track && <ToolInfoButton state={info} />}
                         <details className={styles.menu}>
                             <summary className={styles.menuBtn} aria-label={t('more')} title={t('more')}>⋯</summary>
                             <div className={styles.menuList}>
@@ -361,8 +373,8 @@ export function SongAudio({ exerciseId, apiRef, isApiReady, isScoreLoaded, isSco
                     </>) : !track ? (
                         <p className={styles.hint}>{t('loading')}</p>
                     ) : (<>
-                        {/* Played with the sidebar's Play; the tab follows it and clicking the tab moves it. */}
-                        <p className={styles.hint}>{t('drives')}</p>
+                        {/* How it plays (the sidebar's Play, the tab follows, clicks jump): first visit, then behind ⓘ. */}
+                        <ToolInfoPanel state={info} compact><p>{t('drives')}</p><p>{t('syncInfo')}</p></ToolInfoPanel>
                         {/* Information only: the speed is the header's BPM against the tab's tempo (100 % = as recorded). */}
                         <div className={styles.row} title={t('speedTitle')}>
                             <span className={styles.label}>{t('speed')}</span>

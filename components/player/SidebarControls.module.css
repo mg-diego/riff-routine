@@ -221,4 +221,9 @@
 .soundBlock { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.85rem; }
 .subLabel { margin: 0; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
 .soundBlock > .subLabel + .toneSwitch { margin-top: -0.25rem; }
+/* What plays (tab | audio) is a mode: the chosen one in gold, so it reads at a glance (user's call) */
+.sourceSwitch .sheetOptionOn {
+  background: rgba(var(--gold-rgb), 0.14); color: var(--gold);
+  box-shadow: inset 0 0 0 1px rgba(var(--gold-rgb), 0.5);
+}
 

@@ -12,6 +12,7 @@ import { getScoreFretboardPrefs, toggleScoreFretboard, useScoreFretboardPrefs } 
 import { getTakeState, requestTakeSetup, setTakeState, useTakeState } from '@/lib/takeMode';
 import { pickTrack } from '@/lib/scoreRhythm';
 import type { AudioTransport } from '@/hooks/useSongSync';
+import { scheduleClick } from '@/hooks/useMetronome';
 
 /** Evaluate was used once in this browser: its explanation is no longer shown. */
 const TAKE_USED_KEY = 'riff-routine:take-used';
@@ -54,6 +55,27 @@ function trackInstrument(track: model.Track): Instrument {
   return 'other';
 }
 
+/**
+ * The switch's audio option, named after its source: "YouTube" (a plain play mark, monochrome:
+ * not YouTube's own logo), "MP3" (a note), or just "Audio" while the song has none.
+ */
+function SourceLabel({ kind, label }: { kind: 'file' | 'youtube' | null; label: string }) {
+  if (kind === 'youtube') return (<>
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+      <rect x="2" y="5" width="20" height="14" rx="4" stroke="currentColor" strokeWidth="2" />
+      <path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor" />
+    </svg>
+    YouTube
+  </>);
+  if (kind === 'file') return (<>
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" />
+    </svg>
+    MP3
+  </>);
+  return <>{label}</>;
+}
+
 const TONE_LABELS = {
   score: 'labels.toneScore',
   clean: 'labels.toneClean',
@@ -87,8 +109,12 @@ interface SidebarControlsProps {
   /** What Play plays (with audioSection): the tab's synth or the song's recording. */
   soundSource?: SoundSource;
   onSoundSource?: (source: SoundSource) => void;
+  /** Where the song's audio comes from: the switch's second option is named after it (null = none yet). */
+  audioKind?: 'file' | 'youtube' | null;
   /** While the song's recording is loaded, Play / Stop / Loop (and their keys) act on it, not on the synth. */
   transport?: AudioTransport | null;
+  /** Gets this Play (the same as the button and Space), for a play started elsewhere (the video's own button). */
+  playRef?: React.RefObject<(() => void) | null>;
 }
 
 export type SoundSource = 'tab' | 'recording';
@@ -105,6 +131,20 @@ interface ShortcutToast {
  * this as a plain linear gain on the metronome channel, so above 1 just makes it louder.
  */
 const TRACK_CLICK_VOLUME = 3;
+
+/**
+ * The count-in bar before the recording: the time signature of the bar the tab's cursor is on (the
+ * recording starts there), one click per beat of its denominator at the header's tempo.
+ */
+function countInBar(api: AlphaTabApiRef['current'], tempo: number | null) {
+  const bars = api?.score?.masterBars ?? [];
+  const tick = api?.tickPosition ?? 0;
+  const bar = bars.find(b => tick >= b.start && tick < b.start + b.calculateDuration()) ?? bars[0];
+  const beats = bar?.timeSignatureNumerator || 4;
+  const denominator = bar?.timeSignatureDenominator || 4;
+  const bpm = tempo && tempo > 0 ? tempo : 120;
+  return { beats, interval: (60 / bpm) * (4 / denominator) };
+}
 const ZOOMS = [0.5, 0.6, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
 const ZOOM_STORAGE_KEY = 'rr.tabZoom';
 
@@ -129,10 +169,12 @@ export function SidebarControls({
   audioSection,
   soundSource = 'tab',
   onSoundSource,
+  audioKind = null,
   transport = null,
+  playRef,
 }: SidebarControlsProps) {
   const t = useTranslations('SidebarControls');
-  /** The recording is what plays: the synth's own settings (tone, click, count-in, mix) are hidden. */
+  /** The recording is what plays: the synth's own settings (tone, click, mix) are hidden. */
   const recordingMode = !!audioSection && soundSource === 'recording';
   const recordingModeRef = useRef(recordingMode);
   useEffect(() => { recordingModeRef.current = recordingMode; }, [recordingMode]);
@@ -167,11 +209,62 @@ export function SidebarControls({
   const playingRef = useRef(isPlaying);
   const loopingRef = useRef(isLooping);
   useEffect(() => { playingRef.current = isPlaying; loopingRef.current = isLooping; }, [isPlaying, isLooping]);
+  const clickOnRef = useRef(isMetronomeOn);
+  const countInOnRef = useRef(isCountIn);
+  const tempoRef = useRef(tempo);
+  useEffect(() => { clickOnRef.current = isMetronomeOn; countInOnRef.current = isCountIn; tempoRef.current = tempo; });
+
+  // The recording's count-in (alphaTab's only plays before its own synth): a bar of clicks, then Play.
+  // Play/Pause or Stop during it cancels it.
+  const [countingIn, setCountingIn] = useState(false);
+  const countInCtxRef = useRef<AudioContext | null>(null);
+  const countInRunRef = useRef<{ timer: number; out: GainNode } | null>(null);
+  const cancelCountIn = useCallback(() => {
+    const run = countInRunRef.current;
+    if (!run) return false;
+    countInRunRef.current = null;
+    window.clearTimeout(run.timer);
+    // Clicks already scheduled are silenced along with their output.
+    try { run.out.disconnect(); } catch { /* already gone */ }
+    setCountingIn(false);
+    return true;
+  }, []);
+  const startCountIn = useCallback((then: () => void) => {
+    const ctx = countInCtxRef.current ?? new AudioContext();
+    countInCtxRef.current = ctx;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => { /* resumes on the next gesture */ });
+    const { beats, interval } = countInBar(apiRef.current, tempoRef.current);
+    const out = ctx.createGain();
+    out.connect(ctx.destination);
+    const start = ctx.currentTime + 0.06;
+    for (let i = 0; i < beats; i++) scheduleClick(ctx, out, 'count', start + i * interval);
+    const timer = window.setTimeout(() => {
+      countInRunRef.current = null;
+      setCountingIn(false);
+      then();
+    }, Math.max(0, (start + beats * interval - ctx.currentTime) * 1000));
+    countInRunRef.current = { timer, out };
+    setCountingIn(true);
+  }, [apiRef]);
+  // The player closing: no count-in left running (going back to the tab cancels it in chooseSource).
+  useEffect(() => () => {
+    cancelCountIn();
+    countInCtxRef.current?.close().catch(() => { /* already closed */ });
+  }, [cancelCountIn]);
+
   const handlePlayPause = useCallback(() => {
     const now = performance.now();
     if (now - lastToggleRef.current < 200) return;
     lastToggleRef.current = now;
-    if (transportRef.current) { transportRef.current.toggle(); return; }
+    if (transportRef.current) {
+      if (cancelCountIn()) return;
+      if (!transportRef.current.playing && countInOnRef.current) {
+        startCountIn(() => { const tr = transportRef.current; if (tr && !tr.playing) tr.toggle(); });
+        return;
+      }
+      transportRef.current.toggle();
+      return;
+    }
     // Recording chosen but not there yet (none added, or still loading): the synth doesn't stand in.
     if (recordingModeRef.current) return;
     const api = apiRef.current;
@@ -179,15 +272,20 @@ export function SidebarControls({
     // Pausing a loop or a selection goes back to its start (stop returns to the selection's start, or the song's).
     if (playingRef.current && (loopingRef.current || api.playbackRange)) { api.stop(); return; }
     api.playPause();
-  }, [apiRef]);
+  }, [apiRef, cancelCountIn, startCountIn]);
+  useEffect(() => {
+    if (!playRef) return;
+    playRef.current = handlePlayPause;
+    return () => { playRef.current = null; };
+  }, [playRef, handlePlayPause]);
 
   const handleStop = useCallback(() => {
-    if (transportRef.current) { transportRef.current.stop(); return; }
+    if (transportRef.current) { cancelCountIn(); transportRef.current.stop(); return; }
     if (recordingModeRef.current) return;
     if (!apiRef.current) return;
     apiRef.current.stop();
     // NO llamar setIsPlaying aquí — playerStateChanged actualizará el estado automáticamente
-  }, [apiRef]);
+  }, [apiRef, cancelCountIn]);
 
   const handleMetronome = useCallback(() => {
     if (!apiRef.current) return;
@@ -216,9 +314,6 @@ export function SidebarControls({
   const [nudging, setNudging] = useState(false);
   const plainPlaysRef = useRef(0);
   const takeRestoreRef = useRef<{ click: boolean; countIn: boolean; muted: model.Track | null; started: boolean } | null>(null);
-  const clickOnRef = useRef(isMetronomeOn);
-  const countInOnRef = useRef(isCountIn);
-  useEffect(() => { clickOnRef.current = isMetronomeOn; countInOnRef.current = isCountIn; });
 
   /** Mutes the evaluated part for the take (unless it was muted already: then it stays as the player left it). */
   const mutePart = useCallback((restore: { muted: model.Track | null }) => {
@@ -332,12 +427,14 @@ export function SidebarControls({
   /** Switching to the recording silences the synth (it never plays under it). */
   const chooseSource = (next: SoundSource) => {
     if (next === soundSource) return;
+    cancelCountIn();
     if (next === 'recording' && isPlaying) { try { apiRef.current?.pause(); } catch { /* not playing */ } }
     onSoundSource?.(next);
   };
 
   // What Play and Loop show: the recording's state while it drives them.
-  const playingNow = transport ? transport.playing : isPlaying;
+  // The count-in already counts as playing: Pause is what stops it.
+  const playingNow = transport ? transport.playing || countingIn : isPlaying;
   const loopingNow = transport ? transport.looping : isLooping;
 
   useEffect(() => {
@@ -555,17 +652,17 @@ export function SidebarControls({
             {/* What Play plays, and the settings of that one only: the tab's sound or the song's recording. */}
             <div className={styles.soundBlock}>
               {audioSection ? (
-                <div className={styles.sheetSwitch} role="group" aria-label={t('sections.sound')}>
+                <div className={cx(styles.sheetSwitch, styles.sourceSwitch)} role="group" aria-label={t('sections.sound')}>
                   {(['tab', 'recording'] as const).map(option => (
                     <button
                       key={option}
                       type="button"
                       className={cx(styles.sheetOption, soundSource === option && styles.sheetOptionOn)}
                       aria-pressed={soundSource === option}
-                      title={t(option === 'tab' ? 'labels.soundTabHint' : 'labels.soundRecordingHint')}
+                      title={t(option === 'tab' ? 'labels.soundTabHint' : audioKind ? 'labels.soundRecordingHint' : 'labels.soundAudioHint')}
                       onClick={() => chooseSource(option)}
                     >
-                      {t(option === 'tab' ? 'labels.soundTab' : 'labels.soundRecording')}
+                      {option === 'tab' ? t('labels.soundTab') : <SourceLabel kind={audioKind} label={t('labels.soundAudio')} />}
                     </button>
                   ))}
                 </div>
@@ -598,15 +695,16 @@ export function SidebarControls({
             <button className={`${styles['sb-toggle-btn']} ${styles.loop} ${loopingNow ? styles.on : ''}`} onClick={handleLooping} disabled={!isLoaded}>
               <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.loop')} <span className={styles['sb-kbd']}>L</span>
             </button>
-            {/* The click and the count-in come with the synth: nothing to set while the recording plays. */}
-            {!recordingMode && (<>
+            {/* The track click comes with the synth: nothing to set while the recording plays. */}
+            {!recordingMode && (
               <button className={`${styles['sb-toggle-btn']} ${isMetronomeOn ? styles.on : ''}`} onClick={handleMetronome} disabled={!isLoaded} title={t('labels.trackClickHint')}>
                 <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.trackClick')} <span className={styles['sb-kbd']}>M</span>
               </button>
-              <button className={`${styles['sb-toggle-btn']} ${isCountIn ? styles.on : ''}`} onClick={handleCountIn} disabled={!isLoaded}>
-                <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.countIn')}
-              </button>
-            </>)}
+            )}
+            {/* The count-in: alphaTab's before the synth, a bar of clicks of our own before the recording. */}
+            <button className={`${styles['sb-toggle-btn']} ${isCountIn ? styles.on : ''}`} onClick={handleCountIn} disabled={!isLoaded}>
+              <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.countIn')}
+            </button>
             <button className={`${styles['sb-toggle-btn']} ${isFretboardOpen ? styles.on : ''}`} onClick={toggleScoreFretboard} disabled={!isLoaded} aria-pressed={isFretboardOpen} title={t('labels.fretboardHint')}>
               <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.fretboard')} <span className={styles['sb-kbd']}>F</span>
             </button>

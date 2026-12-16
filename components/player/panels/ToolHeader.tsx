@@ -65,11 +65,12 @@ export function ToolInfoButton({ state, withLabel = false }: { state: ToolInfoSt
     );
 }
 
-export function ToolInfoPanel({ state, children }: { state: ToolInfoState; children: ReactNode }) {
+/** `compact`: stacked, for narrow places (the player's sidebar). */
+export function ToolInfoPanel({ state, children, compact = false }: { state: ToolInfoState; children: ReactNode; compact?: boolean }) {
     const t = useTranslations('ToolHeader');
     if (!state.open) return null;
     return (
-        <div id={state.panelId} className={styles.info}>
+        <div id={state.panelId} className={cx(styles.info, compact && styles.infoCompact)}>
             <div className={styles.infoBody}>{children}</div>
             <button type="button" className={styles.gotIt} onClick={state.toggle}>{t('gotIt')}</button>
         </div>

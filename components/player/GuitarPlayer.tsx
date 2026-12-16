@@ -32,7 +32,7 @@ import type { ScoreRhythmView } from '@/lib/scoreRhythm';
 import { ScoreRhythmOverlay } from './ScoreRhythmOverlay';
 import { FreePracticeEmpty } from './FreePracticeEmpty';
 import { AudioPlayerPanel } from './panels/AudioPlayerPanel';
-import { SongAudio } from './SongAudio';
+import { SongAudio, type SongAudioKind } from './SongAudio';
 import { AudioOnlySong } from './AudioOnlySong';
 import type { AudioTransport } from '@/hooks/useSongSync';
 import { ScoreFretboard } from './ScoreFretboard';
@@ -291,6 +291,9 @@ export default function GuitarPlayer() {
     const showSongAudio = !!activeExercise && !isSpecialMode && !isPdf && !hasNoScore && !showFreeEmpty;
     /** The song's recording, once loaded, takes over the sidebar's Play / Stop / Loop. */
     const [audioTransport, setAudioTransport] = useState<AudioTransport | null>(null);
+    /** The sidebar's Play (set by SidebarControls): the video's own play button is redirected to it. */
+    const sidebarPlayRef = useRef<(() => void) | null>(null);
+    const requestSidebarPlay = useCallback(() => sidebarPlayRef.current?.(), []);
     /**
      * What Play plays for this exercise (the sidebar's switch): the recording if the song has one,
      * until the player picks otherwise. Kept per exercise: a routine moving on starts afresh.
@@ -303,8 +306,14 @@ export default function GuitarPlayer() {
     }, [songId]);
     /** The recording plays at the header's BPM against the tab's tempo: the same ratio as the synth (SidebarControls). */
     const recordingSpeedPct = metronomeBpm && metronomeBpm > 0 && originalPlaybackBpm ? metronomeBpm / originalPlaybackBpm * 100 : 100;
-    const onLinkLoaded = useCallback((linked: boolean) => {
-        if (songId) setSoundPick(p => p?.id === songId ? p : { id: songId, source: linked ? 'recording' : 'tab' });
+    /** The song's audio source (the switch is named after it: MP3 / YouTube). */
+    const [audioKind, setAudioKind] = useState<{ id: string; kind: SongAudioKind } | null>(null);
+    const songAudioKind: SongAudioKind = songId && audioKind?.id === songId ? audioKind.kind : null;
+    const onLinkKind = useCallback((kind: SongAudioKind) => {
+        if (!songId) return;
+        setAudioKind({ id: songId, kind });
+        // The first time it's known: the switch starts on the audio if the song has one.
+        setSoundPick(p => p?.id === songId ? p : { id: songId, source: kind ? 'recording' : 'tab' });
     }, [songId]);
 
     if (!isReady) {
@@ -470,15 +479,17 @@ export default function GuitarPlayer() {
                     hidden={showFreeEmpty}
                     clickOnByDefault={isFirstSession && mode === 'library'}
                     transport={showSongAudio ? audioTransport : null}
+                    playRef={sidebarPlayRef}
                     soundSource={soundSource}
+                    audioKind={songAudioKind}
                     onSoundSource={pickSound}
                     audioSection={showSongAudio && activeExercise ? (
                         // The song's own recording (speed, pitch, loop, sync with the tab), keyed so a routine moving on starts afresh.
                         <SongAudio key={activeExercise.id} exerciseId={activeExercise.id}
                             apiRef={apiRef} isApiReady={isApiReady} isScoreLoaded={isLoaded} isScorePlaying={isPlaying}
                             speedPct={recordingSpeedPct}
-                            selected={soundSource === 'recording'} onLinkLoaded={onLinkLoaded}
-                            onTransport={setAudioTransport} />
+                            selected={soundSource === 'recording'} onLinkKind={onLinkKind}
+                            onTransport={setAudioTransport} onExternalPlay={requestSidebarPlay} />
                     ) : undefined}
                 />
             </div>

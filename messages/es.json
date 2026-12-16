@@ -1318,7 +1318,8 @@
       "toneHint": "Se aplica a las pistas de guitarra",
       "soundTab": "Tablatura",
       "soundTabHint": "Play toca la tab con el sonido de guitarra que elijas",
-      "soundRecording": "Grabación",
+      "soundAudio": "Audio",
+      "soundAudioHint": "Añade el MP3 o el vídeo de YouTube de la canción para tocar encima",
       "soundRecordingHint": "Play toca el MP3 o el vídeo de la canción y la tab lo sigue",
       "fretboard": "Mástil",
       "fretboardHint": "Muestra en un mástil las notas que suenan"
@@ -3399,6 +3400,7 @@
     "speedOriginal": "original",
     "speedTitle": "Sigue al BPM de la cabecera. 100 % es la velocidad de la grabación, aunque la canción cambie de tempo",
     "synced": "Sincronizado",
+    "syncInfo": "Si la tab va desfasada, dale a Play y pulsa «Sincronizar aquí» justo cuando empiece el compás 1. Afina con − y +.",
     "start": "Compás 1",
     "startTitle": "Segundo del audio en el que empieza el compás 1",
     "startEarlier": "0,1 s antes",

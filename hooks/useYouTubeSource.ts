@@ -20,10 +20,28 @@ const POSITION_MS = 200;
  * precise than the file player), volume. No pitch, channels or waveform: the audio of an
  * embedded video can't be reached. The video is shown in `host` (it must stay visible).
  */
-export function useYouTubeSource(host: RefObject<HTMLDivElement | null>, videoId: string | null, active: boolean): PracticePlayer & {
+export function useYouTubeSource(
+    host: RefObject<HTMLDivElement | null>, videoId: string | null, active: boolean,
+    /**
+     * YouTube's own play (on the video) was pressed. It is undone at once (paused, back where it
+     * was) and handed to the app, whose Play brings the count-in and the rest: everything plays
+     * from the app's controls, and the video's button still works.
+     */
+    onExternalPlay?: () => void,
+): PracticePlayer & {
     /** The video can't be played here (removed, private, embedding disabled). */
     unavailable: boolean;
 } {
+    const onExternalPlayRef = useRef(onExternalPlay);
+    useEffect(() => { onExternalPlayRef.current = onExternalPlay; }, [onExternalPlay]);
+    /** The app asked it to play (play(), the loop's gap ending): the next "playing" is ours. */
+    const expectPlayRef = useRef(false);
+    /** Playing as far as the app knows: a start while this is false and none expected is YouTube's own. */
+    const playingRef = useRef(false);
+    /** Where it was while stopped: an intercepted start goes back here. */
+    const restAtRef = useRef(0);
+    /** Muted by an intercepted start: the app's next play unmutes it. */
+    const mutedRef = useRef(false);
     const playerRef = useRef<YTPlayer | null>(null);
     const [readyFor, setReadyFor] = useState<string | null>(null);
     const [errorFor, setErrorFor] = useState<string | null>(null);
@@ -61,8 +79,26 @@ export function useYouTubeSource(host: RefObject<HTMLDivElement | null>, videoId
                         setReadyFor(videoId);
                     },
                     onStateChange: (e: { data: number }) => {
-                        if (cancelled) return;
-                        setPlaying(e.data === PLAYING || e.data === BUFFERING);
+                        if (cancelled || !created) return;
+                        const starting = e.data === PLAYING || e.data === BUFFERING;
+                        if (starting && !playingRef.current && !expectPlayRef.current) {
+                            // YouTube's own play: silenced from its first sign (it usually buffers first),
+                            // so the moment it plays before being stopped isn't heard; the app's play
+                            // brings the sound back. Undone once it actually plays (buffering alone also
+                            // comes with a seek while paused), then the app's Play takes over.
+                            created.mute();
+                            mutedRef.current = true;
+                            if (e.data === PLAYING) {
+                                created.pauseVideo();
+                                created.seekTo(restAtRef.current, true);
+                                onExternalPlayRef.current?.();
+                            }
+                            return;
+                        }
+                        if (e.data === PLAYING) expectPlayRef.current = false;
+                        if (!starting) { try { restAtRef.current = created.getCurrentTime(); } catch { /* not ready */ } }
+                        playingRef.current = starting;
+                        setPlaying(starting);
                         // Some videos only know their length once they start.
                         const d = created?.getDuration() ?? 0;
                         if (d > 0) setTrack(prev => (prev && prev.duration !== d ? { ...prev, duration: d } : prev));
@@ -92,6 +128,7 @@ export function useYouTubeSource(host: RefObject<HTMLDivElement | null>, videoId
         const d = p.getDuration() || pos;
         const at = Math.min(d, Math.max(0, pos));
         p.seekTo(at, true);
+        if (!playingRef.current) restAtRef.current = at;
         setPosition(at);
     }, []);
 
@@ -112,6 +149,7 @@ export function useYouTubeSource(host: RefObject<HTMLDivElement | null>, videoId
                     gapTimer.current = window.setTimeout(() => {
                         gapTimer.current = null;
                         p.seekTo(loop.a, true);
+                        expectPlayRef.current = true;
                         p.playVideo();
                     }, gap * 1000);
                 } else {
@@ -146,10 +184,13 @@ export function useYouTubeSource(host: RefObject<HTMLDivElement | null>, videoId
         const { loop } = paramsRef.current;
         const now = p.getCurrentTime();
         if (loop.on && (now < loop.a || now >= loop.b)) p.seekTo(loop.a, true);
+        expectPlayRef.current = true;
+        if (mutedRef.current) { p.unMute(); mutedRef.current = false; }
         p.playVideo();
     }, []);
 
     const pause = useCallback(() => {
+        expectPlayRef.current = false;
         if (gapTimer.current !== null) { window.clearTimeout(gapTimer.current); gapTimer.current = null; }
         playerRef.current?.pauseVideo();
     }, []);

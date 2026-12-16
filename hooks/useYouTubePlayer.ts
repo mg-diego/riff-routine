@@ -13,6 +13,8 @@ export interface YTPlayer {
   getDuration(): number;
   setPlaybackRate(rate: number): void;
   setVolume(volume: number): void;
+  mute(): void;
+  unMute(): void;
   /** Not in the documented API, but stable: the video's title. */
   getVideoData?(): { title?: string };
   destroy(): void;

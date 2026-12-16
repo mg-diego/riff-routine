@@ -41,6 +41,38 @@ function hardenAudioOutput(api: AlphaTabApi) {
 }
 
 /**
+ * Shift+click extends the selection, as in Guitar Pro: a click (or the start of a drag) sets the
+ * anchor, and a Shift+click on another beat selects from the anchor to it, in either direction.
+ * Further Shift+clicks move the end and keep the anchor. alphaTab itself ignores Shift: it treats
+ * the Shift+click as a plain click (range cleared), and the range is set right after it, on mouse up.
+ * Shift is read on pointerdown, in capture, which comes before alphaTab's own mousedown.
+ * Returns the cleanup.
+ */
+function enableShiftClickRange(api: AlphaTabApi, container: HTMLElement) {
+    let shift = false;
+    let anchor: model.Beat | null = null;
+    const onPointerDown = (e: PointerEvent) => { shift = e.shiftKey; };
+    const onDown = (beat: model.Beat) => { if (!shift || !anchor) anchor = beat; };
+    const onUp = (beat: model.Beat | null) => {
+        if (!shift || !anchor || !beat || beat === anchor) return;
+        api.highlightPlaybackRange(anchor, beat);
+        api.applyPlaybackRangeFromHighlight();
+    };
+    // A new score: the old anchor belongs to beats that no longer exist.
+    const onScore = () => { anchor = null; };
+    container.addEventListener('pointerdown', onPointerDown, true);
+    api.beatMouseDown.on(onDown);
+    api.beatMouseUp.on(onUp);
+    api.scoreLoaded.on(onScore);
+    return () => {
+        container.removeEventListener('pointerdown', onPointerDown, true);
+        api.beatMouseDown.off(onDown);
+        api.beatMouseUp.off(onUp);
+        api.scoreLoaded.off(onScore);
+    };
+}
+
+/**
  * alphaTab's own sonivox bank (~1 MB, General MIDI) has every instrument but its guitars
  * sound like a synth, so the guitar, bass and drum presets of GeneralUser GS are loaded on
  * top of it (public/soundfont, built by scripts/build-soundfont.py). alphaTab looks presets
@@ -217,6 +249,7 @@ export function useAlphaTab(
         try { hardenAudioOutput(api); } catch { /* player without audio worklets */ }
         let releaseCursor: (() => void) | null = null;
         try { releaseCursor = holdCursorDuringCountIn(api, alphaTab); } catch { /* alphaTab's own cursor handler stays */ }
+        const releaseShiftClick = enableShiftClickRange(api, wrapperRef.current);
         loadSoundFonts()
             .then(([base, guitars]) => {
                 if (destroyedRef.current || apiRef.current !== api) return;
@@ -268,6 +301,7 @@ export function useAlphaTab(
                 api.playerStateChanged.off(onPlayerStateChanged);
                 api.playerFinished.off(onPlayerFinished);
                 releaseCursor?.();
+                releaseShiftClick();
             } catch { /* ignorar */ }
 
             document.removeEventListener('visibilitychange', handleVisibilityChange);

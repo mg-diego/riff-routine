@@ -148,9 +148,13 @@ export function useSongSync({ apiRef, isApiReady, isScoreLoaded, isScorePlaying,
             if (!e.playbackRange) { cb(null); return; }
             const a = tabToAudio(anchors(), msAtTick(tl, e.playbackRange.startTick));
             const b = tabToAudio(anchors(), msAtTick(tl, e.playbackRange.endTick));
-            if (b - a > 0.1) cb({ a, b });
+            if (b - a <= 0.1) return;
+            cb({ a, b });
+            // The recording goes to the start of the passage. A drag is already there (its first
+            // beat's click), but a Shift+click left it on the clicked beat, at the end.
+            seek(a);
         };
         api.playbackRangeChanged.on(onSelect);
         return () => { try { api.playbackRangeChanged.off(onSelect); } catch { /* api destroyed */ } };
-    }, [apiRef, isApiReady, on, timeline, anchors]);
+    }, [apiRef, isApiReady, on, timeline, anchors, seek]);
 }

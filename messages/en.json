@@ -1318,7 +1318,8 @@
       "toneHint": "Applies to the guitar tracks",
       "soundTab": "Tab",
       "soundTabHint": "Play plays the tab with the guitar tone you pick",
-      "soundRecording": "Recording",
+      "soundAudio": "Audio",
+      "soundAudioHint": "Add the song's MP3 or YouTube video to play along with",
       "soundRecordingHint": "Play plays the song's MP3 or video and the tab follows it",
       "fretboard": "Fretboard",
       "fretboardHint": "Shows the notes being played on a guitar neck"
@@ -3399,6 +3400,7 @@
     "speedOriginal": "original",
     "speedTitle": "Follows the header's BPM. 100 % is the recording's own speed, even if the song changes tempo",
     "synced": "Synced",
+    "syncInfo": "If the tab is out of step, press Play and hit “Sync here” right when bar 1 starts. Fine-tune with − and +.",
     "start": "Bar 1",
     "startTitle": "Second of the audio where bar 1 starts",
     "startEarlier": "0.1 s earlier",
