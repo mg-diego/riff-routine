@@ -33,7 +33,7 @@ export const formatKpiTime = (totalSecs: number, minLabel: string) => {
 };
 
 export const getYoutubeId = (url: string) => {
-  const m = url.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/);
+  const m = url.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|shorts\/|live\/|watch\?v=|&v=)([^#&?]*).*/);
   return (m && m[2].length === 11) ? m[2] : null;
 };
 

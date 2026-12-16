@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Script from 'next/script';
 import dynamic from 'next/dynamic';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { PlayerHeader } from './PlayerHeader';
-import { SidebarControls } from './SidebarControls';
+import { SidebarControls, type SoundSource } from './SidebarControls';
 import { ScalesPanel } from './panels/ScalesPanel';
 import { ImprovPanel } from './panels/ImprovPanel';
 import type { BackingTrack, PracticeLogDetail, SessionLogDraft } from '@/lib/types';
@@ -32,6 +32,9 @@ import type { ScoreRhythmView } from '@/lib/scoreRhythm';
 import { ScoreRhythmOverlay } from './ScoreRhythmOverlay';
 import { FreePracticeEmpty } from './FreePracticeEmpty';
 import { AudioPlayerPanel } from './panels/AudioPlayerPanel';
+import { SongAudio } from './SongAudio';
+import { AudioOnlySong } from './AudioOnlySong';
+import type { AudioTransport } from '@/hooks/useSongSync';
 import { ScoreFretboard } from './ScoreFretboard';
 import { setScoreFretboardPrefs, useScoreFretboardPrefs } from '@/lib/scoreFretboard';
 import styles from './GuitarPlayer.module.css';
@@ -285,6 +288,24 @@ export default function GuitarPlayer() {
     // The neck under the score (opened from the sidebar): only where an alphaTab score shows.
     const { open: isFretboardOpen } = useScoreFretboardPrefs();
     const showFretboard = isFretboardOpen && !isSidebarDisabled && !showFreeEmpty;
+    const showSongAudio = !!activeExercise && !isSpecialMode && !isPdf && !hasNoScore && !showFreeEmpty;
+    /** The song's recording, once loaded, takes over the sidebar's Play / Stop / Loop. */
+    const [audioTransport, setAudioTransport] = useState<AudioTransport | null>(null);
+    /**
+     * What Play plays for this exercise (the sidebar's switch): the recording if the song has one,
+     * until the player picks otherwise. Kept per exercise: a routine moving on starts afresh.
+     */
+    const [soundPick, setSoundPick] = useState<{ id: string; source: SoundSource } | null>(null);
+    const songId = showSongAudio && activeExercise ? activeExercise.id : null;
+    const soundSource: SoundSource = songId && soundPick?.id === songId ? soundPick.source : 'tab';
+    const pickSound = useCallback((source: SoundSource) => {
+        if (songId) setSoundPick({ id: songId, source });
+    }, [songId]);
+    /** The recording plays at the header's BPM against the tab's tempo: the same ratio as the synth (SidebarControls). */
+    const recordingSpeedPct = metronomeBpm && metronomeBpm > 0 && originalPlaybackBpm ? metronomeBpm / originalPlaybackBpm * 100 : 100;
+    const onLinkLoaded = useCallback((linked: boolean) => {
+        if (songId) setSoundPick(p => p?.id === songId ? p : { id: songId, source: linked ? 'recording' : 'tab' });
+    }, [songId]);
 
     if (!isReady) {
         return (
@@ -407,7 +428,9 @@ export default function GuitarPlayer() {
                                 </AlphaTabContainer>
                             </div>
 
-                            {hasNoScore && !isSpecialMode && !isPdf && (
+                            {/* No tab: a song with only its recording opens in the audio tool; anything else, the usual screen. */}
+                            {hasNoScore && !isSpecialMode && !isPdf && activeExercise && (
+                                <AudioOnlySong key={activeExercise.id} exerciseId={activeExercise.id} fallback={
                                 <div className={styles.titleStack2}>
                                     <div className={styles.titleStackRow}>
                                         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -425,6 +448,7 @@ export default function GuitarPlayer() {
                                         </p>
                                     </div>
                                 </div>
+                                } />
                             )}
                         </div>
                     </div>
@@ -445,6 +469,17 @@ export default function GuitarPlayer() {
                     forceDisabled={isSidebarDisabled}
                     hidden={showFreeEmpty}
                     clickOnByDefault={isFirstSession && mode === 'library'}
+                    transport={showSongAudio ? audioTransport : null}
+                    soundSource={soundSource}
+                    onSoundSource={pickSound}
+                    audioSection={showSongAudio && activeExercise ? (
+                        // The song's own recording (speed, pitch, loop, sync with the tab), keyed so a routine moving on starts afresh.
+                        <SongAudio key={activeExercise.id} exerciseId={activeExercise.id}
+                            apiRef={apiRef} isApiReady={isApiReady} isScoreLoaded={isLoaded} isScorePlaying={isPlaying}
+                            speedPct={recordingSpeedPct}
+                            selected={soundSource === 'recording'} onLinkLoaded={onLinkLoaded}
+                            onTransport={setAudioTransport} />
+                    ) : undefined}
                 />
             </div>
         </>

@@ -4,11 +4,17 @@
 // current second (to follow the chords) and jump to one (bars, loops).
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 
-interface YTPlayer {
+export interface YTPlayer {
   getCurrentTime(): number;
   getPlayerState(): number;
   seekTo(seconds: number, allowSeekAhead: boolean): void;
   playVideo(): void;
+  pauseVideo(): void;
+  getDuration(): number;
+  setPlaybackRate(rate: number): void;
+  setVolume(volume: number): void;
+  /** Not in the documented API, but stable: the video's title. */
+  getVideoData?(): { title?: string };
   destroy(): void;
 }
 interface YTNamespace {
@@ -27,7 +33,7 @@ const BUFFERING = 3;
 let apiPromise: Promise<YTNamespace> | null = null;
 
 /** The API script, loaded once per page. */
-function loadApi(): Promise<YTNamespace> {
+export function loadApi(): Promise<YTNamespace> {
   if (window.YT?.Player) return Promise.resolve(window.YT);
   if (!apiPromise) {
     apiPromise = new Promise(resolve => {

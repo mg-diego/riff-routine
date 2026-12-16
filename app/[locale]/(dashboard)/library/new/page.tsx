@@ -3,6 +3,9 @@
 import React, { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { ExerciseForm } from '@/components/library/ExerciseForm';
+import { ExerciseAudioField } from '@/components/library/ExerciseAudioField';
+import { getYoutubeId } from '@/lib/utils';
+import { attachExerciseAudio, attachExerciseYouTube } from '@/lib/exerciseAudio';
 import { useTranslations } from 'next-intl';
 import { useExerciseActions } from '@/hooks/useExerciseActions';
 import { VALID_FILE_TYPES } from '@/lib/constants';
@@ -29,6 +32,10 @@ export default function NewExercisePage() {
   const [notes, setNotes] = useState('');
   const [fileType, setFileType] = useState('gp5');
   const [cover, setCover] = useState<string | null>(null);
+  const [audioFile, setAudioFile] = useState<File | null>(null);
+  const [audioStart, setAudioStart] = useState('');
+  const [audioYoutube, setAudioYoutube] = useState('');
+  const tAudio = useTranslations('ExerciseAudioField');
 
   const handleFileDrop = (e: React.DragEvent<HTMLDivElement> | React.ChangeEvent<HTMLInputElement>) => {
     e.preventDefault();
@@ -70,6 +77,8 @@ export default function NewExercisePage() {
     // Validaciones locales de UI rápidas
     if (!name.trim()) return setError(t('form.nameRequired'));
     if (difficulty < 1 || difficulty > 5) return setError(t('form.difficultyRequired'));
+    const videoId = audioYoutube.trim() ? getYoutubeId(audioYoutube.trim()) : null;
+    if (audioYoutube.trim() && !videoId) return setError(tAudio('youtubeInvalid'));
 
     // Delegamos la creación al hook
     const newExerciseId = await createCustomExercise({
@@ -85,6 +94,14 @@ export default function NewExercisePage() {
     });
 
     if (newExerciseId) {
+      // The recording is optional and kept in this browser: a failure here doesn't undo the exercise.
+      const start = parseFloat(audioStart.replace(',', '.'));
+      const startS = Number.isFinite(start) && start > 0 ? start : null;
+      if (audioFile) {
+        await attachExerciseAudio(newExerciseId, audioFile, startS).catch(err => console.warn('[NewExercisePage] audio', err));
+      } else if (videoId) {
+        await attachExerciseYouTube(newExerciseId, videoId, startS).catch(err => console.warn('[NewExercisePage] video', err));
+      }
       router.push('/library');
     }
   };
@@ -142,6 +159,7 @@ export default function NewExercisePage() {
             )}
           </div>
         }
+        audio={<ExerciseAudioField file={audioFile} onFile={setAudioFile} youtube={audioYoutube} onYoutube={setAudioYoutube} start={audioStart} onStart={setAudioStart} />}
         footer={
           <>
             {error && (

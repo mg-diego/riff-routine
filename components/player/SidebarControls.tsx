@@ -11,6 +11,7 @@ import { GUITAR_TONES, setGuitarTone, useGuitarTone, type GuitarTone } from '@/l
 import { getScoreFretboardPrefs, toggleScoreFretboard, useScoreFretboardPrefs } from '@/lib/scoreFretboard';
 import { getTakeState, requestTakeSetup, setTakeState, useTakeState } from '@/lib/takeMode';
 import { pickTrack } from '@/lib/scoreRhythm';
+import type { AudioTransport } from '@/hooks/useSongSync';
 
 /** Evaluate was used once in this browser: its explanation is no longer shown. */
 const TAKE_USED_KEY = 'riff-routine:take-used';
@@ -29,6 +30,28 @@ const writeFlag = (key: string) => {
 function setTrackMute(api: NonNullable<AlphaTabApiRef['current']>, track: model.Track, mute: boolean) {
   track.playbackInfo.isMute = mute;
   api.changeTrackMute([track], mute);
+}
+
+type Instrument = 'acousticGuitar' | 'cleanGuitar' | 'drivenGuitar' | 'bass' | 'drums' | 'keys' | 'organ'
+  | 'strings' | 'voice' | 'brass' | 'winds' | 'synth' | 'other';
+
+/** The instrument a track plays, from its General MIDI program (for tracks the file leaves unnamed). */
+function trackInstrument(track: model.Track): Instrument {
+  const info = track.playbackInfo;
+  if (track.staves[0]?.isPercussion || info.primaryChannel === 9) return 'drums';
+  const p = info.program;
+  if (p <= 15) return 'keys';
+  if (p <= 23) return 'organ';
+  if (p <= 25) return 'acousticGuitar';
+  if (p <= 28) return 'cleanGuitar';
+  if (p <= 31) return 'drivenGuitar';
+  if (p <= 39) return 'bass';
+  if (p >= 52 && p <= 54) return 'voice';
+  if (p <= 55) return 'strings';
+  if (p <= 63) return 'brass';
+  if (p <= 79) return 'winds';
+  if (p <= 103) return 'synth';
+  return 'other';
 }
 
 const TONE_LABELS = {
@@ -56,7 +79,19 @@ interface SidebarControlsProps {
   hidden?: boolean;
   /** Start with the track click and the count-in on (the guided first session: nobody misses the start). */
   clickOnByDefault?: boolean;
+  /**
+   * The song's recording (SongAudio), where the song can have one: Playback then switches between the
+   * tab's synth and the recording, and shows the controls of the one chosen.
+   */
+  audioSection?: React.ReactNode;
+  /** What Play plays (with audioSection): the tab's synth or the song's recording. */
+  soundSource?: SoundSource;
+  onSoundSource?: (source: SoundSource) => void;
+  /** While the song's recording is loaded, Play / Stop / Loop (and their keys) act on it, not on the synth. */
+  transport?: AudioTransport | null;
 }
+
+export type SoundSource = 'tab' | 'recording';
 
 interface ShortcutToast {
   id: number;
@@ -90,9 +125,17 @@ export function SidebarControls({
   originalBpm,
   forceDisabled,
   hidden = false,
-  clickOnByDefault = false
+  clickOnByDefault = false,
+  audioSection,
+  soundSource = 'tab',
+  onSoundSource,
+  transport = null,
 }: SidebarControlsProps) {
   const t = useTranslations('SidebarControls');
+  /** The recording is what plays: the synth's own settings (tone, click, count-in, mix) are hidden. */
+  const recordingMode = !!audioSection && soundSource === 'recording';
+  const recordingModeRef = useRef(recordingMode);
+  useEffect(() => { recordingModeRef.current = recordingMode; }, [recordingMode]);
 
   // The tempo the score plays at: the exercise's, else the score's own.
   const tempo = tempoBpm && tempoBpm > 0 ? tempoBpm : originalBpm ?? null;
@@ -100,7 +143,6 @@ export function SidebarControls({
   const [isCountIn, setIsCountIn] = useState(clickOnByDefault);
   const [isLooping, setIsLooping] = useState(false);
   const [isOpen, setIsOpen] = useState(true);
-  const [hasSelection, setHasSelection] = useState(false);
   const [activeTrackIndex, setActiveTrackIndex] = useState(0);
   const [zoom, setZoom] = useState(1);
   const sheet = useScoreSheet();
@@ -120,15 +162,28 @@ export function SidebarControls({
   // Toggles closer together than this are dropped: alphaTab's audio output needs a moment to
   // attach after play, and a burst of toggles is never intended (double click, bouncing key).
   const lastToggleRef = useRef(0);
+  const transportRef = useRef(transport);
+  useEffect(() => { transportRef.current = transport; }, [transport]);
+  const playingRef = useRef(isPlaying);
+  const loopingRef = useRef(isLooping);
+  useEffect(() => { playingRef.current = isPlaying; loopingRef.current = isLooping; }, [isPlaying, isLooping]);
   const handlePlayPause = useCallback(() => {
-    if (!apiRef.current) return;
     const now = performance.now();
     if (now - lastToggleRef.current < 200) return;
     lastToggleRef.current = now;
-    apiRef.current.playPause();
+    if (transportRef.current) { transportRef.current.toggle(); return; }
+    // Recording chosen but not there yet (none added, or still loading): the synth doesn't stand in.
+    if (recordingModeRef.current) return;
+    const api = apiRef.current;
+    if (!api) return;
+    // Pausing a loop or a selection goes back to its start (stop returns to the selection's start, or the song's).
+    if (playingRef.current && (loopingRef.current || api.playbackRange)) { api.stop(); return; }
+    api.playPause();
   }, [apiRef]);
 
   const handleStop = useCallback(() => {
+    if (transportRef.current) { transportRef.current.stop(); return; }
+    if (recordingModeRef.current) return;
     if (!apiRef.current) return;
     apiRef.current.stop();
     // NO llamar setIsPlaying aquí — playerStateChanged actualizará el estado automáticamente
@@ -199,7 +254,8 @@ export function SidebarControls({
 
   const handleTake = useCallback(() => {
     const api = apiRef.current;
-    if (!api) return;
+    // A take is evaluated against the tab's synth: not while the recording is what plays.
+    if (!api || recordingModeRef.current) return;
     const take = getTakeState();
     if (take.recording) { api.stop(); return; }
     if (!take.ready) { requestTakeSetup(); return; }
@@ -262,6 +318,8 @@ export function SidebarControls({
   useEffect(() => () => { if (takeRestoreRef.current) setTakeState({ recording: false }); }, []);
 
   const handleLooping = useCallback(() => {
+    if (transportRef.current) { transportRef.current.toggleLoop(); return; }
+    if (recordingModeRef.current) return;
     if (!apiRef.current) return;
     setIsLooping(prev => {
       const next = !prev;
@@ -270,6 +328,17 @@ export function SidebarControls({
     });
   }, [apiRef]);
 
+
+  /** Switching to the recording silences the synth (it never plays under it). */
+  const chooseSource = (next: SoundSource) => {
+    if (next === soundSource) return;
+    if (next === 'recording' && isPlaying) { try { apiRef.current?.pause(); } catch { /* not playing */ } }
+    onSoundSource?.(next);
+  };
+
+  // What Play and Loop show: the recording's state while it drives them.
+  const playingNow = transport ? transport.playing : isPlaying;
+  const loopingNow = transport ? transport.looping : isLooping;
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -286,10 +355,11 @@ export function SidebarControls({
           if (e.repeat) break;
           // A focused button (e.g. Play after clicking it) would also fire on keyup: a second toggle.
           if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) document.activeElement.blur();
+          if (recordingModeRef.current && !transportRef.current) break;
           handlePlayPause();
           showToast(
-            isPlaying ? '⏸' : '▶',
-            isPlaying ? t('toasts.pause') : t('toasts.play')
+            playingNow ? '⏸' : '▶',
+            playingNow ? t('toasts.pause') : t('toasts.play')
           );
           break;
 
@@ -300,6 +370,8 @@ export function SidebarControls({
           break;
 
         case 'KeyM':
+          // The track click is the synth's: nothing to switch while the recording plays.
+          if (recordingModeRef.current) break;
           e.preventDefault();
           handleMetronome();
           setIsMetronomeOn(prev => {
@@ -323,6 +395,12 @@ export function SidebarControls({
 
         case 'KeyL':
           e.preventDefault();
+          if (recordingModeRef.current && !transportRef.current) break;
+          if (transportRef.current) {
+            showToast('', transportRef.current.looping ? t('toasts.loopOff') : t('toasts.loopOn'));
+            handleLooping();
+            break;
+          }
           handleLooping();
           setIsLooping(prev => {
             showToast('', prev ? t('toasts.loopOff') : t('toasts.loopOn'));
@@ -334,7 +412,7 @@ export function SidebarControls({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isLoaded, isPlaying, handlePlayPause, handleStop, handleMetronome, handleLooping, handleTake, showToast, t]);
+  }, [isLoaded, playingNow, handlePlayPause, handleStop, handleMetronome, handleLooping, handleTake, showToast, t]);
 
   // Stored zoom is read after mount (localStorage is not available during SSR).
   useEffect(() => { setZoom(readStoredZoom()); }, []);
@@ -371,22 +449,6 @@ export function SidebarControls({
     apiRef.current.playbackSpeed = tempo / originalBpm;
   }, [tempo, originalBpm, isLoaded, apiRef]);
 
-  useEffect(() => {
-    if (!apiRef.current || !isLoaded) return;
-    const handleRangeChanged = () => {
-      if (apiRef.current) setHasSelection(apiRef.current.playbackRange !== null);
-    };
-    apiRef.current.playbackRangeChanged.on(handleRangeChanged);
-    return () => { apiRef.current?.playbackRangeChanged?.off(handleRangeChanged); };
-  }, [apiRef, isLoaded]);
-
-  const clearSelection = () => {
-    if (!apiRef.current) return;
-    apiRef.current.playbackRange = null;
-    if (apiRef.current.clearPlaybackRangeHighlight) apiRef.current.clearPlaybackRangeHighlight();
-    setHasSelection(false);
-  };
-
   const handleCountIn = () => {
     if (!apiRef.current) return;
     const next = !isCountIn;
@@ -418,6 +480,13 @@ export function SidebarControls({
   const changeVolume = (track: any, volume: string) => {
     apiRef.current?.changeTrackVolume([track], parseFloat(volume));
   };
+
+  // Each track by its name in the file; unnamed, by its instrument ("Clean guitar 2" if two share it).
+  const trackLabels = tracks.map(track => track.name?.trim() || track.shortName?.trim() || t(`instruments.${trackInstrument(track)}`));
+  const trackNames = trackLabels.map((label, i) => {
+    const same = trackLabels.filter(l => l === label).length;
+    return same > 1 ? `${label} ${trackLabels.slice(0, i + 1).filter(l => l === label).length}` : label;
+  });
 
   const actuallyOpen = isOpen && !forceDisabled;
 
@@ -459,10 +528,11 @@ export function SidebarControls({
           <div>
             <p className={styles['sb-section-label']}>{t('sections.playback')}</p>
             <div className={styles['sb-transport']}>
-              <button className={styles['sb-play']} onClick={handlePlayPause} disabled={!isLoaded} title={t('labels.playShortcut')}>
-                {isPlaying ? `⏸ ${t('labels.pause')}` : `▶ ${t('labels.play')}`}
+              <button className={styles['sb-play']} onClick={handlePlayPause} disabled={!isLoaded || (recordingMode && !transport)} title={t('labels.playShortcut')}>
+                {playingNow ? `⏸ ${t('labels.pause')}` : `▶ ${t('labels.play')}`}
               </button>
-              {!forceDisabled && (
+              {/* Evaluate plays the tab's synth: not while the recording is the song's playback. */}
+              {!forceDisabled && !recordingMode && (
                 <button className={cx(styles['sb-take'], takeState.recording && styles['sb-take-on'], nudging && !takeState.recording && styles['sb-take-nudge'])}
                   onClick={handleTake} disabled={!isLoaded || (!takeState.ready && !takeState.recording)}
                   aria-pressed={takeState.recording} title={takeState.ready ? t('take.hint') : t('take.hintSetup')}>
@@ -471,7 +541,7 @@ export function SidebarControls({
                 </button>
               )}
             </div>
-            {!forceDisabled && !takeState.recording && (
+            {!forceDisabled && !recordingMode && !takeState.recording && (
               !takeState.ready ? (
                 <p className={styles['sb-take-hint']}>
                   {t('take.needsInput')}{' '}
@@ -481,28 +551,69 @@ export function SidebarControls({
                 <p className={cx(styles['sb-take-hint'], styles['sb-take-hint-strong'])}>{t('take.nudge')}</p>
               ) : null
             )}
+
+            {/* What Play plays, and the settings of that one only: the tab's sound or the song's recording. */}
+            <div className={styles.soundBlock}>
+              {audioSection ? (
+                <div className={styles.sheetSwitch} role="group" aria-label={t('sections.sound')}>
+                  {(['tab', 'recording'] as const).map(option => (
+                    <button
+                      key={option}
+                      type="button"
+                      className={cx(styles.sheetOption, soundSource === option && styles.sheetOptionOn)}
+                      aria-pressed={soundSource === option}
+                      title={t(option === 'tab' ? 'labels.soundTabHint' : 'labels.soundRecordingHint')}
+                      onClick={() => chooseSource(option)}
+                    >
+                      {t(option === 'tab' ? 'labels.soundTab' : 'labels.soundRecording')}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className={styles.subLabel}>{t('sections.tone')}</p>
+              )}
+              {!recordingMode && (
+                <div className={cx(styles.sheetSwitch, styles.toneSwitch)} role="group" aria-label={t('sections.tone')} title={t('labels.toneHint')}>
+                  {GUITAR_TONES.map(option => (
+                    <button
+                      key={option}
+                      type="button"
+                      className={cx(styles.sheetOption, option === 'score' && styles.toneOptionWide, tone === option && styles.sheetOptionOn)}
+                      aria-pressed={tone === option}
+                      onClick={() => setGuitarTone(option)}
+                    >
+                      {t(TONE_LABELS[option])}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {audioSection}
+            </div>
           </div>
+
+          <hr className={styles['sb-divider']} />
 
           <div className={styles.toolsStack}>
             <p className={styles['sb-section-label']}>{t('sections.tools')}</p>
-            <button className={`${styles['sb-toggle-btn']} ${styles.loop} ${isLooping ? styles.on : ''}`} onClick={handleLooping} disabled={!isLoaded}>
+            <button className={`${styles['sb-toggle-btn']} ${styles.loop} ${loopingNow ? styles.on : ''}`} onClick={handleLooping} disabled={!isLoaded}>
               <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.loop')} <span className={styles['sb-kbd']}>L</span>
             </button>
-            <button className={`${styles['sb-toggle-btn']} ${styles.sel} ${hasSelection ? styles.on : ''}`} onClick={clearSelection} disabled={!isLoaded || !hasSelection}>
-              <span className={styles['sb-dot']} aria-hidden="true" /> {hasSelection ? t('labels.clearSelection') : t('labels.dragToSelect')}
-            </button>
-            <button className={`${styles['sb-toggle-btn']} ${isMetronomeOn ? styles.on : ''}`} onClick={handleMetronome} disabled={!isLoaded} title={t('labels.trackClickHint')}>
-              <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.trackClick')} <span className={styles['sb-kbd']}>M</span>
-            </button>
-            <button className={`${styles['sb-toggle-btn']} ${isCountIn ? styles.on : ''}`} onClick={handleCountIn} disabled={!isLoaded}>
-              <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.countIn')}
-            </button>
+            {/* The click and the count-in come with the synth: nothing to set while the recording plays. */}
+            {!recordingMode && (<>
+              <button className={`${styles['sb-toggle-btn']} ${isMetronomeOn ? styles.on : ''}`} onClick={handleMetronome} disabled={!isLoaded} title={t('labels.trackClickHint')}>
+                <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.trackClick')} <span className={styles['sb-kbd']}>M</span>
+              </button>
+              <button className={`${styles['sb-toggle-btn']} ${isCountIn ? styles.on : ''}`} onClick={handleCountIn} disabled={!isLoaded}>
+                <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.countIn')}
+              </button>
+            </>)}
             <button className={`${styles['sb-toggle-btn']} ${isFretboardOpen ? styles.on : ''}`} onClick={toggleScoreFretboard} disabled={!isLoaded} aria-pressed={isFretboardOpen} title={t('labels.fretboardHint')}>
               <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.fretboard')} <span className={styles['sb-kbd']}>F</span>
             </button>
           </div>
 
-          {tracks.length > 0 && (
+          {/* With the recording playing, the tracks only pick which one the tab shows: no list for a single one. */}
+          {tracks.length > (recordingMode ? 1 : 0) && (
             <>
               <hr className={styles['sb-divider']} />
               <div>
@@ -510,20 +621,22 @@ export function SidebarControls({
                 <div className={styles.toolsStack}>
                   {tracks.map((track, index) => (
                     <div key={index} className={`${styles['sb-track']} ${activeTrackIndex === index ? styles.active : ''}`}>
-                      <div className={styles['sb-track-header']}>
-                        <span className={styles['sb-track-name']}>{track.name?.trim() || t('labels.trackFallback', { n: index + 1 })}</span>
-                        <button className={styles['sb-track-eye']} onClick={() => handleTrackView(track, index)}>
+                      {/* The whole row (name and eye) shows that track in the score. */}
+                      <button type="button" className={styles['sb-track-header']} onClick={() => handleTrackView(track, index)}
+                        aria-pressed={activeTrackIndex === index} title={trackNames[index]}>
+                        <span className={styles['sb-track-name']}>{trackNames[index]}</span>
+                        <span className={styles['sb-track-eye']} aria-hidden="true">
                           <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" strokeWidth="2" fill="none"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" /><circle cx="12" cy="12" r="3" /></svg>
-                        </button>
-                      </div>
-                      <div className={styles['sb-track-vol']}>
+                        </span>
+                      </button>
+                      {!recordingMode && <div className={styles['sb-track-vol']}>
                         <span className={styles['sb-vol-label']}>{t('labels.vol')}</span>
                         <input type="range" className={styles['sb-vol-slider']} min="0" max="2" step="0.1" defaultValue="1" onChange={(e) => changeVolume(track, e.target.value)} />
                         <div className={styles['sb-track-actions']}>
                           <button className={`${styles['sb-mute']} ${track.playbackInfo?.isMute ? styles.on : ''}`} onClick={() => toggleMute(track)}>{t('labels.mute')}</button>
                           <button className={`${styles['sb-solo']} ${track.playbackInfo?.isSolo ? styles.on : ''}`} onClick={() => toggleSolo(track)}>{t('labels.solo')}</button>
                         </div>
-                      </div>
+                      </div>}
                     </div>
                   ))}
                 </div>
@@ -532,23 +645,6 @@ export function SidebarControls({
           )}
 
           <hr className={styles['sb-divider']} />
-
-          <div>
-            <p className={styles['sb-section-label']} id="sb-tone-label">{t('sections.tone')}</p>
-            <div className={cx(styles.sheetSwitch, styles.toneSwitch)} role="group" aria-labelledby="sb-tone-label" title={t('labels.toneHint')}>
-              {GUITAR_TONES.map(option => (
-                <button
-                  key={option}
-                  type="button"
-                  className={cx(styles.sheetOption, option === 'score' && styles.toneOptionWide, tone === option && styles.sheetOptionOn)}
-                  aria-pressed={tone === option}
-                  onClick={() => setGuitarTone(option)}
-                >
-                  {t(TONE_LABELS[option])}
-                </button>
-              ))}
-            </div>
-          </div>
 
           <div className={styles.settingsStack}>
             <div className={styles.inlineSetting}>

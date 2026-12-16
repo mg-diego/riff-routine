@@ -113,10 +113,14 @@
 .sb-divider { border: none; border-top: 1px solid var(--line); margin: 0; }
 .sb-track { background: var(--surface2); border: none; border-radius: var(--radius-control); padding: 0.6rem 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
 .sb-track.active { background: var(--surface3); box-shadow: inset 2px 0 0 var(--gold); }
-.sb-track-header { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
-.sb-track-name { font-size: 0.82rem; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-.sb-track-eye { background: none; border: none; color: var(--faint); cursor: pointer; padding: 0.15rem; display: flex; align-items: center; margin-left: auto; flex-shrink: 0; }
-.sb-track-eye:hover { color: var(--text); }
+/* The track's row is one button: clicking the name (or the eye) shows that track in the score */
+.sb-track-header {
+  width: 100%; padding: 0; background: none; border: none; text-align: left; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+}
+.sb-track-header:hover .sb-track-eye, .sb-track-header[aria-pressed="true"] .sb-track-eye { color: var(--text); }
+.sb-track-name { font-size: 0.82rem; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.sb-track-eye { color: var(--faint); padding: 0.15rem; display: flex; align-items: center; justify-content: center; margin-left: auto; flex-shrink: 0; }
 .sb-track-vol { display: flex; align-items: center; gap: 0.5rem; }
 .sb-vol-label { font-size: 0.6875rem; font-weight: 500; color: var(--faint); width: 22px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
 /* min-width: 0 — a range input otherwise keeps its ~130px intrinsic width and pushes mute/solo out */
@@ -212,4 +216,9 @@
 .sheetSwatchLight { background: #fff; box-shadow: none; }
 /* Guitar tone: "from the score" across the top, the four sounds in a 2×2 grid below */
 .toneSwitch .toneOptionWide { grid-column: 1 / -1; }
+
+/* Under Play: what it plays (tab | recording) and that one's settings, nothing of the other */
+.soundBlock { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.85rem; }
+.subLabel { margin: 0; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
+.soundBlock > .subLabel + .toneSwitch { margin-top: -0.25rem; }
 

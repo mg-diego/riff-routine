@@ -1,0 +1,102 @@
+/* The song's recording, as a section of the player's sidebar (300px wide). */
+.root { display: flex; flex-direction: column; gap: 0.5rem; }
+/* The tab is what plays: kept mounted (the loaded file, the video) but out of sight */
+.root[hidden] { display: none; }
+
+.hint { margin: 0; font-size: 0.75rem; line-height: 1.35; color: var(--faint); }
+.error { margin: 0; font-size: 0.75rem; line-height: 1.35; color: var(--danger); }
+
+/* Empty: one clear call to action */
+.add {
+  width: 100%; padding: 0.6rem 0.8rem; border-radius: var(--radius-control);
+  display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+  background: none; border: 1px dashed var(--line-strong); color: var(--text);
+  font-size: 0.875rem; font-weight: 600; cursor: pointer;
+}
+.add:hover:not(:disabled) { border-color: var(--gold); background: var(--surface2); }
+.add:disabled { opacity: 0.6; cursor: default; }
+
+/* Empty: MP3 or YouTube, side by side */
+.addRow { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; }
+.addRow .add { padding: 0.55rem 0.4rem; font-size: 0.8125rem; }
+.addOn { border-style: solid; border-color: var(--gold); }
+
+/* YouTube link field */
+.ytForm { display: flex; flex-direction: column; gap: 0.4rem; }
+.ytInput {
+  width: 100%; padding: 0.5rem 0.65rem; border-radius: var(--radius-control);
+  background: var(--surface); border: 1px solid var(--line-strong); color: var(--text); font-size: 0.8125rem;
+}
+.ytInput:focus { outline: none; border-color: var(--gold); }
+.ytActions { display: flex; gap: 0.4rem; }
+.ytAdd {
+  width: auto; flex: 1; padding: 0.4rem 0.6rem; border-radius: 999px;
+  background: var(--primary); color: var(--on-primary); font-size: 0.8125rem; font-weight: 600;
+}
+.ytCancel {
+  width: auto; padding: 0.4rem 0.7rem; border-radius: 999px;
+  background: none; color: var(--muted); font-size: 0.8125rem;
+}
+.ytCancel:hover { color: var(--text); }
+
+/* The embedded video: YouTube asks for at least 200 × 200 px */
+.video {
+  width: 100%; height: 200px; border-radius: var(--radius-control); overflow: hidden; background: #000;
+}
+.video iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+/* globals.css gives every button width: 100% and a roomy padding: each button below sets its own. */
+
+/* Linked: the file and its controls in one card, like a track */
+.card {
+  display: flex; flex-direction: column; gap: 0.55rem;
+  padding: 0.65rem 0.75rem; border-radius: var(--radius-control); background: var(--surface2);
+}
+.head { display: flex; align-items: center; gap: 0.5rem; }
+.name {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 0.82rem; font-weight: 600; color: var(--text);
+}
+
+.menu { position: relative; flex-shrink: 0; }
+.menuBtn {
+  list-style: none; cursor: pointer; padding: 0 0.35rem; border-radius: 4px;
+  color: var(--faint); font-size: 1rem; line-height: 1.4;
+}
+.menuBtn::-webkit-details-marker { display: none; }
+.menuBtn:hover { color: var(--text); background: var(--surface3); }
+.menuList {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 10; min-width: 10rem;
+  display: flex; flex-direction: column; padding: 0.25rem;
+  background: var(--surface3); border-radius: var(--radius-control); box-shadow: var(--shadow-float);
+}
+.menuList button {
+  width: 100%; padding: 0.45rem 0.6rem; background: none; border: none; border-radius: 4px; text-align: left;
+  color: var(--text); font-size: 0.8125rem; cursor: pointer;
+}
+.menuList button:hover { background: var(--surface2); }
+
+.row { display: flex; align-items: center; gap: 0.5rem; min-height: 1.75rem; }
+.label { width: 4.2rem; flex-shrink: 0; font-size: 0.6875rem; font-weight: 500; color: var(--faint); }
+.value {
+  width: 3.2rem; flex-shrink: 0; padding: 0; background: none; border: none; text-align: right; cursor: pointer;
+  font-size: 0.75rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums;
+}
+
+.stepper { display: flex; align-items: center; gap: 0.25rem; margin-left: auto; }
+.stepper button {
+  width: 1.75rem; height: 1.75rem; padding: 0; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; border: none; border-radius: 999px; cursor: pointer;
+  background: var(--surface3); color: var(--text); font-weight: 600;
+}
+.stepper button:disabled { opacity: 0.35; cursor: default; }
+.stepper .stepValue { width: 2.4rem; border-radius: var(--radius-control); background: none; font-variant-numeric: tabular-nums; font-size: 0.8125rem; }
+
+/* Start: where bar 1 is in the recording */
+.startValue { font-size: 0.75rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.startValue + .stepper { margin-left: auto; }
+.here {
+  width: auto; flex-shrink: 0; padding: 0.3rem 0.6rem; border-radius: 999px;
+  background: var(--surface3); color: var(--text); font-size: 0.75rem; font-weight: 600;
+}
+.here:hover { background: var(--line-strong); }

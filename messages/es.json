@@ -1290,7 +1290,8 @@
       "tracks": "Pistas — {count}",
       "zoom": "Zoom",
       "sheet": "Partitura",
-      "tone": "Sonido de guitarra"
+      "tone": "Sonido de guitarra",
+      "sound": "Qué suena"
     },
     "labels": {
       "playShortcut": "Reproducir / pausar (Espacio)",
@@ -1299,12 +1300,9 @@
       "trackClickHint": "Un click que suena con la reproducción y sigue sus cambios de tempo",
       "countIn": "Cuenta atrás",
       "loop": "Bucle",
-      "clearSelection": "Limpiar selección",
-      "dragToSelect": "Arrastra para selec.",
       "pause": "Pausar",
       "play": "Reproducir",
       "vol": "VOL",
-      "trackFallback": "Pista {n}",
       "mute": "MUTE",
       "solo": "SOLO",
       "zoomIn": "Acercar",
@@ -1318,8 +1316,27 @@
       "toneDistortion": "Distorsión",
       "toneAcoustic": "Acústica",
       "toneHint": "Se aplica a las pistas de guitarra",
+      "soundTab": "Tablatura",
+      "soundTabHint": "Play toca la tab con el sonido de guitarra que elijas",
+      "soundRecording": "Grabación",
+      "soundRecordingHint": "Play toca el MP3 o el vídeo de la canción y la tab lo sigue",
       "fretboard": "Mástil",
       "fretboardHint": "Muestra en un mástil las notas que suenan"
+    },
+    "instruments": {
+      "acousticGuitar": "Guitarra acústica",
+      "cleanGuitar": "Guitarra limpia",
+      "drivenGuitar": "Guitarra distorsionada",
+      "bass": "Bajo",
+      "drums": "Batería",
+      "keys": "Teclado",
+      "organ": "Órgano",
+      "strings": "Cuerdas",
+      "voice": "Voz",
+      "brass": "Metales",
+      "winds": "Vientos",
+      "synth": "Sintetizador",
+      "other": "Otro instrumento"
     }
   },
   "ExercisePicker": {
@@ -3333,6 +3350,67 @@
     "another": "Generar otro",
     "start": "Empezar"
   },
+  "ExerciseAudioField": {
+    "title": "Audio de la canción",
+    "optional": "(opcional)",
+    "add": "Añadir MP3",
+    "addYouTube": "Enlace de YouTube",
+    "youtubePlaceholder": "Pega el enlace del vídeo",
+    "youtubeInvalid": "Ese enlace no parece de un vídeo de YouTube.",
+    "youtubeName": "Vídeo de YouTube",
+    "change": "Cambiar",
+    "remove": "Quitar",
+    "hint": "Un MP3 (se queda en tu navegador) o un vídeo de YouTube para practicar junto a la tab.",
+    "start": "El compás 1 empieza en el segundo",
+    "startHint": "Si la grabación tiene silencio o una entrada antes de la canción, indica cuándo empieza. Después afinarás la sincronía al practicar."
+  },
+  "AudioOnlySong": {
+    "hint": "Esta canción solo tiene el audio. Añade la tablatura (Guitar Pro) y la tab seguirá la grabación.",
+    "youtube": "Esta canción tiene un vídeo de YouTube. Añade la tablatura para practicar con él: la tab seguirá el vídeo.",
+    "addTab": "Añadir tablatura"
+  },
+  "SongAudio": {
+    "addFile": "Subir MP3",
+    "addYouTube": "YouTube",
+    "addHint": "Sube el MP3 de la grabación o pega un enlace de YouTube para tocar encima.",
+    "useFile": "Usar un MP3",
+    "useYouTube": "Usar un vídeo de YouTube",
+    "changeYouTube": "Cambiar vídeo",
+    "youtube": {
+      "label": "Enlace de YouTube",
+      "placeholder": "Pega el enlace de YouTube",
+      "add": "Añadir vídeo",
+      "cancel": "Cancelar"
+    },
+    "loading": "Cargando…",
+    "more": "Más opciones",
+    "change": "Cambiar archivo",
+    "remove": "Quitar audio",
+    "removeConfirm": "¿Quitar el audio de esta canción? El archivo no se borra de tu navegador ni de tu cuenta.",
+    "missing": "El archivo no está en este dispositivo.",
+    "reselect": "Elegir el archivo",
+    "pitch": "Tono",
+    "pitchDown": "Bajar un semitono",
+    "pitchUp": "Subir un semitono",
+    "volume": "Volumen",
+    "reset": "Volver al original",
+    "drives": "El Play de arriba reproduce este audio al BPM de la cabecera y la tab lo sigue. Haz clic en la tab para saltar.",
+    "start": "Inicio",
+    "startTitle": "Segundo del audio en el que empieza el compás 1",
+    "startEarlier": "0,1 s antes",
+    "startLater": "0,1 s después",
+    "startHere": "Aquí",
+    "startHereTitle": "Marca el inicio en el punto actual: dale a Play y púlsalo cuando empiece el compás 1",
+    "errors": {
+      "badLink": "Ese enlace no parece de un vídeo de YouTube.",
+      "youtube": "Este vídeo no se puede reproducir aquí: es privado, se ha borrado o no permite insertarlo.",
+      "migration": "Falta aplicar la migración del audio de canciones (20261216_exercise_audio.sql).",
+      "failed": "No se pudo guardar el audio de esta canción.",
+      "decode": "No se pudo leer ese archivo. Prueba con un MP3 o un M4A.",
+      "tooLong": "El archivo dura más de {minutes} minutos.",
+      "unsupported": "Tu navegador no permite este modo de audio."
+    }
+  },
   "AudioPractice": {
     "dropTitle": "Practica sobre la grabación original",
     "dropText": "Suelta aquí un MP3 (o WAV, M4A, OGG, FLAC) de la canción que estás sacando. Podrás ralentizarla sin cambiar el tono, cambiar el tono sin cambiar la velocidad y repetir en bucle el pasaje que quieras.",
@@ -3413,6 +3491,17 @@
     "loopToNext": "Bucle hasta la siguiente",
     "removeMarker": "Quitar marca",
     "shortcuts": "Atajos: Espacio reproducir/pausa · ←/→ 5 s (Mayús 1 s) · [ y ] inicio y fin del bucle · L bucle · −/+ velocidad · M marca · Inicio volver al principio.",
+    "song": {
+      "save": "Guardar como canción",
+      "saveTitle": "Crea una canción en tu biblioteca con esta grabación. Luego podrás añadirle la tablatura.",
+      "saving": "Guardando…",
+      "addTab": "Añadir tablatura",
+      "addTabTitle": "Sube la tablatura de esta canción para que siga la grabación",
+      "inLibrary": "En tu biblioteca como «{title}».",
+      "open": "Abrir la canción",
+      "missing": "Vuelve a elegir «{name}»: no está en este dispositivo.",
+      "error": "No se pudo guardar como canción."
+    },
     "cloud": {
       "title": "En tu cuenta",
       "save": "Guardar en mi cuenta",

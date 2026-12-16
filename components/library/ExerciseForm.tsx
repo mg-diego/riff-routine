@@ -27,6 +27,8 @@ interface ExerciseFormProps {
     setCover?: (value: string | null) => void;
     /** Top of the side column: the score file drop zone. */
     file?: React.ReactNode;
+    /** Optional recording of the song, under the score file. */
+    audio?: React.ReactNode;
     /** Bottom of the side column: error and save button, kept in view while the classification scrolls. */
     footer?: React.ReactNode;
 }
@@ -38,7 +40,7 @@ const labelStyle: React.CSSProperties = {
 };
 
 export function ExerciseForm({
-    name, setName, classification, setClassification, bpmSuggested, setBpmSuggested, bpmGoal, setBpmGoal, difficulty, setDifficulty, notes, setNotes, cover = null, setCover, file, footer
+    name, setName, classification, setClassification, bpmSuggested, setBpmSuggested, bpmGoal, setBpmGoal, difficulty, setDifficulty, notes, setNotes, cover = null, setCover, file, audio, footer
 }: ExerciseFormProps) {
     const t = useTranslations('ExerciseForm');
     const tConstants = useTranslations('MusicConstants');
@@ -132,6 +134,8 @@ export function ExerciseForm({
             {/* Side column: file, cover and practice details, with the save action at the bottom */}
             <div className={cx('surface-card', styles.side)}>
                 {file}
+
+                {audio}
 
                 {setCover && (
                     <CoverPicker title={name} area={classification.area} value={cover} onChange={setCover} />

@@ -198,3 +198,24 @@ export function useAudioPlayer() {
 }
 
 export type AudioPlayerState = ReturnType<typeof useAudioPlayer>;
+
+/**
+ * What the practice controls and the tab sync need from a source: this file player, or a
+ * YouTube video (hooks/useYouTubeSource.ts). `setParams` applies what the source can do
+ * (YouTube: speed and loop, no pitch or channels).
+ */
+export interface PracticePlayer {
+    status: 'empty' | 'loading' | 'ready' | 'error';
+    track: { name: string; duration: number } | null;
+    playing: boolean;
+    /** Coarse position (s), for readouts; `livePosition()` for the exact one. */
+    position: number;
+    volume: number;
+    setParams: (params: StretchParams) => void;
+    setVolume: (volume: number) => void;
+    play: () => void;
+    pause: () => void;
+    seek: (pos: number) => void;
+    livePosition: () => number;
+    onLoop: (fn: (count: number) => void) => () => void;
+}

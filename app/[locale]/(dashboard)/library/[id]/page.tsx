@@ -6,6 +6,9 @@ import { supabase } from '@/lib/supabase';
 import { Exercise } from '@/lib/types';
 import { classificationColumns, DEFAULT_AREA, DEFAULT_FORMAT, getClassification, type Classification } from '@/lib/taxonomy';
 import { ExerciseForm } from '@/components/library/ExerciseForm';
+import { ExerciseAudioField } from '@/components/library/ExerciseAudioField';
+import { getYoutubeId } from '@/lib/utils';
+import { attachExerciseAudio, attachExerciseYouTube, getExerciseAudio, removeExerciseAudio, type ExerciseAudio } from '@/lib/exerciseAudio';
 import { useTranslations } from 'next-intl';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { VALID_FILE_TYPES } from '@/lib/constants';
@@ -44,6 +47,13 @@ export default function ExerciseDetailsPage() {
     // Añadimos el estado para controlar el tipo de archivo en la UI
     const [fileType, setFileType] = useState('gp5');
     const [cover, setCover] = useState<string | null>(null);
+    // Recording of the song: the one already linked, a new one picked here, or its removal.
+    const [audioLink, setAudioLink] = useState<ExerciseAudio | null>(null);
+    const [audioFile, setAudioFile] = useState<File | null>(null);
+    const [audioRemoved, setAudioRemoved] = useState(false);
+    const [audioStart, setAudioStart] = useState('');
+    const [audioYoutube, setAudioYoutube] = useState('');
+    const tAudio = useTranslations('ExerciseAudioField');
 
     useEffect(() => {
         fetchExercise();
@@ -78,6 +88,7 @@ export default function ExerciseDetailsPage() {
             // Inicializamos el fileType con lo que venga de BD
             setFileType(data.file_type || 'gp5');
             setCover(data.cover_url ?? null);
+            setAudioLink(await getExerciseAudio(data.id).catch(() => null));
         } catch (err) {
             setError(err instanceof Error ? err.message : String(err));
         } finally {
@@ -119,6 +130,8 @@ export default function ExerciseDetailsPage() {
     const handleSubmit = async () => {
         if (!exercise) return;
         if (!name.trim()) return setError(t('form.nameRequired'));
+        const videoId = audioYoutube.trim() ? getYoutubeId(audioYoutube.trim()) : null;
+        if (audioYoutube.trim() && !videoId) return setError(tAudio('youtubeInvalid'));
 
         try {
             setSaving(true);
@@ -176,6 +189,21 @@ export default function ExerciseDetailsPage() {
             }
 
             if (!data) throw new Error(t('errors.rls'));
+
+            // Recording of the song (optional, kept in this browser): a failure doesn't undo the save.
+            try {
+                const start = parseFloat(audioStart.replace(',', '.'));
+                const startS = Number.isFinite(start) && start > 0 ? start : null;
+                if (audioFile) {
+                    await attachExerciseAudio(exercise.id, audioFile, startS, audioLink);
+                } else if (videoId) {
+                    await attachExerciseYouTube(exercise.id, videoId, startS, audioLink);
+                } else if (audioRemoved && audioLink) {
+                    await removeExerciseAudio(audioLink.id);
+                }
+            } catch (audioErr) {
+                console.warn('[EditExercisePage] audio', audioErr);
+            }
 
             router.push('/library');
         } catch (err) {
@@ -246,6 +274,11 @@ export default function ExerciseDetailsPage() {
 
                 <ExerciseForm
                     {...{ name, setName, classification, setClassification, bpmSuggested, setBpmSuggested, bpmGoal, setBpmGoal, difficulty, setDifficulty, notes, setNotes, cover, setCover }}
+                    audio={
+                        <ExerciseAudioField existing={audioLink ? { name: audioLink.name, source: audioLink.source } : null}
+                            file={audioFile} onFile={setAudioFile} youtube={audioYoutube} onYoutube={setAudioYoutube}
+                            removed={audioRemoved} onRemove={setAudioRemoved} start={audioStart} onStart={setAudioStart} />
+                    }
                     file={
                         <div
                             onDrop={handleFileDrop}

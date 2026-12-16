@@ -638,3 +638,31 @@ details > summary.cardTitle {
     align-items: flex-start;
   }
 }
+
+/* Library song made from (or opened as) this recording */
+.songLink {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-control);
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.songLink:hover {
+  background: var(--surface3);
+}
+
+.songNote {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.songOpen {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

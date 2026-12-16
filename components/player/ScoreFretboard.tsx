@@ -10,6 +10,7 @@ import {
     activePositions, buildNeck, noteName, posKey, setScoreFretboardPrefs, stringedStaff,
     useScoreFretboardPrefs, type Neck, type NeckPos,
 } from '@/lib/scoreFretboard';
+import { isScoreFollowing, onFollowedBeats, type FollowedBeats } from '@/lib/scoreFollow';
 import { Neck as NeckView, type NeckDot } from './Neck';
 import styles from './ScoreFretboard.module.css';
 
@@ -79,10 +80,10 @@ export function ScoreFretboard({ apiRef, isLoaded, onClose }: ScoreFretboardProp
             liveRef.current = null;
             setBar(0);
         };
-        const onBeats = (e: { activeBeats: model.Beat[] }) => {
+        const showBeats = (beats: model.Beat[]) => {
             const staff = staffRef.current;
             if (!staff) return;
-            const now = activePositions(staff, e.activeBeats);
+            const now = activePositions(staff, beats);
             if (!sameSpots(liveRef.current ?? undefined, now)) {
                 const at = performance.now();
                 const slow = at - lastChangeRef.current >= TRAIL_MIN_GAP_MS;
@@ -92,13 +93,25 @@ export function ScoreFretboard({ apiRef, isLoaded, onClose }: ScoreFretboardProp
                 // Slow passages keep the previous note as a ring, to see where the hand went.
                 setFrames(slow && before ? [now, before] : [now]);
             }
-            const current = e.activeBeats.find(b => b.voice.bar.staff === staff);
+            const current = beats.find(b => b.voice.bar.staff === staff);
+            if (current) setBar(current.voice.bar.index);
+        };
+        const onBeats = (e: { activeBeats: model.Beat[] }) => showBeats(e.activeBeats);
+        // The song's recording drives the cursor (alphaTab's player paused): its notes come from there.
+        const onFollowed = (e: FollowedBeats) => {
+            if (e.playing) { showBeats(e.beats); return; }
+            // Moved while paused (a click on the tab): nothing lit, the bar is where it landed.
+            liveRef.current = null;
+            setFrames(prev => (prev.length ? [] : prev));
+            const staff = staffRef.current;
+            const current = staff && e.beats.find(b => b.voice.bar.staff === staff);
             if (current) setBar(current.voice.bar.index);
         };
         // Stop, a click on the score or a loop jump: what was lit no longer leads here, and the
         // bar is the one the cursor landed in.
         const onPosition = (e: synth.PositionChangedEventArgs) => {
-            if (!e.isSeek) return;
+            // Following the recording, every cursor move comes as a seek: onFollowed handles those.
+            if (!e.isSeek || isScoreFollowing()) return;
             liveRef.current = null;
             setFrames(prev => (prev.length ? [] : prev));
             const track = api.tracks[0];
@@ -113,7 +126,9 @@ export function ScoreFretboard({ apiRef, isLoaded, onClose }: ScoreFretboardProp
         api.renderFinished.on(sync);
         api.activeBeatsChanged.on(onBeats);
         api.playerPositionChanged.on(onPosition);
+        const offFollowed = onFollowedBeats(onFollowed);
         return () => {
+            offFollowed();
             try {
                 api.renderFinished.off(sync);
                 api.activeBeatsChanged.off(onBeats);

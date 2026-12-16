@@ -1290,7 +1290,8 @@
       "tracks": "Tracks — {count}",
       "zoom": "Zoom",
       "sheet": "Sheet",
-      "tone": "Guitar tone"
+      "tone": "Guitar tone",
+      "sound": "What plays"
     },
     "labels": {
       "playShortcut": "Play / pause (Space)",
@@ -1299,12 +1300,9 @@
       "trackClickHint": "A click that plays along with playback and follows its tempo changes",
       "countIn": "Count in",
       "loop": "Loop",
-      "clearSelection": "Clear selection",
-      "dragToSelect": "Drag to select",
       "pause": "Pause",
       "play": "Play",
       "vol": "VOL",
-      "trackFallback": "Track {n}",
       "mute": "MUTE",
       "solo": "SOLO",
       "zoomIn": "Zoom in",
@@ -1318,8 +1316,27 @@
       "toneDistortion": "Distortion",
       "toneAcoustic": "Acoustic",
       "toneHint": "Applies to the guitar tracks",
+      "soundTab": "Tab",
+      "soundTabHint": "Play plays the tab with the guitar tone you pick",
+      "soundRecording": "Recording",
+      "soundRecordingHint": "Play plays the song's MP3 or video and the tab follows it",
       "fretboard": "Fretboard",
       "fretboardHint": "Shows the notes being played on a guitar neck"
+    },
+    "instruments": {
+      "acousticGuitar": "Acoustic guitar",
+      "cleanGuitar": "Clean guitar",
+      "drivenGuitar": "Distorted guitar",
+      "bass": "Bass",
+      "drums": "Drums",
+      "keys": "Keys",
+      "organ": "Organ",
+      "strings": "Strings",
+      "voice": "Voice",
+      "brass": "Brass",
+      "winds": "Winds",
+      "synth": "Synth",
+      "other": "Other instrument"
     }
   },
   "ExercisePicker": {
@@ -3333,6 +3350,67 @@
     "another": "Generate another",
     "start": "Start"
   },
+  "ExerciseAudioField": {
+    "title": "Song audio",
+    "optional": "(optional)",
+    "add": "Add MP3",
+    "addYouTube": "YouTube link",
+    "youtubePlaceholder": "Paste the video link",
+    "youtubeInvalid": "That link doesn't look like a YouTube video.",
+    "youtubeName": "YouTube video",
+    "change": "Change",
+    "remove": "Remove",
+    "hint": "An MP3 (it stays in your browser) or a YouTube video to practise with next to the tab.",
+    "start": "Bar 1 starts at second",
+    "startHint": "If the recording has silence or an intro before the song, say when it starts. You'll fine-tune the sync while practising."
+  },
+  "AudioOnlySong": {
+    "hint": "This song only has its audio. Add the tab (Guitar Pro) and it will follow the recording.",
+    "youtube": "This song has a YouTube video. Add the tab to practise with it: the tab will follow the video.",
+    "addTab": "Add tab"
+  },
+  "SongAudio": {
+    "addFile": "Upload MP3",
+    "addYouTube": "YouTube",
+    "addHint": "Upload the recording's MP3 or paste a YouTube link to play along with.",
+    "useFile": "Use an MP3",
+    "useYouTube": "Use a YouTube video",
+    "changeYouTube": "Change video",
+    "youtube": {
+      "label": "YouTube link",
+      "placeholder": "Paste the YouTube link",
+      "add": "Add video",
+      "cancel": "Cancel"
+    },
+    "loading": "Loading…",
+    "more": "More options",
+    "change": "Change file",
+    "remove": "Remove audio",
+    "removeConfirm": "Remove the audio from this song? The file is not deleted from your browser or your account.",
+    "missing": "The file isn't on this device.",
+    "reselect": "Choose the file",
+    "pitch": "Pitch",
+    "pitchDown": "Down a semitone",
+    "pitchUp": "Up a semitone",
+    "volume": "Volume",
+    "reset": "Back to the original",
+    "drives": "The Play above plays this audio at the header's BPM and the tab follows it. Click the tab to jump.",
+    "start": "Start",
+    "startTitle": "Second of the audio where bar 1 starts",
+    "startEarlier": "0.1 s earlier",
+    "startLater": "0.1 s later",
+    "startHere": "Here",
+    "startHereTitle": "Set the start at the current point: press Play and click it when bar 1 starts",
+    "errors": {
+      "badLink": "That link doesn't look like a YouTube video.",
+      "youtube": "This video can't be played here: it's private, removed or doesn't allow embedding.",
+      "migration": "The song audio migration hasn't been applied yet (20261216_exercise_audio.sql).",
+      "failed": "Couldn't save this song's audio.",
+      "decode": "That file couldn't be read. Try an MP3 or M4A.",
+      "tooLong": "The file is longer than {minutes} minutes.",
+      "unsupported": "Your browser doesn't support this audio mode."
+    }
+  },
   "AudioPractice": {
     "dropTitle": "Practise over the original recording",
     "dropText": "Drop an MP3 (or WAV, M4A, OGG, FLAC) of the song you're learning here. You can slow it down without changing the pitch, change the pitch without changing the speed and loop any passage.",
@@ -3413,6 +3491,17 @@
     "loopToNext": "Loop to the next one",
     "removeMarker": "Remove marker",
     "shortcuts": "Shortcuts: Space play/pause · ←/→ 5 s (Shift 1 s) · [ and ] loop start and end · L loop · −/+ speed · M marker · Home back to the start.",
+    "song": {
+      "save": "Save as song",
+      "saveTitle": "Make a song in your library from this recording. You can add its tab later.",
+      "saving": "Saving…",
+      "addTab": "Add tab",
+      "addTabTitle": "Upload this song's tab so it follows the recording",
+      "inLibrary": "In your library as “{title}”.",
+      "open": "Open the song",
+      "missing": "Choose “{name}” again: it isn't on this device.",
+      "error": "Couldn't save it as a song."
+    },
     "cloud": {
       "title": "In your account",
       "save": "Save to my account",
