@@ -978,6 +978,14 @@
   "AlphaTabContainer": {
     "noScoreMessage": "Exercise without sheet music. Use the timer and start playing!"
   },
+  "ScoreSections": {
+    "label": "Sections",
+    "unnamed": "Bar {bar}",
+    "bar": "bar {bar}",
+    "bars": "bars {from}–{to}",
+    "selectHint": "Select ({bars}): Play plays it and L loops it",
+    "clearHint": "Clear the selection ({bars})"
+  },
   "DropZone": {
     "dragToReplace": "Drag another to replace",
     "dragFileHere": "Drag your Guitar Pro file here",
@@ -1283,7 +1291,6 @@
       "fretboardOff": "Fretboard off"
     },
     "sections": {
-      "panel": "Panel",
       "controls": "Controls",
       "tools": "Tools",
       "playback": "Playback",
@@ -3274,7 +3281,8 @@
       "pattern": "{count} notes per beat",
       "score": "Score",
       "section": "{source} · bars {from}–{to}",
-      "sectionOne": "{source} · bar {bar}"
+      "sectionOne": "{source} · bar {bar}",
+      "named": "{source} · {name}"
     },
     "tempo": "{bpm} BPM",
     "tempoSpeed": "{bpm} BPM ({base} at {pct} %)",

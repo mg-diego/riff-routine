@@ -45,6 +45,11 @@ export interface PassRow {
     coverage?: number | null;
     bar_from?: number | null;
     bar_to?: number | null;
+    /**
+     * The section's name when those bars are exactly one of the file's named sections
+     * (lib/scoreSections.ts), as it was then. Undefined before 20261216_pass_section_name.sql.
+     */
+    section_name?: string | null;
 }
 
 /** What a pass writes (the database fills id, user and date). */
@@ -52,13 +57,17 @@ export type PassFields = Omit<PassRow, 'id' | 'exercise_id' | 'created_at'>;
 
 // Every column: the scope columns come back once their migration is applied, and nothing breaks before.
 const COLUMNS = '*';
-/** Columns added by 20261208_pass_scope.sql: left out of writes until it is applied. */
-const SCOPE_COLUMNS = ['coverage', 'bar_from', 'bar_to'] as const;
-let scopeColumns = true;
+/**
+ * Columns added by later migrations, newest first: each group is left out of writes once the
+ * database says it lacks one of them (its migration not applied yet).
+ */
+const OPTIONAL_COLUMNS: { columns: readonly (keyof PassFields)[]; on: boolean }[] = [
+    { columns: ['section_name'], on: true },        // 20261216_pass_section_name.sql
+    { columns: ['coverage', 'bar_from', 'bar_to'], on: true }, // 20261208_pass_scope.sql
+];
 const writable = (fields: Partial<PassFields>) => {
-    if (scopeColumns) return fields;
     const rest = { ...fields };
-    for (const k of SCOPE_COLUMNS) delete rest[k];
+    for (const group of OPTIONAL_COLUMNS) if (!group.on) for (const k of group.columns) delete rest[k];
     return rest;
 };
 
@@ -93,6 +102,7 @@ export function passFieldsFrom(run: ResultRun, bars?: BarStat[] | null): PassFie
         coverage: Math.round(run.scope.coverage * 1000) / 1000,
         bar_from: section ? section.from : null,
         bar_to: section ? section.to : null,
+        section_name: section?.name ? section.name.slice(0, 120) : null,
     };
 }
 
@@ -282,11 +292,18 @@ export async function fetchRecentPasses(sinceIso: string): Promise<RecentPass[]>
     return (data ?? []) as RecentPass[];
 }
 
-/** Runs a write; without the scope migration, once more without its columns (and stops sending them). */
+/**
+ * Runs a write; when a later migration is missing, once more without its columns (and stops
+ * sending them): the group the error names, else the newest one still sent.
+ */
 async function withScopeFallback<T>(write: () => PromiseLike<{ data: T; error: unknown }>): Promise<T> {
     let { data, error } = await write();
-    if (error && scopeColumns && isMissingColumnError(error)) {
-        scopeColumns = false;
+    while (error && isMissingColumnError(error)) {
+        const sent = OPTIONAL_COLUMNS.filter(g => g.on);
+        if (!sent.length) break;
+        const message = String((error as { message?: string }).message ?? '');
+        const group = sent.find(g => g.columns.some(c => message.includes(`'${c}'`) || message.includes(`"${c}"`))) ?? sent[0];
+        group.on = false;
         ({ data, error } = await write());
     }
     if (error) throw error;

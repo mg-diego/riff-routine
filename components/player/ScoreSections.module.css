@@ -1,0 +1,76 @@
+/* The score's sections right above it (outside its scroll, so they stay in view). They share the
+   whole width, each roughly as wide as its bars (set inline), and wrap to another line when they
+   don't fit: no sideways scroll. */
+.row {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 1.75rem;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  /* From nothing, grows by its bars (flex-grow inline), never narrower than its whole name. */
+  flex: 1 1 0;
+  width: auto; /* globals.css makes every button full width */
+  min-width: max-content;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--surface2);
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.chip:hover {
+  background: var(--surface3);
+  color: var(--text);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* The playback range: Play and Loop act on it. */
+.selected {
+  background: var(--surface3);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
+/* Where the cursor is: the one live mark, in the data hue. */
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: transparent;
+  flex-shrink: 0;
+  margin-left: -4px;
+  transition: background 0.15s;
+}
+
+.current {
+  color: var(--text);
+}
+
+.current .dot {
+  background: var(--gold);
+}
+
+@media (max-width: 640px) {
+  .chips { padding: 6px 1rem; }
+}

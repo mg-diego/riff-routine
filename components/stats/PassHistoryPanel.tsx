@@ -62,6 +62,7 @@ export function PassHistoryPanel({ exerciseId }: { exerciseId: string }) {
         const source = p.source === 'pattern' ? t('source.pattern', { count: p.per_beat ?? 0 })
             : p.source === 'score' ? t('source.score') : t('source.grid');
         if (p.bar_from == null || p.bar_to == null) return source;
+        if (p.section_name) return t('source.named', { source, name: p.section_name });
         return p.bar_from === p.bar_to
             ? t('source.sectionOne', { source, bar: p.bar_from + 1 })
             : t('source.section', { source, from: p.bar_from + 1, to: p.bar_to + 1 });

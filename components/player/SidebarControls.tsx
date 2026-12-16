@@ -13,6 +13,7 @@ import { getTakeState, requestTakeSetup, setTakeState, useTakeState } from '@/li
 import { pickTrack } from '@/lib/scoreRhythm';
 import type { AudioTransport } from '@/hooks/useSongSync';
 import { scheduleClick } from '@/hooks/useMetronome';
+import { getScoreTrack, setScoreTrack } from '@/lib/scoreTrack';
 
 /** Evaluate was used once in this browser: its explanation is no longer shown. */
 const TAKE_USED_KEY = 'riff-routine:take-used';
@@ -115,6 +116,8 @@ interface SidebarControlsProps {
   transport?: AudioTransport | null;
   /** Gets this Play (the same as the button and Space), for a play started elsewhere (the video's own button). */
   playRef?: React.RefObject<(() => void) | null>;
+  /** What the shown track is remembered under (the exercise, or the open file): null = not remembered. */
+  scoreId?: string | null;
 }
 
 export type SoundSource = 'tab' | 'recording';
@@ -172,6 +175,7 @@ export function SidebarControls({
   audioKind = null,
   transport = null,
   playRef,
+  scoreId = null,
 }: SidebarControlsProps) {
   const t = useTranslations('SidebarControls');
   /** The recording is what plays: the synth's own settings (tone, click, mix) are hidden. */
@@ -536,9 +540,18 @@ export function SidebarControls({
     if (forceDisabled) setIsOpen(false);
   }, [forceDisabled]);
 
+  // Each score opens on the track last chosen for it (else the first). Once per score: `tracks` also
+  // changes on a mute or solo, and that must not move the view.
+  const restoredScoreRef = useRef<unknown>(null);
   useEffect(() => {
-    if (isLoaded) setActiveTrackIndex(0);
-  }, [isLoaded]);
+    const api = apiRef.current;
+    const score = api?.score;
+    if (!isLoaded || !api || !score || restoredScoreRef.current === score) return;
+    restoredScoreRef.current = score;
+    const saved = getScoreTrack(scoreId, score.tracks);
+    setActiveTrackIndex(saved ?? 0);
+    if (saved) api.renderTracks([score.tracks[saved]]);
+  }, [isLoaded, tracks, scoreId, apiRef]);
 
   // The score plays at the exercise's tempo, whatever it says itself.
   useEffect(() => {
@@ -556,6 +569,7 @@ export function SidebarControls({
   const handleTrackView = (track: any, index: number) => {
     setActiveTrackIndex(index);
     apiRef.current?.renderTracks([track]);
+    setScoreTrack(scoreId, index, track.name ?? '');
   };
 
   const toggleMute = (track: any) => {
@@ -599,7 +613,7 @@ export function SidebarControls({
         </div>
       )}
 
-      <aside className={`${styles['sidebar-root']} ${actuallyOpen ? styles.open : styles.closed}`}>
+      <aside className={`${styles['sidebar-root']} ${actuallyOpen ? styles.open : styles.closed}`} aria-label={t('sections.controls')}>
         {!forceDisabled && (
           <button
             className={cx(styles['sidebar-toggle'], styles.button)}
@@ -617,13 +631,11 @@ export function SidebarControls({
         </div>
 
         <div className={styles['sidebar-content']}>
-          <div className={styles.panel}>
-            <p className={cx(styles['sb-section-label'], styles.panelText)}>{t('sections.panel')}</p>
-            <h2 className={styles.controlsHeading}>{t('sections.controls')}</h2>
-          </div>
-
           <div>
-            <p className={styles['sb-section-label']}>{t('sections.playback')}</p>
+            {/* The sidebar's only title: its first section, level with the collapse toggle. */}
+            <div className={styles.panel}>
+              <p className={styles['sb-section-label']}>{t('sections.playback')}</p>
+            </div>
             <div className={styles['sb-transport']}>
               <button className={styles['sb-play']} onClick={handlePlayPause} disabled={!isLoaded || (recordingMode && !transport)} title={t('labels.playShortcut')}>
                 {playingNow ? `⏸ ${t('labels.pause')}` : `▶ ${t('labels.play')}`}

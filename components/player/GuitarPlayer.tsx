@@ -36,6 +36,7 @@ import { SongAudio, type SongAudioKind } from './SongAudio';
 import { AudioOnlySong } from './AudioOnlySong';
 import type { AudioTransport } from '@/hooks/useSongSync';
 import { ScoreFretboard } from './ScoreFretboard';
+import { ScoreSections } from './ScoreSections';
 import { setScoreFretboardPrefs, useScoreFretboardPrefs } from '@/lib/scoreFretboard';
 import styles from './GuitarPlayer.module.css';
 
@@ -405,6 +406,11 @@ export default function GuitarPlayer() {
                         }}
                     />}
 
+                    {/* The file's sections (Guitar Pro markers), above the score's scroll so they stay in view. */}
+                    {!isSidebarDisabled && !showFreeEmpty && !isSpecialMode && (
+                        <ScoreSections apiRef={apiRef} isLoaded={isLoaded} />
+                    )}
+
                     <div ref={mainScrollRef} className={styles.titleStack}>
                         {/* A preset's brief (its notes): what this session asks of you, above the tool. */}
                         {isSpecialMode && isToolPreset(activeExercise?.slug) && translatedExercise?.notes && (
@@ -480,6 +486,7 @@ export default function GuitarPlayer() {
                     clickOnByDefault={isFirstSession && mode === 'library'}
                     transport={showSongAudio ? audioTransport : null}
                     playRef={sidebarPlayRef}
+                    scoreId={activeExercise?.id ?? (fileName ? `file:${fileName}` : null)}
                     soundSource={soundSource}
                     audioKind={songAudioKind}
                     onSoundSource={pickSound}

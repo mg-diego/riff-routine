@@ -506,7 +506,7 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
                 <div className={styles.score}>
                     <span className={styles.kicker}>
                         {t('title')} · {sourceLabel(run.source)}
-                        {scope.bars?.section && ` · ${where(scope.bars.from, scope.bars.to)}`}
+                        {scope.bars?.section && ` · ${scope.bars.name ?? where(scope.bars.from, scope.bars.to)}`}
                     </span>
                     <span className={styles.pctRow}>
                         <strong className={cx(styles.pct, partial && styles.pctPartial)}>{r.pct} %</strong>

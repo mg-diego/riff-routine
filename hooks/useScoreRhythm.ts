@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { synth } from '@coderline/alphatab';
+import { scoreSections, sectionForRange } from '@/lib/scoreSections';
 import { BACK_JUMP_MS, barStats, pickTrack, ScoreClock, scoreAttacks, scoreBeats, selectBars, type ScoreAttack, type ScoreRhythmView } from '@/lib/scoreRhythm';
 import { getTakeState } from '@/lib/takeMode';
 import { MIN_RUN_S, nextRunId, scorePass, type RhythmPass } from '@/hooks/useRhythmEval';
@@ -158,6 +159,12 @@ export function useScoreRhythm({ apiRef, active, input, getAudioContext }: UseSc
             // How much of the part (or of the section selected on the score) this playback covered.
             const range = api.playbackRange;
             const scope = scoreScope(attacks, expected.map(e => e.key), range ? { startTick: range.startTick, endTick: range.endTick } : null);
+            // A selection that is one of the file's sections goes by its name ("Solo", not "bars 33–48").
+            if (scope.bars?.section && range) {
+                const sections = scoreSections(api.score);
+                const named = sections[sectionForRange(api, sections, range)]?.name;
+                if (named) scope.bars.name = named;
+            }
             const id = nextRunId();
             const analysing = audio.length > 0 && expected.some(e => e.pitches?.length);
             const beats = scoreBeats(lookup);

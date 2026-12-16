@@ -23,6 +23,8 @@ export interface PassScope {
         total: number;
         /** The target is a selected section (alphaTab's playback range), not the whole part. */
         section: boolean;
+        /** The selection is exactly one of the file's named sections (lib/scoreSections.ts): its name. */
+        name?: string | null;
     };
     /** Metronome runs: beats played, and the least that makes a pass. */
     beats?: { played: number; min: number };

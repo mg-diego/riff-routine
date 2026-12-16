@@ -150,24 +150,13 @@
   transition: right 0.35s cubic-bezier(.4,0,.2,1);
 }
 
-/* Title sits beside the collapse toggle (top right), not under it */
+/* The first section's label, level with the collapse toggle (top right, 30px) and clear of it */
 .panel {
+  display: flex; align-items: center;
+  min-height: 30px; margin: 0.1rem 0 0.5rem;
   padding-right: 2.75rem;
 }
-
-.panelText {
-  opacity: 0.5;
-  margin-bottom: 0.15rem;
-}
-
-.controlsHeading {
-  margin: 0.2rem 0 0;
-  font-family: var(--font-body), sans-serif;
-  font-size: 1.125rem;
-  color: var(--text);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
+.panel > .sb-section-label { margin: 0; }
 
 .toolsStack {
   display: flex;

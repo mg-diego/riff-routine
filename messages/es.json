@@ -978,6 +978,14 @@
   "AlphaTabContainer": {
     "noScoreMessage": "Ejercicio sin partitura. ¡Usa el cronómetro y a tocar!"
   },
+  "ScoreSections": {
+    "label": "Secciones",
+    "unnamed": "Compás {bar}",
+    "bar": "compás {bar}",
+    "bars": "compases {from}–{to}",
+    "selectHint": "Seleccionar ({bars}): Play la toca y L la repite",
+    "clearHint": "Quitar la selección ({bars})"
+  },
   "DropZone": {
     "dragToReplace": "Arrastra otro para reemplazar",
     "dragFileHere": "Arrastra aquí tu archivo Guitar Pro",
@@ -1283,7 +1291,6 @@
       "fretboardOff": "Mástil off"
     },
     "sections": {
-      "panel": "Panel",
       "controls": "Controles",
       "tools": "Herramientas",
       "playback": "Reproducción",
@@ -3274,7 +3281,8 @@
       "pattern": "{count} notas por pulso",
       "score": "Partitura",
       "section": "{source} · compases {from}–{to}",
-      "sectionOne": "{source} · compás {bar}"
+      "sectionOne": "{source} · compás {bar}",
+      "named": "{source} · {name}"
     },
     "tempo": "{bpm} BPM",
     "tempoSpeed": "{bpm} BPM ({base} al {pct} %)",
