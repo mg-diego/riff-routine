@@ -235,6 +235,15 @@ export function SongAudio({ exerciseId, apiRef, isApiReady, isScoreLoaded, isSco
     };
 
     const start = startOf(points);
+    /** "Synced ✓" for a moment after Sync here, so the press is seen to have done something. */
+    const [synced, setSynced] = useState(false);
+    const syncedTimer = useRef<number | null>(null);
+    const flashSynced = () => {
+        setSynced(true);
+        if (syncedTimer.current) window.clearTimeout(syncedTimer.current);
+        syncedTimer.current = window.setTimeout(() => setSynced(false), 1500);
+    };
+    useEffect(() => () => { if (syncedTimer.current) window.clearTimeout(syncedTimer.current); }, []);
     const setStart = (time: number) => {
         if (!link) return;
         const next = withStart(Math.min(track?.duration ?? time, time));
@@ -243,6 +252,8 @@ export function SongAudio({ exerciseId, apiRef, isApiReady, isScoreLoaded, isSco
     };
 
     // The sidebar's Play / Stop / Loop act on the recording while it is loaded.
+    // Only stable callbacks here, never `player` itself: both sources return a new object on every
+    // render, and handing the parent a new transport each time re-renders it forever.
     const { togglePlay } = practice;
     const duration = track?.duration ?? 0;
     useEffect(() => {
@@ -253,10 +264,10 @@ export function SongAudio({ exerciseId, apiRef, isApiReady, isScoreLoaded, isSco
             // Pausing a loop, or bars selected in the tab (loop on or off), goes back to its start:
             // the next Play repeats the passage from the top.
             toggle: () => {
-                if (playing && loop && (loop.on || loopFromTab.current)) { player.pause(); seek(loop.a); return; }
+                if (playing && loop && (loop.on || loopFromTab.current)) { pause(); seek(loop.a); return; }
                 togglePlay();
             },
-            stop: () => { player.pause(); seek(loop?.on ? loop.a : start); },
+            stop: () => { pause(); seek(loop?.on ? loop.a : start); },
             // No selection in the tab: the loop is the whole recording.
             toggleLoop: () => {
                 if (loop) setLoop({ ...loop, on: !loop.on });
@@ -264,7 +275,7 @@ export function SongAudio({ exerciseId, apiRef, isApiReady, isScoreLoaded, isSco
                 resetLoops();
             },
         });
-    }, [active, playing, loop, togglePlay, player, seek, start, duration, setLoop, resetLoops, onTransport]);
+    }, [active, playing, loop, togglePlay, pause, seek, start, duration, setLoop, resetLoops, onTransport]);
     useEffect(() => () => onTransport(null), [onTransport]);
 
     // Remember the practice state of the file in this browser, and in the account if it is saved there.
@@ -352,6 +363,12 @@ export function SongAudio({ exerciseId, apiRef, isApiReady, isScoreLoaded, isSco
                     ) : (<>
                         {/* Played with the sidebar's Play; the tab follows it and clicking the tab moves it. */}
                         <p className={styles.hint}>{t('drives')}</p>
+                        {/* Information only: the speed is the header's BPM against the tab's tempo (100 % = as recorded). */}
+                        <div className={styles.row} title={t('speedTitle')}>
+                            <span className={styles.label}>{t('speed')}</span>
+                            <span className={cx(styles.speedValue, speed !== 100 && styles.speedChanged)}>{speed} %</span>
+                            {speed === 100 && <span className={styles.speedTag}>{t('speedOriginal')}</span>}
+                        </div>
                         <div className={styles.row} title={t('startTitle')}>
                             <span className={styles.label}>{t('start')}</span>
                             <span className={styles.startValue}>{clock(start)}</span>
@@ -359,10 +376,16 @@ export function SongAudio({ exerciseId, apiRef, isApiReady, isScoreLoaded, isSco
                                 <button type="button" aria-label={t('startEarlier')} disabled={start <= 0} onClick={() => setStart(start - 0.1)}>−</button>
                                 <button type="button" aria-label={t('startLater')} onClick={() => setStart(start + 0.1)}>+</button>
                             </div>
-                            <button type="button" className={styles.here} onClick={() => setStart(livePosition())} title={t('startHereTitle')}>
-                                {t('startHere')}
-                            </button>
                         </div>
+                        <button type="button" className={cx(styles.sync, synced && styles.syncDone)} title={t('startHereTitle')}
+                            onClick={() => { setStart(livePosition()); flashSynced(); }}>
+                            {synced ? `${t('synced')} ✓` : (<>
+                                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8" /><path d="M18.5 2v3.8h-3.8M5.5 22v-3.8h3.8" />
+                                </svg>
+                                {t('startHere')}
+                            </>)}
+                        </button>
 
                         {/* A video's pitch can't be changed: the row is only there with an MP3. */}
                         {!isYouTube && (

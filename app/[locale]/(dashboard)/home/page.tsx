@@ -396,7 +396,7 @@ export default function HomePage() {
         {/* Signature: the exercise closest to its BPM goal */}
         <section
           className={cx(styles.goalCard, closestExercise && styles.clickable)}
-          onClick={() => closestExercise && router.push(`/library/${closestExercise.exerciseId}/history`)}
+          onClick={() => closestExercise && router.push(`/practice?id=${closestExercise.exerciseId}`)}
         >
           <p className={styles.cardLabel}>{t('kpis.almostThere')}</p>
           {loading ? (

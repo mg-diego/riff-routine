@@ -95,8 +95,18 @@
 /* Start: where bar 1 is in the recording */
 .startValue { font-size: 0.75rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
 .startValue + .stepper { margin-left: auto; }
-.here {
-  width: auto; flex-shrink: 0; padding: 0.3rem 0.6rem; border-radius: 999px;
-  background: var(--surface3); color: var(--text); font-size: 0.75rem; font-weight: 600;
+
+/* Speed: a figure (gold, the data hue) when it isn't the recording's own; "original" when it is */
+.speedValue { font-size: 0.75rem; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+.speedChanged { color: var(--gold); }
+.speedTag { margin-left: auto; font-size: 0.6875rem; color: var(--faint); }
+
+/* Sync here: its own full-width row, outlined (gold is for data, cream for the one primary: Play) */
+.sync {
+  width: 100%; padding: 0.45rem 0.6rem; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+  background: none; color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-size: 0.8125rem; font-weight: 600; cursor: pointer;
 }
-.here:hover { background: var(--line-strong); }
+.sync:hover { background: var(--surface3); }
+.syncDone { box-shadow: inset 0 0 0 1px var(--gold); color: var(--gold); }
