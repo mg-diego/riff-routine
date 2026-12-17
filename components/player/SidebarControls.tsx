@@ -300,6 +300,9 @@ export function SidebarControls({
     });
   }, [apiRef]);
 
+  // The same toggle clicks over the song's recording while it drives the transport (hooks/useSongSync.ts).
+  useEffect(() => { transport?.setClick(isMetronomeOn); }, [transport, isMetronomeOn]);
+
   // The toggles start on; alphaTab starts with both volumes at 0, so they're set once the score is loaded.
   const clickDefaultAppliedRef = useRef(false);
   useEffect(() => {
@@ -481,8 +484,6 @@ export function SidebarControls({
           break;
 
         case 'KeyM':
-          // The track click is the synth's: nothing to switch while the recording plays.
-          if (recordingModeRef.current) break;
           e.preventDefault();
           handleMetronome();
           setIsMetronomeOn(prev => {
@@ -719,12 +720,10 @@ export function SidebarControls({
             <button className={`${styles['sb-toggle-btn']} ${styles.loop} ${loopingNow ? styles.on : ''}`} onClick={handleLooping} disabled={!isLoaded}>
               <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.loop')} <span className={styles['sb-kbd']}>L</span>
             </button>
-            {/* The track click comes with the synth: nothing to set while the recording plays. */}
-            {!recordingMode && (
-              <button className={`${styles['sb-toggle-btn']} ${isMetronomeOn ? styles.on : ''}`} onClick={handleMetronome} disabled={!isLoaded} title={t('labels.trackClickHint')}>
-                <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.trackClick')} <span className={styles['sb-kbd']}>M</span>
-              </button>
-            )}
+            {/* The track click: alphaTab's with the synth, the tab's beats of our own over the recording. */}
+            <button className={`${styles['sb-toggle-btn']} ${isMetronomeOn ? styles.on : ''}`} onClick={handleMetronome} disabled={!isLoaded} title={t('labels.trackClickHint')}>
+              <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.trackClick')} <span className={styles['sb-kbd']}>M</span>
+            </button>
             {/* The count-in: alphaTab's before the synth, a bar of clicks of our own before the recording. */}
             <button className={`${styles['sb-toggle-btn']} ${isCountIn ? styles.on : ''}`} onClick={handleCountIn} disabled={!isLoaded}>
               <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.countIn')} <span className={styles['sb-kbd']}>C</span>

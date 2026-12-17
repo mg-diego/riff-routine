@@ -92,6 +92,33 @@ export function tickAtMs(tl: TabTimeline, ms: number): { tick: number; bar: numb
     return { tick: Math.round(seg.tick + (ms - seg.ms) / msPerTick(seg.tempo)), bar: seg.bar };
 }
 
+/** What beatGrid reads of a played bar: its ticks and its time signature. */
+export interface BarMeter {
+    start: number;
+    end: number;
+    numerator: number;
+    denominator: number;
+}
+
+/**
+ * The track click's beats, as ms of the tab in played order: one per beat of the time signature's
+ * denominator, like alphaTab's own metronome (and the count-in), the first of each bar accented.
+ * A pickup bar only gets the beats that fit in it.
+ */
+export function beatGrid(tl: TabTimeline, bars: BarMeter[]): { ms: number; accent: boolean }[] {
+    const beats: { ms: number; accent: boolean }[] = [];
+    for (const b of bars) {
+        const step = (TICKS_PER_QUARTER * 4) / (b.denominator > 0 ? b.denominator : 4);
+        const count = b.numerator > 0 ? b.numerator : 4;
+        for (let i = 0; i < count; i++) {
+            const tick = b.start + i * step;
+            if (tick >= b.end) break;
+            beats.push({ ms: msAtTick(tl, tick), accent: i === 0 });
+        }
+    }
+    return beats;
+}
+
 /** A sync point on both clocks: ms of the tab, second of the recording. */
 export interface Anchor { ms: number; time: number }
 

@@ -107,7 +107,12 @@ export function SongAudio({ exerciseId, apiRef, isApiReady, isScoreLoaded, isSco
     }, [setLoop, resetLoops, clearLoop]);
     // Chosen and loaded: the recording is the song's playback and the tab follows it.
     const active = selected && !!link && !!track;
-    useSongSync({ apiRef, isApiReady, isScoreLoaded, isScorePlaying, player, points, active, onRange });
+    /** The sidebar's track click (handed over through the transport): the tab's beats over the recording. */
+    const [clickOn, setClickOn] = useState(false);
+    useSongSync({
+        apiRef, isApiReady, isScoreLoaded, isScorePlaying, player, points, active, onRange,
+        click: clickOn, rate: speed / 100, loopEnd: loop?.on ? loop.b : null,
+    });
 
     // Back to the tab: the recording stops where it is (and picks up from there if chosen again).
     const { pause } = player;
@@ -285,6 +290,7 @@ export function SongAudio({ exerciseId, apiRef, isApiReady, isScoreLoaded, isSco
                 else setLoop({ on: true, a: 0, b: duration });
                 resetLoops();
             },
+            setClick: setClickOn,
         });
     }, [active, playing, loop, togglePlay, pause, seek, start, duration, setLoop, resetLoops, onTransport]);
     useEffect(() => () => onTransport(null), [onTransport]);
