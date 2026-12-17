@@ -8,6 +8,9 @@ import type { StretchParams } from '@/lib/stretchWorklet';
 const ENDED = 0;
 const PLAYING = 1;
 const BUFFERING = 3;
+/** Never played yet, or cued: a seekTo() in these states starts the video (YouTube's IFrame API). */
+const UNSTARTED = -1;
+const CUED = 5;
 /** How often the loop end is checked while playing (ms). */
 const LOOP_CHECK_MS = 30;
 /** How often the coarse position (time readout, scrubber) is refreshed (ms). */
@@ -42,6 +45,11 @@ export function useYouTubeSource(
     const restAtRef = useRef(0);
     /** Muted by an intercepted start: the app's next play unmutes it. */
     const mutedRef = useRef(false);
+    /**
+     * The app sought a video that was never started: YouTube starts it by itself. That start is
+     * undone like a press on the video's play, but it isn't one, so it isn't handed to the app.
+     */
+    const seekStartRef = useRef(false);
     const playerRef = useRef<YTPlayer | null>(null);
     const [readyFor, setReadyFor] = useState<string | null>(null);
     const [errorFor, setErrorFor] = useState<string | null>(null);
@@ -91,7 +99,8 @@ export function useYouTubeSource(
                             if (e.data === PLAYING) {
                                 created.pauseVideo();
                                 created.seekTo(restAtRef.current, true);
-                                onExternalPlayRef.current?.();
+                                if (seekStartRef.current) seekStartRef.current = false;
+                                else onExternalPlayRef.current?.();
                             }
                             return;
                         }
@@ -127,6 +136,11 @@ export function useYouTubeSource(
         if (!p) return;
         const d = p.getDuration() || pos;
         const at = Math.min(d, Math.max(0, pos));
+        if (!playingRef.current) {
+            let state = UNSTARTED;
+            try { state = p.getPlayerState(); } catch { /* not ready */ }
+            if (state === UNSTARTED || state === CUED) seekStartRef.current = true;
+        }
         p.seekTo(at, true);
         if (!playingRef.current) restAtRef.current = at;
         setPosition(at);
@@ -185,6 +199,7 @@ export function useYouTubeSource(
         const now = p.getCurrentTime();
         if (loop.on && (now < loop.a || now >= loop.b)) p.seekTo(loop.a, true);
         expectPlayRef.current = true;
+        seekStartRef.current = false;
         if (mutedRef.current) { p.unMute(); mutedRef.current = false; }
         p.playVideo();
     }, []);
