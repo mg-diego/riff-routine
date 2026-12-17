@@ -4,12 +4,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { supabase } from '@/lib/supabase';
 import { Modal, ModalActions } from '@/components/ui/Modal';
+import { DeleteConfirmModal } from '@/components/ui/DeleteConfirmModal';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { MIN_BPM, MAX_BPM } from '@/hooks/useMetronome';
 import { cx } from '@/lib/cx';
 import { Exercise } from '@/lib/types';
 import {
-    buildMilestones, createGoal, DUPLICATE_ACTIVE_GOAL, isMissingTableError, GOAL_DEFAULTS, GOAL_RUNS_OPTIONS, GOAL_STEP_OPTIONS,
+    applyEdit, buildMilestones, createGoal, deleteGoal, DUPLICATE_ACTIVE_GOAL, isMissingTableError, updateGoal,
+    GOAL_DEFAULTS, GOAL_RUNS_OPTIONS, GOAL_STEP_OPTIONS,
     type TempoGoal, type TempoGoalMode,
 } from '@/lib/tempoGoals';
 import styles from './TempoGoalModal.module.css';
@@ -17,12 +19,17 @@ import styles from './TempoGoalModal.module.css';
 type GoalExercise = Pick<Exercise, 'id' | 'title' | 'technique' | 'bpm_goal' | 'bpm_suggested'> & { best_bpm?: number | null };
 
 interface TempoGoalModalProps {
-    /** Fixed exercise (opened from the player); otherwise the user picks one. */
+    /** Fixed exercise (opened from the player, or the goal being edited); otherwise the user picks one. */
     exercise?: GoalExercise | null;
+    /** An active goal to edit instead of creating one: its exercise is `exercise`. */
+    goal?: TempoGoal | null;
     /** Exercises that already have an active goal, hidden from the picker. */
     excludeExerciseIds?: string[];
     onClose: () => void;
-    onCreated: (goal: TempoGoal) => void;
+    /** The goal created, or the edited one as saved. */
+    onSaved: (goal: TempoGoal) => void;
+    /** Editing only: offers "delete goal" (with its confirmation) and is called once it is gone. */
+    onDeleted?: () => void;
 }
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(n)));
@@ -57,20 +64,24 @@ function BpmStepper({ label, value, onChange, min, max }: { label: string; value
     );
 }
 
-export function TempoGoalModal({ exercise, excludeExerciseIds = [], onClose, onCreated }: TempoGoalModalProps) {
+export function TempoGoalModal({ exercise, goal = null, excludeExerciseIds = [], onClose, onSaved, onDeleted }: TempoGoalModalProps) {
     const t = useTranslations('TempoGoals');
     const { formatExerciseList } = useTranslatedExercise();
+    const editing = !!goal;
 
     const [options, setOptions] = useState<GoalExercise[] | null>(exercise ? [exercise] : null);
     const [search, setSearch] = useState('');
     const [selected, setSelected] = useState<GoalExercise | null>(exercise ?? null);
-    const [start, setStart] = useState(() => (exercise ? defaultsFor(exercise).start : 60));
-    const [target, setTarget] = useState(() => (exercise ? defaultsFor(exercise).target : 100));
-    const [step, setStep] = useState(GOAL_DEFAULTS.step_bpm);
-    const [runs, setRuns] = useState(GOAL_DEFAULTS.runs_required);
-    const [mode, setMode] = useState<TempoGoalMode>(GOAL_DEFAULTS.mode);
+    const [start, setStart] = useState(() => goal?.start_bpm ?? (exercise ? defaultsFor(exercise).start : 60));
+    const [target, setTarget] = useState(() => goal?.target_bpm ?? (exercise ? defaultsFor(exercise).target : 100));
+    const [step, setStep] = useState(goal?.step_bpm ?? GOAL_DEFAULTS.step_bpm);
+    const [runs, setRuns] = useState(goal?.runs_required ?? GOAL_DEFAULTS.runs_required);
+    const [mode, setMode] = useState<TempoGoalMode>(goal?.mode ?? GOAL_DEFAULTS.mode);
+    const [restart, setRestart] = useState(false);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [deleting, setDeleting] = useState(false);
 
     // Picker: the user's own exercises that use a tempo, with their best logged BPM.
     useEffect(() => {
@@ -115,14 +126,16 @@ export function TempoGoalModal({ exercise, excludeExerciseIds = [], onClose, onC
 
     const milestones = buildMilestones(start, target, step);
     const valid = !!selected && target > start;
+    const settings = { start_bpm: start, target_bpm: target, step_bpm: step, runs_required: runs, mode };
+    // Editing: where the climb stands on the new path (the tempo it is on, the runs it keeps).
+    const landing = goal && valid ? applyEdit(goal, settings, restart) : null;
 
     const handleSubmit = async () => {
         if (!selected) { setError(t('errors.pickExercise')); return; }
         if (target <= start) { setError(t('errors.targetAboveStart')); return; }
         setSaving(true); setError(null);
         try {
-            const goal = await createGoal({ exercise_id: selected.id, start_bpm: start, target_bpm: target, step_bpm: step, runs_required: runs, mode });
-            onCreated(goal);
+            onSaved(goal ? await updateGoal(goal, settings, restart) : await createGoal({ exercise_id: selected.id, ...settings }));
         } catch (e) {
             const code = (e as { code?: string })?.code;
             setError(code === DUPLICATE_ACTIVE_GOAL ? t('errors.duplicate') : isMissingTableError(e) ? t('errors.missingTable') : t('errors.save'));
@@ -131,8 +144,32 @@ export function TempoGoalModal({ exercise, excludeExerciseIds = [], onClose, onC
         }
     };
 
+    const handleDelete = async () => {
+        if (!goal) return;
+        setDeleting(true);
+        try {
+            await deleteGoal(goal.id);
+            onDeleted?.();
+        } catch {
+            setConfirmDelete(false);
+            setError(t('errors.delete'));
+        } finally {
+            setDeleting(false);
+        }
+    };
+
+    if (confirmDelete && selected) {
+        return (
+            <DeleteConfirmModal
+                title={t('deleteModal.title')} itemName={selected.title}
+                warningMessage={t('deleteModal.warning')} isDeleting={deleting}
+                onConfirm={handleDelete} onCancel={() => setConfirmDelete(false)}
+            />
+        );
+    }
+
     return (
-        <Modal title={t('modal.title')} subtitle={t('modal.subtitle', { runs })} onClose={onClose}>
+        <Modal title={editing ? t('modal.editTitle') : t('modal.title')} subtitle={t('modal.subtitle', { runs })} onClose={onClose}>
             {/* Exercise */}
             <div className={styles.field}>
                 <span className={styles.label}>{t('modal.exercise')}</span>
@@ -140,7 +177,7 @@ export function TempoGoalModal({ exercise, excludeExerciseIds = [], onClose, onC
                     <div className={styles.selected}>
                         <div>
                             <div className={styles.selectedTitle}>{selected.title}</div>
-                            {selected.best_bpm ? <div className={styles.meta}>{t('modal.bestBpm', { bpm: selected.best_bpm })}</div> : null}
+                            {!editing && selected.best_bpm ? <div className={styles.meta}>{t('modal.bestBpm', { bpm: selected.best_bpm })}</div> : null}
                         </div>
                         {!exercise && (
                             <button type="button" className={styles.linkBtn} onClick={() => setSelected(null)}>{t('modal.change')}</button>
@@ -187,11 +224,20 @@ export function TempoGoalModal({ exercise, excludeExerciseIds = [], onClose, onC
                     <span className={styles.meta}>{t('modal.milestones', { count: milestones.length, runs })}</span>
                     <div className={styles.path}>
                         {milestones.map((bpm, i) => (
-                            <span key={bpm} className={styles.pathItem}>
-                                {i > 0 && <span className={styles.arrow}>→</span>}{bpm}
+                            <span key={bpm} className={cx(styles.pathItem, landing?.current_bpm === bpm && styles.pathCurrent)}>
+                                {i > 0 && <span className={styles.arrow}>→</span>}<span className={styles.pathBpm}>{bpm}</span>
                             </span>
                         ))}
                     </div>
+                    {goal && landing && (
+                        <span className={styles.meta}>
+                            {restart
+                                ? t('modal.progressRestart', { bpm: landing.current_bpm })
+                                : landing.current_bpm !== goal.current_bpm
+                                    ? t('modal.progressMoved', { from: goal.current_bpm, bpm: landing.current_bpm })
+                                    : t('modal.progressKept', { bpm: landing.current_bpm, done: landing.clean_runs, runs })}
+                        </span>
+                    )}
                 </div>
 
                 <div className={styles.row}>
@@ -213,12 +259,24 @@ export function TempoGoalModal({ exercise, excludeExerciseIds = [], onClose, onC
                     </div>
                 </div>
                 <span className={styles.hint}>{t(`modal.modeHint_${mode}`)}</span>
+
+                {editing && (
+                    <div className={styles.manage}>
+                        <label className={styles.check}>
+                            <input type="checkbox" checked={restart} onChange={e => setRestart(e.target.checked)} />
+                            {t('modal.restart')}
+                        </label>
+                        {onDeleted && (
+                            <button type="button" className={styles.dangerLink} onClick={() => setConfirmDelete(true)}>{t('modal.delete')}</button>
+                        )}
+                    </div>
+                )}
             </>)}
 
             {error && <div className={styles.error}>{error}</div>}
 
             <ModalActions onClose={onClose} onSubmit={valid ? handleSubmit : () => setError(selected ? t('errors.targetAboveStart') : t('errors.pickExercise'))}
-                uploading={saving} label={t('modal.create')} />
+                uploading={saving} label={editing ? t('modal.save') : t('modal.create')} />
         </Modal>
     );
 }

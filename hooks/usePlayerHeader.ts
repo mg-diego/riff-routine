@@ -174,11 +174,22 @@ export function usePlayerHeader({
             setExerciseTimes(prev => ({ ...prev, [currentExerciseKey]: propElapsedSeconds }));
     }, [propElapsedSeconds, isTimerRunning, currentExerciseKey]);
 
+    // One goal per exercise: with a tempo goal, the goal BPM is its target (saved logs write it back
+    // to the exercise, so both say the same). A routine's own target still wins inside the routine.
+    const tempoGoalTarget = tempoGoal.goal?.target_bpm ?? null;
+    /** The goal BPM belongs to an active tempo goal: it is edited there, not typed in the header. */
+    const goalBpmFromTempoGoal = !isRoutine && !!tempoGoal.goal && !tempoGoal.goal.completed_at;
+    const goalFieldRef = useRef<{ exerciseId?: string; target: number | null }>({ target: null });
     useEffect(() => {
+        const prev = goalFieldRef.current;
+        goalFieldRef.current = { exerciseId: exercise?.id, target: tempoGoalTarget };
         if (disableBpmInputs || !showBpmInputs) { setBpmGoal(''); return; }
-        const goal = isRoutine && routineTargetBpm != null ? routineTargetBpm : exercise?.bpm_goal;
+        // The tempo goal just deleted: its target was already copied to the exercise, the field keeps it
+        // (the loaded exercise still has the goal BPM from before the tempo goal).
+        if (!isRoutine && tempoGoalTarget == null && prev.target != null && prev.exerciseId === exercise?.id) return;
+        const goal = isRoutine && routineTargetBpm != null ? routineTargetBpm : (tempoGoalTarget ?? exercise?.bpm_goal);
         setBpmGoal(goal?.toString() || '');
-    }, [exercise?.id, routineTargetBpm, mode, disableBpmInputs, showBpmInputs]);
+    }, [exercise?.id, routineTargetBpm, mode, disableBpmInputs, showBpmInputs, tempoGoalTarget]);
 
     // Logged BPM taken from the score's tempo (no log, goal or edit yet): it follows the score
     // once that loads. Holds the value put there, so any other value means someone chose it.
@@ -437,7 +448,7 @@ export function usePlayerHeader({
         isRoutine, isFree,
         showBpmInputs, showMetronome, bpmSuggested,
         metronome, nudgeMetronomeBpm, resetMetronomeTempo, setTempo,
-        tempoGoal, goalEnabled, goToGoalTempo,
+        tempoGoal, goalEnabled, goToGoalTempo, goalBpmFromTempoGoal,
         handleNext, handlePrev,
         handleCloseClick, handleSave,
     };

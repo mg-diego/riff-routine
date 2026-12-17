@@ -4,7 +4,7 @@ import { useEffect, useState, type RefObject } from 'react';
 import type { AlphaTabApi, synth } from '@coderline/alphatab';
 import { useTranslations } from 'next-intl';
 import { barAtTick, scoreSections, sectionForRange, sectionIndexAt, sectionLabel, type ScoreSection } from '@/lib/scoreSections';
-import { pickTrack, selectBars } from '@/lib/scoreRhythm';
+import { pickTrack, scrollToBar, selectBars } from '@/lib/scoreRhythm';
 import { cx } from '@/lib/cx';
 import { emitScoreJump } from '@/lib/scoreFollow';
 import styles from './ScoreSections.module.css';
@@ -82,7 +82,7 @@ export function ScoreSections({ apiRef, isLoaded }: Props) {
                 api.playbackRange = null;
             }
             api.tickPosition = tick;
-            api.scrollToCursor();
+            scrollToBar(api, first.index);
             emitScoreJump(tick);
         } catch { /* MIDI not built yet */ }
     };

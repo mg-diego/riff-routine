@@ -217,8 +217,26 @@ export function selectBars(api: AlphaTabApi, track: model.Track, from: number, t
     api.applyPlaybackRangeFromHighlight();
     const tick = api.tickCache?.getBeatStart(first);
     if (tick !== undefined && tick >= 0) api.tickPosition = tick;
-    api.scrollToCursor();
+    scrollToBar(api, from);
 }
+
+/**
+ * Scrolls the score so bar `bar` (master bar index) is in view, as alphaTab's scrollToCursor does.
+ * Not that one after a seek: the cursor moves a few frames later (the player answers the seek,
+ * then the cursor is placed on the next frame), so it would scroll to where the cursor was.
+ * Unlike alphaTab's, it counts what sits above the score in the scroll container (title, brief).
+ */
+export function scrollToBar(api: AlphaTabApi, bar: number) {
+    const bounds = api.boundsLookup?.findMasterBarByIndex(bar);
+    const scroll = (api.uiFacade.getScrollContainer() as { element?: HTMLElement }).element;
+    const score = (api.container as { element?: HTMLElement }).element;
+    if (!bounds || !scroll || !score) { api.scrollToCursor(); return; }
+    const scoreTop = score.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop;
+    scroll.scrollTop = Math.max(0, scoreTop + bounds.realBounds.y - BAR_SCROLL_MARGIN);
+}
+
+/** Room left above a bar scrolled to (px). */
+const BAR_SCROLL_MARGIN = 16;
 
 /** The part the player plays: the first non-percussion track on screen. */
 export function pickTrack(tracks: model.Track[]): model.Track | null {

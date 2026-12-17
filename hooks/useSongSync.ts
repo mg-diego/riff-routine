@@ -4,6 +4,7 @@ import type { PracticePlayer } from '@/hooks/useAudioPlayer';
 import type { SyncPoint } from '@/lib/exerciseAudio';
 import { audioToTab, buildTimeline, msAtTick, tabToAudio, tickAtMs, type Anchor, type TabTimeline } from '@/lib/songSync';
 import { emitFollowedBeats, onScoreJump, setScoreFollowing } from '@/lib/scoreFollow';
+import { scrollToBar } from '@/lib/scoreRhythm';
 
 /** The cursor follows the recording this often (ms). */
 const FOLLOW_EVERY_MS = 60;
@@ -87,7 +88,12 @@ export function useSongSync({ apiRef, isApiReady, isScoreLoaded, isScorePlaying,
         lastTick.current = tick;
         try {
             api.tickPosition = tick;
-            if (bar !== lastBar.current) { lastBar.current = bar; api.scrollToCursor(); }
+            if (bar !== lastBar.current) {
+                lastBar.current = bar;
+                // To the new bar itself: scrollToCursor would still see the cursor where it was.
+                const masterBar = api.tickCache?.masterBars[bar]?.masterBar.index;
+                if (masterBar !== undefined) scrollToBar(api, masterBar);
+            }
             const found = api.tickCache?.findBeat(new Set(api.tracks.map(t => t.index)), tick);
             if (found) emitFollowedBeats({ beats: found.beatLookup.highlightedBeats.map(h => h.beat), playing: sounding });
         } catch { /* api destroyed or player not ready */ }

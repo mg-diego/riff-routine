@@ -29,7 +29,7 @@ interface TempoGoalBarProps {
 
 export function TempoGoalBar({ tempoGoal, exercise, currentBpm, speedPct, trainerOn, onGoToTempo, canCreate, shortcutsEnabled, rhythmSuggestion = null }: TempoGoalBarProps) {
     const t = useTranslations('TempoGoals');
-    const { goal, loaded, busy, error, feedback, mark: markGoal, setGoal } = tempoGoal;
+    const { goal, loaded, busy, error, feedback, mark: markGoal, setGoal, editOpen: showEdit, setEditOpen: setShowEdit } = tempoGoal;
     const [showCreate, setShowCreate] = useState(false);
     /** Suggestion already answered (each measured run is suggested once). */
     const [usedSuggestionId, setUsedSuggestionId] = useState<number | null>(null);
@@ -42,21 +42,22 @@ export function TempoGoalBar({ tempoGoal, exercise, currentBpm, speedPct, traine
     const onTempo = !!goal && currentBpm === goal.current_bpm && speedPct === 100 && !trainerOn;
     const canMark = !!goal && !goal.completed_at && onTempo && !busy;
 
-    // C = clean run, F = failed run (free keys: the score player uses Space, Esc, M, L, +/−).
+    // V (✓) = clean run, X (✗) = failed run (free keys: the score player uses Space, Esc, M, L, C, F, R, +/−).
     const markRef = useRef(mark);
     useEffect(() => { markRef.current = mark; });
+    const modalOpen = showCreate || showEdit;
     useEffect(() => {
-        if (!shortcutsEnabled || !canMark) return;
+        if (!shortcutsEnabled || !canMark || modalOpen) return;
         const onKey = (e: KeyboardEvent) => {
             if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
             const el = e.target as HTMLElement;
             if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable) return;
-            if (e.code === 'KeyC') { e.preventDefault(); void markRef.current(true); }
-            else if (e.code === 'KeyF') { e.preventDefault(); void markRef.current(false); }
+            if (e.code === 'KeyV') { e.preventDefault(); void markRef.current(true); }
+            else if (e.code === 'KeyX') { e.preventDefault(); void markRef.current(false); }
         };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, [shortcutsEnabled, canMark]);
+    }, [shortcutsEnabled, canMark, modalOpen]);
 
     if (!loaded) return null;
 
@@ -72,12 +73,18 @@ export function TempoGoalBar({ tempoGoal, exercise, currentBpm, speedPct, traine
                     <TempoGoalModal
                         exercise={{ ...exercise, best_bpm: currentBpm }}
                         onClose={() => setShowCreate(false)}
-                        onCreated={g => { setShowCreate(false); setGoal(g); }}
+                        onSaved={g => { setShowCreate(false); setGoal(g); }}
                     />
                 )}
             </div>
         );
     }
+
+    const editButton = (
+        <button type="button" className={styles.iconBtn} onClick={() => setShowEdit(true)} title={t('list.edit')} aria-label={t('list.edit')}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
+        </button>
+    );
 
     const milestones = buildMilestones(goal.start_bpm, goal.target_bpm, goal.step_bpm);
     const idx = currentMilestoneIndex(goal);
@@ -135,12 +142,13 @@ export function TempoGoalBar({ tempoGoal, exercise, currentBpm, speedPct, traine
                     )}
                     <RunDots done={goal.clean_runs} total={goal.runs_required} size="lg" />
                     <button type="button" className={cx(styles.miss, suggestion && !suggestion.clean && styles.suggested)} onClick={() => mark(false)} disabled={!canMark}>
-                        {t('bar.miss')} <kbd>F</kbd>
+                        {t('bar.miss')} <kbd>X</kbd>
                     </button>
                     <button type="button" className={cx(styles.clean, suggestion?.clean && styles.suggested)} onClick={() => mark(true)} disabled={!canMark}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                        {t('bar.clean')} <kbd>C</kbd>
+                        {t('bar.clean')} <kbd>V</kbd>
                     </button>
+                    {editButton}
                 </div>
             ) : (
                 <div className={styles.actions}>
@@ -148,6 +156,7 @@ export function TempoGoalBar({ tempoGoal, exercise, currentBpm, speedPct, traine
                     <button type="button" className={styles.secondary} onClick={() => onGoToTempo(goal.current_bpm)}>
                         {t('bar.goToTempo', { bpm: goal.current_bpm })}
                     </button>
+                    {editButton}
                 </div>
             )}
 
@@ -162,7 +171,17 @@ export function TempoGoalBar({ tempoGoal, exercise, currentBpm, speedPct, traine
                 <TempoGoalModal
                     exercise={{ ...exercise, best_bpm: goal.target_bpm }}
                     onClose={() => setShowCreate(false)}
-                    onCreated={g => { setShowCreate(false); setGoal(g); }}
+                    onSaved={g => { setShowCreate(false); setGoal(g); }}
+                />
+            )}
+
+            {showEdit && (
+                <TempoGoalModal
+                    goal={goal}
+                    exercise={exercise}
+                    onClose={() => setShowEdit(false)}
+                    onSaved={g => { setShowEdit(false); setGoal(g); }}
+                    onDeleted={() => { setShowEdit(false); setGoal(null); }}
                 />
             )}
         </div>

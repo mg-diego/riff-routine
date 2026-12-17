@@ -213,6 +213,51 @@
   white-space: nowrap;
 }
 
+/* Editing: the milestone the climb stands on */
+.pathCurrent .pathBpm {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--bg);
+}
+
+.manage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.check input {
+  width: auto; /* globals.css gives inputs width: 100% */
+  margin: 0;
+  accent-color: var(--gold);
+}
+
+.dangerLink {
+  width: auto; /* globals.css gives every button width: 100% */
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--danger);
+  font: 600 0.8rem var(--font-body), sans-serif;
+  cursor: pointer;
+}
+
+.dangerLink:hover {
+  text-decoration: underline;
+}
+
 .arrow {
   margin: 0 6px;
   color: var(--faint);

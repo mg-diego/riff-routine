@@ -159,6 +159,26 @@
   border-color: var(--line-strong);
 }
 
+.iconBtn {
+  width: 32px; /* globals.css gives every button width: 100% */
+  height: 32px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.iconBtn:hover {
+  background: var(--surface2);
+  color: var(--text);
+}
+
 /* Verdict measured by the audio input: the matching button gets a ring, the player still decides */
 .suggestion {
   font-size: 0.78rem;

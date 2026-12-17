@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations, useFormatter } from 'next-intl';
 import { DeleteButton } from '@/components/ui/DeleteButton';
+import { EditButton } from '@/components/ui/EditButton';
 import { DeleteConfirmModal } from '@/components/ui/DeleteConfirmModal';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
@@ -23,6 +24,7 @@ export function TempoGoalsTab() {
     const [goals, setGoals] = useState<TempoGoalWithExercise[] | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [showCreate, setShowCreate] = useState(false);
+    const [toEdit, setToEdit] = useState<TempoGoalWithExercise | null>(null);
     const [toDelete, setToDelete] = useState<TempoGoalWithExercise | null>(null);
     const [deleting, setDeleting] = useState(false);
 
@@ -113,6 +115,7 @@ export function TempoGoalsTab() {
                                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z" /></svg>
                                                 {t('list.practice')}
                                             </button>
+                                            <EditButton onClick={() => setToEdit(g)} />
                                             <DeleteButton onClick={() => setToDelete(g)} />
                                         </div>
                                     </div>
@@ -153,7 +156,23 @@ export function TempoGoalsTab() {
                 <TempoGoalModal
                     excludeExerciseIds={active.map(g => g.exercise_id)}
                     onClose={() => setShowCreate(false)}
-                    onCreated={() => { setShowCreate(false); void load(); }}
+                    onSaved={() => { setShowCreate(false); void load(); }}
+                />
+            )}
+
+            {toEdit && (
+                <TempoGoalModal
+                    goal={toEdit}
+                    exercise={{ id: toEdit.exercise_id, title: titleOf(toEdit), technique: toEdit.exercises?.technique ?? null, bpm_goal: null, bpm_suggested: null }}
+                    onClose={() => setToEdit(null)}
+                    onSaved={saved => {
+                        setGoals(prev => prev?.map(g => (g.id === saved.id ? { ...g, ...saved } : g)) ?? null);
+                        setToEdit(null);
+                    }}
+                    onDeleted={() => {
+                        setGoals(prev => prev?.filter(g => g.id !== toEdit.id) ?? null);
+                        setToEdit(null);
+                    }}
                 />
             )}
 

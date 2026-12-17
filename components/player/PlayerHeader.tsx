@@ -157,7 +157,8 @@ function RoutineNavigation({ currentIndex, routineLength, onPrev, onNext }: any)
     );
 }
 
-function BpmInputs({ disableBpmInputs, bpmCurrent, bpmGoal, setBpmCurrent, setBpmGoal, onBpmChange, isRoutine, bpmSuggested, t }: any) {
+/** `onEditTempoGoal`: the goal BPM is an active tempo goal's target; clicking it opens that goal instead of a field. */
+function BpmInputs({ disableBpmInputs, bpmCurrent, bpmGoal, setBpmCurrent, setBpmGoal, onBpmChange, isRoutine, bpmSuggested, t, onEditTempoGoal }: any) {
     const disabled = disableBpmInputs;
     return (
         <div className={cx(styles['ph-bpm-section'], styles.currentBpm)}>
@@ -173,7 +174,12 @@ function BpmInputs({ disableBpmInputs, bpmCurrent, bpmGoal, setBpmCurrent, setBp
             <div className={styles['ph-bpm-sep']} />
             <div className={styles['ph-bpm-block']}>
                 <span className={cx(styles['ph-bpm-label'], styles.targetBpmLabel)}>{t('labels.targetBpm')}</span>
-                {isRoutine || disabled ? (
+                {onEditTempoGoal && !disabled ? (
+                    <button type="button" className={cx(styles['ph-bpm-input'], styles.input, styles.goalBpmBtn)}
+                        onClick={onEditTempoGoal} title={t('tooltips.goalFromTempoGoal')}>
+                        {bpmGoal || '---'}
+                    </button>
+                ) : isRoutine || disabled ? (
                     <span className={cx(styles['ph-bpm-val'], styles.currentBpmLabel)} style={{ opacity: disabled ? 0.3 : 1 }}>
                         {disabled ? '---' : (bpmGoal || '---')}
                     </span>
@@ -223,7 +229,7 @@ export function PlayerHeader({
         isRoutine, isFree,
         showBpmInputs, bpmSuggested,
         metronome, nudgeMetronomeBpm, resetMetronomeTempo, setTempo,
-        tempoGoal, goalEnabled, goToGoalTempo,
+        tempoGoal, goalEnabled, goToGoalTempo, goalBpmFromTempoGoal,
         handleNext, handlePrev, handleCloseClick,
     } = usePlayerHeader({
         mode, exercise, routineTargetBpm, routineTargetDuration,
@@ -335,6 +341,7 @@ export function PlayerHeader({
                                 setBpmCurrent={setBpmCurrent} setBpmGoal={setBpmGoal}
                                 onBpmChange={onBpmChange} isRoutine={isRoutine}
                                 bpmSuggested={bpmSuggested} t={t}
+                                onEditTempoGoal={goalBpmFromTempoGoal ? () => tempoGoal.setEditOpen(true) : null}
                             />
                         )}
 
@@ -506,7 +513,8 @@ export function PlayerHeader({
                 {!isFree && goalEnabled && exercise && (
                     <TempoGoalBar
                         tempoGoal={tempoGoal}
-                        exercise={exercise}
+                        /* A new goal proposes the goal BPM as shown in the header (typed, not saved yet). */
+                        exercise={{ ...exercise, bpm_goal: parseInt(bpmGoal) || exercise.bpm_goal }}
                         currentBpm={parseInt(bpmCurrent) || null}
                         speedPct={metronome.settings.speedPct}
                         trainerOn={metronome.trainerOn}

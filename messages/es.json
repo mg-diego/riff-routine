@@ -1154,7 +1154,8 @@
       "pauseMetronome": "Pausar metrónomo",
       "startMetronome": "Iniciar metrónomo",
       "metronomeFree": "Click para tocar por tu cuenta. No se evalúa: lo que se evalúa es la reproducción de la partitura. Comparte el tempo con la pista y se para al darle al play.",
-      "metronomeWithTrack": "Comparte el tempo con la pista y se para al darle al play."
+      "metronomeWithTrack": "Comparte el tempo con la pista y se para al darle al play.",
+      "goalFromTempoGoal": "Es el tempo final de tu objetivo de tempo. Haz clic para editarlo."
     },
     "errors": {
       "invalidBpm": "BPM inválido",
@@ -1288,7 +1289,9 @@
       "loopOff": "Bucle off",
       "loopOn": "Bucle on",
       "fretboardOn": "Mástil on",
-      "fretboardOff": "Mástil off"
+      "fretboardOff": "Mástil off",
+      "countInOn": "Cuenta atrás on",
+      "countInOff": "Cuenta atrás off"
     },
     "sections": {
       "controls": "Controles",
@@ -2718,7 +2721,14 @@
       "mode_total": "En total",
       "modeHint_streak": "Un fallo reinicia la cuenta del hito.",
       "modeHint_total": "Los fallos no restan: suma limpias hasta llegar.",
-      "create": "Crear objetivo"
+      "create": "Crear objetivo",
+      "editTitle": "Editar objetivo de tempo",
+      "save": "Guardar cambios",
+      "progressKept": "Sigues en {bpm} BPM · {done} de {runs} limpias",
+      "progressMoved": "{from} BPM no está en el nuevo camino: sigues desde {bpm} BPM, con la cuenta del hito a cero",
+      "progressRestart": "Vuelves a empezar desde {bpm} BPM",
+      "restart": "Empezar de cero",
+      "delete": "Borrar objetivo"
     },
     "errors": {
       "pickExercise": "Elige un ejercicio.",
@@ -2740,6 +2750,7 @@
       "mode_streak": "{runs} limpias seguidas",
       "mode_total": "{runs} limpias en total",
       "practice": "Practicar",
+      "edit": "Editar objetivo",
       "completedOn": "Conseguido el {date}",
       "deletedExercise": "Ejercicio eliminado"
     },

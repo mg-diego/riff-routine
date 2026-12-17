@@ -20,6 +20,8 @@ export function useTempoGoal(exerciseId: string | null | undefined, enabled: boo
     const [error, setError] = useState<string | null>(null);
     const [feedback, setFeedback] = useState<RunFeedback | null>(null);
     const feedbackId = useRef(0);
+    /** The edit dialog (TempoGoalBar shows it): also opened from the header's goal tempo. */
+    const [editOpen, setEditOpen] = useState(false);
 
     useEffect(() => {
         if (!enabled || !exerciseId) return;
@@ -60,7 +62,7 @@ export function useTempoGoal(exerciseId: string | null | undefined, enabled: boo
         }
     }, [goal, busy]);
 
-    return { goal, loaded, busy, error, feedback, mark, setGoal };
+    return { goal, loaded, busy, error, feedback, mark, setGoal, editOpen: editOpen && !!goal, setEditOpen };
 }
 
 export type TempoGoalState = ReturnType<typeof useTempoGoal>;

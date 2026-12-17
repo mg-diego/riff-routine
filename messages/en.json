@@ -1154,7 +1154,8 @@
       "pauseMetronome": "Pause metronome",
       "startMetronome": "Start metronome",
       "metronomeFree": "A click to play along on your own. It is not evaluated: the score playback is. It shares the tempo with the track and stops when you press play.",
-      "metronomeWithTrack": "It shares the tempo with the track and stops when you press play."
+      "metronomeWithTrack": "It shares the tempo with the track and stops when you press play.",
+      "goalFromTempoGoal": "This is your tempo goal's target. Click to edit it."
     },
     "errors": {
       "invalidBpm": "Invalid BPM",
@@ -1288,7 +1289,9 @@
       "loopOff": "Loop off",
       "loopOn": "Loop on",
       "fretboardOn": "Fretboard on",
-      "fretboardOff": "Fretboard off"
+      "fretboardOff": "Fretboard off",
+      "countInOn": "Count in on",
+      "countInOff": "Count in off"
     },
     "sections": {
       "controls": "Controls",
@@ -2718,7 +2721,14 @@
       "mode_total": "In total",
       "modeHint_streak": "A missed run starts the milestone count over.",
       "modeHint_total": "Misses don't subtract: keep adding clean runs.",
-      "create": "Create goal"
+      "create": "Create goal",
+      "editTitle": "Edit tempo goal",
+      "save": "Save changes",
+      "progressKept": "You stay at {bpm} BPM · {done} of {runs} clean",
+      "progressMoved": "{from} BPM isn't on the new path: you carry on from {bpm} BPM, with the milestone count at zero",
+      "progressRestart": "You start over from {bpm} BPM",
+      "restart": "Start over",
+      "delete": "Delete goal"
     },
     "errors": {
       "pickExercise": "Pick an exercise.",
@@ -2740,6 +2750,7 @@
       "mode_streak": "{runs} clean in a row",
       "mode_total": "{runs} clean in total",
       "practice": "Practice",
+      "edit": "Edit goal",
       "completedOn": "Reached on {date}",
       "deletedExercise": "Deleted exercise"
     },

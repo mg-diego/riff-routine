@@ -441,6 +441,16 @@ export function SidebarControls({
   const playingNow = transport ? transport.playing || countingIn : isPlaying;
   const loopingNow = transport ? transport.looping : isLooping;
 
+  // Read from the ref: the C shortcut's listener is not re-bound on every toggle. Returns the new state.
+  const handleCountIn = useCallback(() => {
+    if (!apiRef.current) return null;
+    const next = !countInOnRef.current;
+    countInOnRef.current = next;
+    setIsCountIn(next);
+    apiRef.current.countInVolume = next ? TRACK_CLICK_VOLUME : 0;
+    return next;
+  }, [apiRef]);
+
   useEffect(() => {
     if (!isLoaded) return;
 
@@ -487,6 +497,15 @@ export function SidebarControls({
           showToast('', getScoreFretboardPrefs().open ? t('toasts.fretboardOn') : t('toasts.fretboardOff'));
           break;
 
+        // C for count-in (the tempo goal bar marks runs with V / X).
+        case 'KeyC': {
+          if (e.repeat) break;
+          e.preventDefault();
+          const next = handleCountIn();
+          if (next !== null) showToast('', next ? t('toasts.countInOn') : t('toasts.countInOff'));
+          break;
+        }
+
         case 'KeyR':
           if (e.repeat) break;
           e.preventDefault();
@@ -513,7 +532,7 @@ export function SidebarControls({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isLoaded, playingNow, handlePlayPause, handleStop, handleMetronome, handleLooping, handleTake, showToast, t]);
+  }, [isLoaded, playingNow, handlePlayPause, handleStop, handleMetronome, handleLooping, handleTake, handleCountIn, showToast, t]);
 
   // Stored zoom is read after mount (localStorage is not available during SSR).
   useEffect(() => { setZoom(readStoredZoom()); }, []);
@@ -558,13 +577,6 @@ export function SidebarControls({
     if (!apiRef.current || !originalBpm || !tempo || !isLoaded) return;
     apiRef.current.playbackSpeed = tempo / originalBpm;
   }, [tempo, originalBpm, isLoaded, apiRef]);
-
-  const handleCountIn = () => {
-    if (!apiRef.current) return;
-    const next = !isCountIn;
-    setIsCountIn(next);
-    apiRef.current.countInVolume = next ? TRACK_CLICK_VOLUME : 0;
-  };
 
   const handleTrackView = (track: any, index: number) => {
     setActiveTrackIndex(index);
@@ -715,7 +727,7 @@ export function SidebarControls({
             )}
             {/* The count-in: alphaTab's before the synth, a bar of clicks of our own before the recording. */}
             <button className={`${styles['sb-toggle-btn']} ${isCountIn ? styles.on : ''}`} onClick={handleCountIn} disabled={!isLoaded}>
-              <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.countIn')}
+              <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.countIn')} <span className={styles['sb-kbd']}>C</span>
             </button>
             <button className={`${styles['sb-toggle-btn']} ${isFretboardOpen ? styles.on : ''}`} onClick={toggleScoreFretboard} disabled={!isLoaded} aria-pressed={isFretboardOpen} title={t('labels.fretboardHint')}>
               <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.fretboard')} <span className={styles['sb-kbd']}>F</span>
