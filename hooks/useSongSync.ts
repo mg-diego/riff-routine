@@ -3,7 +3,7 @@ import type { AlphaTabApi } from '@coderline/alphatab';
 import type { PracticePlayer } from '@/hooks/useAudioPlayer';
 import type { SyncPoint } from '@/lib/exerciseAudio';
 import { audioToTab, buildTimeline, msAtTick, tabToAudio, tickAtMs, type Anchor, type TabTimeline } from '@/lib/songSync';
-import { emitFollowedBeats, setScoreFollowing } from '@/lib/scoreFollow';
+import { emitFollowedBeats, onScoreJump, setScoreFollowing } from '@/lib/scoreFollow';
 
 /** The cursor follows the recording this often (ms). */
 const FOLLOW_EVERY_MS = 60;
@@ -123,7 +123,7 @@ export function useSongSync({ apiRef, isApiReady, isScoreLoaded, isScorePlaying,
         if (on && isScorePlaying) { try { apiRef.current?.pause(); } catch { /* not playing */ } }
     }, [on, isScorePlaying, apiRef]);
 
-    // Clicking a beat takes the recording there.
+    // Clicking a beat (or a section chip) takes the recording there.
     useEffect(() => {
         const api = apiRef.current;
         if (!api || !isApiReady || !on) return;
@@ -134,7 +134,15 @@ export function useSongSync({ apiRef, isApiReady, isScoreLoaded, isScorePlaying,
             seek(tabToAudio(anchors(), msAtTick(tl, cache.getBeatStart(beat))));
         };
         api.beatMouseDown.on(onClick);
-        return () => { try { api.beatMouseDown.off(onClick); } catch { /* api destroyed */ } };
+        // A section chip sends the cursor there too.
+        const offJump = onScoreJump(tick => {
+            const tl = timeline();
+            if (tl) seek(tabToAudio(anchors(), msAtTick(tl, tick)));
+        });
+        return () => {
+            offJump();
+            try { api.beatMouseDown.off(onClick); } catch { /* api destroyed */ }
+        };
     }, [apiRef, isApiReady, on, timeline, anchors, seek]);
 
     // Selecting bars in the tab loops that passage of the recording.

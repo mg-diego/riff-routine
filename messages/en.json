@@ -983,8 +983,8 @@
     "unnamed": "Bar {bar}",
     "bar": "bar {bar}",
     "bars": "bars {from}–{to}",
-    "selectHint": "Select ({bars}): Play plays it and L loops it",
-    "clearHint": "Clear the selection ({bars})"
+    "selectHint": "Click: go to {bars} · Double-click: select it (Play plays it and L loops it)",
+    "clearHint": "Click: go to {bars} · Double-click: clear the selection"
   },
   "DropZone": {
     "dragToReplace": "Drag another to replace",

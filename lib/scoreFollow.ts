@@ -35,3 +35,19 @@ export function onFollowedBeats(listener: Listener): () => void {
     listeners.add(listener);
     return () => { listeners.delete(listener); };
 }
+
+type JumpListener = (tick: number) => void;
+const jumpListeners = new Set<JumpListener>();
+
+/**
+ * The cursor was sent to `tick` from outside the score (a section chip): what plays follows it.
+ * alphaTab's synth already did (tickPosition); the song's recording seeks there (hooks/useSongSync.ts).
+ */
+export function emitScoreJump(tick: number): void {
+    for (const l of jumpListeners) l(tick);
+}
+
+export function onScoreJump(listener: JumpListener): () => void {
+    jumpListeners.add(listener);
+    return () => { jumpListeners.delete(listener); };
+}

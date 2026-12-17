@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { barAtTick, scoreSections, sectionForRange, sectionIndexAt, sectionLabel, type ScoreSection } from '@/lib/scoreSections';
 import { pickTrack, selectBars } from '@/lib/scoreRhythm';
 import { cx } from '@/lib/cx';
+import { emitScoreJump } from '@/lib/scoreFollow';
 import styles from './ScoreSections.module.css';
 
 interface Props {
@@ -15,9 +16,10 @@ interface Props {
 
 /**
  * The score's sections (its file's markers) as a row of chips above it, to move around long tabs.
- * A chip selects its section as the playback range (as Shift+click would), so Play plays it and
- * Loop repeats it; with the song's recording, its sync takes the recording there too
- * (hooks/useSongSync.ts listens to the range). The chip under the cursor is marked as it plays.
+ * A click on a chip moves the cursor to its section's start; a double click selects the section as
+ * the playback range (as Shift+click would), so Play plays it and Loop repeats it. With the song's
+ * recording, its sync takes the recording there too (hooks/useSongSync.ts listens to both). The
+ * chip under the cursor is marked as it plays.
  * Nothing shows when the file has no markers.
  */
 export function ScoreSections({ apiRef, isLoaded }: Props) {
@@ -64,7 +66,29 @@ export function ScoreSections({ apiRef, isLoaded }: Props) {
 
     if (!sections.length) return null;
 
-    const go = (i: number) => {
+    /** Moves the cursor to the section's first bar, without selecting it. */
+    const jump = (i: number) => {
+        const api = apiRef.current;
+        const section = sections[i];
+        const first = api?.score?.masterBars[section?.from ?? -1];
+        const cache = api?.tickCache;
+        if (!api || !first || !cache) return;
+        try {
+            const tick = cache.getMasterBarStart(first);
+            // A selection elsewhere would pull playback back to it: it goes (it stays if the section is inside it).
+            const range = api.playbackRange;
+            if (range && (tick < range.startTick || tick >= range.endTick)) {
+                api.clearPlaybackRangeHighlight();
+                api.playbackRange = null;
+            }
+            api.tickPosition = tick;
+            api.scrollToCursor();
+            emitScoreJump(tick);
+        } catch { /* MIDI not built yet */ }
+    };
+
+    /** Selects the section as the playback range; the selected one again, back to the whole score. */
+    const select = (i: number) => {
         const api = apiRef.current;
         const section = sections[i];
         if (!api || !section) return;
@@ -97,7 +121,12 @@ export function ScoreSections({ apiRef, isLoaded }: Props) {
                         aria-pressed={i === selected}
                         aria-current={i === current ? 'location' : undefined}
                         title={i === selected ? t('clearHint', { bars: bars(s) }) : t('selectHint', { bars: bars(s) })}
-                        onClick={() => go(i)}
+                        // One click goes there, a double click selects it (its first click has already
+                        // gone there). From the keyboard: Enter goes, Shift+Enter selects.
+                        onClick={e => {
+                            if (e.detail === 2 || (e.detail === 0 && e.shiftKey)) select(i);
+                            else if (e.detail <= 1) jump(i);
+                        }}
                     >
                         <span className={styles.dot} aria-hidden="true" />
                         {sectionLabel(s, unnamed)}

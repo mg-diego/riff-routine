@@ -983,8 +983,8 @@
     "unnamed": "Compás {bar}",
     "bar": "compás {bar}",
     "bars": "compases {from}–{to}",
-    "selectHint": "Seleccionar ({bars}): Play la toca y L la repite",
-    "clearHint": "Quitar la selección ({bars})"
+    "selectHint": "Clic: ir a {bars} · Doble clic: seleccionarla (Play la toca y L la repite)",
+    "clearHint": "Clic: ir a {bars} · Doble clic: quitar la selección"
   },
   "DropZone": {
     "dragToReplace": "Arrastra otro para reemplazar",
