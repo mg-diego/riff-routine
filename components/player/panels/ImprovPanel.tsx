@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { CHROMATIC_NOTES, BASIC_SUFFIXES } from '@/lib/constants';
+import { CHROMATIC_NOTES } from '@/lib/constants';
 import { useTranslations } from 'next-intl';
 import { SmartFretboard } from '@/components/player/SmartFretboard';
 import { supabase } from '@/lib/supabase';
@@ -9,12 +9,13 @@ import { rememberBackingTrack } from '@/lib/backingTracks';
 import { getYoutubeId } from '@/lib/utils';
 import { BackingTrack, ChordDefinition } from '@/lib/types';
 import {
-  analyzeProgression, chordLabel, chordPitchClasses, chordScalesInKey, keyScaleFor, normalizeNote, romanNumeral,
-  scaleNoteNames, scalesForChord, scalesForKey,
+  analyzeProgression, chordLabel, chordPitchClasses, chordScalesInKey, keyScaleFor, normalizeNote, parseProgression,
+  progressionText, romanNumeral, scaleNoteNames, scalesForChord, scalesForKey,
   type ScaleSuggestion,
 } from '@/lib/improv';
 import { NO_CHORD, type FormChord } from '@/lib/trackForm';
 import { useYouTubePlayer } from '@/hooks/useYouTubePlayer';
+import { useChordLoop, BEATS_PER_CHORD, DEFAULT_LOOP_BPM } from '@/hooks/useChordLoop';
 import { FormGrid, type LiveHarmony } from './FormGrid';
 import { ToolInfoButton, ToolInfoPanel, useToolInfo } from './ToolHeader';
 import { Segmented } from './PanelControls';
@@ -22,8 +23,8 @@ import styles from './ImprovPanel.module.css';
 import { cx } from '@/lib/cx';
 
 const TONALITY_TYPES = ['major', 'minor'] as const;
-/** Chord roots, sharps and flats (the names the chord database uses), in pitch order. */
-const CHORD_ROOTS = ['C', 'C#', 'Db', 'D', 'D#', 'Eb', 'E', 'F', 'F#', 'Gb', 'G', 'G#', 'Ab', 'A', 'A#', 'Bb', 'B'];
+/** Longest wheel the text box takes (the loop and the suggestions stay readable). */
+const MAX_CHORDS = 32;
 
 interface ImprovPanelProps {
   initialTrack: BackingTrack | null;
@@ -49,6 +50,11 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
   const [tonalityRoot, setTonalityRoot] = useState(initialTrack?.tonality_note || '');
   const [tonalityType, setTonalityType] = useState(initialTrack?.tonality_type || '');
   const [chords, setChords] = useState<ChordDefinition[]>(initialTrack?.chords || []);
+  /** The chords as typed ("Am F C G"); `chords` is what could be read from it. */
+  const [chordText, setChordText] = useState(() => progressionText(initialTrack?.chords || []));
+  const [unknownChords, setUnknownChords] = useState<string[]>([]);
+  /** Unreadable words are only pointed out once the box is left, not mid-word. */
+  const [showUnknown, setShowUnknown] = useState(false);
   const [bpm, setBpm] = useState<number | ''>(initialTrack?.bpm || '');
 
   const [activeScale, setActiveScale] = useState<ScaleSuggestion | null>(null);
@@ -60,12 +66,6 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
   const canEdit = !isSystemTrack;
 
   useEffect(() => () => { if (savedTimer.current) clearTimeout(savedTimer.current); }, []);
-
-  // The basic chord types, plus any other a saved track already uses (e.g. a 9 from a link).
-  const suffixOptions = useMemo(() => {
-    const extra = chords.map(c => c.type).filter(s => s && !BASIC_SUFFIXES.includes(s));
-    return [...BASIC_SUFFIXES, ...new Set(extra)];
-  }, [chords]);
 
   const ytVideoId = useMemo(() => getYoutubeId(ytLink), [ytLink]);
   // The YouTube player (~1 MB of scripts) loads on the first click; until then, its thumbnail.
@@ -84,13 +84,36 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
   /** Scale picked by hand for a chord (by its label) when the scale follows the chords. */
   const [chordScalePicks, setChordScalePicks] = useState<Record<string, string>>({});
   const handleChordChange = useCallback((harmony: LiveHarmony | null) => setLive(harmony), []);
-  const liveChord = isPlayed(live?.chord) ? live.chord : null;
-  const nextChord = liveChord && isPlayed(live?.next) && chordLabel(live.next) !== chordLabel(liveChord) ? live.next : null;
+
+  // Without a video the typed chords are the backing: strummed in a loop, one bar each, and the
+  // neck follows them the way it follows an official track's form.
+  const loopEnabled = !ytVideoId && !form;
+  const loop = useChordLoop(chords, bpm || DEFAULT_LOOP_BPM, loopEnabled);
+  const loopLive = useMemo((): LiveHarmony | null => {
+    const pos = loop.position;
+    if (!pos || !chords[pos.step]) return null;
+    const next = chords.length > 1 ? chords[(pos.step + 1) % chords.length] : null;
+    return {
+      chord: { ...chords[pos.step], bars: 1 },
+      next: next ? { ...next, bars: 1 } : null,
+      barsToNext: 1,
+      near: pos.beat >= BEATS_PER_CHORD - 2,
+    };
+  }, [loop.position, chords]);
+  const loopStep = loop.isPlaying ? loop.position?.step ?? null : null;
+  /** Something moves the chords under the scale: an official track's form or the typed loop. */
+  const hasTimeline = !!form || (loopEnabled && chords.length > 0);
+  /** "One scale / Per chord" only makes sense with more than one chord. */
+  const canSplit = !!form || (hasTimeline && new Set(chords.map(chordLabel)).size > 1);
+  const harmony = form ? live : loopLive;
+
+  const liveChord = isPlayed(harmony?.chord) ? harmony.chord : null;
+  const nextChord = liveChord && isPlayed(harmony?.next) && chordLabel(harmony.next) !== chordLabel(liveChord) ? harmony.next : null;
   const liveRoot = liveChord ? normalizeNote(liveChord.note) : null;
-  const following = !!form && followChords;
+  const following = hasTimeline && followChords;
   const chordNotes = following && liveChord ? chordTones(liveChord) : undefined;
   // The next chord only takes the neck just before the change (the chart above already says what comes).
-  const nextNotes = following && nextChord && live?.near ? chordTones(nextChord) : undefined;
+  const nextNotes = following && nextChord && harmony?.near ? chordTones(nextChord) : undefined;
   const scaleName = (name: string) => (mc.has(`scales.${name}.name`) ? mc(`scales.${name}.name`) : name);
   const keyName = (root: string, type: string) => `${root} ${type ? t(`tonalityTypes.${type}`).toLowerCase() : ''}`.trim();
 
@@ -118,18 +141,20 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
   }, [suggestionsKey]);
 
   // ── The scale following the chords: per chord, the one that changes the key's scale the least ──
-  const byChord = !!form && scaleMode === 'chord';
+  const byChord = canSplit && scaleMode === 'chord';
   const keyScale = useMemo(
     () => keyScaleFor(suggestions, tonic, analysis?.tonality ?? (tonalityType === 'major' || tonalityType === 'minor' ? tonalityType : '')),
     [suggestions, tonic, analysis, tonalityType],
   );
-  const firstFormChord = useMemo(
-    () => (form ? form.order.flatMap(id => form.sections[id] ?? []).find(c => c.note !== NO_CHORD) ?? null : null),
-    [form],
+  const firstChord: ChordDefinition | null = useMemo(
+    () => (form
+      ? form.order.flatMap(id => form.sections[id] ?? []).find(c => c.note !== NO_CHORD) ?? null
+      : chords.find(c => c.note && c.type) ?? null),
+    [form, chords],
   );
-  const scaleChord = liveChord ?? firstFormChord;
+  const scaleChord = liveChord ?? firstChord;
   const chordScaleOptions = byChord && scaleChord ? chordScalesInKey(scaleChord, keyScale) : [];
-  const scaleForChord = (chord: FormChord) => {
+  const scaleForChord = (chord: ChordDefinition) => {
     const options = chordScalesInKey(chord, keyScale);
     return options.find(o => o.name === chordScalePicks[chordLabel(chord)]) ?? options[0] ?? null;
   };
@@ -138,7 +163,7 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
   // Per chord, just before a change of scale the neck shows both: notes in both, those that leave
   // and those that come in, to choose between staying on common notes or moving to the new ones.
   // The scale itself only changes at the change, in the same region.
-  const nextScale = byChord && following && live?.near && nextChord ? scaleForChord(nextChord) : null;
+  const nextScale = byChord && following && harmony?.near && nextChord ? scaleForChord(nextChord) : null;
   const nextScaleNotes = nextScale ? scaleNoteNames(nextScale.root, nextScale.name) : [];
   const overlap = nextScale && nextScaleNotes.some(n => !shownNotes.includes(n)) ? {
     common: shownNotes.filter(n => nextScaleNotes.includes(n)),
@@ -163,21 +188,28 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
   })();
 
   // ── Editing ──
-  const handleAddChord = () => setChords([...chords, { note: '', type: 'major' }]);
-  const handleUpdateChord = (idx: number, field: 'note' | 'type', value: string) =>
-    setChords(chords.map((c, i) => (i === idx ? { ...c, [field]: value } : c)));
-  const handleRemoveChord = (idx: number) => setChords(chords.filter((_, i) => i !== idx));
+  const handleChordText = (value: string) => {
+    setChordText(value);
+    setShowUnknown(false);
+    const read = parseProgression(value);
+    setChords(read.chords.slice(0, MAX_CHORDS));
+    setUnknownChords(read.unknown);
+  };
+
+  // A track is worth keeping with a video or with chords (the chords alone are a loop).
+  const canSave = !!ytVideoId || chords.length > 0;
 
   const handleSave = async () => {
-    if (!ytVideoId) return;
+    if (!canSave) return;
     setIsSaving(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
       const payload = {
         user_id: user.id,
-        title: trackTitle.trim() || t('defaultTrackTitle'),
-        youtube_url: ytLink,
+        // Without a video, the chords name it ("Am F C G").
+        title: trackTitle.trim() || (ytVideoId ? t('defaultTrackTitle') : progressionText(chords).slice(0, 80)),
+        youtube_url: ytVideoId ? ytLink : '',
         tonality_note: tonalityRoot || null,
         tonality_type: tonalityType || null,
         chords: chords.filter(c => c.note && c.type),
@@ -273,8 +305,8 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
               {t('officialBadge')}
             </span>
           ) : (
-            <button onClick={handleSave} disabled={isSaving || !ytVideoId} className={styles.saveButton}
-              title={!ytVideoId ? t('saveNeedsVideo') : undefined}>
+            <button onClick={handleSave} disabled={isSaving || !canSave} className={styles.saveButton}
+              title={!canSave ? t('saveNeedsContent') : undefined}>
               {isSaving ? t('saving') : justSaved ? `✓ ${t('saved')}` : isSavedTrack ? t('updateTrack') : t('saveTrack')}
             </button>
           )}
@@ -309,6 +341,19 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
             ) : (
               <div className={styles.videoEmpty}>
                 <p className={styles.videoEmptyText}>{t('analyzerDescription')}</p>
+                {loopEnabled && chords.length > 0 && (
+                  <div className={styles.loopRow}>
+                    <button type="button" onClick={() => (loop.isPlaying ? loop.stop() : loop.start())}
+                      disabled={!loop.ready && !loop.isPlaying}
+                      className={cx(styles.loopButton, loop.isPlaying && styles.loopButtonOn)}>
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                        {loop.isPlaying ? <rect x="6" y="6" width="12" height="12" rx="1.5" /> : <path d="M7 4l13 8-13 8V4z" />}
+                      </svg>
+                      {loop.isPlaying ? t('loopStop') : t('loopPlay')}
+                    </button>
+                    <span className={styles.loopHint}>{t('loopHint')}</span>
+                  </div>
+                )}
                 <div className={styles.linkField}>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
@@ -320,7 +365,6 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
                     onChange={e => setYtLink(e.target.value)}
                     placeholder={t('backingTrackPlaceholder')}
                     className={styles.linkInput}
-                    autoFocus={!tonalityRoot && chords.length === 0}
                   />
                 </div>
                 {ytLink && !ytVideoId && <p className={styles.linkError}>{t('invalidLink')}</p>}
@@ -343,7 +387,7 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
                     value={bpm}
                     onChange={e => setBpm(e.target.value === '' ? '' : parseInt(e.target.value))}
                     disabled={!canEdit}
-                    placeholder="—"
+                    placeholder={loopEnabled ? String(DEFAULT_LOOP_BPM) : '—'}
                     className={styles.bpmInput}
                   />
                   <span>BPM</span>
@@ -406,45 +450,41 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
               )}
             </div>
 
+            {canEdit && (
+              <div className={styles.chordField}>
+                <input
+                  value={chordText}
+                  onChange={e => handleChordText(e.target.value)}
+                  onBlur={() => setShowUnknown(true)}
+                  placeholder={t('chordsPlaceholder')}
+                  aria-label={t('chordsTitle')}
+                  className={styles.chordInput}
+                  spellCheck={false}
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  autoFocus={!ytLink && !tonalityRoot && chords.length === 0}
+                />
+                {showUnknown && unknownChords.length > 0 ? (
+                  <p className={styles.linkError}>{t('chordsUnknown', { chords: unknownChords.join(', ') })}</p>
+                ) : chords.length === 0 && (
+                  <p className={styles.chordHint}>{t('emptyChordsMessage')}</p>
+                )}
+              </div>
+            )}
+
             {chords.length > 0 ? (
               <div className={styles.chordList}>
                 {chords.map((chord, idx) => {
                   const numeral = chord.note && tonic ? romanNumeral(chord, tonic) : '';
-                  return canEdit ? (
+                  return (
                     <div key={idx} className={styles.chordPill}>
-                      <div className={styles.chordSelects}>
-                        <select value={chord.note} onChange={e => handleUpdateChord(idx, 'note', e.target.value)}
-                          className={styles.chordSelect} aria-label={t('noteLabel')}>
-                          <option value="" disabled>{t('noteLabel')}</option>
-                          {CHORD_ROOTS.map(note => <option key={note} value={note}>{note}</option>)}
-                        </select>
-                        <select value={chord.type} onChange={e => handleUpdateChord(idx, 'type', e.target.value)}
-                          className={styles.chordSelect} aria-label={t('typeLabel')}>
-                          {suffixOptions.map(s => <option key={s} value={s}>{s === 'major' ? t('majorSuffix') : s}</option>)}
-                        </select>
-                        <button onClick={() => handleRemoveChord(idx)} className={styles.chordRemove} aria-label={t('removeChord')}>
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
-                        </button>
-                      </div>
-                      <span className={styles.numeral}>{numeral || '·'}</span>
-                    </div>
-                  ) : (
-                    <div key={idx} className={styles.chordPill}>
-                      <span className={styles.chordName}>{chordLabel(chord)}</span>
+                      <span className={cx(styles.chordName, loopStep === idx && styles.chordNameLive)}>{chordLabel(chord)}</span>
                       <span className={styles.numeral}>{numeral || '·'}</span>
                     </div>
                   );
                 })}
-                {canEdit && (
-                  <button onClick={handleAddChord} className={styles.addChord} aria-label={t('addChord')}>+</button>
-                )}
               </div>
-            ) : canEdit ? (
-              <button onClick={handleAddChord} className={styles.addChordEmpty}>
-                + {t('addChord')}
-                <span>{t('emptyChordsMessage')}</span>
-              </button>
-            ) : (
+            ) : !canEdit && (
               <p className={styles.muted}>{t('noChords')}</p>
             )}
           </section>
@@ -488,10 +528,10 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
                   })}
                 </div>
               )}
-              {(scaleHint || activeDesc || form) && (
+              {(scaleHint || activeDesc || hasTimeline) && (
                 <span className={cx(styles.infoWrap, warn && styles.infoWarn)}><ToolInfoButton state={info} /></span>
               )}
-              {form && (
+              {canSplit && (
                 <Segmented className={styles.modeSwitch} ariaLabel={t('scaleModeLabel')} value={scaleMode} onChange={setScaleMode}
                   options={[{ value: 'key', label: t('scaleModeKey') }, { value: 'chord', label: t('scaleModeChord') }]} />
               )}
@@ -508,7 +548,7 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
             <ToolInfoPanel state={info}>
               {scaleHint && <p className={cx(warn && styles.fitWarn)}>{scaleHint}</p>}
               {activeDesc && shownScale && <p><strong>{scaleName(shownScale.name)}:</strong> {activeDesc}</p>}
-              {form && <p>{t('followHowTo')}</p>}
+              {hasTimeline && <p>{t('followHowTo')}</p>}
             </ToolInfoPanel>
           </section>
 
@@ -525,7 +565,7 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
                 defaultView={form ? 'positions' : 'full'}
                 variant="play"
                 legend={legend}
-                toolbarExtra={form && (
+                toolbarExtra={hasTimeline && (
                   <button type="button" onClick={() => setFollowChords(f => !f)} aria-pressed={followChords}
                     className={cx(styles.followToggle, followChords && styles.followToggleOn)}>
                     <span className={styles.followSwitch} aria-hidden />
@@ -535,8 +575,8 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
             )}
           </section>
 
-          {/* With a form, "Per chord" above replaces this list. */}
-          {!form && perChord.length > 1 && (
+          {/* With a form or the chord loop, "Per chord" above replaces this list. */}
+          {!canSplit && perChord.length > 1 && (
             <details className={cx(styles.card, styles.perChord)}>
               <summary className={styles.perChordSummary}>
                 <span>{t('perChordScales')}</span>

@@ -302,6 +302,56 @@
   font-size: 0.8rem;
 }
 
+/* ── Chord loop (no video): the typed chords are the backing ── */
+.loopRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.85rem;
+}
+
+.loopButton {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 40px;
+  padding: 0 1.25rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.loopButton:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.loopButton:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.loopButtonOn {
+  background: var(--surface3);
+  color: var(--text);
+}
+
+.loopButtonOn:hover:not(:disabled) {
+  background: var(--surface3);
+}
+
+.loopHint {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
 .trackMeta {
   margin-top: 0.9rem;
   display: flex;
@@ -464,64 +514,46 @@
   gap: 0.25rem;
 }
 
-.chordSelects {
+
+/* The chords are typed as a guitarist writes them ("Am F C G"); the chips below show what was read. */
+.chordField {
   display: flex;
-  align-items: center;
-  height: var(--control-height);
-  background: var(--surface2);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-control);
-  overflow: hidden;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
 }
 
-.chordSelects:focus-within {
+.chordInput {
+  width: 100%;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.chordInput::placeholder {
+  color: var(--faint);
+  font-weight: 400;
+}
+
+.chordInput:focus {
   border-color: var(--gold);
 }
 
-.chordSelect {
-  width: auto;
-  height: 100%;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  -webkit-appearance: none;
-  appearance: none;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  padding: 0 0.2rem 0 0.6rem;
-  outline: none;
-  cursor: pointer;
-}
-
-.chordSelect + .chordSelect {
-  font-weight: 400;
+.chordHint {
+  margin: 0;
   color: var(--muted);
-  padding: 0 0.3rem 0 0;
-}
-
-.chordSelect option {
-  background: var(--surface2);
-  color: var(--text);
-}
-
-.chordRemove {
-  padding: 0;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 100%;
-  border: none;
-  background: transparent;
-  color: var(--faint);
-  cursor: pointer;
-}
-
-.chordRemove:hover {
-  color: var(--danger);
+  font-size: 0.8rem;
+  line-height: 1.45;
 }
 
 .chordName {
@@ -537,6 +569,12 @@
   font-weight: 600;
 }
 
+/* The chord sounding in the loop. */
+.chordNameLive {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
 .numeral {
   color: var(--gold);
   font-size: 0.72rem;
@@ -545,53 +583,10 @@
   min-height: 1em;
 }
 
-.addChord {
-  padding: 0;
-  flex-shrink: 0;
-  width: var(--control-height);
-  height: var(--control-height);
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--muted);
-  font-size: 1.1rem;
-  cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
-}
 
-.addChord:hover {
-  color: var(--text);
-  border-color: var(--muted);
-}
 
-.addChordEmpty {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.25rem;
-  padding: 0.85rem 1rem;
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-inner);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.15s;
-}
 
-.addChordEmpty span {
-  color: var(--muted);
-  font-weight: 400;
-  font-size: 0.8rem;
-}
 
-.addChordEmpty:hover {
-  border-color: var(--muted);
-}
 
 /* ── Scales ── */
 .scalesCard {

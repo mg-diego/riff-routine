@@ -1,6 +1,8 @@
 // Harmony helpers for the improvisation panel: chord tones, roman numerals and
-// scale suggestions for a backing track (from its key or its chord progression).
-import { CHROMATIC_NOTES, ENHARMONICS, SCALES, BASIC_SCALE_SUGGESTIONS } from '@/lib/constants';
+// scale suggestions for a backing track (from its key or its chord progression), and
+// reading a progression typed as text ("Am F C G").
+import { CHROMATIC_NOTES, ENHARMONICS, SCALES, BASIC_SCALE_SUGGESTIONS, SHARP_NOTES, FLAT_NOTES } from '@/lib/constants';
+import { parseChord, suffixTones } from '@/lib/chordSymbols';
 import type { ChordDefinition } from '@/lib/types';
 
 /** Semitones above the root for each chord suffix of the chord dictionary. */
@@ -52,7 +54,10 @@ export function chordPitchClasses(chord: ChordDefinition): number[] {
   const root = pc(chord.note);
   if (root < 0) return [];
   const { quality, bass } = splitSuffix(chord.type);
-  const intervals = SUFFIX_INTERVALS[quality] ?? (isMinorQuality(quality) ? SUFFIX_INTERVALS.m : SUFFIX_INTERVALS.major);
+  // A typed suffix the table lacks ("7#11", "m(maj7)") is read by the chord-symbol parser.
+  const intervals = SUFFIX_INTERVALS[quality]
+    ?? suffixTones(quality === 'major' ? '' : quality)?.map(t => t.pc)
+    ?? (isMinorQuality(quality) ? SUFFIX_INTERVALS.m : SUFFIX_INTERVALS.major);
   const set = new Set(intervals.map(i => (root + i) % 12));
   if (bass && pc(bass) >= 0) set.add(pc(bass));
   return [...set];
@@ -273,4 +278,74 @@ export function scalesForChord(chord: ChordDefinition): ScaleSuggestion[] {
   return orderForTonic(names, isMinorQuality(splitSuffix(chord.type).quality))
     .slice(0, 5)
     .map(name => ({ root: CHROMATIC_NOTES[root], name }));
+}
+
+// ── Typed progressions ───────────────────────────────────────────────
+
+/** The table's suffix with exactly these notes above the root, if any ("-7" → "m7", "7#5" → "aug7"). */
+function tableSuffix(intervals: number[]): string | null {
+  const key = [...new Set(intervals)].sort((a, b) => a - b).join(',');
+  const same = (list: number[]) => [...new Set(list)].sort((a, b) => a - b).join(',') === key;
+  return Object.keys(SUFFIX_INTERVALS).find(s => same(SUFFIX_INTERVALS[s])) ?? null;
+}
+
+/** A note as the chord database spells it: flats stay flats, oddities (Cb, E#) take the plain name. */
+const dbNote = (written: string, pitchClass: number) => {
+  const names = written.includes('b') ? FLAT_NOTES : SHARP_NOTES;
+  return names.includes(written) ? written : names[pitchClass];
+};
+
+/** Separators between the chords of a written progression: spaces, commas, bars. */
+const SEPARATORS = /[\s,|]+/;
+/** Tokens that only mark the flow ("-", "→") and are skipped. */
+const FILLER = /^[-–—→>·]+$/;
+
+/**
+ * Reads a progression typed as text ("Am F C G", "Dm7 | G7 | Cmaj7", "C/E F6/9") into chords
+ * named like the chord dictionary (root + suffix, a slash bass as "suffix/bass"), and the words
+ * it could not read. A chord the dictionary names otherwise keeps its notes under the
+ * dictionary's name ("C-7" → Cm7); one it lacks keeps the suffix as written ("Bb7#11").
+ */
+export function parseProgression(text: string): { chords: ChordDefinition[]; unknown: string[] } {
+  const chords: ChordDefinition[] = [];
+  const unknown: string[] = [];
+  for (const token of text.split(SEPARATORS)) {
+    if (!token || FILLER.test(token)) continue;
+    const parsed = parseChord(token);
+    if (!parsed) { unknown.push(token); continue; }
+    const written = parsed.suffix === '' ? 'major' : parsed.suffix;
+    const quality = written in SUFFIX_INTERVALS ? written : tableSuffix(parsed.tones.map(t => t.pc)) ?? written;
+    const bass = parsed.bass && parsed.bassPc !== parsed.rootPc ? dbNote(parsed.bass, parsed.bassPc) : null;
+    chords.push({
+      note: dbNote(parsed.root, parsed.rootPc),
+      type: bass ? `${quality === 'major' ? '' : quality}/${bass}` : quality,
+    });
+  }
+  return { chords, unknown };
+}
+
+/** A progression written back as text, the way parseProgression reads it. */
+export const progressionText = (chords: ChordDefinition[]) =>
+  chords.filter(c => c.note && c.type).map(chordLabel).join(' ');
+
+/**
+ * MIDI notes to strum a chord when no fretboard shape is loaded yet: the bass (or the root) low,
+ * the chord tones stacked above it from E3.
+ */
+export function strumMidis(chord: ChordDefinition): number[] {
+  const root = pc(chord.note);
+  if (root < 0) return [];
+  const { bass } = splitSuffix(chord.type);
+  const low = bass && pc(bass) >= 0 ? pc(bass) : root;
+  const notes = [40 + ((low - 4 + 12) % 12)]; // E2..D#3
+  const upper = chordPitchClasses(chord).filter(p => p !== low && p !== root)
+    .sort((a, b) => ((a - root + 12) % 12) - ((b - root + 12) % 12));
+  let floor = 52; // E3
+  for (const p of root === low ? upper : [root, ...upper]) {
+    let midi = floor;
+    while (midi % 12 !== p) midi++;
+    notes.push(midi);
+    floor = midi + 1;
+  }
+  return notes;
 }

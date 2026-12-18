@@ -119,10 +119,10 @@ export default function GuitarPlayer() {
                 // Links from the theory lessons can preset the key: ?key=A&tonality=minor
                 const key = searchParams.get('key');
                 const tonality = searchParams.get('tonality');
-                // The composition panel also sends its progression: ?chords=G:major,E:m&bpm=90
+                // Composition and the chord dictionary also send their progression: ?chords=G:major,E:m,C:/E&bpm=90
                 const chords = (searchParams.get('chords') || '').split(',')
                     .map(item => { const [note, type] = item.split(':'); return { note, type: type || 'major' }; })
-                    .filter(c => /^[A-G][#b]?$/.test(c.note) && /^[\w#]{1,8}$/.test(c.type))
+                    .filter(c => /^[A-G][#b]?$/.test(c.note) && /^[\w#/]{1,12}$/.test(c.type))
                     .slice(0, 16);
                 const bpm = parseInt(searchParams.get('bpm') || '', 10);
                 setImprovTrack({
@@ -257,7 +257,7 @@ export default function GuitarPlayer() {
             );
             case 'improvisation': return renderImprovPanel();
             case 'composition': return <CompositionPanel allowLeave={mode !== 'routine'} />;
-            case 'chords': return <ChordsPanel />;
+            case 'chords': return <ChordsPanel allowLeave={mode !== 'routine'} />;
             case 'harmonization': return <HarmonizationPanel allowLeave={mode !== 'routine'} />;
             case 'speed': return (
                 <SpeedPanel

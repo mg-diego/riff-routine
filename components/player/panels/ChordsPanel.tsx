@@ -10,7 +10,7 @@ import { getChordData, getChordOptions } from '@/app/actions/chords';
 import { useAudioSynth } from '@/hooks/useAudioSynth';
 import { BASIC_SUFFIXES, FLAT_NOTES, SHARP_NOTES, STANDARD_TUNING } from '@/lib/constants';
 import { playedPcs, sortPositions, toPositionData, type RawChordPosition } from '@/lib/chordVoicing';
-import { clearToolParams } from '@/lib/toolLinks';
+import { clearToolParams, openTool } from '@/lib/toolLinks';
 import { cx } from '@/lib/cx';
 import { ProgressionView, type ProgressionHandle } from './chords/ProgressionView';
 import { chordNoteNames, chordTones, degreeLabels, parseChord, suffixTones, toneSignature } from '@/lib/chordSymbols';
@@ -91,7 +91,16 @@ function nameOf(names: string[], rootPc: number, baseSuffix: string, activeBass:
     return `${prettyRoot(names[rootPc])}${prettySuffix(baseSuffix)}${activeBass ? `/${names[pcOf(activeBass.slice(1))]}` : ''}`;
 }
 
-export function ChordsPanel() {
+interface ChordsPanelProps {
+    /** Leaving the player is fine outside a routine (it would abandon the session there). */
+    allowLeave?: boolean;
+}
+
+/** The wheel as the improvisation tool reads it from a link: ?chords=C:major,A:m,F:/A */
+const improviseOver = (chords: { root: string; suffix: string }[]) =>
+    openTool('improvisation', { trackId: 'new', chords: chords.slice(0, 16).map(c => `${c.root}:${c.suffix}`).join(',') });
+
+export function ChordsPanel({ allowLeave = true }: ChordsPanelProps) {
     const t = useTranslations('ChordsPanel');
     const [optionsMap, setOptionsMap] = useState<Record<string, string[]>>({});
 
@@ -485,6 +494,7 @@ export function ChordsPanel() {
                     missingHint={t('toneMissing')}
                     tonesLabel={t('tones')}
                     labelsToggle={labelsToggle}
+                    onImprovise={allowLeave ? improviseOver : undefined}
                 />
             ) : (
             /* ── How to play it ── */

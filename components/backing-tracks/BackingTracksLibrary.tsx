@@ -31,7 +31,8 @@ function TrackCard({ track, keyLabel, onPlay, onDeleteRequest }: {
     const t = useTranslations('ImprovPanel');
     const ytId = getYoutubeId(track.youtube_url);
     const isSystem = track.user_id === null;
-    const chords = [...new Set(trackChords(track))];
+    const wheel = trackChords(track);
+    const chords = [...new Set(wheel)];
     const title = track.title || t('untitledTrack');
 
     return (
@@ -40,7 +41,10 @@ function TrackCard({ track, keyLabel, onPlay, onDeleteRequest }: {
             <div className={styles.thumb}>
                 {ytId
                     ? <img src={`https://i.ytimg.com/vi/${ytId}/mqdefault.jpg`} alt="" loading="lazy" decoding="async" className={styles.thumbImage} />
-                    : <div className={styles.thumbEmpty}>{t('noThumbnail')}</div>
+                    : wheel.length > 0
+                        // A track of typed chords: its wheel, in order, is its picture.
+                        ? <div className={cx(styles.thumbEmpty, styles.thumbChords)}>{wheel.slice(0, 8).join('  ')}{wheel.length > 8 && ' …'}</div>
+                        : <div className={styles.thumbEmpty}>{t('noThumbnail')}</div>
                 }
                 <span className={styles.playIcon} aria-hidden>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8V4z" /></svg>

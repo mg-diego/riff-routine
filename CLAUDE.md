@@ -42,6 +42,7 @@ Guitar practice web app: exercise library (Guitar Pro / alphaTab scores, PDFs, t
   - `practicar-grabacion.md` MP3 practice tool (stretch, pitch, A-B loop)
   - `cancion-con-audio.md` tab synced with a recording (MP3/YouTube)
   - `progresiones-acordes.md` chord dictionary progression mode
+  - `improvisacion.md` improvisation panel: scales over a backing (video, typed chords looped, or a key)
   - `taxonomia-ejercicios.md` exercise taxonomy
   - `teoria-musical.md` theory course
   - `primera-experiencia.md` onboarding / first session; `ui-sala-practica.md` practice-room decluttering

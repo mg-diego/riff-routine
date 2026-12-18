@@ -319,6 +319,18 @@ button.emptyOwn:hover .emptyAction {
   font-size: 0.8rem;
 }
 
+/* A track of typed chords shows its wheel instead of a video frame. */
+.thumbChords {
+  padding: 0 1rem;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: pre-wrap;
+}
+
 .playIcon {
   position: absolute;
   left: 50%;

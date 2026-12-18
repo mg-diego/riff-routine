@@ -34,6 +34,7 @@ Usuario objetivo: guitarrista intermedio o avanzado, web, global; sin gamificaci
 | 23 | Canción con audio: tab + MP3/YouTube sincronizados, transporte único | Alta | ✅ Fases 1–5 (2026-12-16/17); ver el doc para lo que falta probar | [cancion-con-audio](cancion-con-audio.md) |
 | 24 | Secciones de la partitura (marcadores de Guitar Pro) | Media | ✅ Barra de secciones: clic = ir, doble clic = seleccionar; salta también la grabación | `lib/scoreSections.ts` |
 | 25 | Diccionario de acordes: modo Progresión | Media | ✅ | [progresiones-acordes](progresiones-acordes.md) |
+| 27 | Improvisación: qué tocar sobre una base (vídeo, acordes escritos o tonalidad) | Media | ✅ Acordes escritos en texto, que suenan en bucle con el mástil siguiéndolos; se guardan sin vídeo; entrada desde el diccionario (2026-12-18). Siguiente: detectar la tónica en cadencias (ii–V–I) | [improvisacion](improvisacion.md) |
 | 21 | Landing: vender la evaluación del toque | Alta | ✅ | [primera-experiencia](primera-experiencia.md) |
 | 22 | Primera sesión guiada en lugar del tour | Alta | Fases 1, 2 y 4 ✅; la 3 (email) solo si se decide. Falta la prueba manual de abajo | [primera-experiencia](primera-experiencia.md) |
 | UI | Sala de práctica con menos información en pantalla | Alta | Ver el doc | [ui-sala-practica](ui-sala-practica.md) |
@@ -55,6 +56,7 @@ Se aplican a mano en el SQL editor de Supabase. Todas aplicadas hasta `20261216_
 - Recorrido completo de un usuario nuevo: landing → registro → bienvenida → sesión guiada con pasadas evaluadas → cierre.
 - «Evaluar» con el micrófono del portátil, sin interfaz (caso medio: altavoces, sin auriculares).
 - Canción con audio (MP3 y YouTube) y la herramienta de grabación en el navegador con archivos reales.
+- Improvisación con acordes escritos: bucle sonando, mástil siguiéndolo y guardar una pista sin vídeo.
 
 ## 11. Apuestas grandes
 

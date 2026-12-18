@@ -65,6 +65,8 @@ interface ProgressionViewProps {
     /** Texts of the chord-notes row, from the panel's own messages. */
     tonesLabel: string;
     missingHint: string;
+    /** Opens the improvisation tool over this wheel; unset where leaving the panel isn't allowed (a routine). */
+    onImprovise?: (chords: { root: string; suffix: string }[]) => void;
     ref?: Ref<ProgressionHandle>;
 }
 
@@ -73,7 +75,7 @@ interface ProgressionViewProps {
  * for each one that chains well with its neighbours (lib/voiceLeading). Any chord can be moved to
  * another position; the rest of the wheel adapts around it.
  */
-export function ProgressionView({ pick, audio, labelMode, labelsToggle, tonesLabel, missingHint, ref }: ProgressionViewProps) {
+export function ProgressionView({ pick, audio, labelMode, labelsToggle, tonesLabel, missingHint, onImprovise, ref }: ProgressionViewProps) {
     const t = useTranslations('ChordsPanel.progression');
     const diagrams = useChordDiagrams();
     const { playRealSound, playNotesAt } = audio;
@@ -281,6 +283,11 @@ export function ProgressionView({ pick, audio, labelMode, labelsToggle, tonesLab
                         <button type="button" className={styles.action} onClick={listen} disabled={loading || !playable.length || playing !== null}>
                             {playing === null ? t('listen') : t('listening')}
                         </button>
+                        {onImprovise && (
+                            <button type="button" className={styles.action} onClick={() => onImprovise(items)} title={t('improviseHint')}>
+                                {t('improvise')}
+                            </button>
+                        )}
                         {anyPinned && (
                             <button type="button" className={styles.action} onClick={resetPath} title={t('resetHint')}>
                                 {t('reset')}
