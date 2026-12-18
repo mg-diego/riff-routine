@@ -1,0 +1,18 @@
+# Catálogo en la biblioteca y Entrenamiento
+
+Cómo llegan los ejercicios base del catálogo a la biblioteca de cada usuario. Formato del contenido en [content/catalog/README.md](../content/catalog/README.md). Estado en [roadmap-funcionalidades.md](roadmap-funcionalidades.md).
+
+## 13. Ejercicios base en la biblioteca + Entrenamiento ✅
+
+**Antes:** "Añadir a biblioteca" copiaba la fila del ejercicio de sistema (`forked_from`), practicar desde Explorar no registraba nada (modo preview), las copias no recibían correcciones y consumían el límite gratuito. Los ejercicios extra quedaban escondidos en Explorar y la biblioteca de un usuario nuevo estaba vacía.
+
+**Ahora** — migraciones [20261130_catalog_library.sql](../supabase/migrations/20261130_catalog_library.sql) y [20261201_catalog_in_library.sql](../supabase/migrations/20261201_catalog_in_library.sql), [lib/library.ts](../lib/library.ts):
+- `exercises` con `user_id` nulo = catálogo. Columnas: `slug` (las herramientas usan el nombre del modo del player), `kind` (`score` | `tool`), `translations` (texto por idioma, leído con `useTranslatedExercise`) y `source_id` (copia propia hecha con "Duplicar para editar").
+- **Ejercicios base:** todos los `score` del catálogo aparecen en la biblioteca de todos los usuarios (insignia "Base", filtro "Origen"). Un ejercicio nuevo en el catálogo llega a todos sin hacer nada. El usuario puede ocultarlo (se recupera al final de la biblioteca) o duplicarlo para editarlo.
+- `library_items` guarda solo las decisiones del usuario sobre un ejercicio base: `hidden` y su `bpm_goal`. La vista `library_exercises` junta lo propio y lo base no oculto.
+- Practicar un ejercicio base registra la práctica sobre la fila del catálogo (y lo vuelve a mostrar si estaba oculto). El player se abre siempre por `?id=`.
+- Los ejercicios base no consumen el límite gratuito; duplicar sí.
+- **Entrenamiento** (`/training`, antes Explorar): solo las actividades interactivas (`kind = 'tool'`), agrupadas por área, con minutos y sesiones de cada una.
+
+**Hecho después (2026-12-02/03):** colecciones por área, rutinas plantilla y configuraciones de herramientas (Oído, Improvisación); ver el punto 13 en [roadmap-funcionalidades.md](roadmap-funcionalidades.md). Más adelante: gestionar el catálogo desde el panel de admin.
+
