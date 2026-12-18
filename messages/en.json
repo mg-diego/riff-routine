@@ -3717,5 +3717,138 @@
       "text": "Gather the exercises you repeat every day into a timed routine, and start it with one click.",
       "cta": "Create a routine"
     }
+  },
+  "Help": {
+    "meta": {
+      "title": "Help · RiffRoutine",
+      "articleTitle": "{title} · RiffRoutine Help",
+      "description": "How to connect your guitar to the browser and understand how RiffRoutine rates your takes."
+    },
+    "title": "Help",
+    "subtitle": "Answers for when something doesn't work first time: connecting your guitar and understanding what the evaluation tells you.",
+    "onThisPage": "On this page",
+    "more": "More help",
+    "contactTitle": "Can't find the answer?",
+    "contactText": "Write to us and tell us what gear you use (interface, multi-effects or mic) and what you see on screen.",
+    "contactLink": "Contact support",
+    "links": {
+      "help": "Help",
+      "howToConnect": "How to connect it",
+      "troubleshoot": "What to do",
+      "howEvaluated": "More in Help",
+      "notRight": "Doesn't add up?",
+      "notRightHint": "What the evaluation checks and what to do when the result doesn't match what you played"
+    },
+    "articles": {
+      "connect": {
+        "title": "Connect your guitar",
+        "summary": "Audio interface, USB multi-effects or microphone: what you need for the app to hear you and how to set it up.",
+        "intro": "For RiffRoutine to tell you which notes you miss and where your timing slips, it has to hear your guitar. You set it up once per device and it takes a couple of minutes.",
+        "sections": {
+          "need": {
+            "title": "What you need",
+            "list": [
+              "Best: your guitar plugged into an audio interface or a multi-effects unit with USB. The signal goes straight in, without the noise of the room.",
+              "Your computer's microphone or an external one also works, with headphones. It is less accurate: it hears the room, and without headphones it also hears the metronome and the score.",
+              "With nothing connected you still have the score, the metronome, routines and stats. Only the evaluation is missing."
+            ],
+            "after": [
+              "The audio is analysed in your own browser: it is not uploaded anywhere. Your history only keeps the result of each take."
+            ]
+          },
+          "setup": {
+            "title": "Set it up",
+            "body": [
+              "Plug in the interface or multi-effects before opening the page. Then open any exercise:"
+            ],
+            "steps": [
+              "Press \"Connect guitar\" (with a score) or \"Rate my playing\" (with the metronome) at the top, then \"Start\".",
+              "The browser asks for permission to use the microphone: allow it. That is what the browser calls any audio input, an interface included.",
+              "Input: choose your device and, if it has several inputs, the one your guitar is on. \"Auto\" uses whichever is loudest.",
+              "Level: play a few notes. The dot should light up with every note, and not when you're not playing. If it doesn't light up, raise the interface gain or the sensitivity; if it lights up on its own, lower it.",
+              "Calibrate: for about 10 seconds you hear a click; play a short note, without muting it, on each one. This is how the app measures the delay of your gear."
+            ],
+            "after": [
+              "When the panel says \"Ready\" in green, you can evaluate your takes. Next time it reconnects by itself. If you change device, calibrate again."
+            ]
+          },
+          "pedalboard": {
+            "title": "USB multi-effects",
+            "body": [
+              "The browser gets the signal as it comes out of the preset, effects included. Some units also send a clean signal (DI) on another channel, but usually only recording software can see it, not the browser. If the panel says your device's channels are identical, this is why.",
+              "For rating your playing, a clean or low-gain preset without long delay or reverb works best: distortion flattens the pick attack and delay repeats the notes. It works with distortion too, but results are more reliable with a clean sound."
+            ]
+          },
+          "mic": {
+            "title": "With a microphone",
+            "list": [
+              "Use headphones. With speakers, the mic hears the metronome and the score and takes them for your notes.",
+              "While you're rated with a microphone, the score's guitar is muted so it isn't mistaken for you. The click keeps playing.",
+              "Put the mic close to the guitar (or the amp) and away from fans and other noise."
+            ]
+          },
+          "problems": {
+            "title": "If something doesn't work",
+            "list": [
+              "\"Audio permission denied\": click the padlock next to the page address, allow the microphone and reload.",
+              "\"No input device was found\", or your interface isn't in the list: check the cable and that your system has it enabled as a sound input, then reload the page.",
+              "The level dot doesn't light up: try another input (or \"Auto\") and raise the interface gain. If everything looks right in your system, disconnect and press \"Start\" again.",
+              "\"A note was heard on only X of 12 clicks\": the signal is weak. Raise the gain or the sensitivity and try again.",
+              "\"Only X of 12 notes were in time with the click\": play short, clean notes right on each click, without embellishments.",
+              "\"The input hears the metronome\": use headphones or turn off your interface's loopback (the feature that sends what the computer plays back into it).",
+              "\"The device was disconnected\": plug it back in and press \"Start\" again."
+            ]
+          }
+        }
+      },
+      "evaluation": {
+        "title": "Understanding the evaluation",
+        "summary": "What the app checks when it rates a take, what the percentage means and what to do when it doesn't match what you played.",
+        "intro": "When rating a take, the app compares what it hears with what you were meant to play: whether each note sounded, whether it was the right note and whether it was in time. Here is how to read the result and what to check when it doesn't add up.",
+        "sections": {
+          "how": {
+            "title": "How a take is rated",
+            "list": [
+              "With a score: \"Play\" is only for listening and practising. \"Evaluate\" (R key) records a take with count-in and click, from the start or from the section you have selected. In a loop, each repeat counts on its own.",
+              "The score's first guitar track is the one rated.",
+              "With the metronome, in exercises without a score: you're compared with the metronome's subdivision, so set it to the fastest note value you play. Rests don't count as mistakes.",
+              "In Speed: against the notes-per-beat pattern you choose. Notes you skip count as missed."
+            ],
+            "after": [
+              "Only takes that cover almost the whole score, or the whole selected section, go into your history. Shorter ones are still rated but don't count."
+            ]
+          },
+          "score": {
+            "title": "What the percentage means",
+            "body": [
+              "It is the share of notes that came out right: the right note, in time. Extra notes (attacks that are not any note) also count against you. The coloured bar splits all the notes into right, out of time, wrong (another note sounded) and not heard.",
+              "The window for being \"in time\" grows with the gap between notes: on Standard it is about ±40 ms for sixteenths at 120 BPM and ±100 ms for quarter notes at 60. Next to \"See analysis\" you can switch to Relaxed or Strict, and the take is recalculated straight away.",
+              "A take is clean from 80 % on Relaxed, 90 % on Standard and 95 % on Strict."
+            ],
+            "list": [
+              "Slurs, grace notes and ghost notes are optional: if they aren't heard, they don't count as mistakes.",
+              "For chords, the app checks that their notes sound. For dead notes and harmonics only the timing counts.",
+              "If the whole guitar is tuned lower or higher (half a step down, say), the app detects it and compensates."
+            ]
+          },
+          "mismatch": {
+            "title": "If the result doesn't add up",
+            "body": [
+              "First, listen to the take: \"Listen\" plays it back with the click as it sounded, and in \"See analysis → Note by note\" you can click each note to hear it. If what you hear isn't your guitar (it's the metronome, the score or noise), the problem is the input, not your playing."
+            ],
+            "list": [
+              "\"Not enough notes were detected\": the signal isn't getting through. Open the input panel and check that the dot lights up with every note; raise the gain or the sensitivity, or try another input.",
+              "Lots of notes \"not heard\" even though you played them: low level, the wrong input, or a preset with heavy distortion or delay. Try a cleaner preset.",
+              "Lots of extra notes: open strings ringing (mute them with your hand), sensitivity set too high, or the mic hearing the speakers (use headphones).",
+              "Everything comes out late or early by the same amount: calibrate again, especially if you changed device or audio settings. With a score, sync adjusts itself on every take; in \"More options\" you can set it by hand.",
+              "Lots of \"wrong\" notes you played right: tune the guitar with the tuner at the top and try again."
+            ],
+            "after": [
+              "If it still doesn't add up, write to us: knowing your gear and the exercise, we can look into it."
+            ]
+          }
+        }
+      }
+    }
   }
 }

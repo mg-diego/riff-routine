@@ -6,6 +6,7 @@ import type { model } from '@coderline/alphatab';
 import type { AlphaTabApiRef } from '@/hooks/useAlphaTab';
 import styles from './SidebarControls.module.css';
 import { cx } from '@/lib/cx';
+import { HelpLink } from '@/components/ui/HelpLink';
 import { setScoreSheet, useScoreSheet } from '@/lib/scoreSheet';
 import { GUITAR_TONES, setGuitarTone, useGuitarTone, type GuitarTone } from '@/lib/guitarTone';
 import { getScoreFretboardPrefs, toggleScoreFretboard, useScoreFretboardPrefs } from '@/lib/scoreFretboard';
@@ -178,6 +179,7 @@ export function SidebarControls({
   scoreId = null,
 }: SidebarControlsProps) {
   const t = useTranslations('SidebarControls');
+  const tHelp = useTranslations('Help.links');
   /** The recording is what plays: the synth's own settings (tone, click, mix) are hidden. */
   const recordingMode = !!audioSection && soundSource === 'recording';
   const recordingModeRef = useRef(recordingMode);
@@ -668,6 +670,8 @@ export function SidebarControls({
                 <p className={styles['sb-take-hint']}>
                   {t('take.needsInput')}{' '}
                   <button type="button" className={styles['sb-take-link']} onClick={requestTakeSetup}>{t('take.connect')}</button>
+                  {' · '}
+                  <HelpLink article="connect" className={styles['sb-take-link']}>{tHelp('help')}</HelpLink>
                 </p>
               ) : nudging ? (
                 <p className={cx(styles['sb-take-hint'], styles['sb-take-hint-strong'])}>{t('take.nudge')}</p>

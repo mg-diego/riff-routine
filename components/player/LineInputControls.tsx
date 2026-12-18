@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { inputHearsSpeakers } from '@/lib/inputKind';
 import { readAnswers } from '@/lib/firstSession';
 import { cx } from '@/lib/cx';
+import { HelpLink } from '@/components/ui/HelpLink';
 import { SENSITIVITY_LEVELS } from '@/lib/onsetWorklet';
 import { CALIBRATION } from '@/lib/rhythm';
 import { isAudioInputSupported, SCORE_OFFSET_MAX_MS, SCORE_OFFSET_STEP, type LineInputState } from '@/hooks/useLineInput';
@@ -131,6 +132,7 @@ const readSeen = () => {
 
 export function LineInputControls({ input, metronome, context = 'grid', onBeforeCalibrate, prominent = false, align = 'start' }: LineInputControlsProps) {
     const t = useTranslations('LineInput');
+    const tHelp = useTranslations('Help.links');
     const [supported] = useState(isAudioInputSupported);
     // "New" until the panel is opened once. Read at first render like `supported` above (on the
     // server there is no window: readSeen says seen, and nothing renders there anyway).
@@ -221,8 +223,16 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
                                 <li>{t('introWhere')}</li>
                                 <li>{t('introCoach')}</li>
                             </ul>
-                            <p className={styles.intro}>{t('introNeed')}</p>
-                            {error && <p className={styles.error} role="alert">{t(`errors.${error}`)}</p>}
+                            <p className={styles.intro}>
+                                {t('introNeed')}{' '}
+                                <HelpLink article="connect" className={styles.helpLink}>{tHelp('howToConnect')}</HelpLink>
+                            </p>
+                            {error && (
+                                <p className={styles.error} role="alert">
+                                    {t(`errors.${error}`)}{' '}
+                                    <HelpLink article="connect" section="problems" className={styles.helpLink}>{tHelp('troubleshoot')}</HelpLink>
+                                </p>
+                            )}
                             <button type="button" className={styles.action} disabled={status === 'connecting'}
                                 onClick={() => void input.connect()}>
                                 {status === 'connecting' ? t('connecting') : t('connect')}
@@ -306,6 +316,7 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
                                                     : outcome.reason === 'hearsClick' ? t('calFailedHearsClick')
                                                     : t('calFailedIrregular', { hits: outcome.hits, total: CALIBRATION.clicks })}
                                                 {outcome.reason !== 'hearsClick' && outcome.extra >= CALIBRATION.clicks / 3 && (<> {t('calExtraHint')}</>)}
+                                                {' '}<HelpLink article="connect" section="problems" className={styles.helpLink}>{tHelp('troubleshoot')}</HelpLink>
                                             </p>
                                         )}
                                         {!calibration && <span className={styles.hint}>{t('calibrationHint', { secs: calibrationSecs })}</span>}
@@ -357,6 +368,7 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
                                 <span className={styles.groupLabel}>{t('howItWorks')}</span>
                                 <span className={styles.hint}>{t(context === 'score' ? 'scoreHint' : context === 'pattern' ? 'patternHint' : 'gridHint')}</span>
                                 <span className={styles.hint}>{context === 'score' && inputHearsSpeakers(input.activeLabel, readAnswers()?.audio) ? t('micScoreMuted') : t('micHint')}</span>
+                                <HelpLink article="evaluation" className={cx(styles.hint, styles.helpLink)}>{tHelp('howEvaluated')}</HelpLink>
                             </div>
                         </details>
                     </>)}

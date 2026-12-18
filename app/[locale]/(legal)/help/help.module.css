@@ -1,0 +1,187 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Article titles are sentences: smaller than the layout's display title */
+.hero .articleH1 {
+  font-size: clamp(40px, 6vw, 72px);
+}
+
+.kicker {
+  align-self: flex-start;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.kicker:hover {
+  color: var(--text);
+}
+
+.lead {
+  margin: 0;
+  max-width: 620px;
+  color: var(--muted);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+/* Article list (index and "more help") */
+.articles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line-strong);
+}
+
+.article {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 24px;
+  padding: 22px 4px;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.article:hover .articleTitle,
+.article:hover .arrow {
+  color: var(--gold);
+}
+
+.articleTitle {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.articleSummary {
+  grid-column: 1;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.arrow {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--faint);
+  font-size: 1.25rem;
+}
+
+/* On this page */
+.toc ol {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--faint);
+}
+
+.toc a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.toc a:hover {
+  color: var(--gold);
+}
+
+.tocLabel {
+  margin: 0 0 12px;
+  color: var(--faint);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Article body */
+.section {
+  scroll-margin-top: 24px;
+}
+
+.sectionTitle {
+  margin: 0 0 14px;
+  color: var(--text);
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.text {
+  margin: 0 0 12px;
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.steps,
+.list {
+  margin: 4px 0 12px;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.steps li::marker {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.list li::marker {
+  color: var(--faint);
+}
+
+.more {
+  margin-top: 16px;
+}
+
+/* Closing box */
+.contact {
+  padding: 24px 28px;
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.contactTitle {
+  margin: 0;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.contactText {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.contactLink {
+  margin-top: 6px;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

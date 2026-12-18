@@ -237,6 +237,17 @@
   color: var(--text);
 }
 
+/* To the help centre (new tab), inside a sentence */
+.helpLink {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.helpLink:hover {
+  color: var(--text);
+}
+
 /* Off: what the input gives you, before asking for anything */
 .introTitle {
   margin: 0;

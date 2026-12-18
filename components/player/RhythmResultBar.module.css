@@ -349,6 +349,24 @@
   color: var(--muted);
 }
 
+/* To the help article on the evaluation (new tab) */
+.helpLink {
+  font-size: 0.75rem;
+  color: var(--faint);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+.helpLink:hover {
+  color: var(--text);
+}
+
+.detailsFoot {
+  display: flex;
+  justify-content: flex-end;
+}
+
 /* Offset strip: one mark per note / extra attack, in playing order, around the on-time line */
 .chart {
   display: flex;

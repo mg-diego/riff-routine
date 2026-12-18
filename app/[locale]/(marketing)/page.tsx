@@ -28,6 +28,7 @@ type ShowcaseKey = (typeof SHOWCASE)[number];
 
 export default function LandingPage() {
   const t = useTranslations('LandingPage');
+  const tHelp = useTranslations('Help.links');
   const pageRef = useRef<HTMLDivElement>(null);
   const [headerTone, setHeaderTone] = useState<Tone>('dark');
   // Signed in: every "start" goes to the app instead of the sign-up form
@@ -213,6 +214,7 @@ export default function LandingPage() {
         </div>
         <div className={styles.footerMeta}>
           <nav className={styles.footerLinks} aria-label="Legal">
+            <Link href="/help">{tHelp('help')}</Link>
             <Link href="/privacy">{t('footer.privacy')}</Link>
             <Link href="/terms">{t('footer.terms')}</Link>
             <Link href="/contact">{t('footer.contact')}</Link>

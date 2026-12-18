@@ -45,6 +45,7 @@ Guitar practice web app: exercise library (Guitar Pro / alphaTab scores, PDFs, t
   - `taxonomia-ejercicios.md` exercise taxonomy
   - `teoria-musical.md` theory course
   - `primera-experiencia.md` onboarding / first session; `ui-sala-practica.md` practice-room decluttering
+  - `ayuda.md` public help centre (`/help`): which articles exist and where the app links to them
   - `analisis-mercado.md` reference-app ideas and market analysis (rarely needed)
 
 ## Conventions

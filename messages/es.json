@@ -3717,5 +3717,138 @@
       "text": "Junta los ejercicios que repites cada día en una rutina con tiempos, y empiézala con un clic.",
       "cta": "Crear rutina"
     }
+  },
+  "Help": {
+    "meta": {
+      "title": "Ayuda · RiffRoutine",
+      "articleTitle": "{title} · Ayuda de RiffRoutine",
+      "description": "Cómo conectar la guitarra al navegador y entender la evaluación de tus pasadas en RiffRoutine."
+    },
+    "title": "Ayuda",
+    "subtitle": "Respuestas para cuando algo no sale a la primera: conectar la guitarra y entender qué te dice la evaluación.",
+    "onThisPage": "En esta página",
+    "more": "Más ayuda",
+    "contactTitle": "¿No encuentras la respuesta?",
+    "contactText": "Escríbenos y cuéntanos qué equipo usas (interfaz, pedalera o micro) y qué ves en pantalla.",
+    "contactLink": "Escribir a soporte",
+    "links": {
+      "help": "Ayuda",
+      "howToConnect": "Cómo conectarla",
+      "troubleshoot": "Qué hacer",
+      "howEvaluated": "Más en la ayuda",
+      "notRight": "¿No te cuadra?",
+      "notRightHint": "Qué mira la evaluación y qué hacer si el resultado no se parece a lo que tocaste"
+    },
+    "articles": {
+      "connect": {
+        "title": "Conectar la guitarra",
+        "summary": "Interfaz, pedalera por USB o micrófono: qué hace falta para que la app te escuche y cómo dejarlo listo.",
+        "intro": "Para que RiffRoutine te diga qué notas fallas y dónde se te va el ritmo, tiene que oír tu guitarra. Se configura una vez por dispositivo y tarda un par de minutos.",
+        "sections": {
+          "need": {
+            "title": "Qué necesitas",
+            "list": [
+              "Lo mejor: la guitarra enchufada a una interfaz de audio o a una pedalera con USB. La señal llega directa, sin el ruido de la habitación.",
+              "También sirve el micrófono del ordenador o uno externo, con auriculares. Es menos preciso: oye la habitación, y sin auriculares oye también el metrónomo y la partitura.",
+              "Sin nada conectado tienes igualmente la partitura, el metrónomo, las rutinas y las estadísticas. Solo falta la evaluación."
+            ],
+            "after": [
+              "El audio se analiza en tu propio navegador: no se sube a ningún sitio. Del historial solo se guarda el resultado de cada pasada."
+            ]
+          },
+          "setup": {
+            "title": "Dejarlo listo",
+            "body": [
+              "Enchufa la interfaz o la pedalera antes de abrir la página. Después abre cualquier ejercicio:"
+            ],
+            "steps": [
+              "Pulsa «Conectar guitarra» (con partitura) o «Evaluar mi toque» (con metrónomo), en la parte de arriba, y luego «Empezar».",
+              "El navegador te pide permiso para usar el micrófono: acéptalo. Así llama el navegador a cualquier entrada de audio, también a una interfaz.",
+              "Entrada: elige tu dispositivo y, si tiene varias entradas, la de la guitarra. «Auto» usa la que suene más fuerte.",
+              "Nivel: toca unas notas. El punto debe encenderse con cada nota, y no sin tocar. Si no se enciende, sube la ganancia de la interfaz o la sensibilidad; si se enciende solo, bájala.",
+              "Calibrar: durante unos 10 segundos suena un clic; toca una nota corta, sin apagarla, en cada uno. Así la app mide el retraso de tu equipo."
+            ],
+            "after": [
+              "Cuando el panel dice «Listo» en verde, ya puedes evaluar. La próxima vez se reconecta sola. Si cambias de dispositivo, vuelve a calibrar."
+            ]
+          },
+          "pedalboard": {
+            "title": "Pedalera o multiefectos por USB",
+            "body": [
+              "El navegador recibe la señal tal como sale del preset, con sus efectos. Algunas pedaleras tienen además una señal limpia (DI) en otro canal, pero normalmente solo la ven los programas de grabación, no el navegador. Si el panel dice que los canales de tu dispositivo son idénticos, es este caso.",
+              "Para evaluar, mejor un preset limpio o con poca ganancia, sin delay ni reverb largos: la distorsión aplasta el ataque de la púa y el delay repite las notas. Con distorsión también funciona, pero el resultado es más fiable en limpio."
+            ]
+          },
+          "mic": {
+            "title": "Con micrófono",
+            "list": [
+              "Usa auriculares. Con altavoces, el micro oye el metrónomo y la partitura y los toma por notas tuyas.",
+              "Mientras evalúas con micrófono, la guitarra de la partitura se silencia para que no la confunda contigo. El clic sigue sonando.",
+              "Pon el micro cerca de la guitarra (o del ampli) y lejos de ventiladores y otros ruidos."
+            ]
+          },
+          "problems": {
+            "title": "Si algo no va",
+            "list": [
+              "«Permiso de audio denegado»: pulsa el candado junto a la dirección de la página, permite el micrófono y recarga.",
+              "«No se encontró ningún dispositivo de entrada» o tu interfaz no sale en la lista: comprueba el cable y que el sistema la tiene activada como entrada de sonido, y recarga la página.",
+              "El punto del nivel no se enciende: prueba otra entrada (o «Auto») y sube la ganancia de la interfaz. Si todo está bien en el sistema, desconecta y vuelve a pulsar «Empezar».",
+              "«Solo se oyó nota en X de 12 clics»: la señal llega floja. Sube la ganancia o la sensibilidad y repite.",
+              "«Solo X de 12 notas cayeron a ritmo con el clic»: toca notas cortas y secas, justo con cada clic, sin adornos.",
+              "«La entrada oye el metrónomo»: usa auriculares o desactiva el loopback de la interfaz (la función que devuelve al ordenador lo que suena en él).",
+              "«El dispositivo se ha desconectado»: vuelve a enchufarlo y pulsa «Empezar» otra vez."
+            ]
+          }
+        }
+      },
+      "evaluation": {
+        "title": "Entender la evaluación",
+        "summary": "Qué mira la app cuando evalúas una pasada, qué significa el porcentaje y qué hacer si no se parece a lo que tocaste.",
+        "intro": "Al evaluar, la app compara lo que oye con lo que había que tocar: si cada nota sonó, si era la nota correcta y si llegó a tiempo. Aquí tienes cómo leer el resultado y qué revisar cuando no te cuadra.",
+        "sections": {
+          "how": {
+            "title": "Cómo se evalúa una pasada",
+            "list": [
+              "Con partitura: «Reproducir» es solo para escuchar y practicar. «Evaluar» (tecla R) graba una pasada con cuenta atrás y clic, desde el principio o desde el tramo que tengas seleccionado. En bucle, cada vuelta cuenta aparte.",
+              "Se evalúa la primera pista de guitarra de la partitura.",
+              "Con el metrónomo, en ejercicios sin partitura: se compara con la subdivisión del metrónomo, así que ponla en la figura más rápida que toques. Los silencios no cuentan como fallo.",
+              "En Velocidad: con el patrón de notas por pulso que elijas. Las que te saltes cuentan como falladas."
+            ],
+            "after": [
+              "Solo se guardan en el historial las pasadas que cubren casi toda la partitura o todo el tramo seleccionado. Las más cortas se evalúan igual, pero no cuentan."
+            ]
+          },
+          "score": {
+            "title": "Qué significa el porcentaje",
+            "body": [
+              "Es la parte de las notas que salieron bien: la nota correcta y a tiempo. Las notas de más (ataques que no son ninguna nota) también restan. La barra de colores reparte todas las notas en bien, a destiempo, equivocadas (sonó otra nota) y no sonaron.",
+              "El margen para estar «a tiempo» crece con el hueco entre notas: en Estándar son unos ±40 ms en semicorcheas a 120 BPM y ±100 ms en negras a 60. Junto a «Ver análisis» puedes cambiar a Relajada o Estricta, y la pasada se recalcula al momento.",
+              "Una pasada es limpia desde el 80 % en Relajada, el 90 % en Estándar y el 95 % en Estricta."
+            ],
+            "list": [
+              "Ligados, notas de adorno y notas fantasma son opcionales: si no se oyen, no cuentan como fallo.",
+              "En los acordes se comprueba que suenen sus notas. En notas muertas y armónicos solo cuenta el ritmo.",
+              "Si toda la guitarra está afinada más baja o más alta (por ejemplo, medio tono), la app lo detecta y lo compensa."
+            ]
+          },
+          "mismatch": {
+            "title": "Si el resultado no cuadra",
+            "body": [
+              "Primero, escucha la pasada: «Escuchar» la reproduce con el clic tal como sonó, y en «Ver análisis → Nota a nota» puedes pulsar cada nota para oírla. Si lo que oyes no es tu guitarra (es el metrónomo, la partitura o ruido), el problema está en la entrada, no en cómo tocas."
+            ],
+            "list": [
+              "«No se detectaron suficientes notas»: la señal no llega bien. Abre el panel de entrada y comprueba que el punto se enciende con cada nota; sube la ganancia o la sensibilidad, o prueba otra entrada.",
+              "Muchas notas que «no sonaron» aunque las tocaste: nivel bajo, la entrada equivocada o un preset con mucha distorsión o delay. Prueba un preset más limpio.",
+              "Muchas notas de más: cuerdas al aire que suenan (apágalas con la mano), la sensibilidad demasiado alta o el micro oyendo los altavoces (usa auriculares).",
+              "Todo sale tarde o pronto por igual: repite la calibración, sobre todo si has cambiado de dispositivo o de ajustes de audio. Con partitura, la sincronía se ajusta sola en cada pasada; en «Más opciones» puedes fijarla a mano.",
+              "Muchas notas «equivocadas» que tocaste bien: afina la guitarra con el afinador de arriba y repite."
+            ],
+            "after": [
+              "Si sigue sin cuadrar, escríbenos: con saber tu equipo y el ejercicio podemos mirar qué pasa."
+            ]
+          }
+        }
+      }
+    }
   }
 }

@@ -73,6 +73,7 @@ export default function Navbar() {
     const router = useRouter();
     const t = useTranslations('Navbar');
     const tFooter = useTranslations('Footer');
+    const tHelp = useTranslations('Help.links');
     const locale = useLocale();
 
     const [email, setEmail] = useState<string>('');
@@ -318,6 +319,7 @@ export default function Navbar() {
                     </div>
 
                     <div className={styles.legal}>
+                        <Link href={`/${locale}/help`}>{tHelp('help')}</Link>
                         <Link href="/privacy">{tFooter('privacy')}</Link>
                         <Link href="/terms">{tFooter('terms')}</Link>
                         <Link href="/contact">{tFooter('contact')}</Link>

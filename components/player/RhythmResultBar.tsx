@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { cx } from '@/lib/cx';
+import { HelpLink } from '@/components/ui/HelpLink';
 import type { RhythmRun, RhythmSource } from '@/hooks/useRhythmEval';
 import { SCORE_OFFSET_MAX_MS, SCORE_OFFSET_STEP } from '@/hooks/useLineInput';
 import { STRICTNESS, STRICTNESS_LEVELS, toleranceFor, type NoteResult, type RhythmResult, type Strictness } from '@/lib/rhythm';
@@ -20,6 +21,8 @@ import styles from './RhythmResultBar.module.css';
 const CENTERED_MS = 5;
 /** From this average lean on, "off time" reads as "late/early" rather than "uneven". */
 const FOCUS_LEAN_MS = 10;
+/** Below this %, the result may be the input's fault rather than the playing: offer the help article. */
+const LOW_PCT = 40;
 
 type Tip = (n: NoteResult | null) => string;
 
@@ -315,6 +318,12 @@ const PITCH_CHECKED_SHARE = 0.8;
 export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, analysisProgress, onStrictness, comparison, take, saveStatus = 'none', onDiscard, onExport }: RhythmResultBarProps) {
     const t = useTranslations('LineInput.result');
     const tl = useTranslations('LineInput');
+    const tHelp = useTranslations('Help.links');
+    const helpLink = (
+        <HelpLink article="evaluation" section="mismatch" className={styles.helpLink} title={tHelp('notRightHint')}>
+            {tHelp('notRight')}
+        </HelpLink>
+    );
     // The numbers behind the summary (strip, spread, legend, sync), folded away until asked for.
     const [open, setOpen] = useState(false);
     // Which part of the analysis is shown (kept between passes).
@@ -354,6 +363,7 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
                 <button type="button" className={styles.secondary} onClick={onOpenSettings}>
                     {run.kind === 'uncalibrated' ? t('calibrateNow') : t('openSettings')}
                 </button>
+                {run.kind !== 'uncalibrated' && helpLink}
                 {close}
             </div>
         );
@@ -539,6 +549,7 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
 
                 <div className={cx(styles.focusRow, styles.focusInline)}>
                     <span className={styles.focus}>{focus}</span>
+                    {!run.analysing && r.pct < LOW_PCT && helpLink}
                     {run.analysing && (
                         <span className={styles.analysing}>
                             {t('analysingNotes')}{analysisProgress != null && analysisProgress > 0 && ` ${Math.round(analysisProgress * 100)} %`}
@@ -715,6 +726,7 @@ export function RhythmResultBar({ run, onDismiss, onOpenSettings, sync, bars, an
                         )}
                     </div>
                     </>)}
+                    <div className={styles.detailsFoot}>{helpLink}</div>
                 </div>
                 );
             })()}
