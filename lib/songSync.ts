@@ -152,17 +152,23 @@ export function tabToAudio(anchors: Anchor[], ms: number): number {
     return last.time;
 }
 
+/**
+ * How far before the recording bar 1 may start: a negative start means the recording begins
+ * already into the tab (it skips a pickup or a count-in the tab has). Fine-tuning only.
+ */
+export const MIN_START = -10;
+
 /** Points as they come from the database (may be partial or from an older version), by bar. */
 export function cleanPoints(raw: unknown): SyncPoint[] {
     if (!Array.isArray(raw)) return [];
     return raw.filter((p): p is SyncPoint =>
         !!p && typeof p.bar === 'number' && Number.isInteger(p.bar) && p.bar >= 1
-        && typeof p.time === 'number' && Number.isFinite(p.time) && p.time >= 0)
+        && typeof p.time === 'number' && Number.isFinite(p.time) && p.time >= MIN_START)
         .sort((a, b) => a.bar - b.bar);
 }
 
-/** Where bar 1 starts in the recording (0 when it was never set). */
+/** Where bar 1 starts in the recording (0 when it was never set; negative: before it begins). */
 export const startOf = (points: SyncPoint[]): number => points.find(p => p.bar === 1)?.time ?? 0;
 
 /** The points for a new start: the start alone (one point keeps the sync simple to reason about). */
-export const withStart = (time: number): SyncPoint[] => [{ bar: 1, time: Math.max(0, Math.round(time * 100) / 100) }];
+export const withStart = (time: number): SyncPoint[] => [{ bar: 1, time: Math.max(MIN_START, Math.round(time * 100) / 100) }];

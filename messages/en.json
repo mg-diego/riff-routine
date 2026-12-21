@@ -3424,7 +3424,7 @@
     "synced": "Synced",
     "syncInfo": "If the tab is out of step, press Play and hit “Sync here” right when bar 1 starts. Fine-tune with − and +.",
     "start": "Bar 1",
-    "startTitle": "Second of the audio where bar 1 starts",
+    "startTitle": "Second of the audio where bar 1 starts (negative: bar 1 starts before the audio)",
     "startEarlier": "0.1 s earlier",
     "startLater": "0.1 s later",
     "startHere": "Sync here",

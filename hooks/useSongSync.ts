@@ -169,10 +169,12 @@ export function useSongSync({ apiRef, isApiReady, isScoreLoaded, isScorePlaying,
         const lookups = api?.tickCache?.masterBars;
         if (!api || !tl || !lookups) return;
         const marks = anchors();
+        // A negative start: the beats before the recording begins have no second to sound at.
+        const firstMs = audioToTab(marks, 0);
         const beats = beatGrid(tl, lookups.map(b => ({
             start: b.start, end: b.end,
             numerator: b.masterBar.timeSignatureNumerator, denominator: b.masterBar.timeSignatureDenominator,
-        }))).map(b => ({ time: tabToAudio(marks, b.ms), accent: b.accent }));
+        }))).filter(b => b.ms >= firstMs - 1).map(b => ({ time: tabToAudio(marks, b.ms), accent: b.accent }));
         if (beats.length === 0) return;
 
         const ctx = clickCtxRef.current ?? new AudioContext();

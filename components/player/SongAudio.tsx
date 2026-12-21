@@ -15,7 +15,7 @@ import {
     ExerciseAudioError, getExerciseAudio, removeExerciseAudio, saveExerciseAudio, updateSyncPoints,
     type ExerciseAudio, type SyncPoint,
 } from '@/lib/exerciseAudio';
-import { cleanPoints, startOf, withStart } from '@/lib/songSync';
+import { cleanPoints, MIN_START, startOf, withStart } from '@/lib/songSync';
 import { ToolInfoButton, ToolInfoPanel, useToolInfo } from './panels/ToolHeader';
 import sb from './SidebarControls.module.css';
 import styles from './SongAudio.module.css';
@@ -283,7 +283,7 @@ export function SongAudio({ exerciseId, apiRef, isApiReady, isScoreLoaded, isSco
                 if (playing && loop && (loop.on || loopFromTab.current)) { pause(); seek(loop.a); return; }
                 togglePlay();
             },
-            stop: () => { pause(); seek(loop?.on ? loop.a : start); },
+            stop: () => { pause(); seek(loop?.on ? loop.a : Math.max(0, start)); },
             // No selection in the tab: the loop is the whole recording.
             toggleLoop: () => {
                 if (loop) setLoop({ ...loop, on: !loop.on });
@@ -389,9 +389,9 @@ export function SongAudio({ exerciseId, apiRef, isApiReady, isScoreLoaded, isSco
                         </div>
                         <div className={styles.row} title={t('startTitle')}>
                             <span className={styles.label}>{t('start')}</span>
-                            <span className={styles.startValue}>{clock(start)}</span>
+                            <span className={styles.startValue}>{start < 0 ? `−${clock(-start)}` : clock(start)}</span>
                             <div className={styles.stepper}>
-                                <button type="button" aria-label={t('startEarlier')} disabled={start <= 0} onClick={() => setStart(start - 0.1)}>−</button>
+                                <button type="button" aria-label={t('startEarlier')} disabled={start <= MIN_START} onClick={() => setStart(start - 0.1)}>−</button>
                                 <button type="button" aria-label={t('startLater')} onClick={() => setStart(start + 0.1)}>+</button>
                             </div>
                         </div>

@@ -3424,7 +3424,7 @@
     "synced": "Sincronizado",
     "syncInfo": "Si la tab va desfasada, dale a Play y pulsa «Sincronizar aquí» justo cuando empiece el compás 1. Afina con − y +.",
     "start": "Compás 1",
-    "startTitle": "Segundo del audio en el que empieza el compás 1",
+    "startTitle": "Segundo del audio en el que empieza el compás 1 (negativo: el compás 1 empieza antes que el audio)",
     "startEarlier": "0,1 s antes",
     "startLater": "0,1 s después",
     "startHere": "Sincronizar aquí",
