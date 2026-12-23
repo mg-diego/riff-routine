@@ -6,6 +6,7 @@ import { EditButton } from '@/components/ui/EditButton';
 import { DeleteButton } from '@/components/ui/DeleteButton';
 import { TablePagination } from '@/components/ui/TablePagination';
 import { cx } from '@/lib/cx';
+import { formatClock } from '@/lib/utils';
 import { groupByDay, notesPerSecond, type HistoryLog } from '@/lib/exerciseHistory';
 import styles from './History.module.css';
 
@@ -82,7 +83,7 @@ export function LogDayList({ logs, origins, showTempo, subLabel, onEdit, onDelet
                                 {new Date(log.created_at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
                             </span>
                             <span className={showTempo ? styles.logTempo : styles.logEmpty}>{showTempo ? tempo(log) : ''}</span>
-                            <span className={styles.logDuration}>{Math.round((log.duration_seconds ?? 0) / 60)} {t('table.min')}</span>
+                            <span className={styles.logDuration}>{formatClock(log.duration_seconds ?? 0)}</span>
                             <span className={styles.logOrigin} title={originLabel(log)}>{originLabel(log)}</span>
                             <span className={styles.logActions}>
                                 <EditButton onClick={() => onEdit(log)} />

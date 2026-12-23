@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { MIN_RESUME_SECONDS, localDayKey, practisedDays } from '@/lib/practiceDay';
 import { supabase } from '@/lib/supabase';
 import { useTranslations } from 'next-intl';
 import { formatKpiTime } from '@/lib/utils';
@@ -213,17 +214,19 @@ export default function HomePage() {
     }
 
     if (sessions && sessions.length > 0) {
-      const last = sessions[0];
-      const routineData = last.routines as any;
-      setLastSession({
+      // A session of a few seconds doesn't replace the one worth going back to
+      const last = sessions.find(s => (s.total_duration_seconds ?? 0) >= MIN_RESUME_SECONDS);
+      const routineData = last?.routines as any;
+      if (last) setLastSession({
         routineName: Array.isArray(routineData) ? routineData[0]?.title : routineData?.title || null,
         startedAt: last.started_at,
         durationSeconds: last.total_duration_seconds,
         routineId: last.routine_id,
       });
 
-      // Days of this week with a saved session (the weekly goal, not a streak to keep)
-      const starts = sessions.map(s => s.started_at);
+      // Days of this week with enough practice (the weekly goal, not a streak to keep)
+      const counted = practisedDays(sessions);
+      const starts = sessions.map(s => s.started_at).filter(s => counted.has(localDayKey(s)));
       setWeekFlags(weekDays(starts));
       const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
       setTodaySeconds(sessions.filter(s => new Date(s.started_at) >= todayStart)

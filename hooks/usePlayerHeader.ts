@@ -7,6 +7,7 @@ import { useTempoGoal } from './useTempoGoal';
 import { Exercise } from '@/lib/types';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
 import { PracticeMode, isTempoTool } from '@/lib/practiceModes';
+import { MIN_SAVED_SECONDS } from '@/lib/practiceDay';
 import { useTranslations } from 'next-intl';
 
 /**
@@ -15,8 +16,9 @@ import { useTranslations } from 'next-intl';
  * Saving updates the session's one log of the exercise, so it never counts time twice.
  */
 const AUTOSAVE_MS = 60_000;
-/** Unsaved practice below this (seconds) leaves without asking. */
-const UNSAVED_PROMPT_S = 5;
+
+/** How long the "the time starts when you play" note stays (its fade-out in PlayerHeader.module.css). */
+const TIMER_HINT_MS = 6500;
 
 interface UsePlayerHeaderOptions {
     mode: PracticeMode;
@@ -26,10 +28,17 @@ interface UsePlayerHeaderOptions {
     elapsedSeconds: number;
     isTimerRunning: boolean;
     onToggleTimer: () => void;
+    /** Practice has begun (see usePracticeSession): until then the timer waits. */
+    hasStarted: boolean;
+    /** Something is being played: the score or the metronome. */
+    onPlaying: () => void;
+    /** The session's id, once its row exists (it is created when practice starts). */
+    onEnsureSession: () => Promise<string | null>;
+    /** Some exercise of the routine already has time (its steps save on the way). */
+    practisedInRoutine: boolean;
     onSaveExerciseLog: (cur: number | null, goal: number | null, secs?: number) => Promise<void>;
     onBpmChange: (bpm: number | null) => void;
     originalBpm: number | null | undefined;
-    sessionId: string | null | undefined;
     disableBpmInputs: boolean;
     initialSessionBpm?: number | null;
     /** A score is loaded (its tempo, originalBpm, is the real one). */
@@ -38,6 +47,8 @@ interface UsePlayerHeaderOptions {
     isScorePlaying?: boolean;
     /** Free practice: the file opened, so a new file starts at its own tempo. */
     fileName?: string | null;
+    /** The tool's own tempo (a backing track's): the metronome starts from it. */
+    toolTempo?: number | null;
 }
 
 function playTimerAlert() {
@@ -59,9 +70,9 @@ function playTimerAlert() {
 
 export function usePlayerHeader({
     mode, exercise, routineTargetBpm, routineTargetDuration,
-    elapsedSeconds: propElapsedSeconds, isTimerRunning, onToggleTimer,
-    onSaveExerciseLog, onBpmChange, originalBpm, sessionId, disableBpmInputs,
-    initialSessionBpm, isScoreLoaded = false, isScorePlaying = false, fileName = null,
+    elapsedSeconds: propElapsedSeconds, isTimerRunning, onToggleTimer, hasStarted, onPlaying, onEnsureSession, practisedInRoutine,
+    onSaveExerciseLog, onBpmChange, originalBpm, disableBpmInputs,
+    initialSessionBpm, isScoreLoaded = false, isScorePlaying = false, fileName = null, toolTempo: trackTempo = null,
 }: UsePlayerHeaderOptions) {
     const t = useTranslations('PlayerHeader');
 
@@ -82,7 +93,6 @@ export function usePlayerHeader({
 
     const alertedRef = useRef(false);
     const tooltipTimerRef = useRef<NodeJS.Timeout | null>(null);
-    const shownForExerciseRef = useRef<string | null>(null);
     const autoPausedRef = useRef(false);
     const isTimerRunningRef = useRef(isTimerRunning);
 
@@ -107,6 +117,9 @@ export function usePlayerHeader({
     useEffect(() => {
         if (metronome.isMetronomePlaying || isScorePlaying) tempoPlayedRef.current = true;
     }, [metronome.isMetronomePlaying, isScorePlaying]);
+    useEffect(() => {
+        if (metronome.isMetronomePlaying || isScorePlaying) onPlaying();
+    }, [metronome.isMetronomePlaying, isScorePlaying, onPlaying]);
     const toolTempo = (): number | null => (logsToolTempo && tempoPlayedRef.current ? metronome.baseBpm : null);
 
     // Tempo goal of this exercise: while one is active, the player sits on its milestone tempo.
@@ -141,15 +154,13 @@ export function usePlayerHeader({
         return () => document.removeEventListener('visibilitychange', handle);
     }, [onToggleTimer]);
 
+    // An exercise just opened: say for a moment what starts the time.
     useEffect(() => {
-        if (!isRoutine || !isTimerRunning) return;
-        const key = exercise?.id || 'unknown';
-        if (shownForExerciseRef.current === key) return;
-        shownForExerciseRef.current = key;
+        if (isFree || hasStarted) { setShowTimerTooltip(false); return; }
         setShowTimerTooltip(true);
-        tooltipTimerRef.current = setTimeout(() => setShowTimerTooltip(false), 3500);
+        tooltipTimerRef.current = setTimeout(() => setShowTimerTooltip(false), TIMER_HINT_MS);
         return () => { if (tooltipTimerRef.current) clearTimeout(tooltipTimerRef.current); };
-    }, [isTimerRunning, exercise?.id, isRoutine]);
+    }, [exercise?.id, isFree, hasStarted]);
 
     useEffect(() => {
         alertedRef.current = false;
@@ -289,12 +300,17 @@ export function usePlayerHeader({
         setMetronomeBpm(clampBpm(originalBpm));
     }, [showBpmInputs, isScoreLoaded, originalBpm, exercise?.id, fileName]);
 
+    // A backing track brings its tempo (and typing another one in the panel changes it).
+    useEffect(() => {
+        if (!showBpmInputs && trackTempo && isValidBpm(trackTempo)) setMetronomeBpm(clampBpm(trackTempo));
+    }, [showBpmInputs, trackTempo]);
+
     // Seconds of this exercise already saved (by the autosave or "Finish").
     const savedSecondsRef = useRef(0);
     useEffect(() => { savedSecondsRef.current = 0; }, [currentExerciseKey]);
     const hasUnsaved = () => {
         const { displaySeconds, saved } = latestRef.current;
-        return !saved && displaySeconds - savedSecondsRef.current >= UNSAVED_PROMPT_S;
+        return !saved && displaySeconds - savedSecondsRef.current >= MIN_SAVED_SECONDS;
     };
 
     useEffect(() => {
@@ -317,7 +333,7 @@ export function usePlayerHeader({
     }, [t]);
 
     const _autoSave = async (secs: number, cur: string, goal: string) => {
-        if (!exercise || secs < 5) return;
+        if (!exercise || secs < MIN_SAVED_SECONDS) return;
         if (!isRoutine) savedSecondsRef.current = secs;
         const parsedCur = parseInt(cur);
         const bpmUsed = !isNaN(parsedCur) && parsedCur > 0 ? parsedCur : (originalBpm || exercise.bpm_goal || null);
@@ -346,7 +362,7 @@ export function usePlayerHeader({
         if (isRoutine || isFree || !isTimerRunning) return;
         const id = window.setInterval(() => {
             const { displaySeconds, bpmCurrent, bpmGoal } = latestRef.current;
-            if (displaySeconds - savedSecondsRef.current < UNSAVED_PROMPT_S) return;
+            if (displaySeconds - savedSecondsRef.current < MIN_SAVED_SECONDS) return;
             void autoSaveRef.current(displaySeconds, bpmCurrent, bpmGoal);
         }, AUTOSAVE_MS);
         return () => window.clearInterval(id);
@@ -355,13 +371,15 @@ export function usePlayerHeader({
     const handleCloseClick = async (onEndSession: (secs?: number) => void) => {
         if (isFree) { onEndSession(); return; }
         if (!isRoutine) {
-            if (displaySeconds - savedSecondsRef.current >= UNSAVED_PROMPT_S && !saved)
+            if (displaySeconds - savedSecondsRef.current >= MIN_SAVED_SECONDS && !saved)
                 await _autoSave(displaySeconds, bpmCurrent, bpmGoal);
             onEndSession(); return;
         }
         if (isTimerRunning) onToggleTimer();
         await _autoSave(displaySeconds, bpmCurrent, bpmGoal);
-        if (!sessionId) { onEndSession(); return; }
+        // Nothing practised in the whole routine: nothing to review.
+        if (!practisedInRoutine && displaySeconds < MIN_SAVED_SECONDS) { onEndSession(0); return; }
+        if (!(await onEnsureSession())) { onEndSession(); return; }
         emitAppEvent(APP_EVENTS.OPEN_END_ROUTINE_MODAL);
         setShowEndModal(true);
     };
@@ -380,12 +398,7 @@ export function usePlayerHeader({
                 cur = toolTempo();
             }
 
-            let secondsToSave = displaySeconds;
-            if (secondsToSave > 0 && secondsToSave < 60) {
-                secondsToSave = 60;
-            }
-
-            await onSaveExerciseLog(cur, isNaN(goal as number) ? null : goal, secondsToSave);
+            await onSaveExerciseLog(cur, isNaN(goal as number) ? null : goal, displaySeconds);
             setSaved(true); setTimeout(() => setSaved(false), 2500);
         } catch (err: any) {
             setErrorMsg(err.message || t('errors.saveError'));

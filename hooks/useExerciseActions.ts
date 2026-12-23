@@ -4,11 +4,11 @@ import { Exercise } from '@/lib/types';
 import { canAddExercises } from '@/lib/subscription';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
 import { setHiddenInLibrary } from '@/lib/library';
-import { classificationColumns, classifyLegacy, getClassification, type Classification } from '@/lib/taxonomy';
+import { classificationColumns, getClassification, type Classification } from '@/lib/taxonomy';
 
 interface BulkExerciseInput {
     title: string;
-    technique: string;
+    classification: Classification;
     bpm_goal: string;
 }
 
@@ -58,8 +58,7 @@ export function useExerciseActions() {
             const payload = parsedData.map(ex => ({
                 user_id: user.id,
                 title: ex.title.trim(),
-                // Import still takes the legacy technique names; derive the new axes from them.
-                ...classificationColumns(classifyLegacy(ex.technique)),
+                ...classificationColumns(ex.classification),
                 bpm_goal: ex.bpm_goal ? parseInt(ex.bpm_goal, 10) : null,
                 is_system: false
             }));

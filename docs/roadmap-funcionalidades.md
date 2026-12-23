@@ -22,7 +22,7 @@ Usuario objetivo: guitarrista intermedio o avanzado, web, global; sin gamificaci
 | 3 | Rotación | Alta | ✅. Ideas: «añadir a rotación» desde cada fila y desde el reproductor | [objetivos-rotacion-plan](objetivos-rotacion-plan.md) |
 | 4 | Plan automático por tiempo disponible | Alta | ✅ | [objetivos-rotacion-plan](objetivos-rotacion-plan.md) |
 | 6 | Registro manual de práctica | Media | ✅ (desde el historial del ejercicio). Falta: registro rápido desde la home | [objetivos-rotacion-plan](objetivos-rotacion-plan.md) |
-| T | Taxonomía de ejercicios (área · técnicas · formato) | Alta | Fases 1–4 ✅; siguiente: fase 5 (pack de ejercicios de sistema) | [taxonomia-ejercicios](taxonomia-ejercicios.md) |
+| T | Taxonomía de ejercicios (área · técnicas · formato) | Alta | Fases 1–4 ✅, también al importar una lista; siguiente: fase 5 (pack de ejercicios de sistema) | [taxonomia-ejercicios](taxonomia-ejercicios.md) |
 | 7 | Reparto por áreas en Estadísticas | Media | ✅ (fase 3 de la taxonomía) | [taxonomia-ejercicios](taxonomia-ejercicios.md) |
 | TM | Curso de teoría por niveles (`/theory`) | Alta | ✅ Niveles I–IX, contenido propio (reescrito 2026-12-04), solo en español | [teoria-musical](teoria-musical.md) |
 | 10 | Afinador | Media | ✅. Falta: probar con guitarra y micro; modo bajo | [evaluacion-toque](evaluacion-toque.md) |
@@ -34,10 +34,11 @@ Usuario objetivo: guitarrista intermedio o avanzado, web, global; sin gamificaci
 | 23 | Canción con audio: tab + MP3/YouTube sincronizados, transporte único | Alta | ✅ Fases 1–5 (2026-12-16/17); ver el doc para lo que falta probar | [cancion-con-audio](cancion-con-audio.md) |
 | 24 | Secciones de la partitura (marcadores de Guitar Pro) | Media | ✅ Barra de secciones: clic = ir, doble clic = seleccionar; salta también la grabación | `lib/scoreSections.ts` |
 | 25 | Diccionario de acordes: modo Progresión | Media | ✅ | [progresiones-acordes](progresiones-acordes.md) |
-| 27 | Improvisación: qué tocar sobre una base (vídeo, acordes escritos o tonalidad) | Media | ✅ Acordes escritos en texto, que suenan en bucle con el mástil siguiéndolos; se guardan sin vídeo; entrada desde el diccionario (2026-12-18). Siguiente: detectar la tónica en cadencias (ii–V–I) | [improvisacion](improvisacion.md) |
+| 27 | Improvisación: qué tocar sobre una base (vídeo, acordes escritos o tonalidad) | Media | ✅ Acordes escritos en texto, que suenan en bucle con el mástil siguiéndolos; se guardan sin vídeo; entrada desde el diccionario; notas escritas según la tonalidad y metrónomo al tempo de la pista. Siguiente: detectar la tónica en cadencias (ii–V–I) | [improvisacion](improvisacion.md) |
 | 21 | Landing: vender la evaluación del toque | Alta | ✅ | [primera-experiencia](primera-experiencia.md) |
 | 22 | Primera sesión guiada en lugar del tour | Alta | Fases 1, 2 y 4 ✅; la 3 (email) solo si se decide. Falta la prueba manual de abajo | [primera-experiencia](primera-experiencia.md) |
 | UI | Sala de práctica con menos información en pantalla | Alta | Ver el doc | [ui-sala-practica](ui-sala-practica.md) |
+| 28 | Práctica real: el tiempo empieza al tocar, resumen al terminar y vuelta a la pantalla de origen | Alta | ✅. Siguiente: detectar que se toca con un PDF abierto (hoy hay que poner el metrónomo o el cronómetro) | [ui-sala-practica](ui-sala-practica.md) |
 | 26 | Centro de ayuda público (`/help`), enlazado desde donde surge el problema | Media | ✅ Conectar la guitarra y Entender la evaluación (2026-12-18). Siguiente: ampliar según lo que pregunte la gente (atajos, cuenta y Pro) | [ayuda](ayuda.md) |
 | 17 | Importar MusicXML (y tabs en texto → alphaTex) | Media | Pendiente | — |
 | 18 | Uso en tablet: pantalla encendida (Wake Lock), reproductor en horizontal | Media | Pendiente | — |

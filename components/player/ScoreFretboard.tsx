@@ -139,7 +139,7 @@ export function ScoreFretboard({ apiRef, isLoaded, onClose }: ScoreFretboardProp
     }, [apiRef, isLoaded]);
 
     // Lowest string first, as guitarists name a tuning ("D A D G B E").
-    const tuningLabel = neck ? [...neck.tuning].reverse().map(noteName).join(' ') : '';
+    const tuningLabel = neck ? [...neck.tuning].reverse().map(m => noteName(m)).join(' ') : '';
 
     return (
         <section className={styles.panel} aria-label={t('title')}>

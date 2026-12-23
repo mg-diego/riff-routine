@@ -532,15 +532,17 @@
     "back": "Volver a la biblioteca",
     "title": "Importar Ejercicios",
     "instructions": {
-      "text": "Pega tu lista separando el título, la técnica y los BPM objetivo con dos guiones (--). Un ejercicio por línea.",
+      "text": "Pega tu lista separando con dos guiones (--) el título, la técnica y los BPM objetivo. Un ejercicio por línea. Antes de guardar podrás revisarlo todo.",
       "formatRequired": "Formato requerido:",
-      "formatExample": "Nombre -- Técnica1, Técnica2 -- Minutos (opcional)",
-      "example1": "Araña 1234 -- Alternate Picking -- 120",
-      "example2": "Escala Menor -- Legato, Tapping -- 100",
-      "allowedTechniques": "Técnicas permitidas:"
+      "formatExample": "Nombre -- Técnica1, Técnica2 -- BPM objetivo (opcional)",
+      "example1": "Araña 1234 -- Púa alterna -- 120",
+      "example2": "Solo de blues -- Bending, Vibrato, Solo -- 90",
+      "allowedTechniques": "Técnicas",
+      "allowedFormats": "Formato (opcional, junto a las técnicas)",
+      "allowedAreas": "Área (opcional, junto a las técnicas)"
     },
     "input": {
-      "placeholder": "Araña 1234 -- Alternate Picking -- 100",
+      "placeholder": "Araña 1234 -- Púa alterna -- 100",
       "analyzeButton": "Analizar Texto"
     },
     "review": {
@@ -548,8 +550,10 @@
       "backToText": "Volver al texto",
       "labels": {
         "title": "Título *",
-        "technique": "Técnica *",
-        "bpm": "BPM",
+        "technique": "Clasificación *",
+        "area": "Área",
+        "format": "Formato",
+        "bpm": "BPM objetivo",
         "optional": "Opcional",
         "select": "Seleccionar..."
       },
@@ -560,8 +564,9 @@
       }
     },
     "errors": {
-      "techniqueRequired": "Debes seleccionar al menos una técnica.",
-      "invalidTechnique": "Técnica inválida: {techs}",
+      "techniqueRequired": "Elige al menos una técnica, un formato o un área.",
+      "invalidBpm": "Los BPM objetivo van de {min} a {max}.",
+      "invalidTechnique": "No está en la lista: {techs}",
       "noValidExercises": "No se encontraron ejercicios válidos para analizar.",
       "fixErrors": "Corrige los errores en las filas marcadas antes de continuar.",
       "auth": "Usuario no autenticado."
@@ -991,10 +996,43 @@
     "dragFileHere": "Arrastra aquí tu archivo Guitar Pro",
     "supportedFormats": ".gp, .gpx, .gp5"
   },
+  "SessionSummary": {
+    "title": "Sesión guardada",
+    "practised": "de práctica",
+    "loading": "Comparando con la última vez…",
+    "goal": "{pct} % del objetivo de {bpm} BPM",
+    "tempo": {
+      "same": "igual que la última vez",
+      "up": "{diff} BPM más que la última vez",
+      "down": "{diff} BPM menos que la última vez"
+    },
+    "next": {
+      "label": "Siguiente paso",
+      "faster": "Si «{title}» te ha salido limpio, la próxima vez prueba a {bpm} BPM.",
+      "reached": "Has llegado a los {bpm} BPM de «{title}». Sube el objetivo o pasa a otro ejercicio.",
+      "setGoal": "Pon un objetivo de BPM a este ejercicio para ver cuánto te falta."
+    },
+    "shortNote": "Un día cuenta como practicado a partir de {minutes} minutos.",
+    "back": {
+      "home": "Volver al inicio",
+      "training": "Volver a Entrenamiento",
+      "library": "Volver a la biblioteca",
+      "routines": "Volver a las rutinas",
+      "backing-tracks": "Volver a Backing Tracks",
+      "stats": "Volver a Estadísticas",
+      "theory": "Volver a Teoría",
+      "other": "Volver"
+    },
+    "keepPractising": "Seguir practicando"
+  },
   "EndSessionModal": {
     "title": "Finalizar Rutina",
-    "subtitle": "Verifica y ajusta los datos finales de la sesión antes de guardar.",
-    "loading": "Cargando ejercicios...",
+    "subtitle": "Has practicado {time}. Esto es lo que se va a guardar.",
+    "subtitleEditing": "Corrige el tiempo o los BPM de cualquier ejercicio de la rutina.",
+    "noData": "No queda nada que guardar.",
+    "minutes": "Minutos",
+    "seconds": "Segundos",
+    "saveError": "No se ha podido guardar. Inténtalo otra vez.",
     "exerciseLabel": "Ejercicio",
     "bpmFinalLabel": "BPM Final",
     "noBpmLog": "Sin registro de BPM",
@@ -1003,7 +1041,8 @@
     "actions": {
       "backToPractice": "Volver a la práctica",
       "saving": "Guardando...",
-      "saveAndExit": "Guardar y Salir"
+      "saveAndExit": "Guardar y Salir",
+      "edit": "Corregir tiempos o BPM"
     }
   },
   "GuitarPlayer": {
@@ -1146,7 +1185,10 @@
       "saving": "Guardando...",
       "saved": "✓ Guardado",
       "saveProgress": "Guardar progreso",
-      "timerAutoStarted": "Sesión iniciada: Mantén el ritmo. Pausa si lo necesitas."
+      "timerWaits": "El tiempo empieza al tocar",
+      "prevExercise": "Ejercicio anterior",
+      "next": "Siguiente",
+      "nextExercise": "Siguiente: {title}"
     },
     "tooltips": {
       "finish": "Guarda lo practicado y cierra el ejercicio. Mientras practicas se guarda solo cada minuto.",
@@ -1718,6 +1760,11 @@
     }
   },
   "Profile": {
+    "guest": {
+      "title": "Crea tu cuenta",
+      "text": "Estás probando la app como invitado, en una cuenta de demostración compartida. No tiene perfil ni ajustes propios, y lo que practicas en ella se borra cada noche. Con tu cuenta gratuita guardas tus ejercicios y tu progreso.",
+      "createAccount": "Crear cuenta gratis"
+    },
     "teacher": {
       "title": "Modo profesor",
       "description": "Comparte rutinas y sigue el progreso de tus alumnos.",

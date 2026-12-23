@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { DEMO_EMAIL } from '@/lib/demo';
 import { supabase } from '@/lib/supabase';
 import { useLocale, useTranslations } from 'next-intl';
 import { SIGNUP_LOCALE_KEY, rememberSignupLocale } from '@/hooks/useLanguageSync';
@@ -103,7 +104,7 @@ function LoginForm() {
     setLoading(true);
     setError(null);
     const { error } = await supabase.auth.signInWithPassword({
-      email: 'demo@riffroutine.com',
+      email: DEMO_EMAIL,
       password: 'demo1234',
     });
     if (error) {

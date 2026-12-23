@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { CHROMATIC_NOTES, INTERVAL_NAMES, PREDEFINED_COLORS, SCALES, getIntervalColor as resolveIntervalColor } from '@/lib/constants';
+import { noteNamesFor } from '@/lib/harmony';
 import { useScaleLogic } from '@/hooks/useScaleLogic';
 import { SmartFretboard } from '@/components/player/SmartFretboard';
 import styles from './ScalesPanel.module.css';
@@ -84,6 +85,11 @@ export function ScalesPanel() {
   const onlyInB = compareMode ? scaleNotesB.filter((n: string) => !scaleNotes.includes(n)) : [];
   const totalUnion = [...new Set([...scaleNotes, ...scaleNotesB])].length;
 
+  // Notes are compared by their sharp names and written the way each scale spells them (Eb in C minor).
+  const namesA = noteNamesFor(rootNote, scaleKey);
+  const namesB = noteNamesFor(rootNoteB, scaleKeyB);
+  const written = (n: string, names = namesA) => names[CHROMATIC_NOTES.indexOf(n)] ?? n;
+
   const theory = useReference('scales-theory');
 
   const scaleOptions = sortedGroupedEntries.map(([categoryKey, keys]) => (
@@ -98,7 +104,7 @@ export function ScalesPanel() {
     <div className={styles.row}>
       <select value={root} onChange={e => setRoot(e.target.value)} aria-label={t('compare.root')}
         className={cx(styles.select, styles.rootSelect)} style={accentStyle(accent)}>
-        {CHROMATIC_NOTES.map(n => <option key={n} value={n}>{n}</option>)}
+        {CHROMATIC_NOTES.map(n => <option key={n} value={n}>{written(n, noteNamesFor(n, scale))}</option>)}
       </select>
       <select value={scale} onChange={e => setScale(e.target.value)} aria-label={t('compare.scale')}
         className={styles.select} style={accentStyle(accent)}>
@@ -135,9 +141,9 @@ export function ScalesPanel() {
         {/* ── Legend (only when comparing) ─────────────────────────────── */}
         {compareMode && (
           <div className={styles.onlyARow}>
-            <LegendItem color={COMPARE_COLOR_A} label={t('compare.onlyA')} notes={commonNotes.length === scaleNotes.length && onlyInA.length === 0 ? [] : onlyInA} />
-            <LegendItem isShared colorA={COMPARE_COLOR_A} colorB={COMPARE_COLOR_B} label={t('compare.common')} notes={commonNotes} />
-            <LegendItem color={COMPARE_COLOR_B} label={t('compare.onlyB')} notes={onlyInB} />
+            <LegendItem color={COMPARE_COLOR_A} label={t('compare.onlyA')} notes={commonNotes.length === scaleNotes.length && onlyInA.length === 0 ? [] : onlyInA.map((n: string) => written(n))} />
+            <LegendItem isShared colorA={COMPARE_COLOR_A} colorB={COMPARE_COLOR_B} label={t('compare.common')} notes={commonNotes.map((n: string) => written(n))} />
+            <LegendItem color={COMPARE_COLOR_B} label={t('compare.onlyB')} notes={onlyInB.map((n: string) => written(n, namesB))} />
             <div className={styles.compatibilityRow}>
               <span>{t('compare.compatibility')}</span>
               <SimilarityBar shared={commonNotes.length} total={totalUnion} />
@@ -173,7 +179,7 @@ export function ScalesPanel() {
               <div className={styles.notesStack}>
 
                 <TheoryRow label={t('labels.notes')}>
-                  {scaleNotes.map((n: string, i: number) => <TheoryCell key={i}>{n}</TheoryCell>)}
+                  {scaleNotes.map((n: string, i: number) => <TheoryCell key={i}>{written(n)}</TheoryCell>)}
                 </TheoryRow>
 
                 <TheoryRow label={t('labels.intervals')}>
@@ -185,7 +191,7 @@ export function ScalesPanel() {
                 <TheoryRow label={t('labels.chords')}>
                   {scaleNotes.map((n: string, i: number) => {
                     const v = scaleData[chordType]?.[i];
-                    return <TheoryCell key={i} gold>{v ? `${n}${v}` : '-'}</TheoryCell>;
+                    return <TheoryCell key={i} gold>{v ? `${written(n)}${v}` : '-'}</TheoryCell>;
                   })}
                 </TheoryRow>
 

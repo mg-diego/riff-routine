@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
+import { isDemoEmail } from '@/lib/demo';
 import { supabase } from '@/lib/supabase';
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -188,7 +189,7 @@ export default function Navbar() {
     ];
 
     const navLinks = appMode === 'teacher' ? teacherLinks : studentLinks;
-    const isDemo = email === 'demo@riffroutine.com';
+    const isDemo = isDemoEmail(email);
     const pathWithoutLocale = pathname.replace(/^\/[a-z]{2}(?=\/|$)/, '') || '/';
     const isActive = (path: string) => pathWithoutLocale === path || pathWithoutLocale.startsWith(path + '/');
 

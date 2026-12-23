@@ -14,6 +14,7 @@ import { TunerControls } from './TunerControls';
 import { FirstSessionCoach } from './FirstSessionCoach';
 import { TempoGoalBar } from '@/components/goals/TempoGoalBar';
 import { useTranslations } from 'next-intl';
+import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { usePlayerHeader } from '@/hooks/usePlayerHeader';
 import { useLineInput } from '@/hooks/useLineInput';
 import { clampBpm } from '@/hooks/useMetronome';
@@ -46,6 +47,12 @@ interface PlayerHeaderProps {
     elapsedSeconds: number;
     isTimerRunning: boolean;
     onToggleTimer: () => void;
+    /** Practice has begun; until then the timer waits for something to be played. */
+    hasStarted: boolean;
+    onPlaying: () => void;
+    onEnsureSession: () => Promise<string | null>;
+    /** The tool's own tempo (a backing track's), for the metronome. */
+    toolTempo?: number | null;
     onSaveExerciseLog: (currentBpm: number | null, goalBpm: number | null, overrideSeconds?: number) => Promise<void>;
     onBpmChange?: (bpm: number | null) => void;
     originalBpm?: number | null;
@@ -143,16 +150,26 @@ function TempoPresets({ scoreBpm, tempo, onSelect, t }: {
     );
 }
 
-function RoutineNavigation({ currentIndex, routineLength, onPrev, onNext }: any) {
+function RoutineNavigation({ currentIndex, routineLength, nextTitle, onPrev, onNext, t }: {
+    currentIndex: number; routineLength: number;
+    /** The next exercise's name (null on the last one). */
+    nextTitle: string | null;
+    onPrev: () => void; onNext: () => void; t: ReturnType<typeof useTranslations>;
+}) {
     return (
         <div className={styles['ph-routine-nav']}>
-            <button className={styles['ph-nav-btn']} onClick={onPrev} disabled={currentIndex === 0}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+            <button type="button" className={styles['ph-nav-btn']} onClick={onPrev} disabled={currentIndex === 0}
+                aria-label={t('labels.prevExercise')} title={t('labels.prevExercise')}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><polyline points="15 18 9 12 15 6" /></svg>
             </button>
             <div className={styles['ph-nav-counter']}>{currentIndex + 1} / {routineLength}</div>
-            <button className={styles['ph-nav-btn']} onClick={onNext} disabled={currentIndex === routineLength - 1}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
-            </button>
+            {nextTitle !== null && (
+                <button type="button" className={cx(styles['ph-nav-btn'], styles.navNext)} onClick={onNext}
+                    aria-label={t('labels.nextExercise', { title: nextTitle })} title={t('labels.nextExercise', { title: nextTitle })}>
+                    <span className={styles.navNextText}>{t('labels.next')}<span className={styles.navNextTitle}>: {nextTitle}</span></span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><polyline points="9 18 15 12 9 6" /></svg>
+                </button>
+            )}
         </div>
     );
 }
@@ -201,7 +218,7 @@ function BpmInputs({ disableBpmInputs, bpmCurrent, bpmGoal, setBpmCurrent, setBp
 export function PlayerHeader({
     mode, routineList, routineLength, currentIndex, onPrev, onNext, onEndSession,
     exercise, routineTargetBpm = null, routineTargetDuration = null,
-    elapsedSeconds, isTimerRunning, onToggleTimer,
+    elapsedSeconds, isTimerRunning, onToggleTimer, hasStarted, onPlaying, onEnsureSession, toolTempo = null,
     onSaveExerciseLog, onBpmChange = NOOP, originalBpm, routineName,
     fileName, onFileLoaded, sessionId, disableBpmInputs = false, localSessionLogs,
     isScoreLoaded = false, isScorePlaying = false, metronomeTarget = GRID_TARGET, rhythmEvalEnabled = true, metronomeEnabled = true, onMetronomeTempo,
@@ -214,6 +231,10 @@ export function PlayerHeader({
     const modeLabel = isSpecialMode(mode) ? t('modes.training')
         : mode === 'library' || mode === 'routine' ? t(`modes.${mode}`)
         : t('modes.free');
+
+    const { formatExercise } = useTranslatedExercise();
+    const nextExercise = routineList[currentIndex + 1]?.exercises;
+    const nextTitle = nextExercise ? formatExercise(nextExercise).title : null;
 
     const hasFile = !!(exercise?.file_url || fileName);
     const isLocalPdf = fileName?.toLowerCase().endsWith('.pdf');
@@ -233,8 +254,9 @@ export function PlayerHeader({
         handleNext, handlePrev, handleCloseClick,
     } = usePlayerHeader({
         mode, exercise, routineTargetBpm, routineTargetDuration,
-        elapsedSeconds, isTimerRunning, onToggleTimer,
-        onSaveExerciseLog, onBpmChange, originalBpm, sessionId, disableBpmInputs, initialSessionBpm: localSessionLogs[exercise?.id || '']?.bpm,
+        elapsedSeconds, isTimerRunning, onToggleTimer, hasStarted, onPlaying, onEnsureSession, toolTempo,
+        practisedInRoutine: Object.values(localSessionLogs).some(l => l.seconds > 0),
+        onSaveExerciseLog, onBpmChange, originalBpm, disableBpmInputs, initialSessionBpm: localSessionLogs[exercise?.id || '']?.bpm,
         isScoreLoaded, isScorePlaying, fileName,
     });
 
@@ -328,7 +350,7 @@ export function PlayerHeader({
                         exercise={exercise} fileName={fileName} onFileLoaded={onFileLoaded} t={t} isPdf={isPdf} />
 
                     {!isFree && isRoutine && routineLength > 1 && (
-                        <RoutineNavigation currentIndex={currentIndex} routineLength={routineLength}
+                        <RoutineNavigation currentIndex={currentIndex} routineLength={routineLength} nextTitle={nextTitle} t={t}
                             onPrev={() => handlePrev(onPrev)} onNext={() => handleNext(onNext)} />
                     )}
 
@@ -396,12 +418,12 @@ export function PlayerHeader({
 
                             {/* Session time: small, it's looked at far less than the tempo. Free practice isn't timed. */}
                             {!isFree && <div className={styles['ph-timer']}>
-                                {showTimerTooltip && (
+                                {showTimerTooltip && !firstSession && (
                                     <div className={`${styles['ph-timer-tooltip']} ${styles.entering} ${styles.leaving}`}>
                                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                             <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
                                         </svg>
-                                        {t('labels.timerAutoStarted')}
+                                        {t('labels.timerWaits')}
                                     </div>
                                 )}
                                 <button
@@ -425,16 +447,16 @@ export function PlayerHeader({
                             </div>}
 
                             {errorMsg && <span className={styles.errorMsgLabel}>{errorMsg}</span>}
+
+                            {!(isFree && !fileName) && (
+                                <button className={styles['ph-finish-btn']}
+                                    title={isRoutine ? undefined : t('tooltips.finish')}
+                                    onClick={() => handleCloseClick(onEndSession)}>
+                                    {isRoutine ? t('labels.endRoutine') : t('labels.closeExercise')}
+                                </button>
+                            )}
                         </div>
                     </>
-
-                    {!(isFree && !fileName) && (
-                        <button className={styles['ph-finish-btn']}
-                            title={isRoutine ? undefined : t('tooltips.finish')}
-                            onClick={() => handleCloseClick(onEndSession)}>
-                            {isRoutine ? t('labels.endRoutine') : t('labels.closeExercise')}
-                        </button>
-                    )}
 
                     {!isFree && timerPct !== null && (
                         <div className={styles['ph-timer-track']}>

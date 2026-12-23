@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { CHROMATIC_NOTES } from '@/lib/constants';
 import { useTranslations } from 'next-intl';
+import { keyRootName, noteNamesFor } from '@/lib/harmony';
 import { SmartFretboard } from '@/components/player/SmartFretboard';
 import { supabase } from '@/lib/supabase';
 import { rememberBackingTrack } from '@/lib/backingTracks';
@@ -30,6 +31,8 @@ interface ImprovPanelProps {
   initialTrack: BackingTrack | null;
   onBack: () => void;
   onSaved: () => void;
+  /** The track's tempo (when it loads and when it is typed): the header metronome takes it. */
+  onTempo?: (bpm: number | null) => void;
 }
 
 const sameScale = (a: ScaleSuggestion | null, b: ScaleSuggestion | null) =>
@@ -38,7 +41,7 @@ const sameScale = (a: ScaleSuggestion | null, b: ScaleSuggestion | null) =>
 const isPlayed = (c: FormChord | null | undefined): c is FormChord => !!c && c.note !== NO_CHORD;
 const chordTones = (c: ChordDefinition) => chordPitchClasses(c).map(pc => CHROMATIC_NOTES[pc]);
 
-export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps) {
+export function ImprovPanel({ initialTrack, onBack, onSaved, onTempo }: ImprovPanelProps) {
   const t = useTranslations('ImprovPanel');
   const mc = useTranslations('MusicConstants');
   // Why these scales, what the chosen one sounds like and how to read the neck: first visit, then behind ⓘ.
@@ -61,6 +64,8 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
   const [isSaving, setIsSaving] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
   const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => { onTempo?.(bpm || null); }, [bpm, onTempo]);
 
   const isSystemTrack = initialTrack ? initialTrack.user_id === null : false;
   const canEdit = !isSystemTrack;
@@ -115,7 +120,7 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
   // The next chord only takes the neck just before the change (the chart above already says what comes).
   const nextNotes = following && nextChord && harmony?.near ? chordTones(nextChord) : undefined;
   const scaleName = (name: string) => (mc.has(`scales.${name}.name`) ? mc(`scales.${name}.name`) : name);
-  const keyName = (root: string, type: string) => `${root} ${type ? t(`tonalityTypes.${type}`).toLowerCase() : ''}`.trim();
+  const keyName = (root: string, type: string) => `${root ? keyRootName(root, type) : ''} ${type ? t(`tonalityTypes.${type}`).toLowerCase() : ''}`.trim();
 
   // ── Suggestions: from the chords when there are any, otherwise from the key ──
   const analysis = useMemo(() => analyzeProgression(chords, tonalityRoot || null), [chords, tonalityRoot]);
@@ -127,6 +132,7 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
   }, [analysis, tonalityRoot, tonalityType]);
 
   const tonic = analysis?.tonic || tonalityRoot;
+  const tonicName = tonic ? keyRootName(tonic, analysis?.tonality ?? tonalityType) : '';
   const hasKey = !!(tonalityRoot && tonalityType);
   // An empty key can be filled in from what the chords suggest.
   const detectedKey = analysis && analysis.fit !== 'approx' && !tonalityRoot
@@ -159,12 +165,17 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
     return options.find(o => o.name === chordScalePicks[chordLabel(chord)]) ?? options[0] ?? null;
   };
   const shownScale = (byChord && scaleChord ? scaleForChord(scaleChord) : null) ?? activeScale;
+  /** A sharp name as the scale on show writes it (Eb in C minor, not D#). */
+  const scaleNames = shownScale ? noteNamesFor(shownScale.root, shownScale.name) : CHROMATIC_NOTES;
+  const written = (note: string, names = scaleNames) => names[CHROMATIC_NOTES.indexOf(normalizeNote(note))] ?? note;
   const shownNotes = shownScale ? scaleNoteNames(shownScale.root, shownScale.name) : [];
   // Per chord, just before a change of scale the neck shows both: notes in both, those that leave
   // and those that come in, to choose between staying on common notes or moving to the new ones.
   // The scale itself only changes at the change, in the same region.
   const nextScale = byChord && following && harmony?.near && nextChord ? scaleForChord(nextChord) : null;
   const nextScaleNotes = nextScale ? scaleNoteNames(nextScale.root, nextScale.name) : [];
+  const nextNames = nextScale ? noteNamesFor(nextScale.root, nextScale.name) : scaleNames;
+  const listNotes = (notes: string[], names = scaleNames) => notes.map(n => written(n, names)).join(' ');
   const overlap = nextScale && nextScaleNotes.some(n => !shownNotes.includes(n)) ? {
     common: shownNotes.filter(n => nextScaleNotes.includes(n)),
     leaving: shownNotes.filter(n => !nextScaleNotes.includes(n)),
@@ -181,10 +192,10 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
 
   const fitMessage = (() => {
     if (!analysis) return hasKey ? t('fitKey', { key: keyName(tonalityRoot, tonalityType) }) : null;
-    if (analysis.keyMismatch) return t('keyMismatch', { key: keyName(tonalityRoot, tonalityType), tonic: analysis.tonic });
-    if (analysis.fit === 'blues') return t('fitBlues', { tonic: analysis.tonic });
-    if (analysis.fit === 'approx') return t('fitApprox', { tonic: analysis.tonic });
-    return t('fitExact', { tonic: analysis.tonic });
+    if (analysis.keyMismatch) return t('keyMismatch', { key: keyName(tonalityRoot, tonalityType), tonic: tonicName });
+    if (analysis.fit === 'blues') return t('fitBlues', { tonic: tonicName });
+    if (analysis.fit === 'approx') return t('fitApprox', { tonic: tonicName });
+    return t('fitExact', { tonic: tonicName });
   })();
 
   // ── Editing ──
@@ -231,17 +242,17 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
     }
   };
 
+  const scaleLabel = (sc: { root: string; name: string }) => `${written(sc.root, noteNamesFor(sc.root, sc.name))} ${scaleName(sc.name)}`;
   const isSavedTrack = !!activeTrackId && activeTrackId !== 'new';
   const activeDesc = shownScale && mc.has(`scales.${shownScale.name}.desc`) ? mc(`scales.${shownScale.name}.desc`) : null;
   const scaleHint = byChord
-    ? keyScale && t('chordScaleHint', { scale: `${keyScale.root} ${scaleName(keyScale.name)}` })
+    ? keyScale && t('chordScaleHint', { scale: scaleLabel(keyScale) })
     : fitMessage;
   const warn = !byChord && !!(analysis?.keyMismatch || analysis?.fit === 'approx');
 
   // Under the neck, the same marks as its dots: only what is on it now.
   // The neck draws the chosen scale; the chord only marks which of its notes it has.
   const chordInScale = chordNotes?.filter(n => shownNotes.includes(n)) ?? [];
-  const scaleLabel = (sc: { root: string; name: string }) => `${sc.root} ${scaleName(sc.name)}`;
   const legend = following && liveChord && shownScale && (overlap && nextScale && nextChord ? (
     <div className={styles.legend} aria-live="polite">
       <span className={styles.legendItem}>
@@ -250,18 +261,18 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
       {overlap.common.length > 0 && (
         <span className={styles.legendItem}>
           <span className={cx(styles.legendDot, styles.legendGhost)} aria-hidden />
-          {t('overlapCommon', { notes: overlap.common.join(' ') })}
+          {t('overlapCommon', { notes: listNotes(overlap.common) })}
         </span>
       )}
       {overlap.leaving.length > 0 && (
         <span className={styles.legendItem}>
           <span className={cx(styles.legendDot, styles.legendLeaving)} aria-hidden />
-          {t('overlapLeaving', { chord: chordLabel(liveChord), notes: overlap.leaving.join(' ') })}
+          {t('overlapLeaving', { chord: chordLabel(liveChord), notes: listNotes(overlap.leaving) })}
         </span>
       )}
       <span className={styles.legendItem}>
         <span className={cx(styles.legendDot, styles.legendIncoming)} aria-hidden />
-        {t('overlapIncoming', { chord: chordLabel(nextChord), notes: overlap.incoming.join(' ') })}
+        {t('overlapIncoming', { chord: chordLabel(nextChord), notes: listNotes(overlap.incoming, nextNames) })}
       </span>
     </div>
   ) : (
@@ -273,13 +284,13 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
       {chordInScale.length > 0 && (
         <span className={styles.legendItem}>
           <span className={styles.legendDot} aria-hidden />
-          {t('followChordTones', { chord: chordLabel(liveChord), notes: chordInScale.join(' ') })}
+          {t('followChordTones', { chord: chordLabel(liveChord), notes: listNotes(chordInScale) })}
         </span>
       )}
       {liveRoot && chordInScale.includes(liveRoot) && (
         <span className={styles.legendItem}>
           <span className={cx(styles.legendDot, styles.legendRoot)} aria-hidden />
-          {t('followRoot', { note: liveRoot })}
+          {t('followRoot', { note: written(liveRoot) })}
         </span>
       )}
       {nextChord && (
@@ -417,7 +428,7 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
                 <select value={tonalityRoot} onChange={e => setTonalityRoot(e.target.value)}
                   className={styles.select} aria-label={t('rootLabel')}>
                   <option value="">{t('rootLabel')}</option>
-                  {CHROMATIC_NOTES.map(note => <option key={note} value={note}>{note}</option>)}
+                  {CHROMATIC_NOTES.map(note => <option key={note} value={note}>{tonalityType ? keyRootName(note, tonalityType) : note}</option>)}
                 </select>
                 <div className={styles.segmented} role="group" aria-label={t('typeLabel')}>
                   {TONALITY_TYPES.map(type => (
@@ -497,7 +508,7 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
               <h3 className={styles.cardTitle}>
                 {byChord && scaleChord
                   ? t('chordScaleFor', { chord: chordLabel(scaleChord) })
-                  : <>{t('scalesTitle')}{tonic && suggestions.length > 0 && <span className={styles.tonic}> · {tonic}</span>}</>}
+                  : <>{t('scalesTitle')}{tonic && suggestions.length > 0 && <span className={styles.tonic}> · {tonicName}</span>}</>}
               </h3>
               {byChord ? (
                 chordScaleOptions.length > 0 && scaleChord && (
@@ -522,7 +533,7 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
                       <button key={`${scale.root}-${scale.name}`} role="tab" aria-selected={isActive}
                         onClick={() => setActiveScale(scale)}
                         className={cx(styles.scaleChip, isActive && styles.scaleChipActive)}>
-                        {scale.root !== tonic && `${scale.root} `}{scaleName(scale.name)}
+                        {scale.root !== tonic && `${written(scale.root, noteNamesFor(scale.root, scale.name))} `}{scaleName(scale.name)}
                       </button>
                     );
                   })}
@@ -540,7 +551,7 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
             {shownScale && (
               <div className={styles.scaleNotes} aria-label={t('scaleNotes')}>
                 {shownNotes.map((n, i) => (
-                  <span key={n} className={cx(styles.scaleNote, i === 0 && styles.scaleNoteRoot)}>{n}</span>
+                  <span key={n} className={cx(styles.scaleNote, i === 0 && styles.scaleNoteRoot)}>{written(n)}</span>
                 ))}
               </div>
             )}
@@ -552,7 +563,7 @@ export function ImprovPanel({ initialTrack, onBack, onSaved }: ImprovPanelProps)
             </ToolInfoPanel>
           </section>
 
-          {form && <FormGrid form={form} tonic={tonic} player={player} onChordChange={handleChordChange} />}
+          {form && <FormGrid form={form} tonic={tonic} noteNames={keyScale ? noteNamesFor(keyScale.root, keyScale.name) : undefined} player={player} onChordChange={handleChordChange} />}
 
           <section className={cx(styles.card, styles.fretboardCard)}>
             {!shownScale ? (

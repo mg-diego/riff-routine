@@ -53,6 +53,9 @@ export function LogFormModal({ initial, hasBpm, bpmRequired, detailKind, onSubmi
         if (isNaN(when.getTime())) return setError(t('errors.invalidDate'));
         if (bpmGiven && (isNaN(bpmValue) || bpmValue <= 0 || bpmValue > 400)) return setError(t('errors.invalidBpm'));
         const mins = parseInt(minutes, 10);
+        // Only the minutes are edited: left as they were, the seconds stay too.
+        const before = initial?.duration_seconds ?? 0;
+        const durationSeconds = isNaN(mins) ? 0 : before && mins === Math.round(before / 60) ? before : mins * 60;
         if (minutes.trim() && (isNaN(mins) || mins < 0)) return setError(t('errors.invalidMinutes'));
 
         const tempo = bpmGiven ? bpmValue : null;
@@ -64,7 +67,7 @@ export function LogFormModal({ initial, hasBpm, bpmRequired, detailKind, onSubmi
 
         setSaving(true);
         try {
-            await onSubmit({ createdAt: when.toISOString(), bpm: tempo, durationSeconds: isNaN(mins) ? 0 : mins * 60, detail });
+            await onSubmit({ createdAt: when.toISOString(), bpm: tempo, durationSeconds, detail });
         } catch (err) {
             setError(`${t('errors.saveFailed')} ${(err as { message?: string })?.message ?? String(err)}`);
             setSaving(false);

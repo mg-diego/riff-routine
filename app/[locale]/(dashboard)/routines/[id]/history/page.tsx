@@ -68,7 +68,7 @@ export default function RoutineHistoryPage({ params }: RoutineHistoryProps) {
   const [expandedSessionId, setExpandedSessionId] = useState<string | null>(null);
   const [editingLogId, setEditingLogId] = useState<string | null>(null);
   const [savingLogId, setSavingLogId] = useState<string | null>(null);
-  const [editForm, setEditForm] = useState({ bpm: '', durationMinutes: '' });
+  const [editForm, setEditForm] = useState({ bpm: '', durationMinutes: '', originalSeconds: 0 });
   const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: 'asc' | 'desc' }>({ key: 'date', direction: 'desc' });
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
@@ -221,7 +221,8 @@ export default function RoutineHistoryPage({ params }: RoutineHistoryProps) {
     setEditingLogId(log.id);
     setEditForm({
       bpm: log.bpm_used?.toString() || '',
-      durationMinutes: Math.floor((log.duration_seconds || 0) / 60).toString()
+      durationMinutes: Math.floor((log.duration_seconds || 0) / 60).toString(),
+      originalSeconds: log.duration_seconds || 0,
     });
   };
 
@@ -234,7 +235,9 @@ export default function RoutineHistoryPage({ params }: RoutineHistoryProps) {
       const bpm = parseInt(editForm.bpm);
       const mins = parseInt(editForm.durationMinutes);
       const bpmToSave = isNaN(bpm) ? null : bpm;
-      const durationSecs = isNaN(mins) ? 0 : mins * 60;
+      // Only the minutes are edited: left as they were, the seconds stay too.
+      const sameMinutes = mins === Math.floor(editForm.originalSeconds / 60);
+      const durationSecs = isNaN(mins) ? 0 : sameMinutes ? editForm.originalSeconds : mins * 60;
 
       const { error: updateError } = await supabase
         .from('practice_logs')
@@ -599,7 +602,7 @@ export default function RoutineHistoryPage({ params }: RoutineHistoryProps) {
                                       <>
                                         <td className={styles.td7}>{log.title}</td>
                                         <td className={styles.td8}>{log.bpm_used ?? '---'}</td>
-                                        <td className={styles.minTd2}>{Math.floor(log.duration_seconds / 60)} {t('table.min')}</td>
+                                        <td className={styles.minTd2}>{formatClock(log.duration_seconds || 0)}</td>
                                         <td className={styles.td9}><button onClick={e => startEditingLog(log, e)} className={styles.exerciseTableTrButton}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" /><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" /></svg></button></td>
                                       </>
                                     )}

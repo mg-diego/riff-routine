@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { getIntervalColor as resolveIntervalColor } from '@/lib/constants';
+import { noteNamesFor } from '@/lib/harmony';
 import { Fretboard, shapeSounds } from './Fretboard';
 import { Segmented } from './panels/PanelControls';
 import { cx } from '@/lib/cx';
@@ -149,6 +150,8 @@ export function SmartFretboard({
     nextChordNotes,
     nextChordRoot,
     overlapScaleNotes,
+    // Written as the scale spells them (Eb in C minor, not D#).
+    noteNames: noteNamesFor(rootNote, scaleKey),
     compact: true,
   };
   const playing = variant === 'play';

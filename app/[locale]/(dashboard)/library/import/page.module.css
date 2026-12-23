@@ -229,7 +229,7 @@
   border-radius: 8px;
   padding: 0.5rem;
   z-index: 10;
-  max-height: 200px;
+  max-height: 320px;
   overflow-y: auto;
   box-shadow: 0 10px 25px rgba(0,0,0,0.5);
 }
@@ -297,4 +297,13 @@
 
 .analyzeButton:hover:not(:disabled) {
   background: rgba(255,255,255,0.1);
+}
+
+/* Heading of each axis in the review's dropdown */
+.optionGroup {
+  margin: 0;
+  padding: 0.6rem 0.5rem 0.2rem;
+  color: var(--faint);
+  font-size: 0.75rem;
+  font-weight: 600;
 }

@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { TECHNIQUES } from '@/lib/constants';
+import { AREAS, FORMATS, TECHNIQUE_GROUPS, TECHNIQUES_LIST, parseClassification, type Classification, type Technique, type TechniqueGroup } from '@/lib/taxonomy';
+import { useTaxonomy } from '@/hooks/useTaxonomy';
 import { useTranslations } from 'next-intl';
 import { useExerciseActions } from '@/hooks/useExerciseActions';
 import styles from './page.module.css';
@@ -12,10 +13,18 @@ import { cx } from '@/lib/cx';
 interface ParsedExercise {
     id: string;
     title: string;
-    technique: string;
+    classification: Classification;
+    /** Something of the classification was written or picked (a row can't be saved without it). */
+    classified: boolean;
+    /** Words that are no technique, format or area of the library. */
+    unknown: string[];
     bpm_goal: string;
-    error?: string;
 }
+
+const BPM_RANGE = { min: 20, max: 400 };
+/** "120", "120 BPM", or empty. Anything else ("10 min") is pointed out instead of saved as a tempo. */
+const readBpm = (text: string) => text.replace(/\s*bpm$/i, '').trim();
+const isValidGoal = (bpm: string) => bpm === '' || (/^\d+$/.test(bpm) && +bpm >= BPM_RANGE.min && +bpm <= BPM_RANGE.max);
 
 export default function ImportExercisesPage() {
     const router = useRouter();
@@ -29,15 +38,18 @@ export default function ImportExercisesPage() {
     const [globalError, setGlobalError] = useState<string | null>(null);
     const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
 
-    const validateTechnique = (techString: string): string | undefined => {
-        if (!techString || techString.trim() === '') return t('errors.techniqueRequired');
-        const inputTechs = techString.split(',').map(t => t.trim()).filter(Boolean);
-        if (inputTechs.length === 0) return t('errors.techniqueRequired');
-        
-        const invalidTechs = inputTechs.filter(tech => !TECHNIQUES.includes(tech));
-        if (invalidTechs.length > 0) return t('errors.invalidTechnique', { techs: invalidTechs.join(', ') });
-        return undefined;
-    };
+    const { t: tx, areaLabel, techniqueLabel, formatLabel, summary } = useTaxonomy();
+    // The library's own names, as they show in it (plus their ids and the names the list took before).
+    const readTags = (text: string) => parseClassification(text, [
+        ...AREAS.map(value => ({ kind: 'area' as const, value, label: areaLabel(value) })),
+        ...TECHNIQUES_LIST.map(value => ({ kind: 'technique' as const, value, label: techniqueLabel(value) })),
+        ...FORMATS.map(value => ({ kind: 'format' as const, value, label: formatLabel(value) })),
+    ]);
+
+    const rowError = (row: ParsedExercise): string | undefined =>
+        row.unknown.length > 0 ? t('errors.invalidTechnique', { techs: row.unknown.join(', ') })
+            : !row.classified ? t('errors.techniqueRequired') : undefined;
+    const hasError = (row: ParsedExercise) => !!rowError(row) || !row.title.trim() || !isValidGoal(row.bpm_goal);
 
     const parseText = async () => {
         setGlobalError(null);
@@ -52,16 +64,11 @@ export default function ImportExercisesPage() {
             const parts = line.split('--').map(p => p.trim());
             if (parts.length > 0 && parts[0] !== '') {
                 const title = parts[0];
-                const techInput = parts[1] || '';
-                const bpmInput = parts[2] || '';
-                const error = validateTechnique(techInput);
-
                 extracted.push({
                     id: crypto.randomUUID(),
                     title,
-                    technique: techInput,
-                    bpm_goal: bpmInput,
-                    error
+                    ...readTags(parts[1] || ''),
+                    bpm_goal: readBpm(parts[2] || ''),
                 });
             }
         }
@@ -79,29 +86,15 @@ export default function ImportExercisesPage() {
         setParsedData(extracted);
     };
 
-    const handleUpdateRow = (id: string, field: keyof ParsedExercise, value: string) => {
-        setParsedData(prev => prev.map(row => {
-            if (row.id !== id) return row;
-            const updatedRow = { ...row, [field]: value };
-            if (field === 'technique') {
-                updatedRow.error = validateTechnique(value);
-            }
-            return updatedRow;
-        }));
-    };
+    const handleUpdateRow = (id: string, fields: Partial<ParsedExercise>) =>
+        setParsedData(prev => prev.map(row => (row.id === id ? { ...row, ...fields } : row)));
 
-    const handleToggleTechnique = (id: string, currentTechString: string, tech: string) => {
-        const currentTechs = currentTechString ? currentTechString.split(',').map(t => t.trim()).filter(Boolean) : [];
-        let newTechs;
-
-        if (currentTechs.includes(tech)) {
-            newTechs = currentTechs.filter(t => t !== tech);
-        } else {
-            const validCurrent = currentTechs.filter(t => TECHNIQUES.includes(t));
-            newTechs = [...validCurrent, tech];
-        }
-
-        handleUpdateRow(id, 'technique', newTechs.join(', '));
+    // Picking from the list settles the row: the words it couldn't read go.
+    const classify = (row: ParsedExercise, fields: Partial<Classification>) =>
+        handleUpdateRow(row.id, { classification: { ...row.classification, ...fields }, classified: true, unknown: [] });
+    const toggleTechnique = (row: ParsedExercise, tech: Technique) => {
+        const { techniques } = row.classification;
+        classify(row, { techniques: techniques.includes(tech) ? techniques.filter(x => x !== tech) : [...techniques, tech] });
     };
 
     const handleRemoveRow = (id: string) => {
@@ -109,7 +102,7 @@ export default function ImportExercisesPage() {
     };
 
     const handleImport = async () => {
-        const hasErrors = parsedData.some(row => row.error || !row.title.trim());
+        const hasErrors = parsedData.some(hasError);
         if (hasErrors) {
             setGlobalError(t('errors.fixErrors'));
             return;
@@ -124,7 +117,7 @@ export default function ImportExercisesPage() {
         }
     };
 
-    const hasInvalidRows = parsedData.some(row => row.error || !row.title.trim() || !row.technique.trim());
+    const hasInvalidRows = parsedData.some(hasError);
     const displayError = globalError || hookError;
 
     return (
@@ -180,16 +173,18 @@ export default function ImportExercisesPage() {
                             <code className={styles.example1Code}>{t('instructions.example1')}</code><br />
                             <code className={styles.example1Code}>{t('instructions.example2')}</code>
                         </div>
-                        <div className={styles.allowedTechniques}>
-                            <p className={styles.allowedTechniquesText}>{t('instructions.allowedTechniques')}</p>
-                            <div className={styles.row}>
-                                {TECHNIQUES.map(tech => (
-                                    <span key={tech} className={styles.label}>
-                                        {tech}
-                                    </span>
-                                ))}
+                        {([
+                            ['allowedTechniques', TECHNIQUES_LIST.map(techniqueLabel)],
+                            ['allowedFormats', FORMATS.map(formatLabel)],
+                            ['allowedAreas', AREAS.map(areaLabel)],
+                        ] as const).map(([key, labels]) => (
+                            <div key={key} className={styles.allowedTechniques}>
+                                <p className={styles.allowedTechniquesText}>{t(`instructions.${key}`)}</p>
+                                <div className={styles.row}>
+                                    {labels.map(label => <span key={label} className={styles.label}>{label}</span>)}
+                                </div>
                             </div>
-                        </div>
+                        ))}
                     </div>
                 </div>
             ) : (
@@ -203,44 +198,65 @@ export default function ImportExercisesPage() {
 
                     <div className={styles.titleStack}>
                         {parsedData.map((ex) => {
-                            const currentTechs = ex.technique ? ex.technique.split(',').map(t => t.trim()).filter(Boolean) : [];
+                            const error = rowError(ex);
+                            const bpmOk = isValidGoal(ex.bpm_goal);
                             const isOpen = openDropdownId === ex.id;
 
                             return (
-                                <div key={ex.id} className={styles.titleGrid} style={{ background: ex.error ? 'rgba(231,76,60,0.05)' : 'rgba(0,0,0,0.2)', border: `1px solid ${ex.error ? 'rgba(231,76,60,0.3)' : 'rgba(255,255,255,0.05)'}` }}>
+                                <div key={ex.id} className={styles.titleGrid} style={{ background: error ? 'rgba(231,76,60,0.05)' : 'rgba(0,0,0,0.2)', border: `1px solid ${error ? 'rgba(231,76,60,0.3)' : 'rgba(255,255,255,0.05)'}` }}>
                                     
                                     {/* Título */}
                                     <div className={styles.titleGridStack}>
                                         <label className={styles.titleFieldLabel}>{t('review.labels.title')}</label>
-                                        <input type="text" value={ex.title} onChange={(e) => handleUpdateRow(ex.id, 'title', e.target.value)} className={styles.input} style={{ border: `1px solid ${!ex.title.trim() ? '#e74c3c' : 'rgba(255,255,255,0.1)'}` }} />
+                                        <input type="text" value={ex.title} onChange={(e) => handleUpdateRow(ex.id, { title: e.target.value })} className={styles.input} style={{ border: `1px solid ${!ex.title.trim() ? '#e74c3c' : 'rgba(255,255,255,0.1)'}` }} />
                                     </div>
 
                                     {/* Técnica */}
                                     <div className={styles.techniqueStack}>
                                         <label className={styles.titleFieldLabel}>{t('review.labels.technique')}</label>
                                         {isOpen && <div className={styles.overlay} onClick={() => setOpenDropdownId(null)} />}
-                                        <button onClick={() => setOpenDropdownId(isOpen ? null : ex.id)} className={styles.selectButton} style={{ border: `1px solid ${ex.error ? '#e74c3c' : 'rgba(255,255,255,0.1)'}`, color: ex.technique ? 'var(--text)' : 'var(--muted)' }}>
-                                            <span className={styles.selectLabel}>{ex.technique || t('review.labels.select')}</span>
+                                        <button onClick={() => setOpenDropdownId(isOpen ? null : ex.id)} className={styles.selectButton} style={{ border: `1px solid ${error ? '#e74c3c' : 'rgba(255,255,255,0.1)'}`, color: ex.classified ? 'var(--text)' : 'var(--muted)' }}>
+                                            <span className={styles.selectLabel}>{ex.classified ? summary(ex.classification) : t('review.labels.select')}</span>
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={styles.icon} style={{ transform: isOpen ? 'rotate(180deg)' : 'none' }}><polyline points="6 9 12 15 18 9"></polyline></svg>
                                         </button>
 
                                         {isOpen && (
                                             <div className={styles.layer}>
-                                                {TECHNIQUES.map(tech => (
-                                                    <label key={tech} className={styles.fieldLabel}>
-                                                        <input type="checkbox" checked={currentTechs.includes(tech)} onChange={() => handleToggleTechnique(ex.id, ex.technique, tech)} className={styles.techniqueStackInput} />
-                                                        {tech}
+                                                {(Object.keys(TECHNIQUE_GROUPS) as TechniqueGroup[]).map(group => (
+                                                    <React.Fragment key={group}>
+                                                        <p className={styles.optionGroup}>{tx(`groups.${group}`)}</p>
+                                                        {TECHNIQUE_GROUPS[group].map(tech => (
+                                                            <label key={tech} className={styles.fieldLabel}>
+                                                                <input type="checkbox" checked={ex.classification.techniques.includes(tech)} onChange={() => toggleTechnique(ex, tech)} className={styles.techniqueStackInput} />
+                                                                {techniqueLabel(tech)}
+                                                            </label>
+                                                        ))}
+                                                    </React.Fragment>
+                                                ))}
+                                                <p className={styles.optionGroup}>{t('review.labels.format')}</p>
+                                                {FORMATS.map(format => (
+                                                    <label key={format} className={styles.fieldLabel}>
+                                                        <input type="radio" name={`format-${ex.id}`} checked={ex.classified && ex.classification.format === format} onChange={() => classify(ex, { format })} className={styles.techniqueStackInput} />
+                                                        {formatLabel(format)}
+                                                    </label>
+                                                ))}
+                                                <p className={styles.optionGroup}>{t('review.labels.area')}</p>
+                                                {AREAS.map(area => (
+                                                    <label key={area} className={styles.fieldLabel}>
+                                                        <input type="radio" name={`area-${ex.id}`} checked={ex.classified && ex.classification.area === area} onChange={() => classify(ex, { area })} className={styles.techniqueStackInput} />
+                                                        {areaLabel(area)}
                                                     </label>
                                                 ))}
                                             </div>
                                         )}
-                                        {ex.error && <span className={styles.errorLabel}>{ex.error}</span>}
+                                        {error && <span className={styles.errorLabel}>{error}</span>}
                                     </div>
 
                                     {/* BPM */}
                                     <div className={styles.titleGridStack}>
                                         <label className={styles.titleFieldLabel}>{t('review.labels.bpm')}</label>
-                                        <input type="number" value={ex.bpm_goal} onChange={(e) => handleUpdateRow(ex.id, 'bpm_goal', e.target.value)} placeholder={t('review.labels.optional')} className={styles.optionalInput} />
+                                        <input type="text" inputMode="numeric" value={ex.bpm_goal} aria-invalid={!bpmOk} onChange={(e) => handleUpdateRow(ex.id, { bpm_goal: e.target.value.trim() })} placeholder={t('review.labels.optional')} className={styles.optionalInput} />
+                                        {!bpmOk && <span className={styles.errorLabel}>{t('errors.invalidBpm', BPM_RANGE)}</span>}
                                     </div>
 
                                     {/* Borrar Fila */}

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { model } from '@coderline/alphatab';
-import { CHROMATIC_NOTES } from '@/lib/constants';
+import { CHROMATIC_NOTES, FLAT_NOTES } from '@/lib/constants';
 
 /**
  * The fretboard under the score: lights on the neck the notes the score plays, over the
@@ -71,7 +71,7 @@ export type Neck = {
 };
 
 export const posKey = (p: { row: number; fret: number }) => `${p.row}:${p.fret}`;
-export const noteName = (midi: number) => CHROMATIC_NOTES[((midi % 12) + 12) % 12];
+export const noteName = (midi: number, flats = false) => (flats ? FLAT_NOTES : CHROMATIC_NOTES)[((midi % 12) + 12) % 12];
 
 /** The first staff with a tablature (tuning) in the track, or null (drums, piano, slash…). */
 export function stringedStaff(track: model.Track | undefined | null): model.Staff | null {
@@ -85,7 +85,9 @@ export function notePos(staff: model.Staff, note: model.Note): NeckPos | null {
     if (note.string < 1 || note.string > strings || note.fret < 0) return null;
     const row = strings - note.string;
     const fret = note.fret + staff.capo;
-    return { row, fret, note: noteName(staff.tuning[row] + fret), dead: note.isDead };
+    // Written with the accidentals of the bar's key signature (negative = flats).
+    const flats = Number(note.beat?.voice?.bar?.keySignature ?? 0) < 0;
+    return { row, fret, note: noteName(staff.tuning[row] + fret, flats), dead: note.isDead };
 }
 
 /** The neck of `staff`: tuning, capo and the spots its notes use, per bar and overall. */

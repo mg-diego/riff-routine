@@ -530,15 +530,17 @@
     "back": "Back to library",
     "title": "Import Exercises",
     "instructions": {
-      "text": "Paste your list separating the title, technique, and target BPM with two dashes (--). One exercise per line.",
+      "text": "Paste your list separating the title, technique and target BPM with two dashes (--). One exercise per line. You can review everything before saving.",
       "formatRequired": "Required format:",
-      "formatExample": "Name -- Technique1, Technique2 -- Minutes (optional)",
-      "example1": "Spider 1234 -- Alternate Picking -- 120",
-      "example2": "Minor Scale -- Legato, Tapping -- 100",
-      "allowedTechniques": "Allowed techniques:"
+      "formatExample": "Name -- Technique1, Technique2 -- Target BPM (optional)",
+      "example1": "Spider 1234 -- Alternate picking -- 120",
+      "example2": "Blues solo -- Bending, Vibrato, Solo -- 90",
+      "allowedTechniques": "Techniques",
+      "allowedFormats": "Format (optional, next to the techniques)",
+      "allowedAreas": "Area (optional, next to the techniques)"
     },
     "input": {
-      "placeholder": "Spider 1234 -- Alternate Picking -- 100",
+      "placeholder": "Spider 1234 -- Alternate picking -- 100",
       "analyzeButton": "Analyze Text"
     },
     "review": {
@@ -546,8 +548,10 @@
       "backToText": "Back to text",
       "labels": {
         "title": "Title *",
-        "technique": "Technique *",
-        "bpm": "BPM",
+        "technique": "Classification *",
+        "area": "Area",
+        "format": "Format",
+        "bpm": "Target BPM",
         "optional": "Optional",
         "select": "Select..."
       },
@@ -558,8 +562,9 @@
       }
     },
     "errors": {
-      "techniqueRequired": "You must select at least one technique.",
-      "invalidTechnique": "Invalid technique: {techs}",
+      "techniqueRequired": "Choose at least one technique, format or area.",
+      "invalidBpm": "The target BPM goes from {min} to {max}.",
+      "invalidTechnique": "Not in the list: {techs}",
       "noValidExercises": "No valid exercises found to analyze.",
       "fixErrors": "Fix the errors in the marked rows before continuing.",
       "auth": "Unauthenticated user."
@@ -991,10 +996,43 @@
     "dragFileHere": "Drag your Guitar Pro file here",
     "supportedFormats": ".gp, .gpx, .gp5"
   },
+  "SessionSummary": {
+    "title": "Session saved",
+    "practised": "of practice",
+    "loading": "Comparing with last time…",
+    "goal": "{pct}% of the {bpm} BPM goal",
+    "tempo": {
+      "same": "same as last time",
+      "up": "{diff} BPM faster than last time",
+      "down": "{diff} BPM slower than last time"
+    },
+    "next": {
+      "label": "Next step",
+      "faster": "If “{title}” came out clean, try {bpm} BPM next time.",
+      "reached": "You reached the {bpm} BPM of “{title}”. Raise the goal or move on to another exercise.",
+      "setGoal": "Set a BPM goal for this exercise to see how far you have to go."
+    },
+    "shortNote": "A day counts as practised from {minutes} minutes on.",
+    "back": {
+      "home": "Back to home",
+      "training": "Back to Training",
+      "library": "Back to the library",
+      "routines": "Back to routines",
+      "backing-tracks": "Back to Backing Tracks",
+      "stats": "Back to Stats",
+      "theory": "Back to Theory",
+      "other": "Back"
+    },
+    "keepPractising": "Keep practising"
+  },
   "EndSessionModal": {
     "title": "End Routine",
-    "subtitle": "Verify and adjust the final session data before saving.",
-    "loading": "Loading exercises...",
+    "subtitle": "You practised for {time}. This is what will be saved.",
+    "subtitleEditing": "Correct the time or BPM of any exercise in the routine.",
+    "noData": "There is nothing left to save.",
+    "minutes": "Minutes",
+    "seconds": "Seconds",
+    "saveError": "It could not be saved. Please try again.",
     "exerciseLabel": "Exercise",
     "bpmFinalLabel": "Final BPM",
     "noBpmLog": "No BPM record",
@@ -1003,7 +1041,8 @@
     "actions": {
       "backToPractice": "Back to practice",
       "saving": "Saving...",
-      "saveAndExit": "Save and Exit"
+      "saveAndExit": "Save and Exit",
+      "edit": "Correct times or BPM"
     }
   },
   "GuitarPlayer": {
@@ -1146,7 +1185,10 @@
       "saving": "Saving...",
       "saved": "✓ Saved",
       "saveProgress": "Save progress",
-      "timerAutoStarted": "Session started: Keep the flow. Pause if needed."
+      "timerWaits": "The time starts when you play",
+      "prevExercise": "Previous exercise",
+      "next": "Next",
+      "nextExercise": "Next: {title}"
     },
     "tooltips": {
       "finish": "Saves what you practised and closes the exercise. While you practise it saves on its own every minute.",
@@ -1718,6 +1760,11 @@
     }
   },
   "Profile": {
+    "guest": {
+      "title": "Create your account",
+      "text": "You are trying the app as a guest, in a shared demo account. It has no profile or settings of its own, and what you practise in it is cleared every night. A free account of your own keeps your exercises and your progress.",
+      "createAccount": "Create free account"
+    },
     "teacher": {
       "title": "Teacher mode",
       "description": "Share routines and track your students' progress.",

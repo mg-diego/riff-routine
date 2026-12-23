@@ -128,3 +128,49 @@ export function getClassification(ex: TaxonomySource): Classification {
     }
     return classifyLegacy(ex.technique, ex.title);
 }
+
+// ── Typed classification ("Legato, Tapping, Song") ───────────────────────────
+
+/** A value of one axis with the name it has in the UI. */
+export type TaxonomyOption =
+    | { kind: 'area'; value: Area; label: string }
+    | { kind: 'technique'; value: Technique; label: string }
+    | { kind: 'format'; value: Format; label: string };
+
+/** Case, accents and separators don't matter: "Pua Alterna", "warm-up", "alternate_picking". */
+const tagKey = (text: string) =>
+    text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+/**
+ * Reads a comma-separated classification written by hand with the names the library shows
+ * (`options`), their ids or the old technique names. What it can't read comes back in `unknown`.
+ */
+export function parseClassification(text: string, options: TaxonomyOption[]): { classification: Classification; classified: boolean; unknown: string[] } {
+    const byKey = new Map<string, Omit<TaxonomyOption, 'label'>>();
+    Object.entries(LEGACY_TECHNIQUES).forEach(([tag, value]) => byKey.set(tagKey(tag), { kind: 'technique', value }));
+    LEGACY_FORMATS.forEach(([tag, value]) => byKey.set(tagKey(tag), { kind: 'format', value }));
+    options.forEach(({ kind, value }) => byKey.set(tagKey(value), { kind, value } as TaxonomyOption));
+    options.forEach(({ kind, value, label }) => byKey.set(tagKey(label), { kind, value } as TaxonomyOption));
+
+    let area: Area | null = null;
+    let format: Format | null = null;
+    const techniques = new Set<Technique>();
+    const unknown: string[] = [];
+    const tags = text.split(',').map(s => s.trim()).filter(Boolean);
+    for (const tag of tags) {
+        const found = byKey.get(tagKey(tag));
+        if (!found) unknown.push(tag);
+        else if (found.kind === 'area') area ??= found.value as Area;
+        else if (found.kind === 'format') format ??= found.value as Format;
+        else techniques.add(found.value as Technique);
+    }
+    return {
+        classification: {
+            area: area ?? (format === 'song' || format === 'solo' ? 'repertoire' : DEFAULT_AREA),
+            techniques: [...techniques],
+            format: format ?? DEFAULT_FORMAT,
+        },
+        classified: tags.length > unknown.length,
+        unknown,
+    };
+}

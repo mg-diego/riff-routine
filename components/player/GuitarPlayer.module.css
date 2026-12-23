@@ -236,3 +236,8 @@
     min-height: 420px;
   }
 }
+
+/* Only there to notice the first use; the layout is its children's */
+.audioOnly {
+  display: contents;
+}

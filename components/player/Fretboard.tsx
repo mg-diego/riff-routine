@@ -72,8 +72,8 @@ export interface FretboardProps {
   heldNotes?: { string: number; fret: number }[];
   /** Chord mode, just before a change: the next chord's shape, drawn as empty rings where it differs. */
   nextShape?: FretNote[];
-  /** Chord mode: how to write each note (index = pitch class, C = 0), e.g. lib/chordSymbols
-   *  chordNoteNames (A♭ in B♭7, not G♯). Sharps by default. */
+  /** How to write each note (index = pitch class, C = 0): a chord's (lib/chordSymbols
+   *  chordNoteNames: A♭ in B♭7, not G♯) or a scale's (lib/harmony noteNamesFor). Sharps by default. */
   noteNames?: string[];
   /** Chord mode, labels by degree: the degree of each pitch class ('' if not a chord note). */
   noteDegrees?: string[];
@@ -212,6 +212,8 @@ export function Fretboard({
       const interval = (currentNoteIndex - rootIndexGlobal + 12) % 12;
       const intervalNameStr = aliases[interval] || INTERVAL_NAMES[interval];
 
+      const writtenNote = noteNames?.[currentNoteIndex] ?? currentNote;
+
       const isNoteInScale = scaleNotes?.includes(currentNote);
       let isInActiveList = false;
       let currentFinger = 0;
@@ -288,20 +290,20 @@ export function Fretboard({
         else if (isCompareOnlyB) { bgColor = colorB; textColor = '#fff'; }
       }
 
-      let displayText = labelMode === 'notes' ? currentNote : intervalNameStr;
+      let displayText = labelMode === 'notes' ? writtenNote : intervalNameStr;
       if (followVariant === 'chord' || followVariant === 'chordRoot') {
-        displayText = labelMode === 'notes' ? currentNote : chordInterval(currentNoteIndex, chordRoot);
+        displayText = labelMode === 'notes' ? writtenNote : chordInterval(currentNoteIndex, chordRoot);
       } else if (followVariant === 'next') {
-        displayText = labelMode === 'notes' ? currentNote : chordInterval(currentNoteIndex, nextChordRoot);
+        displayText = labelMode === 'notes' ? writtenNote : chordInterval(currentNoteIndex, nextChordRoot);
       } else if (followVariant === 'ghost' || followVariant === 'leaving' || followVariant === 'incoming') {
         // Intervals from the chord sounding too, so every label on the neck has the same reference.
-        displayText = labelMode === 'notes' ? currentNote : chordInterval(currentNoteIndex, chordRoot);
+        displayText = labelMode === 'notes' ? writtenNote : chordInterval(currentNoteIndex, chordRoot);
       }
       // In compare mode always show note names for clarity
-      if (compareMode) displayText = currentNote;
+      if (compareMode) displayText = writtenNote;
 
       if (isChordMode && isInActiveList) {
-        const written = (chordDisplayMode === 'degrees' && noteDegrees?.[currentNoteIndex]) || (noteNames?.[currentNoteIndex] ?? currentNote);
+        const written = (chordDisplayMode === 'degrees' && noteDegrees?.[currentNoteIndex]) || writtenNote;
         if (currentFinger > 0) {
           bgColor = FINGER_COLORS[currentFinger] || bgColor;
           textColor = '#fff';

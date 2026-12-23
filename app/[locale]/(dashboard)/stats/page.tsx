@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import { localDayKey, practisedDays } from '@/lib/practiceDay';
 import { supabase } from '@/lib/supabase';
 import { GlobalKpis } from '@/components/stats/GlobalKpis';
 import { RecentActivity } from '@/components/stats/RecentActivity';
@@ -54,21 +55,14 @@ export default function StatsPage() {
       .eq('user_id', user.id);
 
     let totalSecs = 0;
-    const allDates = new Set<string>();
-    
-    const getLocalDateStr = (iso: string) => {
-      const d = new Date(iso);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    };
+    // Days with enough practice to count (lib/practiceDay): opening an exercise is not one.
+    const allDates = practisedDays(sessionsData ?? [], logsData ?? []);
 
     sessionsData?.forEach(s => {
       totalSecs += s.total_duration_seconds || 0;
-      allDates.add(getLocalDateStr(s.started_at));
     });
 
     logsData?.forEach(log => {
-      allDates.add(getLocalDateStr(log.created_at));
-      
       if (!log.session_id) {
         totalSecs += log.duration_seconds || 0;
       }
@@ -78,10 +72,10 @@ export default function StatsPage() {
     setActiveDays(allDates.size);
 
     const today = new Date();
-    const todayStr = getLocalDateStr(today.toISOString());
+    const todayStr = localDayKey(today);
     const yesterday = new Date(today); 
     yesterday.setDate(today.getDate() - 1);
-    const yesterdayStr = getLocalDateStr(yesterday.toISOString());
+    const yesterdayStr = localDayKey(yesterday);
     
     let currentStreak = 0;
     
@@ -91,7 +85,7 @@ export default function StatsPage() {
       while (true) {
         const check = new Date(startRef); 
         check.setDate(startRef.getDate() - d);
-        if (allDates.has(getLocalDateStr(check.toISOString()))) { 
+        if (allDates.has(localDayKey(check))) { 
           currentStreak++; 
           d++; 
         } else {

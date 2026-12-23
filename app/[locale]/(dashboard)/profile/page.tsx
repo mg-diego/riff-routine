@@ -6,6 +6,7 @@ import { APP_EVENTS, emitAppEvent } from '@/lib/events';
 import { SubscriptionTier } from '@/lib/constants';
 import { useRouter } from 'next/navigation';
 import { useLocale } from 'next-intl';
+import { isDemoEmail } from '@/lib/demo';
 import { supabase } from '@/lib/supabase';
 import { compressImage } from '@/lib/utils';
 import styles from './page.module.css';
@@ -80,7 +81,52 @@ function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean
   );
 }
 
+/** A guest has no profile of their own: the shared demo account's is off limits (lib/demo). */
 export default function ProfilePage() {
+  const [isDemo, setIsDemo] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (alive) setIsDemo(isDemoEmail(session?.user.email));
+    });
+    return () => { alive = false; };
+  }, []);
+
+  if (isDemo === null) return null;
+  return isDemo ? <GuestProfile /> : <ProfileSettings />;
+}
+
+function GuestProfile() {
+  const t = useTranslations('Profile.guest');
+  const locale = useLocale();
+  const [leaving, setLeaving] = useState(false);
+
+  // The sign-up page sends whoever is signed in back to the app, so the demo session goes first.
+  const createAccount = async () => {
+    setLeaving(true);
+    // Only this browser: the account is shared, the other guests stay in.
+    await supabase.auth.signOut({ scope: 'local' });
+    // A full load: the layout also reacts to the sign-out by going to the log-in form.
+    window.location.assign(`/${locale}/login?mode=signup`);
+  };
+
+  return (
+    <div className={styles.labelStack}>
+      <header className={styles.header}>
+        <h1 className="page-title">{t('title')}</h1>
+      </header>
+      <div className={cx('surface-card', styles.guestCard)}>
+        <p className={styles.guestText}>{t('text')}</p>
+        <button type="button" onClick={createAccount} disabled={leaving} className={styles.btnPrimary}>
+          {t('createAccount')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ProfileSettings() {
   const t = useTranslations('Profile');
   const locale = useLocale();
   const router = useRouter();

@@ -21,6 +21,9 @@ Se entra desde Backing Tracks («Nuevo track»), desde Composición («Improvisa
 - **El mástil sigue al bucle igual que a una pista oficial:** las notas del acorde en dorado y las del siguiente justo antes del cambio. Con más de un acorde distinto aparece «Una escala / Por acorde», que sustituye a la lista «Escalas por acorde».
 - **Una pista se puede guardar sin vídeo.** `youtube_url` se guarda vacío y, si no tiene título, la pista se llama como su rueda. En la biblioteca, su tarjeta muestra los acordes en lugar de la miniatura.
 
+- **Las notas se escriben como la tonalidad.** Por dentro todo se compara con los nombres con sostenido (`CHROMATIC_NOTES`); al mostrarlas, `noteNamesFor` (`lib/harmony.ts`) da a cada nota su letra en la escala: C E♭ F G B♭ en Do menor, F♯ en Sol menor armónica. Lo usan también Escalas, la biblioteca de pistas y, con la armadura del compás, el mástil de la partitura.
+- **El metrónomo de la cabecera arranca al tempo de la pista** (y cambia si se edita su BPM). Después se puede mover sin tocar la pista.
+
 ## Límites conocidos
 
 - La tónica detectada es la raíz del primer acorde sobre la que encaja una escala de 7 notas. Falla en cadencias que no empiezan en la tónica: `Dm7 G7 Cmaj7` sale en D dórica en lugar de C. El usuario puede fijar la tonalidad a mano, y la tonalidad elegida manda si los acordes caben en ella. Mejora posible: preferir la resolución de un V7 (el acorde una quinta por debajo de un dominante) o el último acorde.

@@ -14,6 +14,8 @@ import { usePlayerContext } from '@/hooks/usePlayerContext';
 import { useAlphaTab } from '@/hooks/useAlphaTab';
 import { usePracticeSession } from '@/hooks/usePracticeSession';
 import { useTranslations } from 'next-intl';
+import { readPracticeOrigin } from '@/lib/practiceOrigin';
+import { SessionSummary, type SessionSummaryData } from './SessionSummary';
 import { CompositionPanel } from './panels/CompositionPanel';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { ChordsPanel } from './panels/ChordsPanel';
@@ -45,7 +47,14 @@ const PdfViewer = dynamic(() => import('./PdfViewer').then(m => m.PdfViewer), { 
 
 const NEW_TRACK: BackingTrack = { id: 'new', title: '', youtube_url: '', tonality_note: '', tonality_type: '', chords: [], user_id: '', bpm: null };
 
+/** The practice room and, once finished, the session's summary in its place (which stops everything that sounds). */
 export default function GuitarPlayer() {
+    const [summary, setSummary] = useState<SessionSummaryData | null>(null);
+    if (summary) return <SessionSummary data={summary} onKeepPractising={() => setSummary(null)} />;
+    return <PracticeRoom onSummary={setSummary} />;
+}
+
+function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => void }) {
     const t = useTranslations('GuitarPlayer');
     const im = useTranslations('ImprovPanel');
     const searchParams = useSearchParams();
@@ -98,7 +107,7 @@ export default function GuitarPlayer() {
 
     const {
         elapsedSeconds, isTimerRunning, routineName, sessionId,
-        toggleTimer, saveExerciseLog, handleEndSession,
+        hasStarted, toggleTimer, startPractice, ensureSession, saveExerciseLog, finishSession,
     } = usePracticeSession(mode, routineList[currentIndex]?.routine_id || null, activeExercise?.id || null);
 
     // file_type may be missing (e.g. routine exercises), so fall back to the URL extension
@@ -191,6 +200,9 @@ export default function GuitarPlayer() {
         if (isReady && needsScoreEngine) setScoreEngineWanted(true);
     }, [isReady, needsScoreEngine]);
 
+    /** The backing track's tempo, for the header metronome. */
+    const [improvTempo, setImprovTempo] = useState<number | null>(null);
+
     const renderImprovPanel = () => {
         if (isLoadingTrack) {
             return <div className={styles.row}><span className="loader" /></div>;
@@ -210,6 +222,7 @@ export default function GuitarPlayer() {
                             }
                         }}
                         onSaved={() => { }}
+                        onTempo={setImprovTempo}
                     />
                 </div>
             );
@@ -317,6 +330,33 @@ export default function GuitarPlayer() {
         setSoundPick(p => p?.id === songId ? p : { id: songId, source: kind ? 'recording' : 'tab' });
     }, [songId]);
 
+    // The song's recording plays outside alphaTab: it is practice too.
+    const recordingPlaying = !!audioTransport?.playing;
+    useEffect(() => { if (recordingPlaying) startPractice(); }, [recordingPlaying, startPractice]);
+    // Tools without a score or a pass to play: using them (a click, a key) is what starts the time.
+    // Choosing the backing track is not improvising yet.
+    const toolStarts = isSpecialMode && !hasGeneratedScore && (specialMode !== 'improvisation' || !!improvTrack);
+    const startOnUse = toolStarts ? { onPointerDownCapture: startPractice, onKeyDownCapture: startPractice } : {};
+
+    /** Finish: save the time, show how it went and offer the way back to where the player was opened from. */
+    const endSession = async (overrideTotal?: number) => {
+        const saved = await finishSession(overrideTotal);
+        if (isFirstSession) { router.push('/welcome/done'); return; }
+        const origin = readPracticeOrigin(mode);
+        if (!saved) { router.push(origin.path); return; }
+        const seen = new Set<string>();
+        onSummary({
+            ...saved, origin, routineName: mode === 'routine' ? routineName : null,
+            exercises: mode === 'routine'
+                ? routineList.filter(r => !seen.has(r.exercise_id) && !!seen.add(r.exercise_id)).map(r => ({
+                    id: r.exercise_id, title: formatExercise(r.exercises).title, isTool: r.exercises.kind === 'tool', goalBpm: r.target_bpm,
+                }))
+                : activeExercise ? [{
+                    id: activeExercise.id, title: translatedExercise?.title ?? '', isTool: activeExercise.kind === 'tool', goalBpm: null,
+                }] : [],
+        });
+    };
+
     if (!isReady) {
         return (
             <div className={styles.row2}>
@@ -348,7 +388,7 @@ export default function GuitarPlayer() {
                         currentIndex={currentIndex}
                         onPrev={handlePrevExercise}
                         onNext={handleNextExercise}
-                        onEndSession={(overrideTotal?: number) => handleEndSession(isFirstSession ? '/welcome/done' : '/routines', overrideTotal)}
+                        onEndSession={endSession}
                         firstSession={isFirstSession && mode === 'library'}
                         exercise={translatedExercise}
                         routineTargetBpm={routineList[currentIndex]?.target_bpm ?? null}
@@ -358,6 +398,10 @@ export default function GuitarPlayer() {
                         elapsedSeconds={elapsedSeconds}
                         isTimerRunning={isTimerRunning}
                         onToggleTimer={toggleTimer}
+                        hasStarted={hasStarted}
+                        onPlaying={startPractice}
+                        onEnsureSession={ensureSession}
+                        toolTempo={specialMode === 'improvisation' && improvTrack ? improvTempo : null}
                         originalBpm={originalPlaybackBpm}
                         routineName={routineName}
                         fileName={fileName}
@@ -388,7 +432,8 @@ export default function GuitarPlayer() {
                                         [activeExercise.id]: {
                                             // A visit without a tempo (tool not played to) keeps the earlier one.
                                             bpm: bpmCurrent ?? existing.bpm,
-                                            seconds: existing.seconds + secs,
+                                            // The timer already adds up every visit to the exercise.
+                                            seconds: secs,
                                             detail: bpmCurrent != null ? detail : existing.detail,
                                         }
                                     };
@@ -421,7 +466,7 @@ export default function GuitarPlayer() {
                         )}
 
                         {isSpecialMode && (
-                            <div className={hasGeneratedScore ? `${styles.specialPanelStack} ${styles.specialPanelStackCompact}` : styles.specialPanelStack}>
+                            <div {...startOnUse} className={hasGeneratedScore ? `${styles.specialPanelStack} ${styles.specialPanelStackCompact}` : styles.specialPanelStack}>
                                 {specialPanel}
                             </div>
                         )}
@@ -445,6 +490,7 @@ export default function GuitarPlayer() {
 
                             {/* No tab: a song with only its recording opens in the audio tool; anything else, the usual screen. */}
                             {hasNoScore && !isSpecialMode && !isPdf && activeExercise && (
+                                <div className={styles.audioOnly} onPointerDownCapture={startPractice}>
                                 <AudioOnlySong key={activeExercise.id} exerciseId={activeExercise.id} fallback={
                                 <div className={styles.titleStack2}>
                                     <div className={styles.titleStackRow}>
@@ -464,6 +510,7 @@ export default function GuitarPlayer() {
                                     </div>
                                 </div>
                                 } />
+                                </div>
                             )}
                         </div>
                     </div>

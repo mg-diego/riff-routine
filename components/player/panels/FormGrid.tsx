@@ -6,6 +6,7 @@
 // the chord changes (onChordChange).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { pitchClassOf } from '@/lib/harmony';
 import { chordLabel, romanNumeral } from '@/lib/improv';
 import {
   NO_CHORD, beatsPerBar, orderStartBar, positionAt, sectionCells, sectionLength, timeOfBar, totalBars,
@@ -23,6 +24,8 @@ interface FormGridProps {
   form: TrackForm;
   /** Tonic for the roman numerals (empty: none). */
   tonic: string;
+  /** How the key writes each pitch class (lib/harmony noteNamesFor): Bb, not A#, in D minor. */
+  noteNames?: string[];
   player: YouTubeControls;
   onChordChange: (live: LiveHarmony | null) => void;
 }
@@ -43,7 +46,7 @@ const NEAR_BEATS = 2;
 /** A loop over bars [from, to) of the whole form. */
 type Loop = { from: number; to: number; orderIndex: number; row: number };
 
-export function FormGrid({ form, tonic, player, onChordChange }: FormGridProps) {
+export function FormGrid({ form, tonic, noteNames, player, onChordChange }: FormGridProps) {
   const t = useTranslations('ImprovPanel');
   const [pos, setPos] = useState<FormPosition | null>(null);
   const [loop, setLoop] = useState<Loop | null>(null);
@@ -109,7 +112,7 @@ export function FormGrid({ form, tonic, player, onChordChange }: FormGridProps) 
   const bodySections = new Set(form.order.filter(id => !t.has(`formSections.${id}`)));
   const showSectionName = (id: string) => t.has(`formSections.${id}`) || bodySections.size > 1;
   const total = totalBars(form);
-  const name = (c: FormChord) => (c.note === NO_CHORD ? 'N.C.' : chordLabel(c));
+  const name = (c: FormChord) => (c.note === NO_CHORD ? 'N.C.' : chordLabel(noteNames ? { ...c, note: noteNames[pitchClassOf(c.note)] } : c));
   const numeral = (c: FormChord) => (c.note !== NO_CHORD && tonic ? romanNumeral(c, tonic) : '');
   const sectionName = (s: string) => (t.has(`formSections.${s}`) ? t(`formSections.${s}`) : s);
 

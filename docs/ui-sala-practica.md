@@ -70,3 +70,12 @@ Objetivo medible: familia A, la partitura empieza a menos de ~350 px del borde s
 Además: el título de cada panel repetía el nombre que ya da la cabecera ("Velocidad" / "Entrenador de velocidad"). `ToolHeader` lo deja solo para lectores de pantalla y el ⓘ pasa a pastilla "Cómo funciona"; en velocidad va en la fila de la ayuda y desaparece la fila de título.
 
 Pendiente aparte: panel lateral. Ya se pliega solo donde no hay partitura (herramientas sin partitura generada, PDF). Queda decidir si "Click de la pista" (sigue los cambios de tempo de la partitura) y el metrónomo de la cabecera deben convivir junto a una partitura Guitar Pro.
+
+## Tiempo, cierre y resumen
+
+- **Abrir no es practicar.** El cronómetro espera a la primera acción real: reproducir la partitura o la grabación, el metrónomo, usar una herramienta sin partitura (un clic o una tecla en su panel) o el propio botón del cronómetro. La fila de `practice_sessions` se crea entonces, no al abrir (`hooks/usePracticeSession.ts`). Con un PDF nada indica que se está tocando, así que ahí hay que poner el metrónomo o pulsar el cronómetro; un aviso breve lo dice al abrir.
+- **Umbrales** (`lib/practiceDay.ts`): menos de 5 s no se guarda; un día cuenta para la racha, los días activos y el objetivo semanal desde 2 min; «Retoma donde lo dejaste» ignora sesiones de menos de 2 min. Un registro manual sin tiempo cuenta su día. Se aplica también al historial anterior, así que una racha hecha de visitas cortas puede bajar.
+- **El tiempo guardado es el del cronómetro**, sin redondear a 1 min y sin contar la página abierta en pausa. En una rutina, volver a un ejercicio no suma dos veces lo ya practicado.
+- **Finalizar rutina** enseña solo lo practicado. Corregir tiempos o BPM (de cualquier ejercicio) queda tras un enlace.
+- **Terminar** muestra un resumen (`components/player/SessionSummary.tsx`): tiempo, BPM frente a la última vez, progreso al objetivo y un siguiente paso. El botón principal vuelve a la pantalla desde la que se abrió (`lib/practiceOrigin.ts`, por pestaña). El resumen sustituye al reproductor, y así para todo lo que suena. La primera sesión guiada conserva su propio cierre.
+- **Pasar de ejercicio en una rutina:** el botón dice «Siguiente», con el nombre del ejercicio si la pantalla es ancha.

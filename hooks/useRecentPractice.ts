@@ -50,6 +50,7 @@ export function useRecentPractice() {
                     .select('routine_id, started_at')
                     .eq('user_id', user.id)
                     .not('routine_id', 'is', null)
+                    .not('total_duration_seconds', 'is', null)
                     .order('started_at', { ascending: false })
                     .limit(50),
             ]);

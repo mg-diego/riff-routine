@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import Navbar from '@/components/layout/Navbar';
+import { rememberPracticeOrigin } from '@/lib/practiceOrigin';
 import { ProModalHost } from '@/components/ui/ProModalHost';
 import styles from './layout.module.css';
 
@@ -27,6 +28,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
     return () => authListener.subscription.unsubscribe();
   }, [router]);
+
+  useEffect(() => {
+    if (pathname) rememberPracticeOrigin(pathname, window.location.search);
+  }, [pathname]);
 
   if (!isAuthenticated) return null;
 

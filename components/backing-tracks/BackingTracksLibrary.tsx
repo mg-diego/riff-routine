@@ -7,6 +7,7 @@ import { DeleteButton } from '@/components/ui/DeleteButton';
 import { BackingTrack } from '@/lib/types';
 import { getYoutubeId } from '@/lib/utils';
 import { chordLabel } from '@/lib/improv';
+import { keyRootName } from '@/lib/harmony';
 import { CHROMATIC_NOTES, ENHARMONICS } from '@/lib/constants';
 import { cachedBackingTracks, deleteBackingTrack, fetchBackingTracks } from '@/lib/backingTracks';
 import styles from './BackingTracksLibrary.module.css';
@@ -137,7 +138,7 @@ export function BackingTracksLibrary({ onPlayTrack, onNewTrack, isMiniMode = fal
         if (!track.tonality_note) return '';
         const type = track.tonality_type;
         const typeLabel = type && t.has(`tonalityTypes.${type}`) ? t(`tonalityTypes.${type}`).toLowerCase() : '';
-        return `${track.tonality_note} ${typeLabel}`.trim();
+        return `${keyRootName(track.tonality_note, type)} ${typeLabel}`.trim();
     };
 
     // Key chips: the keys there are tracks in (of the chosen type, if any), with how many.

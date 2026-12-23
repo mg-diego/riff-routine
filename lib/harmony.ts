@@ -75,27 +75,56 @@ export function pitchClassOf(note: string): number {
 
 const accidentalCount = (note: string) => note.length - 1;
 
+/** Letters above the root for each interval of scales that don't take one letter per note (b5, not #4: A C D Eb E G). */
+const LETTER_STEPS = [0, 1, 1, 2, 2, 3, 4, 4, 5, 5, 6, 6];
+const letterSteps = (intervals: number[]) =>
+    intervals.length === 7 ? intervals.map((_, i) => i) : intervals.map(iv => LETTER_STEPS[mod12(iv)]);
+
+/** Black keys usually written as flats when both spellings need as many accidentals (Eb minor). */
+const FLAT_ON_TIE = new Set(['D#', 'A#']);
+
 /** The scale spelled from a given root name (letter + accidentals). */
 function spellFrom(rootName: string, intervals: number[]): string[] {
     const rootPc = pitchClassOf(rootName);
     const letterIdx = ROOTS.indexOf(rootName.charAt(0));
-    return intervals.map((iv, i) => spell(rootPc + iv, ROOTS[(letterIdx + i) % 7]));
+    const steps = letterSteps(intervals);
+    return intervals.map((iv, i) => spell(rootPc + iv, ROOTS[(letterIdx + steps[i]) % 7]));
 }
 
 /**
- * Spells a seven-note scale on a pitch class, choosing between the sharp and flat name
- * of a black key by whichever needs fewer accidentals (Db major, but C# minor).
+ * Spells a scale on a pitch class, choosing between the sharp and flat name of a black key
+ * by whichever needs fewer accidentals (Db major, but C# minor).
  */
 export function spellScale(rootPc: number, scaleKey: string): string[] {
     const intervals: number[] = SCALES[scaleKey]?.intervals ?? [];
     const sharp = SHARP_NOTES[mod12(rootPc)];
     const flat = FLAT_NOTES[mod12(rootPc)];
-    if (sharp === flat || intervals.length !== 7) return spellFrom(sharp, intervals);
+    if (sharp === flat) return spellFrom(sharp, intervals);
     const a = spellFrom(sharp, intervals);
     const b = spellFrom(flat, intervals);
     const cost = (s: string[]) => s.reduce((n, note) => n + accidentalCount(note), 0);
-    return cost(b) < cost(a) ? b : a;
+    return cost(b) < cost(a) || (cost(b) === cost(a) && FLAT_ON_TIE.has(sharp)) ? b : a;
 }
+
+/**
+ * How to write each pitch class (index 0 = C) over a scale: its own notes as the key spells them
+ * (Eb in C minor, F# in G major) and the rest with the same kind of accidental. For display only:
+ * the tools compare notes by their sharp names (CHROMATIC_NOTES).
+ */
+export function noteNamesFor(root: string, scaleKey: string): string[] {
+    const rootPc = pitchClassOf(root);
+    const intervals: number[] = SCALES[scaleKey]?.intervals ?? [];
+    const spelled = spellScale(rootPc, scaleKey);
+    const flats = spelled.some(n => n.slice(1).startsWith('b'));
+    const names = [...(flats ? FLAT_NOTES : SHARP_NOTES)];
+    // A double accidental (F## in G# harmonic minor) reads worse on a fretboard dot than the plain name.
+    intervals.forEach((iv, i) => { if (spelled[i].length <= 2) names[mod12(rootPc + iv)] = spelled[i]; });
+    return names;
+}
+
+/** A key's tonic as it is written: "A#" minor is Bb minor, "C#" minor stays C# minor. */
+export const keyRootName = (root: string, tonality?: string | null): string =>
+    noteNamesFor(root, tonality === 'minor' ? 'aeolian' : 'ionian')[pitchClassOf(root)];
 
 /** Interval name from its size in semitones and in letter steps (2 = a third). */
 function intervalLabel(semitones: number, letterSteps: number): string {

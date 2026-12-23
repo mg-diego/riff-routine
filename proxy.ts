@@ -5,6 +5,7 @@ import { createServerClient } from '@supabase/ssr';
 import { locales, defaultLocale } from './i18n/config';
 import { ADMIN_PANEL_CONFIGURED } from './lib/admin';
 import { TEACHER_MODE_ENABLED } from './lib/features';
+import { isDemoEmail } from './lib/demo';
 
 const intlMiddleware = createIntlMiddleware({
   locales: [...locales],
@@ -49,7 +50,9 @@ export async function proxy(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
 
-  const isDemoUser    = user?.email === 'demo@riffroutine.com';
+  // Only sees sessions kept in cookies. The browser client (lib/supabase.ts) keeps them in localStorage,
+  // so the profile page has its own check; the database is what really protects the account.
+  const isDemoUser    = isDemoEmail(user?.email);
   const isProfilePage = pathname.endsWith('/profile') || pathname.includes('/profile/');
 
   if (isProfilePage && isDemoUser) {
