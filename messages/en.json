@@ -582,9 +582,7 @@
       "dragNew": "Drag a new GP or click",
       "guitarProFile": "Guitar Pro File",
       "optional": "(optional)",
-      "dragOrClick": "GP3, GP4, GP5, GPX, PDF · drag or click",
-      "systemFile": "System file",
-      "systemFileDesc": "This file cannot be replaced"
+      "dragOrClick": "GP3, GP4, GP5, GPX, PDF · drag or click"
     },
     "form": {
       "nameRequired": "Name is required.",

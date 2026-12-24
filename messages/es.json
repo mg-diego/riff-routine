@@ -513,9 +513,7 @@
       "readyToUpload": "Listo para subir",
       "guitarProFile": "Archivo Guitar Pro",
       "optional": "(opcional)",
-      "dragOrClick": "GP3, GP4, GP5, GPX, PDF · arrastra o haz clic",
-      "systemFile": "Archivo del sistema",
-      "systemFileDesc": "Este archivo no se puede reemplazar"
+      "dragOrClick": "GP3, GP4, GP5, GPX, PDF · arrastra o haz clic"
     },
     "form": {
       "nameRequired": "El nombre es obligatorio.",
