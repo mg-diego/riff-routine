@@ -5,7 +5,8 @@ Guitar practice web app: exercise library (Guitar Pro / alphaTab scores, PDFs, t
 ## Commands
 
 - `npm run dev` — dev server (localhost:3000)
-- `npx tsc --noEmit` — type check (fast, incremental). `npm run lint` — ESLint. There are no tests.
+- `npx tsc --noEmit` — type check (fast, incremental). `npm run lint` — ESLint.
+- `npm test` — unit tests of `lib/` (Vitest, `tests/*.test.ts`, about 2 s); `npm run test:watch` while editing. CI runs the type check and the tests on every PR and push to main (`.github/workflows/tests.yml`).
 - `npm run catalog` — rebuild the catalog from `content/catalog/` into `lib/catalog/*.json` (commit the result: CI fails otherwise). `-- --upload` pushes it to Supabase (CI does this after a Production deploy).
 - `npm run tracks` — backing tracks (`content/backing-tracks/`). `npm run theory:voicings` — regenerate `lib/theory/voicings.json`.
 - `node scripts/analyzer-lab.mjs [--notes]` — replay exported passes from `.analyzer/takes/` through the rhythm analysis (see header of the script).
@@ -57,7 +58,8 @@ Guitar practice web app: exercise library (Guitar Pro / alphaTab scores, PDFs, t
 - Gate teacher-mode UI with `TEACHER_MODE_ENABLED`; never hardcode admin emails.
 - Catalog content is original (no third-party scores or lyrics). Change it in `content/catalog/`, then `npm run catalog`.
 - Code comments and identifiers in English; docs in Spanish. Commits: `feat:` / `fix:` / `refactor:` + short English summary.
-- Before finishing a change: `npx tsc --noEmit` and `npx eslint <changed files>`.
+- New or changed logic in `lib/` comes with its test in `tests/`; a bug fix, with one that fails without it.
+- Before finishing a change: `npm test`, `npx tsc --noEmit` and `npx eslint <changed files>`.
 
 ## Keeping docs current
 
