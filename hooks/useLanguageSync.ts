@@ -5,9 +5,7 @@ import { useLocale } from 'next-intl';
 import { useRouter, usePathname } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { locales } from '@/i18n/config';
-
-/** user_metadata key: the locale of the page the user signed up on (set by the login page). */
-export const SIGNUP_LOCALE_KEY = 'signup_locale';
+import { SIGNUP_LOCALE_KEY } from '@/lib/signupLocale';
 
 /** OAuth sign-ups carry no metadata: the page's locale waits in the browser instead. */
 const PENDING_LOCALE_KEY = 'rr_signup_locale';

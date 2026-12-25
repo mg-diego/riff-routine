@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { supabase } from '@/lib/supabase';
+import { isGuestUser } from '@/lib/demo';
 import { Exercise } from '@/lib/types';
 import { canAddExercises } from '@/lib/subscription';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
@@ -26,6 +28,7 @@ interface CreateExerciseParams {
 }
 
 export function useExerciseActions() {
+    const t = useTranslations('GuestBar');
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -89,6 +92,7 @@ export function useExerciseActions() {
             let currentFileUrl = null;
 
             if (params.file) {
+                if (isGuestUser(user)) throw new Error(t('uploadNeedsAccount'));
                 const fileExt = params.file.name.split('.').pop();
                 const filePath = `${user.id}/${crypto.randomUUID()}.${fileExt}`;
                 const { error: uploadError } = await supabase.storage.from('guitar_tabs').upload(filePath, params.file);

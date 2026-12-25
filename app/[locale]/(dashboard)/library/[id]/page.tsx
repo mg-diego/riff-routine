@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import { isGuestUser } from '@/lib/demo';
 import { Exercise } from '@/lib/types';
 import { classificationColumns, DEFAULT_AREA, DEFAULT_FORMAT, getClassification, type Classification } from '@/lib/taxonomy';
 import { ExerciseForm } from '@/components/library/ExerciseForm';
@@ -53,6 +54,7 @@ export default function ExerciseDetailsPage() {
     const [audioRemoved, setAudioRemoved] = useState(false);
     const [audioStart, setAudioStart] = useState('');
     const [audioYoutube, setAudioYoutube] = useState('');
+    const tGuest = useTranslations('GuestBar');
     const tAudio = useTranslations('ExerciseAudioField');
 
     useEffect(() => {
@@ -146,6 +148,7 @@ export default function ExerciseDetailsPage() {
             const currentFileType = fileType; 
 
             if (file) {
+                if (isGuestUser(user)) throw new Error(tGuest('uploadNeedsAccount'));
                 const fileExt = file.name.split('.').pop()?.toLowerCase() || 'gp5';
                 const filePath = `${user.id}/${crypto.randomUUID()}.${fileExt}`;
 

@@ -7,8 +7,17 @@
   width: 100%;
 }
 
-.main {
+.column {
   flex: 1;
+  min-width: 0;
+}
+
+/* Read by the bar itself and by the practice room, which fills the rest of the window */
+.withGuestBar {
+  --guest-bar: 40px;
+}
+
+.main {
   min-width: 0;
   padding: 40px;
 }
