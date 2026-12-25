@@ -10,7 +10,7 @@ import { ConsistencyHeatmap } from '@/components/stats/ConsistencyHeatmap';
 import { StatsCarousel } from '@/components/stats/StatsCarousel';
 import { useTranslations } from 'next-intl';
 import { SUBSCRIPTION_TIERS, SubscriptionTier } from '@/lib/constants';
-import { fetchSubscriptionTier } from '@/lib/subscription';
+import { FREE_TIER_LIMITS, fetchSubscriptionTier } from '@/lib/subscription';
 import { BecomeProModal } from '@/components/ui/BecomeProModal';
 import styles from './page.module.css';
 
@@ -137,7 +137,7 @@ export default function StatsPage() {
         </div>
         <div className={styles.row}>
           {DATE_OPTIONS.map(opt => {
-            const isLocked = !isPro && (opt.value === '90' || opt.value === 'all');
+            const isLocked = !isPro && (opt.value === 'all' || Number(opt.value) > FREE_TIER_LIMITS.statsDays);
             
             return (
               <button

@@ -4,6 +4,8 @@ import { SUBSCRIPTION_TIERS, SubscriptionTier } from './constants';
 export const FREE_TIER_LIMITS = {
   exercises: 10,
   routines: 3,
+  /** The longest period the stats page shows. */
+  statsDays: 30,
 } as const;
 
 // Teachers on any tier but lifetime can manage a limited number of students
