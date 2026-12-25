@@ -3,10 +3,15 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useTranslations } from 'next-intl';
+import { useRouter } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { cx } from '@/lib/cx';
 import { captureOrigin } from '@/lib/track';
+import { CLOUD_MAX_TRACKS } from '@/lib/audioCloud';
+import { signInAsGuest } from '@/lib/guest';
+import { formatPrice, PLAN_PRICES } from '@/lib/plans';
+import { FREE_TIER_LIMITS } from '@/lib/subscription';
 import { supabase } from '@/lib/supabase';
 import credits from '@/public/landing/credits.json';
 import {
@@ -25,6 +30,10 @@ const CONTACT_EMAIL = 'hello@riffroutine.com';
 const SIGNUP_HREF = '/login?mode=signup';
 const SHOWCASE = ['library', 'routine', 'player', 'year'] as const;
 type ShowcaseKey = (typeof SHOWCASE)[number];
+// The free plan's limits, for the texts that name them
+const FREE_LIMITS = {
+  routines: FREE_TIER_LIMITS.routines, exercises: FREE_TIER_LIMITS.exercises, days: FREE_TIER_LIMITS.statsDays,
+};
 
 export default function LandingPage() {
   const t = useTranslations('LandingPage');
@@ -106,6 +115,7 @@ export default function LandingPage() {
               <p className={styles.heroSub}>{t('hero.sub')}</p>
               <div className={styles.actions}>
                 <Link href={startHref} className={styles.button}>{signedIn ? t('nav.openApp') : t('hero.cta')}</Link>
+                {!signedIn && <GuestButton />}
                 <a href="#listen" className={styles.textLink}>{t('hero.secondary')}</a>
               </div>
               {!signedIn && <p className={styles.heroNote}>{t('hero.ctaNote')}</p>}
@@ -125,7 +135,7 @@ export default function LandingPage() {
         <section className={cx(styles.chapter, styles.stats)} data-tone="light">
           <div className={cx(styles.statTile, styles.statTall, styles.reveal)}>
             <p className={styles.statFigure}>{t('stats.f1')}</p>
-            <p className={styles.statCaption}>{t('stats.c1')}</p>
+            <p className={styles.statCaption}>{t('stats.c1', FREE_LIMITS)}</p>
           </div>
           <h2 className={cx(styles.statsHeading, styles.reveal)}>{t('stats.heading')}</h2>
           <div className={cx(styles.statTile, styles.statInk, styles.reveal)}>
@@ -138,29 +148,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* ── 6. Pricing: the ticket ── */}
-        <section className={cx(styles.chapter, styles.pricing)} data-tone="dark" id="pricing">
-          <h2 className={cx(styles.chapterHeading, styles.reveal)}>{t('pricing.heading')}</h2>
-          <div className={cx(styles.ticket, styles.reveal)}>
-            <div className={styles.ticketMain}>
-              <p className={styles.ticketTitle}>{t('pricing.ticketTitle')}</p>
-              <ul className={styles.ticketLines}>
-                <li>{t('pricing.l1')}</li>
-                <li>{t('pricing.l2')}</li>
-                <li>{t('pricing.l3')}</li>
-                <li>{t('pricing.l4')}</li>
-              </ul>
-            </div>
-            <div className={styles.ticketStub}>
-              <p className={styles.ticketPrice}>{t('pricing.price')}</p>
-              <p className={styles.ticketPriceSub}>{t('pricing.priceSub')}</p>
-              <Link href={startHref} className={styles.ticketButton}>{t('pricing.cta')}</Link>
-            </div>
-            <span className={cx(styles.notch, styles.notchTop)} aria-hidden="true" />
-            <span className={cx(styles.notch, styles.notchBottom)} aria-hidden="true" />
-          </div>
-          <p className={cx(styles.pricingNote, styles.reveal)}>{t('pricing.note')}</p>
-        </section>
+        <Pricing startHref={startHref} signedIn={signedIn} />
 
         {/* ── 7. Questions ── */}
         <section className={cx(styles.chapter, styles.faq)} data-tone="light" id="faq">
@@ -177,7 +165,7 @@ export default function LandingPage() {
                   {t(`faq.q${n}`)}
                   <span className={styles.plus} aria-hidden="true" />
                 </summary>
-                <p>{t(`faq.a${n}`)}</p>
+                <p>{t(`faq.a${n}`, FREE_LIMITS)}</p>
               </details>
             ))}
           </div>
@@ -191,7 +179,10 @@ export default function LandingPage() {
           <div className={cx(styles.ctaTile, styles.reveal)}>
             <h2 className={styles.ctaHeading}>{t('cta.heading')}</h2>
             <p className={styles.ctaText}>{t('cta.text')}</p>
-            <Link href={startHref} className={cx(styles.button, styles.buttonInk)}>{signedIn ? t('nav.openApp') : t('cta.btn')}</Link>
+            <div className={styles.actions}>
+              <Link href={startHref} className={cx(styles.button, styles.buttonInk)}>{signedIn ? t('nav.openApp') : t('cta.btn')}</Link>
+              {!signedIn && <GuestButton ink />}
+            </div>
           </div>
           <div className={cx(styles.ctaFlank, styles.ctaFlankColour)} aria-hidden="true" />
         </section>
@@ -232,6 +223,76 @@ export default function LandingPage() {
         </div>
       </footer>
     </div>
+  );
+}
+
+// ── In without an account: straight to the app, no form ────────────────────────
+function GuestButton({ ink = false }: { ink?: boolean }) {
+  const t = useTranslations('LandingPage.guest');
+  const locale = useLocale();
+  const router = useRouter();
+  const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
+
+  const enter = async () => {
+    setState('loading');
+    const path = await signInAsGuest(locale).catch(() => null);
+    if (path) router.push(path);
+    else setState('error');
+  };
+
+  return (
+    <>
+      <button type="button" onClick={enter} disabled={state === 'loading'} className={cx(styles.button, styles.buttonLine, ink && styles.buttonLineInk)}>
+        {state === 'loading' ? t('loading') : t('btn')}
+      </button>
+      {state === 'error' && <p className={styles.guestError} role="alert">{t('error')}</p>}
+    </>
+  );
+}
+
+// ── 6. Pricing: the ticket, with what each plan includes ───────────────────────
+// Only what the code really limits (lib/subscription, lib/audioCloud): the player and the tools are the same in both.
+const PLAN_ROWS = ['routines', 'exercises', 'included', 'player', 'stats', 'recordings'] as const;
+
+function Pricing({ startHref, signedIn }: { startHref: string; signedIn: boolean }) {
+  const t = useTranslations('LandingPage.pricing');
+  const tNav = useTranslations('LandingPage.nav');
+  const locale = useLocale();
+  const price = (amount: number) => formatPrice(amount, locale);
+
+  return (
+    <section className={cx(styles.chapter, styles.pricing)} data-tone="dark" id="pricing">
+      <h2 className={cx(styles.chapterHeading, styles.reveal)}>{t('heading')}</h2>
+      <div className={cx(styles.ticket, styles.reveal)}>
+        <div className={styles.ticketMain}>
+          <table className={styles.plans}>
+            <thead>
+              <tr><td /><th scope="col">{t('free')}</th><th scope="col">{t('pro')}</th></tr>
+            </thead>
+            <tbody>
+              {PLAN_ROWS.map(row => (
+                <tr key={row}>
+                  <th scope="row">{t(`rows.${row}`)}</th>
+                  <td>{t(`rows.${row}Free`, FREE_LIMITS)}</td>
+                  <td>{t(`rows.${row}Pro`, { recordings: CLOUD_MAX_TRACKS })}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className={styles.ticketStub}>
+          <p className={styles.ticketPriceSub}>{t('pro')}</p>
+          <p className={styles.ticketPrice}>{price(PLAN_PRICES.monthly)}</p>
+          <p className={styles.ticketPriceSub}>
+            {t('priceSub', { annual: price(PLAN_PRICES.annual) })}<br />{t('lifetime', { price: price(PLAN_PRICES.lifetime) })}
+          </p>
+          <Link href={startHref} className={styles.ticketButton}>{signedIn ? tNav('openApp') : t('cta')}</Link>
+        </div>
+        <span className={cx(styles.notch, styles.notchTop)} aria-hidden="true" />
+        <span className={cx(styles.notch, styles.notchBottom)} aria-hidden="true" />
+      </div>
+      <p className={cx(styles.pricingNote, styles.reveal)}>{t('note')}</p>
+    </section>
   );
 }
 
@@ -551,6 +612,15 @@ function HowItWorks() {
         <div className={styles.howFragment} key={stage} data-ui>
           {stage === 1 && (
             <div className={styles.ui}>
+              {(['included1', 'included2'] as const).map(key => (
+                <div key={key} className={styles.uiRow}>
+                  <div className={styles.uiRowMain}>
+                    <p className={styles.uiRowTitle}>{t(key)}</p>
+                    <p className={styles.uiRowMeta}>{t('included')}</p>
+                  </div>
+                  <span className={styles.uiPlay}>{ui('play')}</span>
+                </div>
+              ))}
               <div className={styles.uiDrop}>
                 <p className={styles.uiTitle}>{t('dropTitle')}</p>
                 <p className={styles.uiMeta}>{t('dropFormats')}</p>

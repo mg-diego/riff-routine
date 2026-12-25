@@ -168,6 +168,39 @@
   background: #2a2724;
 }
 
+/* The second way in, outlined so the filled button stays the main one */
+.buttonLine {
+  width: auto; /* globals.css stretches every <button> */
+  border: 1px solid #6b635a;
+  background: transparent;
+  color: var(--cream) !important;
+  cursor: pointer;
+}
+
+.buttonLine:hover {
+  background: #26231f;
+}
+
+.buttonLine:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.buttonLineInk {
+  border-color: var(--dark);
+  color: var(--dark) !important;
+}
+
+.buttonLineInk:hover {
+  background: rgba(14, 13, 12, 0.08);
+}
+
+.guestError {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
 .textLink {
   font-size: 1rem;
   font-weight: 500;
@@ -1226,22 +1259,40 @@
   padding: 40px;
 }
 
-.ticketTitle {
-  margin: 0;
-  font-family: var(--font-display), sans-serif;
-  font-size: clamp(40px, 4vw, 64px);
-  line-height: 0.95;
+/* What each plan includes, one line per difference */
+.plans {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+  line-height: 1.35;
 }
 
-.ticketLines {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px 24px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 1.0625rem;
+.plans th,
+.plans td {
+  padding: 11px 16px 11px 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.plans thead th {
+  padding-top: 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.plans tbody tr {
+  border-top: 1px solid rgba(14, 13, 12, 0.22);
+}
+
+.plans tbody th {
+  width: 40%;
   font-weight: 500;
+}
+
+.plans tbody td:last-child {
+  font-weight: 600;
 }
 
 /* The stub: a dotted perforation in the ground colour */
@@ -1626,6 +1677,10 @@
     grid-template-columns: 1fr 1fr;
   }
 
+  .ticket {
+    width: 100%;
+  }
+
   .statTall {
     grid-column: 1 / -1;
     grid-row: 2;
@@ -1872,14 +1927,6 @@
 
   .ticketMain {
     padding: 28px 24px 56px;
-  }
-
-  .ticketTitle {
-    font-size: 11vw;
-  }
-
-  .ticketLines {
-    grid-template-columns: 1fr;
   }
 
   .ticketStub {

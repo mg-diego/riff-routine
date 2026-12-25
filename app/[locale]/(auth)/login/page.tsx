@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { DEMO_EMAIL } from '@/lib/demo';
+import { signInAsGuest } from '@/lib/guest';
 import { supabase } from '@/lib/supabase';
 import { useLocale, useTranslations } from 'next-intl';
 import { SIGNUP_LOCALE_KEY, rememberSignupLocale } from '@/hooks/useLanguageSync';
@@ -103,15 +103,12 @@ function LoginForm() {
   const handleDemo = async () => {
     setLoading(true);
     setError(null);
-    const { error } = await supabase.auth.signInWithPassword({
-      email: DEMO_EMAIL,
-      password: 'demo1234',
-    });
-    if (error) {
+    const path = await signInAsGuest(locale);
+    if (path) {
+      router.push(path);
+    } else {
       setError(t('auth.demoError'));
       setLoading(false);
-    } else {
-      router.push('/home');
     }
   };
 
