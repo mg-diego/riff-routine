@@ -40,6 +40,7 @@ import type { AudioTransport } from '@/hooks/useSongSync';
 import { ScoreFretboard } from './ScoreFretboard';
 import { ScoreSections } from './ScoreSections';
 import { setScoreFretboardPrefs, useScoreFretboardPrefs } from '@/lib/scoreFretboard';
+import { readAnswers, type RoomGuide } from '@/lib/firstSession';
 import styles from './GuitarPlayer.module.css';
 
 // pdf.js only loads when a PDF exercise is opened.
@@ -298,16 +299,23 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
     const isSidebarDisabled = (isSpecialMode && !hasGeneratedScore) || !!hasNoScore || isPdf;
     const isBpmDisabled = mode === 'free' && !isLoaded;
 
-    const [localSessionLogs, setLocalSessionLogs] = useState<Record<string, SessionLogDraft>>({});
-    // The neck under the score (opened from the sidebar): only where an alphaTab score shows.
-    const { open: isFretboardOpen } = useScoreFretboardPrefs();
-    const showFretboard = isFretboardOpen && !isSidebarDisabled && !showFreeEmpty;
-    const showSongAudio = !!activeExercise && !isSpecialMode && !isPdf && !hasNoScore && !showFreeEmpty;
-    /** The song's recording, once loaded, takes over the sidebar's Play / Stop / Loop. */
-    const [audioTransport, setAudioTransport] = useState<AudioTransport | null>(null);
     /** The guided first session got to "play along": from there on the score loops. */
     const [playingAlong, setPlayingAlong] = useState(false);
     const startPlayingAlong = useCallback(() => setPlayingAlong(true), []);
+    /** The guide leads with only its own controls on screen, until it is closed. */
+    const [guideClosed, setGuideClosed] = useState(false);
+    const closeGuide = useCallback(() => setGuideClosed(true), []);
+    const [withAudio] = useState(() => readAnswers()?.audio !== 'none');
+    const guide: RoomGuide | null = !isFirstSession || mode !== 'library' || guideClosed ? null
+        : withAudio && !playingAlong ? 'evaluate' : 'along';
+
+    const [localSessionLogs, setLocalSessionLogs] = useState<Record<string, SessionLogDraft>>({});
+    // The neck under the score (opened from the sidebar): only where an alphaTab score shows.
+    const { open: isFretboardOpen } = useScoreFretboardPrefs();
+    const showFretboard = !guide && isFretboardOpen && !isSidebarDisabled && !showFreeEmpty;
+    const showSongAudio = !!activeExercise && !isSpecialMode && !isPdf && !hasNoScore && !showFreeEmpty;
+    /** The song's recording, once loaded, takes over the sidebar's Play / Stop / Loop. */
+    const [audioTransport, setAudioTransport] = useState<AudioTransport | null>(null);
     /** The sidebar's Play (set by SidebarControls): the video's own play button is redirected to it. */
     const sidebarPlayRef = useRef<(() => void) | null>(null);
     const requestSidebarPlay = useCallback(() => sidebarPlayRef.current?.(), []);
@@ -359,10 +367,10 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
             ...saved, origin, routineName: mode === 'routine' ? routineName : null,
             exercises: mode === 'routine'
                 ? routineList.filter(r => !seen.has(r.exercise_id) && !!seen.add(r.exercise_id)).map(r => ({
-                    id: r.exercise_id, title: formatExercise(r.exercises).title, isTool: r.exercises.kind === 'tool', goalBpm: r.target_bpm,
+                    id: r.exercise_id, title: formatExercise(r.exercises).title, isTool: r.exercises.kind === 'tool', routineBpm: r.target_bpm,
                 }))
                 : activeExercise ? [{
-                    id: activeExercise.id, title: translatedExercise?.title ?? '', isTool: activeExercise.kind === 'tool', goalBpm: null,
+                    id: activeExercise.id, title: translatedExercise?.title ?? '', isTool: activeExercise.kind === 'tool', routineBpm: null,
                 }] : [],
         });
     };
@@ -401,6 +409,8 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
                         onEndSession={endSession}
                         firstSession={isFirstSession && mode === 'library'}
                         onPlayAlong={startPlayingAlong}
+                        guide={guide}
+                        onGuideDismiss={closeGuide}
                         exercise={translatedExercise}
                         routineTargetBpm={routineList[currentIndex]?.target_bpm ?? null}
                         routineTargetDuration={mode === 'routine'
@@ -463,7 +473,7 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
                     />}
 
                     {/* The file's sections (Guitar Pro markers), above the score's scroll so they stay in view. */}
-                    {!isSidebarDisabled && !showFreeEmpty && !isSpecialMode && (
+                    {!guide && !isSidebarDisabled && !showFreeEmpty && !isSpecialMode && (
                         <ScoreSections apiRef={apiRef} isLoaded={isLoaded} />
                     )}
 
@@ -541,6 +551,7 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
                     originalBpm={originalPlaybackBpm}
                     forceDisabled={isSidebarDisabled}
                     hidden={showFreeEmpty}
+                    guide={guide}
                     clickOnByDefault={isFirstSession && mode === 'library'}
                     autoLoop={mode === 'routine' || playingAlong}
                     transport={showSongAudio ? audioTransport : null}

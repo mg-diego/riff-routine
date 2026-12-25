@@ -8,6 +8,7 @@ import { loadPlanCandidates, planMinutes, savePlanRoutine, type PlanCandidate, t
 import { buildTodayPlan } from '@/lib/firstWeek';
 import { isPlanCurrent, readTodayPlan, writeTodayPlan, type StoredPlan } from '@/lib/todayPlan';
 import { wholeMinutes } from '@/lib/utils';
+import type { PracticeLevel } from '@/lib/playerLevel';
 import type { PracticeFocus } from '@/lib/firstSession';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { usePlanReasonText } from '@/hooks/usePlanReasonText';
@@ -20,6 +21,7 @@ interface Props {
   userId: string;
   minutes: number;
   focus: PracticeFocus[] | null;
+  level: PracticeLevel | null;
   /** Seconds already practised today (the card then offers another round). */
   todaySeconds: number;
   /** The catalog slugs in today's plan (the home skips a new thing the plan already brings). */
@@ -32,7 +34,7 @@ interface Props {
  * plan from what they chose at the welcome and what they played (the first session's tempo
  * goal comes first). One click starts it as the "Today's plan" routine.
  */
-export function TodayPlanCard({ userId, minutes, focus, todaySeconds, onPlanSlugs, className }: Props) {
+export function TodayPlanCard({ userId, minutes, focus, level, todaySeconds, onPlanSlugs, className }: Props) {
   const t = useTranslations('TodayPlan');
   const tp = useTranslations('AutoPlan');
   const locale = useLocale();
@@ -55,16 +57,16 @@ export function TodayPlanCard({ userId, minutes, focus, todaySeconds, onPlanSlug
   const [asked, setAsked] = useState<StoredPlan | null>(null);
   const stored: StoredPlan | null = useMemo(() => {
     if (!candidates) return null;
-    const request = { userId, minutes, focus };
+    const request = { userId, minutes, focus, level };
     const kept = asked ?? readTodayPlan();
     if (isPlanCurrent(kept, request, candidates)) return kept;
-    return { ...request, createdAt: new Date().toISOString(), plan: buildTodayPlan(candidates, minutes, focus) };
-  }, [candidates, userId, minutes, focus, asked]);
+    return { ...request, createdAt: new Date().toISOString(), plan: buildTodayPlan(candidates, minutes, focus, level) };
+  }, [candidates, userId, minutes, focus, level, asked]);
   useEffect(() => { if (stored?.plan.length) writeTodayPlan(stored); }, [stored]);
   const plan: PlanItem[] = useMemo(() => stored?.plan ?? [], [stored]);
   const another = () => {
     if (!candidates) return;
-    setAsked({ userId, minutes, focus, createdAt: new Date().toISOString(), plan: buildTodayPlan(candidates, minutes, focus) });
+    setAsked({ userId, minutes, focus, level, createdAt: new Date().toISOString(), plan: buildTodayPlan(candidates, minutes, focus, level) });
   };
   const byId = useMemo(() => new Map((candidates ?? []).map(c => [c.exercise.id, c])), [candidates]);
   const total = planMinutes(plan);

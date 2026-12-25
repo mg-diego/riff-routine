@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useMetronome, clampBpm, isValidBpm } from './useMetronome';
+import { goalBpm as resolveGoalBpm } from '@/lib/bpmGoal';
 import { useTempoGoal } from './useTempoGoal';
 import { Exercise } from '@/lib/types';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
@@ -49,6 +50,8 @@ interface UsePlayerHeaderOptions {
     fileName?: string | null;
     /** The tool's own tempo (a backing track's): the metronome starts from it. */
     toolTempo?: number | null;
+    /** The guided first session: its goal is the score's tempo, the one its closing screen sets. */
+    firstSession?: boolean;
 }
 
 function playTimerAlert() {
@@ -72,7 +75,7 @@ export function usePlayerHeader({
     mode, exercise, routineTargetBpm, routineTargetDuration,
     elapsedSeconds: propElapsedSeconds, isTimerRunning, onToggleTimer, hasStarted, onPlaying, onEnsureSession, practisedInRoutine,
     onSaveExerciseLog, onBpmChange, originalBpm, disableBpmInputs,
-    initialSessionBpm, isScoreLoaded = false, isScorePlaying = false, fileName = null, toolTempo: trackTempo = null,
+    initialSessionBpm, isScoreLoaded = false, isScorePlaying = false, fileName = null, toolTempo: trackTempo = null, firstSession = false,
 }: UsePlayerHeaderOptions) {
     const t = useTranslations('PlayerHeader');
 
@@ -185,11 +188,12 @@ export function usePlayerHeader({
             setExerciseTimes(prev => ({ ...prev, [currentExerciseKey]: propElapsedSeconds }));
     }, [propElapsedSeconds, isTimerRunning, currentExerciseKey]);
 
-    // One goal per exercise: with a tempo goal, the goal BPM is its target (saved logs write it back
-    // to the exercise, so both say the same). A routine's own target still wins inside the routine.
+    // One goal per exercise (lib/bpmGoal), in a routine too: with a tempo goal, its target (saved logs
+    // write it back to the exercise, so both say the same).
     const tempoGoalTarget = tempoGoal.goal?.target_bpm ?? null;
     /** The goal BPM belongs to an active tempo goal: it is edited there, not typed in the header. */
-    const goalBpmFromTempoGoal = !isRoutine && !!tempoGoal.goal && !tempoGoal.goal.completed_at;
+    const goalBpmFromTempoGoal = !!tempoGoal.goal && !tempoGoal.goal.completed_at;
+    const exerciseGoal = firstSession ? originalBpm : exercise?.bpm_goal;
     const goalFieldRef = useRef<{ exerciseId?: string; target: number | null }>({ target: null });
     useEffect(() => {
         const prev = goalFieldRef.current;
@@ -197,10 +201,10 @@ export function usePlayerHeader({
         if (disableBpmInputs || !showBpmInputs) { setBpmGoal(''); return; }
         // The tempo goal just deleted: its target was already copied to the exercise, the field keeps it
         // (the loaded exercise still has the goal BPM from before the tempo goal).
-        if (!isRoutine && tempoGoalTarget == null && prev.target != null && prev.exerciseId === exercise?.id) return;
-        const goal = isRoutine && routineTargetBpm != null ? routineTargetBpm : (tempoGoalTarget ?? exercise?.bpm_goal);
+        if (tempoGoalTarget == null && prev.target != null && prev.exerciseId === exercise?.id) return;
+        const goal = resolveGoalBpm({ tempoGoal: tempoGoalTarget, exercise: exerciseGoal, routine: isRoutine ? routineTargetBpm : null });
         setBpmGoal(goal?.toString() || '');
-    }, [exercise?.id, routineTargetBpm, mode, disableBpmInputs, showBpmInputs, tempoGoalTarget]);
+    }, [exercise?.id, exerciseGoal, routineTargetBpm, isRoutine, disableBpmInputs, showBpmInputs, tempoGoalTarget]);
 
     // Logged BPM taken from the score's tempo (no log, goal or edit yet): it follows the score
     // once that loads. Holds the value put there, so any other value means someone chose it.

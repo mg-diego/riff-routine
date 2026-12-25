@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Exercise } from '@/lib/types';
 import { PracticeMode, isSpecialMode } from '@/lib/practiceModes';
-import { fetchExerciseForUser } from '@/lib/library';
+import { fetchBpmGoals, fetchExerciseForUser } from '@/lib/library';
 
 export interface RoutineListItem {
     id: string;
@@ -41,10 +41,15 @@ export function usePlayerContext() {
                     .order('order_index', { ascending: true });
 
                 if (data && data.length > 0) {
-                    setRoutineList(data);
-                    setActiveExercise(data[0].exercises);
-                    setFileName(data[0].exercises.title);
-                    setInitialUrlToLoad(data[0].exercises.file_url || null);
+                    // The table only has the catalog's goal: the user's own comes from their library.
+                    const goals = await fetchBpmGoals(data.map(r => r.exercise_id));
+                    const list = (data as RoutineListItem[]).map(r => ({
+                        ...r, exercises: { ...r.exercises, bpm_goal: goals.get(r.exercise_id) ?? r.exercises.bpm_goal },
+                    }));
+                    setRoutineList(list);
+                    setActiveExercise(list[0].exercises);
+                    setFileName(list[0].exercises.title);
+                    setInitialUrlToLoad(list[0].exercises.file_url || null);
                 }
             } else if (idParam) {
                 // Own exercises and catalog scores alike: practice is always logged.

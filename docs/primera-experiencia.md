@@ -73,10 +73,11 @@ Arreglado aparte (diciembre 2026): «Empieza gratis» abre el registro, errores 
 - Si Supabase devuelve sesión al registrarse (confirmación de email desactivada), se entra directamente; si no, se muestra «revisa tu bandeja» como hasta ahora. El código acepta las dos configuraciones.
 - Se guarda el origen: `utm_*` y `referrer` de la primera visita a la landing, en el primer evento del usuario.
 
-### 1. Tres preguntas (una pantalla, todas opcionales)
+### 1. Cuatro preguntas (una pantalla, todas opcionales)
 
 | Pregunta | Opciones | Para qué sirve |
 |---|---|---|
+| ¿Qué nivel tienes? | Estoy empezando · Intermedio · Avanzado | Dificultad máxima de lo que propone el plan ([lib/playerLevel.ts](../lib/playerLevel.ts)); sin respuesta, niveles 1 y 2 |
 | ¿Qué quieres mejorar? (varias) | Velocidad y técnica · Ritmo · Improvisación y teoría · Mis canciones | Áreas del plan de mañana; qué se presenta en las sesiones siguientes |
 | ¿Cómo vas a tocar hoy? | Guitarra enchufada (interfaz o pedalera USB) · Micro del ordenador · Sin audio | Si se ofrece la evaluación y cómo se explica |
 | ¿Cuánto tiempo sueles tener? | 10 · 20 · 30+ min | Duración del plan de cada día |
@@ -93,7 +94,9 @@ Arreglado aparte (diciembre 2026): «Empieza gratis» abre el registro, errores 
   5. **Otra pasada**: tras la primera, se pide una segunda; la mejora es el momento que engancha.
   6. **Termina**: «Terminar» lleva al cierre en lugar de a Rutinas.
 - Sin audio: los pasos 3–5 se cambian por «toca encima un par de veces con la partitura» y el cierre usa el tiempo y el tempo.
-- La tarjeta se puede cerrar en cualquier momento («Ya me apaño»). No hay overlay ni spotlight: la pantalla sigue siendo usable.
+- **Solo lo que usa la guía** (`RoomGuide`): Reproducir, el tempo con su objetivo, la tarjeta y «Terminar»; con audio, también «Conectar guitarra» y «Evaluar», que desaparecen al seguir sin evaluación. Antes se veían unos 30 controles. El objetivo que se enseña es el tempo de la partitura, el mismo que fija el cierre (antes, 150 del catálogo en la sala y 90 en el cierre). Los atajos de lo que no se ve tampoco actúan.
+- La bienvenida anuncia los mismos pasos que numera la guía (`guideSteps`): escuchar, sonido y tocar; sin audio, escuchar y tocar.
+- «Ver todos los controles» cierra la tarjeta en cualquier momento y enseña la sala completa. No hay overlay ni spotlight.
 
 ### La primera pasada
 
@@ -121,7 +124,7 @@ Tabla propia `app_events` (sin terceros). Eventos de la fase 1:
 | Evento | Cuándo | Datos |
 |---|---|---|
 | `signup` | primer inicio de sesión del usuario | `utm_*`, `referrer`, `method` (email / google) |
-| `welcome_answered` | envía las tres preguntas (o las salta) | respuestas |
+| `welcome_answered` | envía las preguntas (o las salta) | respuestas |
 | `first_play` | primera vez que suena la partitura en la sesión guiada | — |
 | `sound_ready` | calibración terminada | `device` (interfaz / micro, por la etiqueta) |
 | `first_pass` | resultado de una pasada en la sesión guiada | `pct`, `kind`, número de pasada |

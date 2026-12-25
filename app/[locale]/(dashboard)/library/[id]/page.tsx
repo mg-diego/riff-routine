@@ -12,7 +12,8 @@ import { attachExerciseAudio, attachExerciseYouTube, getExerciseAudio, removeExe
 import { useTranslations } from 'next-intl';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { VALID_FILE_TYPES } from '@/lib/constants';
-import { isCatalog, ownsStorageFile, setBpmGoal as saveBpmGoal, storagePathOf } from '@/lib/library';
+import { isCatalog, ownsStorageFile, storagePathOf } from '@/lib/library';
+import { setExerciseGoal } from '@/lib/tempoGoals';
 import { useExerciseActions } from '@/hooks/useExerciseActions';
 import { CatalogItemPanel } from '@/components/library/CatalogItemPanel';
 import styles from './page.module.css';
@@ -189,6 +190,8 @@ export default function ExerciseDetailsPage() {
             }
 
             if (!data) throw new Error(t('errors.rls'));
+            // An active tempo goal and the exercise's goal are one number
+            if (data.bpm_goal !== exercise.bpm_goal) await setExerciseGoal(exercise.id, data.bpm_goal);
 
             // Recording of the song (optional, kept in this browser): a failure doesn't undo the save.
             try {
@@ -219,7 +222,7 @@ export default function ExerciseDetailsPage() {
             setSaving(true);
             setError(null);
             const goal = parseInt(String(bpmGoal));
-            await saveBpmGoal(exercise.id, isNaN(goal) ? null : goal);
+            await setExerciseGoal(exercise.id, isNaN(goal) ? null : goal);
             router.push('/library');
         } catch (err) {
             setError(err instanceof Error ? err.message : String(err));

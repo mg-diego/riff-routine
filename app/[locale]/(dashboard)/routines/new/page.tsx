@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import { fetchBpmGoals } from '@/lib/library';
+import { setExerciseGoal } from '@/lib/tempoGoals';
 import { Exercise } from '@/lib/types';
 import { useTranslations } from 'next-intl';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
@@ -18,6 +20,8 @@ interface SelectedExercise {
   technique: string;
   durationMinutes: number | string;
   targetBpm: number | string;
+  /** The exercise's goal when it was added: editing it here changes it everywhere (lib/bpmGoal). */
+  goalBpm: number | null;
   hasFile: boolean;
 }
 
@@ -55,7 +59,9 @@ export default function CreateRoutinePage() {
       if (fetchError) throw fetchError;
 
       if (rawData) {
-        const translatedData = formatExerciseList(rawData as Exercise[]);
+        // The table only has the catalog's goal: the user's own comes from their library
+        const goals = await fetchBpmGoals();
+        const translatedData = formatExerciseList((rawData as Exercise[]).map(e => ({ ...e, bpm_goal: goals.get(e.id) ?? e.bpm_goal })));
         setAllExercises(translatedData);
       } else {
         setAllExercises([]);
@@ -76,6 +82,7 @@ export default function CreateRoutinePage() {
       technique: ex.technique || '',
       durationMinutes: 5,
       targetBpm: ex.bpm_goal || '',
+      goalBpm: ex.bpm_goal ?? null,
       // Activities open their own mode and never need a score file
       hasFile: !!ex.file_url || ex.kind === 'tool'
     }]);
@@ -114,18 +121,19 @@ export default function CreateRoutinePage() {
       if (routineError) throw routineError;
 
       if (selectedExercises.length > 0) {
-        const routineExercisesToInsert = selectedExercises.map((ex, index) => {
+        const routineExercisesToInsert = await Promise.all(selectedExercises.map(async (ex, index) => {
           const mins = parseInt(String(ex.durationMinutes), 10);
-          const bpm = parseInt(String(ex.targetBpm), 10);
+          const typed = parseInt(String(ex.targetBpm), 10);
+          const bpm = isNaN(typed) || typed === ex.goalBpm ? ex.goalBpm : await setExerciseGoal(ex.id, typed);
 
           return {
             routine_id: routineData.id,
             exercise_id: ex.id,
             order_index: index,
             target_duration_seconds: isNaN(mins) ? 300 : mins * 60,
-            target_bpm: isNaN(bpm) ? null : bpm
+            target_bpm: bpm
           };
-        });
+        }));
 
         const { error: insertExercisesError } = await supabase
           .from('routine_exercises')

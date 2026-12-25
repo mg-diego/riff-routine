@@ -160,6 +160,28 @@ async function syncExerciseGoal(exerciseId: string, targetBpm: number) {
     catch (e) { console.warn('exercise bpm_goal sync failed:', (e as { message?: string })?.message ?? e); }
 }
 
+/**
+ * Sets an exercise's goal BPM from outside the player (its form, a routine). With an active tempo
+ * goal the two stay the same number: its target moves too, unless that isn't above where it starts,
+ * and then the tempo goal stands. Returns the goal in force.
+ */
+export async function setExerciseGoal(exerciseId: string, bpm: number | null): Promise<number | null> {
+    let goal: TempoGoal | null = null;
+    try { goal = await fetchActiveGoal(exerciseId); }
+    catch (e) { if (!isMissingTableError(e)) throw e; }
+    const target = goalAfterEdit(goal, bpm);
+    if (goal && target !== null && target !== goal.target_bpm) {
+        const { start_bpm, step_bpm, runs_required, mode } = goal;
+        await updateGoal(goal, { start_bpm, step_bpm, runs_required, mode, target_bpm: target });
+    }
+    await setBpmGoal(exerciseId, target);
+    return target;
+}
+
+/** The goal an exercise ends up with when `bpm` is asked for while `goal` may be active. */
+export const goalAfterEdit = (goal: Pick<TempoGoal, 'start_bpm' | 'target_bpm'> | null, bpm: number | null): number | null =>
+    (goal && (bpm === null || bpm <= goal.start_bpm) ? goal.target_bpm : bpm);
+
 /** Logs the run and persists the resulting goal state. */
 export async function recordRun(goal: TempoGoal, clean: boolean): Promise<{ goal: TempoGoal; outcome: RunOutcome }> {
     const { patch, outcome } = applyRun(goal, clean);

@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 import { supabase } from '@/lib/supabase';
 import { cx } from '@/lib/cx';
 import { createGoal, fetchActiveGoal, GOAL_DEFAULTS, type TempoGoal } from '@/lib/tempoGoals';
-import { clearFirstSession, markOnboardingDone, readFirstSession, saveWeeklyDays, type FirstSessionRecord } from '@/lib/firstSession';
+import { clearFirstSession, firstTempoGoal, markOnboardingDone, readFirstSession, saveWeeklyDays, type FirstSessionRecord } from '@/lib/firstSession';
 import { track } from '@/lib/track';
 import { wholeMinutes } from '@/lib/utils';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
@@ -56,9 +56,9 @@ export default function FirstSessionDonePage() {
       // A tempo goal from the tempo played to the score's own, once
       const existing = await fetchActiveGoal(record.exerciseId).catch(() => null);
       if (existing) { setGoal(existing); return; }
-      const start = Math.max(30, Math.min(290, record.playedBpm ?? passes[passes.length - 1]?.bpm ?? 0));
-      if (!record.playedBpm && !passes.length) return;
-      const target = Math.min(300, record.scoreBpm && record.scoreBpm > start ? record.scoreBpm : start + 20);
+      const played = record.playedBpm ?? passes[passes.length - 1]?.bpm;
+      if (!played) return;
+      const { start, target } = firstTempoGoal(played, record.scoreBpm);
       try {
         setGoal(await createGoal({
           exercise_id: record.exerciseId, start_bpm: start, target_bpm: target, step_bpm: GOAL_STEP,

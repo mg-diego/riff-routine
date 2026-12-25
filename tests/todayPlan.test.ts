@@ -5,7 +5,7 @@ import type { Exercise } from '@/lib/types';
 
 const NOW = new Date('2026-01-20T12:00:00Z');
 const candidate = (id: string, lastPracticedAt: string | null = null) => ({ exercise: { id } as Exercise, lastPracticedAt }) as PlanCandidate;
-const request: PlanRequest = { userId: 'u', minutes: 10, focus: ['rhythm', 'songs'] };
+const request: PlanRequest = { userId: 'u', minutes: 10, focus: ['rhythm', 'songs'], level: null };
 const stored: StoredPlan = {
     ...request, createdAt: '2026-01-20T10:00:00Z',
     plan: ['a', 'b'].map(exerciseId => ({ exerciseId, minutes: 5, targetBpm: null, reasons: [] })),
@@ -29,6 +29,7 @@ describe('today plan', () => {
     it.each([
         ['another day', stored, request, library, new Date('2026-01-21T12:00:00Z')],
         ['another user', stored, { ...request, userId: 'x' }, library, NOW],
+        ['another level', stored, { ...request, level: 'advanced' as const }, library, NOW],
         ['another length', stored, { ...request, minutes: 20 }, library, NOW],
         ['another focus', stored, { ...request, focus: null }, library, NOW],
         ['an exercise that is gone', stored, request, [candidate('a')], NOW],

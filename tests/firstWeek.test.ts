@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { focusAreas, isFirstWeek, lastWeekSoFarSeconds, nextDiscovery, weekDaySeconds, weekStart } from '@/lib/firstWeek';
+import { buildTodayPlan, focusAreas, isFirstWeek, lastWeekSoFarSeconds, nextDiscovery, weekDaySeconds, weekStart } from '@/lib/firstWeek';
+import type { PlanCandidate } from '@/lib/autoPlan';
+import { firstTempoGoal, guideSteps } from '@/lib/firstSession';
+import { LEVEL_OPTIONS, withinLevel } from '@/lib/playerLevel';
+import type { Exercise } from '@/lib/types';
 import { formatClock, formatKpiTime, getYoutubeId } from '@/lib/utils';
 import { FREE_TIER_LIMITS, getMaxStudents, isFreeTier } from '@/lib/subscription';
 import { SUBSCRIPTION_TIERS } from '@/lib/constants';
@@ -50,6 +54,48 @@ describe('first session answers', () => {
         expect(nextDiscovery(0, {}, new Set())).toBeNull();
         expect(nextDiscovery(3, {}, new Set())).toBe('focusTool');
         expect(nextDiscovery(3, { ownScore: true }, new Set(['focusTool']))).toBe('ownRoutine');
+    });
+});
+
+describe('level', () => {
+    const at = (difficulty: number, over: Partial<PlanCandidate> = {}, ex: Partial<Exercise> = {}) => ({
+        exercise: { id: `d${difficulty}-${JSON.stringify([over, ex])}`, title: '', user_id: null, difficulty, slug: null, ...ex } as Exercise,
+        area: 'rhythm', format: 'exercise', isTool: false, lastPracticedAt: null, lastBpm: null, minutes30d: 0,
+        inRotation: false, goal: null, accuracy: null, stubbornBars: 0, ...over,
+    }) as PlanCandidate;
+    const catalog = [1, 2, 3, 4, 5].map(d => at(d));
+    const levels = (list: PlanCandidate[]) => list.map(c => c.exercise.difficulty);
+
+    it('limits how hard the proposed exercises are', () => {
+        expect(LEVEL_OPTIONS.map(l => levels(withinLevel(catalog, l)))).toEqual([[1, 2], [1, 2, 3], [1, 2, 3, 4, 5]]);
+        expect(withinLevel(catalog, null)).toEqual(catalog);
+    });
+
+    it('keeps what is theirs or they already work on, and the tools', () => {
+        const kept = [
+            at(5, {}, { user_id: 'u' }), at(5, { lastPracticedAt: '2026-01-01' }), at(5, { goal: { currentBpm: 60, targetBpm: 90 } }),
+            at(5, { isTool: true }, { slug: 'scales' }),
+        ];
+        expect(withinLevel([...kept, at(3, { isTool: true }, { slug: 'earTraining--chords-3' })], 'beginner')).toEqual(kept);
+    });
+
+    it('starts a new account on levels 1 and 2, also when it skipped the question', () => {
+        const byId = new Map(catalog.map(c => [c.exercise.id, c.exercise.difficulty]));
+        const plan = buildTodayPlan(catalog, 20, ['rhythm']);
+        expect(plan.map(p => byId.get(p.exerciseId)).sort()).toEqual([1, 2]);
+    });
+});
+
+describe('guide', () => {
+    it('announces the steps it has', () => {
+        expect(guideSteps(true)).toEqual(['listen', 'sound', 'play']);
+        expect(guideSteps(false)).toEqual(['listen', 'play']);
+    });
+
+    it("sets the first goal on the score's tempo, or further when already there", () => {
+        expect(firstTempoGoal(68, 90)).toEqual({ start: 68, target: 90 });
+        expect(firstTempoGoal(90, 90)).toEqual({ start: 90, target: 110 });
+        expect(firstTempoGoal(68, null)).toEqual({ start: 68, target: 88 });
     });
 });
 

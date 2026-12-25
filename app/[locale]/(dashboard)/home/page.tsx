@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { MIN_RESUME_SECONDS, localDayKey, practisedDays } from '@/lib/practiceDay';
 import { supabase } from '@/lib/supabase';
+import { fetchPracticeLevel, type PracticeLevel } from '@/lib/playerLevel';
 import { useTranslations } from 'next-intl';
 import { formatKpiTime } from '@/lib/utils';
 import { Exercise } from '@/lib/types';
@@ -129,6 +130,7 @@ export default function HomePage() {
   const [firstWeek, setFirstWeek] = useState(false);
   const [planMinutesPref, setPlanMinutesPref] = useState(DEFAULT_TODAY_MINUTES);
   const [focus, setFocus] = useState<PracticeFocus[] | null>(null);
+  const [level, setLevel] = useState<PracticeLevel | null>(null);
   const [weekFlags, setWeekFlags] = useState<boolean[]>(() => Array(7).fill(false));
   const [weeklyTarget, setWeeklyTarget] = useState<number | null>(null);
   const [todaySeconds, setTodaySeconds] = useState(0);
@@ -181,6 +183,7 @@ export default function HomePage() {
     setPlanMinutesPref(prefs?.session_minutes ?? answers?.minutes ?? DEFAULT_TODAY_MINUTES);
     const chosenFocus = (prefs?.practice_focus as PracticeFocus[] | null) ?? answers?.focus ?? null;
     setFocus(chosenFocus);
+    setLevel(await fetchPracticeLevel(user.id));
     setFirstWeek(!profile?.is_demo && isFirstWeek(profile?.created_at ?? user.created_at));
 
     // ── Fetch pending invites ──────────────────────────────────────────────
@@ -376,7 +379,7 @@ export default function HomePage() {
 
         {/* Lead block: what to practise now. First week: today's prepared plan. */}
         {firstWeek ? (
-          <TodayPlanCard className={styles.planCard} userId={userId ?? ''} minutes={planMinutesPref} focus={focus} todaySeconds={todaySeconds} onPlanSlugs={setPlanSlugs} />
+          <TodayPlanCard className={styles.planCard} userId={userId ?? ''} minutes={planMinutesPref} focus={focus} level={level} todaySeconds={todaySeconds} onPlanSlugs={setPlanSlugs} />
         ) : (
         <section
           className={styles.continueCard}

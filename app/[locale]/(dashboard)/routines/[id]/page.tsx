@@ -3,6 +3,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import { goalBpm } from '@/lib/bpmGoal';
+import { fetchBpmGoals } from '@/lib/library';
+import { setExerciseGoal } from '@/lib/tempoGoals';
 import { Routine, Exercise } from '@/lib/types';
 import { RoutineHeader } from '@/components/routines/detail/RoutineHeader';
 import { AddExerciseModal } from '@/components/routines/detail/AddExerciseModal';
@@ -82,6 +85,7 @@ export default function RoutineDetailsPage() {
 
     if (reData) {
       const exerciseIds = reData.map(re => re.exercise_id);
+      const goals = await fetchBpmGoals(exerciseIds);
       const { data: logsData } = await supabase
         .from('practice_logs')
         .select('exercise_id')
@@ -97,6 +101,8 @@ export default function RoutineDetailsPage() {
         const rawEx = Array.isArray(re.exercises) ? re.exercises[0] : re.exercises;
         return {
           ...re,
+          // The exercise's one goal (lib/bpmGoal): editing it here changes it everywhere
+          target_bpm: goalBpm({ exercise: goals.get(re.exercise_id) ?? rawEx?.bpm_goal, routine: re.target_bpm }),
           exercises: formatExercise(rawEx as Exercise),
           session_count: sessionCounts[re.exercise_id] || 0
         };
@@ -139,7 +145,12 @@ export default function RoutineDetailsPage() {
           if (deleteError) throw deleteError;
       }
 
-      const upsertData = routineExercises.map(re => ({
+      const before = new Map((JSON.parse(savedSnapshot || '[]') as { id: string; target_bpm: number | null }[]).map(r => [r.id, r.target_bpm]));
+      const list = await Promise.all(routineExercises.map(async re =>
+        before.get(re.id) === re.target_bpm ? re : { ...re, target_bpm: await setExerciseGoal(re.exercise_id, re.target_bpm) }));
+      setRoutineExercises(list);
+
+      const upsertData = list.map(re => ({
         id: re.id,
         routine_id: re.routine_id,
         exercise_id: re.exercise_id,
@@ -153,7 +164,7 @@ export default function RoutineDetailsPage() {
         if (upsertError) throw upsertError;
       }
 
-      setSavedSnapshot(snapshotFrom(routineExercises));
+      setSavedSnapshot(snapshotFrom(list));
       setDeletedIds([]);
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 2500);
@@ -178,8 +189,10 @@ export default function RoutineDetailsPage() {
       setError(insertError.message);
     } else if (data) {
       const rawEx = Array.isArray(data.exercises) ? data.exercises[0] : data.exercises;
+      const goals = await fetchBpmGoals([exerciseId]);
       const enriched = {
         ...data,
+        target_bpm: goalBpm({ exercise: goals.get(exerciseId) ?? rawEx?.bpm_goal, routine: data.target_bpm }),
         exercises: formatExercise(rawEx as Exercise),
         session_count: 0
       } as RoutineExerciseDetail;

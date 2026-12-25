@@ -1,6 +1,7 @@
 import type { Area } from '@/lib/taxonomy';
 import { AREAS } from '@/lib/taxonomy';
 import { buildPlan, planMinutes, scoreAll, type PlanCandidate, type PlanItem, type PlanSettings } from '@/lib/autoPlan';
+import { withinLevel, type PracticeLevel } from '@/lib/playerLevel';
 import type { PracticeFocus } from '@/lib/firstSession';
 
 /**
@@ -35,9 +36,11 @@ export function focusAreas(focus: PracticeFocus[] | null | undefined): Area[] {
 
 /**
  * The automatic plan, built from the areas they chose. A new library rarely has enough in one
- * area to fill the time: below 60 % of it, the plan uses every area instead.
+ * area to fill the time: below 60 % of it, the plan uses every area instead. Catalog exercises
+ * stay within their level (not answered: the easiest, levels 1 and 2).
  */
-export function buildTodayPlan(candidates: PlanCandidate[], minutes: number, focus: PracticeFocus[] | null | undefined): PlanItem[] {
+export function buildTodayPlan(library: PlanCandidate[], minutes: number, focus: PracticeFocus[] | null | undefined, level: PracticeLevel | null = null): PlanItem[] {
+  const candidates = withinLevel(library, level ?? 'beginner');
   const base: Omit<PlanSettings, 'areas'> = { minutes, includeTools: true, warmup: minutes >= 20 };
   const chosen = focusAreas(focus);
   if (chosen.length) {

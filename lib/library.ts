@@ -75,6 +75,15 @@ export async function setBpmGoal(exerciseId: string, bpmGoal: number | null): Pr
     if (liError) throw liError;
 }
 
+/** The user's goal BPM of each exercise (catalog scores: theirs, else the catalog's). Not in their library: missing. No ids: all of it. */
+export async function fetchBpmGoals(exerciseIds?: string[]): Promise<Map<string, number | null>> {
+    if (exerciseIds && !exerciseIds.length) return new Map();
+    const query = supabase.from('library_exercises').select('id, bpm_goal');
+    const { data, error } = await (exerciseIds ? query.in('id', exerciseIds) : query);
+    if (error) console.error('fetchBpmGoals', error);
+    return new Map((data ?? []).map(r => [r.id as string, r.bpm_goal as number | null]));
+}
+
 /** Storage path of a file in the `guitar_tabs` bucket, or null for files elsewhere. */
 export function storagePathOf(fileUrl: string | null | undefined): string | null {
     if (!fileUrl?.startsWith('http')) return null;

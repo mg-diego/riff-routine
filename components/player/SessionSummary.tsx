@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { goalBpm } from '@/lib/bpmGoal';
 import { supabase } from '@/lib/supabase';
 import { formatClock } from '@/lib/utils';
 import { MIN_DAY_SECONDS } from '@/lib/practiceDay';
@@ -24,8 +25,8 @@ export interface SessionSummaryData {
         title: string;
         /** Tools log a tempo of another kind (notes per beat, pattern level): not compared here. */
         isTool: boolean;
-        /** The routine's own target, if any; otherwise the library's goal. */
-        goalBpm: number | null;
+        /** The number kept on the routine item: only used without a goal in the library (lib/bpmGoal). */
+        routineBpm: number | null;
     }[];
     origin: PracticeOrigin;
 }
@@ -70,7 +71,7 @@ async function loadRows({ sessionId, exercises }: SessionSummaryData): Promise<R
             seconds: log.duration_seconds ?? 0,
             bpm: log.bpm_used ?? null,
             previousBpm: ex.isTool ? null : previous.get(ex.id) ?? null,
-            goalBpm: ex.isTool ? null : ex.goalBpm ?? goalOf.get(ex.id) ?? null,
+            goalBpm: ex.isTool ? null : goalBpm({ exercise: goalOf.get(ex.id), routine: ex.routineBpm }),
         };
     });
 }

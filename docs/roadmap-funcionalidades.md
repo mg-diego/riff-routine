@@ -18,7 +18,7 @@ Usuario objetivo: guitarrista intermedio o avanzado, web, global; sin gamificaci
 | 0 | Motor de metrónomo + indicador de pulso | — | ✅ | [metronomo](metronomo.md) |
 | 2 | Controles del metrónomo (compás, subdivisión, % velocidad, entrada, atajos) | Alta | ✅ | [metronomo](metronomo.md) |
 | 5 | Entrenador de tempo (rampa / lento-rápido) | Media | ✅ | [metronomo](metronomo.md) |
-| 1 | Objetivos de tempo por hitos | Alta | ✅ (editar y borrar objetivos, 2026-12-17). Ideas: tener en cuenta la velocidad de la partitura, mostrar `tempo_goal_runs`, ofrecer subir `bpm_goal` al completar | [objetivos-rotacion-plan](objetivos-rotacion-plan.md) |
+| 1 | Objetivos de tempo por hitos | Alta | ✅ (editar y borrar objetivos, 2026-12-17; un solo objetivo de BPM por ejercicio en toda la app). Ideas: tener en cuenta la velocidad de la partitura, mostrar `tempo_goal_runs`, ofrecer subir `bpm_goal` al completar | [objetivos-rotacion-plan](objetivos-rotacion-plan.md) |
 | 3 | Rotación | Alta | ✅. Ideas: «añadir a rotación» desde cada fila y desde el reproductor | [objetivos-rotacion-plan](objetivos-rotacion-plan.md) |
 | 4 | Plan automático por tiempo disponible | Alta | ✅ | [objetivos-rotacion-plan](objetivos-rotacion-plan.md) |
 | 6 | Registro manual de práctica | Media | ✅ (desde el historial del ejercicio). Falta: registro rápido desde la home | [objetivos-rotacion-plan](objetivos-rotacion-plan.md) |
@@ -36,7 +36,7 @@ Usuario objetivo: guitarrista intermedio o avanzado, web, global; sin gamificaci
 | 25 | Diccionario de acordes: modo Progresión | Media | ✅ | [progresiones-acordes](progresiones-acordes.md) |
 | 27 | Improvisación: qué tocar sobre una base (vídeo, acordes escritos o tonalidad) | Media | ✅ Acordes escritos en texto, que suenan en bucle con el mástil siguiéndolos; se guardan sin vídeo; entrada desde el diccionario; notas escritas según la tonalidad y metrónomo al tempo de la pista. Siguiente: detectar la tónica en cadencias (ii–V–I) | [improvisacion](improvisacion.md) |
 | 21 | Landing: vender la evaluación del toque | Alta | ✅ | [primera-experiencia](primera-experiencia.md) |
-| 22 | Primera sesión guiada en lugar del tour | Alta | Fases 1, 2 y 4 ✅ (el plan de hoy no cambia entre visitas y la primera sesión siempre cuenta su día); la 3 (email) solo si se decide. Falta la prueba manual de abajo | [primera-experiencia](primera-experiencia.md) |
+| 22 | Primera sesión guiada en lugar del tour | Alta | Fases 1, 2 y 4 ✅ (el plan de hoy no cambia entre visitas y la primera sesión siempre cuenta su día); la 3 (email) solo si se decide. Durante la guía solo se ven reproducir, tempo y la guía; la bienvenida pregunta el nivel y el plan lo respeta. Falta la prueba manual de abajo | [primera-experiencia](primera-experiencia.md) |
 | UI | Sala de práctica con menos información en pantalla | Alta | Ver el doc | [ui-sala-practica](ui-sala-practica.md) |
 | 28 | Práctica real: el tiempo empieza al tocar, resumen al terminar y vuelta a la pantalla de origen; bucle por defecto en partituras cortas de una rutina | Alta | ✅ Con un PDF el cronómetro arranca solo al abrirlo | [ui-sala-practica](ui-sala-practica.md) |
 | 26 | Centro de ayuda público (`/help`), enlazado desde donde surge el problema | Media | ✅ Conectar la guitarra y Entender la evaluación (2026-12-18). Siguiente: ampliar según lo que pregunte la gente (atajos, cuenta y Pro) | [ayuda](ayuda.md) |
@@ -50,7 +50,9 @@ Usuario objetivo: guitarrista intermedio o avanzado, web, global; sin gamificaci
 
 ## Migraciones por aplicar
 
-Se aplican a mano en el SQL editor de Supabase. Todas aplicadas hasta `20261216_pass_section_name.sql` (confirmado 2026-12-18). Ninguna pendiente.
+Se aplican a mano en el SQL editor de Supabase. Todas aplicadas hasta `20261216_pass_section_name.sql` (confirmado 2026-12-18). Pendientes:
+
+- `20261225_practice_level.sql`: el nivel del perfil (`profiles.practice_level`). Sin ella, el nivel solo se guarda en el navegador.
 
 ## Pruebas manuales pendientes (con la guitarra)
 

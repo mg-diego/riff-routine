@@ -3357,6 +3357,18 @@
     "settingsLabel": "Plan settings",
     "minutes": "Time",
     "minutesValue": "{minutes} min",
+    "level": "Level",
+    "levels": {
+      "beginner": "I'm starting out",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "levelHints": {
+      "beginner": "From the catalog, only level 1 and 2 exercises.",
+      "intermediate": "From the catalog, exercises up to level 3.",
+      "advanced": "Exercises of any level.",
+      "none": "Not chosen: exercises of any level."
+    },
     "areas": "Areas",
     "areasAll": "All of them: the plan balances what you practised least this month.",
     "areasSome": "Only the selected areas.",
@@ -3610,13 +3622,29 @@
     "titleLine2": "play",
     "lead": "Your first session takes about five minutes: a short exercise, with the score and the metronome.",
     "steps": {
-      "listen": { "title": "Listen to it", "text": "The score plays and you see the notes on the fretboard." },
-      "slow": { "title": "Slower", "text": "You start at {pct} % of the tempo: slower than you think." },
-      "play": { "title": "Play it", "text": "With your guitar plugged in, the app listens and tells you how it went." }
+      "listen": {
+        "title": "Listen to it",
+        "text": "The score plays at {pct} % of its tempo: slower than you think."
+      },
+      "sound": {
+        "title": "Set up your sound",
+        "text": "You connect your guitar or mic and the app adjusts in a few seconds."
+      },
+      "play": {
+        "title": "Play it",
+        "text": "Two passes: the app listens and tells you how it went.",
+        "textNoAudio": "You play along with the score, which repeats until you stop it."
+      }
     },
     "figure": "The exercise: an A riff and lick",
-    "questionsTitle": "First, three questions",
+    "questionsTitle": "First, four questions",
     "questionsSub": "All optional. They shape your next sessions.",
+    "level": {
+      "title": "What's your level?",
+      "beginner": "I'm starting out",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
     "focus": {
       "title": "What do you want to improve?",
       "hint": "Pick as many as you like.",
@@ -3647,7 +3675,7 @@
     "next": "Next",
     "skipEval": "Go on without evaluation",
     "seeSummary": "See my summary",
-    "dismiss": "I'll manage",
+    "dismiss": "Show all controls",
     "listen": {
       "title": "Listen first",
       "body": "Press Play in the right-hand panel (or the space bar) and listen to the exercise. It's set to {pct} % of its tempo: slower than you think."

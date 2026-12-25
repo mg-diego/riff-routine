@@ -1,5 +1,7 @@
 "use client";
 
+import { goalBpm } from '@/lib/bpmGoal';
+import { fetchBpmGoals } from '@/lib/library';
 import React, { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
@@ -103,10 +105,12 @@ export default function RoutineHistoryPage({ params }: RoutineHistoryProps) {
 
       if (exercisesError) throw exercisesError;
 
+      const goals = await fetchBpmGoals((rawExercisesData || []).map(item => item.exercise_id));
       const translatedExercises = (rawExercisesData || []).map(item => {
         const rawEx = Array.isArray(item.exercises) ? item.exercises[0] : item.exercises;
         return {
           ...item,
+          target_bpm: goalBpm({ exercise: goals.get(item.exercise_id), routine: item.target_bpm }),
           exercises: formatExercise(rawEx as Exercise)
         };
       });
