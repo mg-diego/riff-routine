@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { isDemoEmail } from '@/lib/demo';
+import { isGuestUser } from '@/lib/demo';
 import { supabase } from '@/lib/supabase';
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -82,6 +82,7 @@ export default function Navbar() {
     const [tier, setTier] = useState<Tier>('free');
     const [isTeacher, setIsTeacher] = useState(false);
     const [appMode, setAppMode] = useState<AppMode>('student');
+    const [isGuest, setIsGuest] = useState(false);
     const [showAccountMenu, setShowAccountMenu] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false); // phone: the full-screen nav sheet
     const collapsed = useSidebarCollapsed(); // desktop: icon rail instead of the full column
@@ -98,6 +99,7 @@ export default function Navbar() {
         const { data: { user } } = await supabase.auth.getUser();
         if (!user) return;
 
+        setIsGuest(isGuestUser(user));
         if (user.email) setEmail(user.email);
 
         const { data: profile } = await supabase
@@ -166,7 +168,8 @@ export default function Navbar() {
     };
 
     const handleLogout = async () => {
-        await supabase.auth.signOut();
+        // A guest leaves this browser only: the demo account, if that's what it is, is shared
+        await supabase.auth.signOut(isGuest ? { scope: 'local' } : undefined);
         router.push('/login');
     };
 
@@ -189,7 +192,7 @@ export default function Navbar() {
     ];
 
     const navLinks = appMode === 'teacher' ? teacherLinks : studentLinks;
-    const isDemo = isDemoEmail(email);
+    const accountName = isGuest ? t('guest') : email;
     const pathWithoutLocale = pathname.replace(/^\/[a-z]{2}(?=\/|$)/, '') || '/';
     const isActive = (path: string) => pathWithoutLocale === path || pathWithoutLocale.startsWith(path + '/');
 
@@ -284,26 +287,24 @@ export default function Navbar() {
                             onClick={() => setShowAccountMenu(s => !s)}
                             aria-expanded={showAccountMenu}
                             aria-haspopup="menu"
-                            title={collapsed ? email : undefined}
+                            title={collapsed ? accountName : undefined}
                         >
                             <span className={styles.avatar}>
                                 {avatarUrl ? (
                                     <Image src={avatarUrl} alt="" fill sizes="28px" style={{ objectFit: 'cover' }} />
                                 ) : (
-                                    <span className={styles.initial}>{email ? email[0] : 'U'}</span>
+                                    <span className={styles.initial}>{accountName ? accountName[0] : 'U'}</span>
                                 )}
                             </span>
-                            <span className={styles.accountEmail}>{email}</span>
+                            <span className={styles.accountEmail}>{accountName}</span>
                             <span className={cx(styles.tierChip, tier !== 'free' && styles.tierChipPaid)}>{TIER_LABEL[tier]}</span>
                         </button>
 
                         {showAccountMenu && (
                             <div className={styles.menu} role="menu">
-                                {!isDemo && (
-                                    <Link href="/profile" role="menuitem" className={styles.menuItem} onClick={() => setShowAccountMenu(false)}>
-                                        {t('profile')}
-                                    </Link>
-                                )}
+                                <Link href={isGuest ? '/login?mode=signup' : '/profile'} role="menuitem" className={styles.menuItem} onClick={() => setShowAccountMenu(false)}>
+                                    {isGuest ? t('createAccount') : t('profile')}
+                                </Link>
 
                                 {/* Admin link: only for the configured admin users */}
                                 {isAdminEmail(email) && (

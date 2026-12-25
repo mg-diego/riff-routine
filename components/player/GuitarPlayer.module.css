@@ -76,7 +76,7 @@
 .titleRow {
   display: flex;
   width: 100%;
-  height: calc(100dvh - 80px);
+  height: calc(100dvh - 80px - var(--guest-bar, 0px));
   min-height: 480px;
   border-radius: 12px;
   background: var(--surface);
@@ -225,14 +225,14 @@
 /* Tablet: 57px top bar + 24px padding on each side */
 @media (max-width: 1023px) {
   .titleRow {
-    height: calc(100dvh - 57px - 48px);
+    height: calc(100dvh - 57px - 48px - var(--guest-bar, 0px));
   }
 }
 
 /* Phone: 57px top bar + 20px / 32px padding */
 @media (max-width: 640px) {
   .titleRow {
-    height: calc(100dvh - 57px - 52px);
+    height: calc(100dvh - 57px - 52px - var(--guest-bar, 0px));
     min-height: 420px;
   }
 }

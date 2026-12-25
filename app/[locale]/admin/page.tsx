@@ -28,6 +28,7 @@ interface Stats {
     proUsers:          number;
     lifetimeUsers:     number;
     freeUsers:         number;
+    guestUsers:        number;
     demoUsers:         number;
     totalExercises:    number;
     userExercises:     number;
@@ -134,13 +135,16 @@ export default function AdminDashboard() {
             const durations = (sessionDurRes.data ?? []).map((s: any) => s.total_duration_seconds).filter(Boolean);
             const avgSecs   = durations.length > 0 ? durations.reduce((a: number, b: number) => a + b, 0) / durations.length : 0;
 
-            const profiles = profilesRes.data ?? [];
+            // Guests have no email until they create their account (20261225_guest_accounts.sql)
+            const allProfiles = profilesRes.data ?? [];
+            const profiles = allProfiles.filter(p => p.email);
 
             setStats({
                 totalUsers:        profiles.length,
                 proUsers:          profiles.filter(p => p.subscription_tier === 'pro').length,
                 lifetimeUsers:     profiles.filter(p => p.subscription_tier === 'lifetime').length,
                 freeUsers:         profiles.filter(p => p.subscription_tier === 'free' && !p.is_demo).length,
+                guestUsers:        allProfiles.length - profiles.length,
                 demoUsers:         profiles.filter(p => p.is_demo).length,
                 totalExercises:    exercisesRes.count ?? 0,
                 userExercises:     userExercisesRes.count ?? 0,
@@ -206,6 +210,7 @@ export default function AdminDashboard() {
                     <StatCard label="PRO"          value={stats.proUsers}      color="var(--gold)" sub={`${Math.round(stats.proUsers / stats.totalUsers * 100)}%`} />
                     <StatCard label="Lifetime"     value={stats.lifetimeUsers} color="#dcc18a" sub={`${Math.round(stats.lifetimeUsers / stats.totalUsers * 100)}%`} />
                     <StatCard label="Active / wk"  value={stats.activeThisWeek} color="#4ade80" sub={`${Math.round(stats.activeThisWeek / stats.totalUsers * 100)}% of users`} />
+                    <StatCard label="Guests"       value={stats.guestUsers}    color="rgba(255,255,255,0.3)" />
                     <StatCard label="Demo"         value={stats.demoUsers}     color="rgba(255,255,255,0.3)" />
                 </div>
             </div>
