@@ -1,6 +1,6 @@
 // What counts as practice. Opening an exercise is not practising: the timer starts with the first
 // real action (hooks/usePracticeSession), a few seconds are not saved, and a day only counts for
-// the streak, the active days and the weekly goal from MIN_DAY_SECONDS on.
+// the streak, the active days and the weekly goal from MIN_DAY_SECONDS on (the first one, always).
 
 /** Practice shorter than this (seconds) is not saved. */
 export const MIN_SAVED_SECONDS = 5;
@@ -22,8 +22,11 @@ export function localDayKey(iso: string | Date): string {
  * The days that count as practised. Time comes from the finished sessions, plus the logs outside
  * them (manual entries, or a session left without "Finish"). A log without a time (typed or
  * imported by hand, only with its tempo) counts its day: someone wrote it down on purpose.
+ *
+ * The very first session counts its day however short it was: the app has just called it done.
+ * Only with `wholeHistory` (these are all the user's sessions), or the first one isn't known.
  */
-export function practisedDays(sessions: TimedSession[], logs: TimedLog[] = []): Set<string> {
+export function practisedDays(sessions: TimedSession[], logs: TimedLog[] = [], { wholeHistory = false } = {}): Set<string> {
     const seconds = new Map<string, number>();
     const add = (day: string, s: number) => seconds.set(day, (seconds.get(day) ?? 0) + s);
 
@@ -37,5 +40,12 @@ export function practisedDays(sessions: TimedSession[], logs: TimedLog[] = []): 
         if (l.session_id && finished.has(l.session_id)) continue;
         add(localDayKey(l.created_at), l.duration_seconds || (l.session_id ? 0 : MIN_DAY_SECONDS));
     }
-    return new Set([...seconds].filter(([, s]) => s >= MIN_DAY_SECONDS).map(([day]) => day));
+    const days = new Set([...seconds].filter(([, s]) => s >= MIN_DAY_SECONDS).map(([day]) => day));
+    if (wholeHistory) {
+        const first = sessions
+            .filter(s => (s.total_duration_seconds ?? 0) >= MIN_SAVED_SECONDS)
+            .reduce<string | null>((a, s) => (a === null || Date.parse(s.started_at) < Date.parse(a) ? s.started_at : a), null);
+        if (first) days.add(localDayKey(first));
+    }
+    return days;
 }

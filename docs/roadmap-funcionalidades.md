@@ -36,9 +36,9 @@ Usuario objetivo: guitarrista intermedio o avanzado, web, global; sin gamificaci
 | 25 | Diccionario de acordes: modo Progresión | Media | ✅ | [progresiones-acordes](progresiones-acordes.md) |
 | 27 | Improvisación: qué tocar sobre una base (vídeo, acordes escritos o tonalidad) | Media | ✅ Acordes escritos en texto, que suenan en bucle con el mástil siguiéndolos; se guardan sin vídeo; entrada desde el diccionario; notas escritas según la tonalidad y metrónomo al tempo de la pista. Siguiente: detectar la tónica en cadencias (ii–V–I) | [improvisacion](improvisacion.md) |
 | 21 | Landing: vender la evaluación del toque | Alta | ✅ | [primera-experiencia](primera-experiencia.md) |
-| 22 | Primera sesión guiada en lugar del tour | Alta | Fases 1, 2 y 4 ✅; la 3 (email) solo si se decide. Falta la prueba manual de abajo | [primera-experiencia](primera-experiencia.md) |
+| 22 | Primera sesión guiada en lugar del tour | Alta | Fases 1, 2 y 4 ✅ (el plan de hoy no cambia entre visitas y la primera sesión siempre cuenta su día); la 3 (email) solo si se decide. Falta la prueba manual de abajo | [primera-experiencia](primera-experiencia.md) |
 | UI | Sala de práctica con menos información en pantalla | Alta | Ver el doc | [ui-sala-practica](ui-sala-practica.md) |
-| 28 | Práctica real: el tiempo empieza al tocar, resumen al terminar y vuelta a la pantalla de origen | Alta | ✅. Siguiente: detectar que se toca con un PDF abierto (hoy hay que poner el metrónomo o el cronómetro) | [ui-sala-practica](ui-sala-practica.md) |
+| 28 | Práctica real: el tiempo empieza al tocar, resumen al terminar y vuelta a la pantalla de origen; bucle por defecto en partituras cortas de una rutina | Alta | ✅. Siguiente: detectar que se toca con un PDF abierto (hoy hay que poner el metrónomo o el cronómetro) | [ui-sala-practica](ui-sala-practica.md) |
 | 26 | Centro de ayuda público (`/help`), enlazado desde donde surge el problema | Media | ✅ Conectar la guitarra y Entender la evaluación (2026-12-18). Siguiente: ampliar según lo que pregunte la gente (atajos, cuenta y Pro) | [ayuda](ayuda.md) |
 | 17 | Importar MusicXML (y tabs en texto → alphaTex) | Media | Pendiente | — |
 | 18 | Uso en tablet: pantalla encendida (Wake Lock), reproductor en horizontal | Media | Pendiente | — |

@@ -35,4 +35,11 @@ describe('practisedDays', () => {
     it('counts the day of a manual entry without a time', () => {
         expect([...practisedDays([], [log('2026-01-10T10:00:00Z', null)])]).toEqual(['2026-01-10']);
     });
+
+    it('always counts the very first session, only when the history is whole', () => {
+        const sessions = [session('2026-01-11T10:00:00Z', 51), session('2026-01-10T10:00:00Z', 51), session('2026-01-09T10:00:00Z', 0)];
+        expect([...practisedDays(sessions, [], { wholeHistory: true })]).toEqual(['2026-01-10']);
+        expect(practisedDays(sessions).size).toBe(0);
+        expect(practisedDays([], [], { wholeHistory: true }).size).toBe(0);
+    });
 });

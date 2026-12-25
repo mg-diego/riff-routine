@@ -19,6 +19,9 @@ import { TodayPlanCard } from '@/components/home/TodayPlanCard';
 import { WeekGoal } from '@/components/home/WeekGoal';
 import { DiscoveryCard } from '@/components/home/DiscoveryCard';
 
+/** Sessions the home looks at: fewer than this means it has the whole history. */
+const SESSIONS_LIMIT = 50;
+
 const Icons = {
   Guitar: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18" /></svg>,
   Routine: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /><polyline points="10 9 9 9 8 9" /></svg>,
@@ -205,7 +208,7 @@ export default function HomePage() {
       .eq('user_id', user.id)
       .not('total_duration_seconds', 'is', null)
       .order('started_at', { ascending: false })
-      .limit(50);
+      .limit(SESSIONS_LIMIT);
 
     // A new account (never finished the first session, nothing practised yet) starts at the welcome
     if (profile && !profile.has_completed_onboarding && !profile.is_demo && sessions && sessions.length === 0) {
@@ -225,7 +228,7 @@ export default function HomePage() {
       });
 
       // Days of this week with enough practice (the weekly goal, not a streak to keep)
-      const counted = practisedDays(sessions);
+      const counted = practisedDays(sessions, [], { wholeHistory: sessions.length < SESSIONS_LIMIT });
       const starts = sessions.map(s => s.started_at).filter(s => counted.has(localDayKey(s)));
       setWeekFlags(weekDays(starts));
       const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
@@ -373,7 +376,7 @@ export default function HomePage() {
 
         {/* Lead block: what to practise now. First week: today's prepared plan. */}
         {firstWeek ? (
-          <TodayPlanCard className={styles.planCard} minutes={planMinutesPref} focus={focus} todaySeconds={todaySeconds} onPlanSlugs={setPlanSlugs} />
+          <TodayPlanCard className={styles.planCard} userId={userId ?? ''} minutes={planMinutesPref} focus={focus} todaySeconds={todaySeconds} onPlanSlugs={setPlanSlugs} />
         ) : (
         <section
           className={styles.continueCard}

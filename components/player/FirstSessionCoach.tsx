@@ -31,9 +31,11 @@ interface Props {
   run: RhythmRun | null;
   /** What the header's finish button does: saves the session and goes to the closing screen. */
   onFinish: () => void;
+  /** The "play along" step started. */
+  onPlayAlong?: () => void;
 }
 
-export function FirstSessionCoach({ exerciseId, isScoreLoaded, isScorePlaying, scoreBpm, onSetTempo, input, run, onFinish }: Props) {
+export function FirstSessionCoach({ exerciseId, isScoreLoaded, isScorePlaying, scoreBpm, onSetTempo, input, run, onFinish, onPlayAlong }: Props) {
   const t = useTranslations('FirstSession');
   const [audio] = useState(() => readAnswers()?.audio ?? null);
   const withAudio = audio !== 'none';
@@ -85,6 +87,8 @@ export function FirstSessionCoach({ exerciseId, isScoreLoaded, isScorePlaying, s
     if (isScorePlaying) heardRef.current = true;
     else if (heardRef.current) setStep(withAudio ? 'sound' : 'along');
   }, [isScorePlaying, step, withAudio]);
+
+  useEffect(() => { if (step === 'along') onPlayAlong?.(); }, [step, onPlayAlong]);
 
   // sound: moves on when the input is on and calibrated
   const soundReady = input.status === 'on' && !!input.calibration;

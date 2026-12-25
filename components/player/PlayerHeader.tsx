@@ -82,6 +82,8 @@ interface PlayerHeaderProps {
     onMetronomePlaying?: (playing: boolean) => void;
     /** The guided first session (?first=1): a step-by-step card under the bar. */
     firstSession?: boolean;
+    /** The guided session's "play along" step started. */
+    onPlayAlong?: () => void;
 }
 
 const GRID_TARGET: MetronomeTarget = { kind: 'grid' };
@@ -222,7 +224,7 @@ export function PlayerHeader({
     onSaveExerciseLog, onBpmChange = NOOP, originalBpm, routineName,
     fileName, onFileLoaded, sessionId, disableBpmInputs = false, localSessionLogs,
     isScoreLoaded = false, isScorePlaying = false, metronomeTarget = GRID_TARGET, rhythmEvalEnabled = true, metronomeEnabled = true, onMetronomeTempo,
-    apiRef, onScoreRhythm, onMetronomePlaying, firstSession = false,
+    apiRef, onScoreRhythm, onMetronomePlaying, firstSession = false, onPlayAlong,
 }: PlayerHeaderProps) {
     const t = useTranslations('PlayerHeader');
 
@@ -474,6 +476,7 @@ export function PlayerHeader({
                         onSetTempo={setTempo}
                         input={lineInput}
                         run={rhythmRun}
+                        onPlayAlong={onPlayAlong}
                         onFinish={() => handleCloseClick(onEndSession)}
                     />
                 )}

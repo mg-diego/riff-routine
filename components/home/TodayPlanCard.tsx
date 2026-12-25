@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { loadPlanCandidates, planMinutes, savePlanRoutine, type PlanCandidate, type PlanItem } from '@/lib/autoPlan';
 import { buildTodayPlan } from '@/lib/firstWeek';
+import { isPlanCurrent, readTodayPlan, writeTodayPlan, type StoredPlan } from '@/lib/todayPlan';
+import { wholeMinutes } from '@/lib/utils';
 import type { PracticeFocus } from '@/lib/firstSession';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { usePlanReasonText } from '@/hooks/usePlanReasonText';
@@ -15,6 +17,7 @@ import styles from './TodayPlanCard.module.css';
 const SHOWN_ITEMS = 5;
 
 interface Props {
+  userId: string;
   minutes: number;
   focus: PracticeFocus[] | null;
   /** Seconds already practised today (the card then offers another round). */
@@ -29,7 +32,7 @@ interface Props {
  * plan from what they chose at the welcome and what they played (the first session's tempo
  * goal comes first). One click starts it as the "Today's plan" routine.
  */
-export function TodayPlanCard({ minutes, focus, todaySeconds, onPlanSlugs, className }: Props) {
+export function TodayPlanCard({ userId, minutes, focus, todaySeconds, onPlanSlugs, className }: Props) {
   const t = useTranslations('TodayPlan');
   const tp = useTranslations('AutoPlan');
   const locale = useLocale();
@@ -48,11 +51,21 @@ export function TodayPlanCard({ minutes, focus, todaySeconds, onPlanSlugs, class
     return () => { alive = false; };
   }, []);
 
-  // Built once per visit: the order and the reasons don't reshuffle while the page is open
-  const plan: PlanItem[] = useMemo(
-    () => (candidates ? buildTodayPlan(candidates, minutes, focus) : []),
-    [candidates, minutes, focus],
-  );
+  // The same plan on every visit until it's finished or "Another plan" is pressed (lib/todayPlan)
+  const [asked, setAsked] = useState<StoredPlan | null>(null);
+  const stored: StoredPlan | null = useMemo(() => {
+    if (!candidates) return null;
+    const request = { userId, minutes, focus };
+    const kept = asked ?? readTodayPlan();
+    if (isPlanCurrent(kept, request, candidates)) return kept;
+    return { ...request, createdAt: new Date().toISOString(), plan: buildTodayPlan(candidates, minutes, focus) };
+  }, [candidates, userId, minutes, focus, asked]);
+  useEffect(() => { if (stored?.plan.length) writeTodayPlan(stored); }, [stored]);
+  const plan: PlanItem[] = useMemo(() => stored?.plan ?? [], [stored]);
+  const another = () => {
+    if (!candidates) return;
+    setAsked({ userId, minutes, focus, createdAt: new Date().toISOString(), plan: buildTodayPlan(candidates, minutes, focus) });
+  };
   const byId = useMemo(() => new Map((candidates ?? []).map(c => [c.exercise.id, c])), [candidates]);
   const total = planMinutes(plan);
 
@@ -60,7 +73,7 @@ export function TodayPlanCard({ minutes, focus, todaySeconds, onPlanSlugs, class
     if (!candidates || !onPlanSlugs) return;
     onPlanSlugs(plan.map(p => byId.get(p.exerciseId)?.exercise.slug).filter((s): s is string => !!s));
   }, [candidates, plan, byId, onPlanSlugs]);
-  const todayMinutes = Math.round(todaySeconds / 60);
+  const todayMinutes = wholeMinutes(todaySeconds);
 
   const start = async () => {
     if (!plan.length) return;
@@ -115,6 +128,9 @@ export function TodayPlanCard({ minutes, focus, todaySeconds, onPlanSlugs, class
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3" /></svg>
           {todayMinutes > 0 ? t('startAgain') : t('start')}
         </button>
+        {plan.length > 0 && (
+          <button type="button" className={styles.text} onClick={another} disabled={starting}>{t('another')}</button>
+        )}
         <Link href="/routines/plan" className={styles.text}>{t('adjust')}</Link>
       </div>
     </section>

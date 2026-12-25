@@ -25,10 +25,14 @@ export const formatClock = (totalSeconds: number) => {
 };
 
 // 5400 -> "1h 30m", 600 -> "10 <minLabel>"
+/** Minutes as every screen shows them: rounded, and never 0 for time that was saved. */
+export const wholeMinutes = (secs: number) => secs > 0 ? Math.max(1, Math.round(secs / 60)) : 0;
+
 export const formatKpiTime = (totalSecs: number, minLabel: string) => {
   if (!totalSecs) return `0 ${minLabel}`;
-  const h = Math.floor(totalSecs / 3600);
-  const m = Math.floor((totalSecs % 3600) / 60);
+  const total = wholeMinutes(totalSecs);
+  const h = Math.floor(total / 60);
+  const m = total % 60;
   return h > 0 ? `${h}h ${m}m` : `${m} ${minLabel}`;
 };
 

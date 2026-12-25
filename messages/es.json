@@ -3678,7 +3678,7 @@
     },
     "along": {
       "title": "Toca encima",
-      "body": "Pulsa «Reproducir» y toca con la partitura un par de veces. Cuando quieras, mira tu resumen."
+      "body": "Pulsa «Reproducir» y toca con la partitura: se repite sola hasta que la pares. Cuando quieras, mira tu resumen."
     }
   },
   "WelcomeDone": {
@@ -3708,6 +3708,7 @@
     "title": "Plan de hoy · {minutes} min",
     "start": "Empezar",
     "startAgain": "Otra ronda",
+    "another": "Otro plan",
     "adjust": "Ajustar",
     "more": "{count, plural, one {y # más} other {y # más}}",
     "empty": "Aún no hay nada que planificar. Añade un ejercicio a tu biblioteca o abre una actividad de Entrenamiento.",

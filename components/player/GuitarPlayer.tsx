@@ -305,6 +305,9 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
     const showSongAudio = !!activeExercise && !isSpecialMode && !isPdf && !hasNoScore && !showFreeEmpty;
     /** The song's recording, once loaded, takes over the sidebar's Play / Stop / Loop. */
     const [audioTransport, setAudioTransport] = useState<AudioTransport | null>(null);
+    /** The guided first session got to "play along": from there on the score loops. */
+    const [playingAlong, setPlayingAlong] = useState(false);
+    const startPlayingAlong = useCallback(() => setPlayingAlong(true), []);
     /** The sidebar's Play (set by SidebarControls): the video's own play button is redirected to it. */
     const sidebarPlayRef = useRef<(() => void) | null>(null);
     const requestSidebarPlay = useCallback(() => sidebarPlayRef.current?.(), []);
@@ -390,6 +393,7 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
                         onNext={handleNextExercise}
                         onEndSession={endSession}
                         firstSession={isFirstSession && mode === 'library'}
+                        onPlayAlong={startPlayingAlong}
                         exercise={translatedExercise}
                         routineTargetBpm={routineList[currentIndex]?.target_bpm ?? null}
                         routineTargetDuration={mode === 'routine'
@@ -531,6 +535,7 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
                     forceDisabled={isSidebarDisabled}
                     hidden={showFreeEmpty}
                     clickOnByDefault={isFirstSession && mode === 'library'}
+                    autoLoop={mode === 'routine' || playingAlong}
                     transport={showSongAudio ? audioTransport : null}
                     playRef={sidebarPlayRef}
                     scoreId={activeExercise?.id ?? (fileName ? `file:${fileName}` : null)}

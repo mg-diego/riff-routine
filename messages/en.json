@@ -3678,7 +3678,7 @@
     },
     "along": {
       "title": "Play along",
-      "body": "Press Play and play along with the score a couple of times. Whenever you like, see your summary."
+      "body": "Press Play and play along with the score: it repeats until you stop it. Whenever you like, see your summary."
     }
   },
   "WelcomeDone": {
@@ -3708,6 +3708,7 @@
     "title": "Today's plan · {minutes} min",
     "start": "Start",
     "startAgain": "Another round",
+    "another": "Another plan",
     "adjust": "Adjust",
     "more": "{count, plural, one {and # more} other {and # more}}",
     "empty": "Nothing to plan yet. Add an exercise to your library or open a Training activity.",

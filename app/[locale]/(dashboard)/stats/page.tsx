@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { localDayKey, practisedDays } from '@/lib/practiceDay';
+import { wholeMinutes } from '@/lib/utils';
 import { supabase } from '@/lib/supabase';
 import { GlobalKpis } from '@/components/stats/GlobalKpis';
 import { RecentActivity } from '@/components/stats/RecentActivity';
@@ -56,7 +57,7 @@ export default function StatsPage() {
 
     let totalSecs = 0;
     // Days with enough practice to count (lib/practiceDay): opening an exercise is not one.
-    const allDates = practisedDays(sessionsData ?? [], logsData ?? []);
+    const allDates = practisedDays(sessionsData ?? [], logsData ?? [], { wholeHistory: true });
 
     sessionsData?.forEach(s => {
       totalSecs += s.total_duration_seconds || 0;
@@ -68,7 +69,7 @@ export default function StatsPage() {
       }
     });
 
-    setTotalTimeMinutes(Math.floor(totalSecs / 60));
+    setTotalTimeMinutes(wholeMinutes(totalSecs));
     setActiveDays(allDates.size);
 
     const today = new Date();
