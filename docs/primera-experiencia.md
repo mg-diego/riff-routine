@@ -46,6 +46,19 @@ Documento de trabajo (diciembre 2026). Sale de recorrer la app con una cuenta nu
 - El botón de la cabecera, con partitura, se llama «Conectar guitarra» (y «Entrada lista» al conectarla): es la configuración del sonido, no un modo, y así no hay dos «Evaluar». Con el metrónomo sigue siendo «Evaluar mi toque», porque ahí conectar ya evalúa.
 - Pendiente: lo mismo para el metrónomo sin partitura.
 
+## Modo invitado
+
+Cada invitado («Explorar como Invitado») tiene su propio usuario anónimo de Supabase ([`lib/guest.ts`](../lib/guest.ts), migración `20261225_guest_accounts.sql`). Antes todos compartían la cuenta demo: un año de historial ajeno, rutinas en español y los cambios de los demás a la vista.
+
+- **Entrada:** `signInAsGuest()` es el único punto. Crea el usuario, da el onboarding por hecho y abre la primera partitura con la guía (`/practice?id=…&first=1`), sin las preguntas de `/welcome`: lo primero que ve es música. Quien ya tiene sesión, de invitado o con cuenta, va a la home; nunca se le cambia por una vacía.
+- **Aislamiento:** un usuario anónimo tiene rol `authenticated` y su propio id, así que las políticas RLS de siempre bastan. Además no puede subir archivos (serían alojamiento gratis a un clic) y, para pagar, primero crea su cuenta.
+- **Aviso fijo** (`GuestBar`) sobre todas las pantallas con barra lateral; la sala de práctica descuenta su altura (`--guest-bar`).
+- **De invitado a cuenta:** `/login?mode=signup` pone email y contraseña al mismo usuario (`updateUser`, no `signUp`, que crearía otro y perdería lo practicado). Con Google, `linkIdentity`; si «Allow manual linking» está desactivado, crea una cuenta nueva sin lo del invitado. Si Supabase pide confirmar el email, sigue como invitado hasta que pulsa el enlace.
+- **Limpieza:** `purge_guests()` borra cada noche los que siguen anónimos, tienen más de 30 días y no han practicado en los últimos 30.
+- **Límite:** Supabase admite por defecto 30 altas anónimas por hora e IP. Al pasarlo, se propone crear una cuenta.
+- **Cuenta demo compartida:** solo se usa mientras las altas anónimas estén desactivadas en Supabase. Con ellas activas y comprobadas, se pueden quitar el respaldo de `lib/guest.ts`, su reinicio nocturno y su protección.
+- El embudo de registro no cuenta invitados; cuenta el registro cuando pasan a tener cuenta, sin el paso de bienvenida. En el panel de admin salen aparte, en «Guests».
+
 ## Diagnóstico
 
 - El tutorial enseñaba **dónde están las pantallas, no a tocar**: 33 pasos de formularios (crear ejercicio, crear rutina, guardar una sesión) sin que sonara una nota. Lo diferencial (la partitura con el mástil, el metrónomo, «Evaluar mi toque») no aparecía.
