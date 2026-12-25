@@ -8,6 +8,7 @@ import { cx } from '@/lib/cx';
 import { createGoal, fetchActiveGoal, GOAL_DEFAULTS, type TempoGoal } from '@/lib/tempoGoals';
 import { clearFirstSession, markOnboardingDone, readFirstSession, saveWeeklyDays, type FirstSessionRecord } from '@/lib/firstSession';
 import { track } from '@/lib/track';
+import { wholeMinutes } from '@/lib/utils';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import type { Exercise } from '@/lib/types';
 import { WelcomeFrame } from '../WelcomeFrame';
@@ -72,7 +73,7 @@ export default function FirstSessionDonePage() {
   const goHome = () => { clearFirstSession(); router.push('/home'); };
 
   const passes = record?.passes ?? [];
-  const minutes = seconds === null ? null : Math.max(1, Math.round(seconds / 60));
+  const minutes = seconds === null ? null : wholeMinutes(seconds);
   const bpm = record?.playedBpm ?? passes[passes.length - 1]?.bpm ?? null;
   const first = passes[0]?.pct;
   const last = passes[passes.length - 1]?.pct;

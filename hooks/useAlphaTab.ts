@@ -274,7 +274,9 @@ export function useAlphaTab(
             setIsPlaying(args.state === alphaTab.synth.PlayerState.Playing);
         };
 
+        // alphaTab also says "finished" at the end of every lap of a loop, and goes on playing.
         const onPlayerFinished = () => {
+            if (api.isLooping) return;
             setIsPlaying(false);
         };
 

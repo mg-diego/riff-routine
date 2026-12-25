@@ -82,6 +82,8 @@ interface PlayerHeaderProps {
     onMetronomePlaying?: (playing: boolean) => void;
     /** The guided first session (?first=1): a step-by-step card under the bar. */
     firstSession?: boolean;
+    /** The guided session's "play along" step started. */
+    onPlayAlong?: () => void;
 }
 
 const GRID_TARGET: MetronomeTarget = { kind: 'grid' };
@@ -222,7 +224,7 @@ export function PlayerHeader({
     onSaveExerciseLog, onBpmChange = NOOP, originalBpm, routineName,
     fileName, onFileLoaded, sessionId, disableBpmInputs = false, localSessionLogs,
     isScoreLoaded = false, isScorePlaying = false, metronomeTarget = GRID_TARGET, rhythmEvalEnabled = true, metronomeEnabled = true, onMetronomeTempo,
-    apiRef, onScoreRhythm, onMetronomePlaying, firstSession = false,
+    apiRef, onScoreRhythm, onMetronomePlaying, firstSession = false, onPlayAlong,
 }: PlayerHeaderProps) {
     const t = useTranslations('PlayerHeader');
 
@@ -418,7 +420,7 @@ export function PlayerHeader({
 
                             {/* Session time: small, it's looked at far less than the tempo. Free practice isn't timed. */}
                             {!isFree && <div className={styles['ph-timer']}>
-                                {showTimerTooltip && !firstSession && (
+                                {showTimerTooltip && !firstSession && !isPdf && (
                                     <div className={`${styles['ph-timer-tooltip']} ${styles.entering} ${styles.leaving}`}>
                                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                             <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
@@ -474,6 +476,7 @@ export function PlayerHeader({
                         onSetTempo={setTempo}
                         input={lineInput}
                         run={rhythmRun}
+                        onPlayAlong={onPlayAlong}
                         onFinish={() => handleCloseClick(onEndSession)}
                     />
                 )}

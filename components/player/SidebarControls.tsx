@@ -6,6 +6,7 @@ import type { model } from '@coderline/alphatab';
 import type { AlphaTabApiRef } from '@/hooks/useAlphaTab';
 import styles from './SidebarControls.module.css';
 import { cx } from '@/lib/cx';
+import { isShortScore } from '@/lib/scoreLoop';
 import { HelpLink } from '@/components/ui/HelpLink';
 import { setScoreSheet, useScoreSheet } from '@/lib/scoreSheet';
 import { GUITAR_TONES, setGuitarTone, useGuitarTone, type GuitarTone } from '@/lib/guitarTone';
@@ -103,6 +104,8 @@ interface SidebarControlsProps {
   hidden?: boolean;
   /** Start with the track click and the count-in on (the guided first session: nobody misses the start). */
   clickOnByDefault?: boolean;
+  /** Short scores start with the loop on (lib/scoreLoop): a routine's minutes, playing along in the first session. */
+  autoLoop?: boolean;
   /**
    * The song's recording (SongAudio), where the song can have one: Playback then switches between the
    * tab's synth and the recording, and shows the controls of the one chosen.
@@ -170,6 +173,7 @@ export function SidebarControls({
   forceDisabled,
   hidden = false,
   clickOnByDefault = false,
+  autoLoop = false,
   audioSection,
   soundSource = 'tab',
   onSoundSource,
@@ -313,6 +317,20 @@ export function SidebarControls({
     apiRef.current.metronomeVolume = TRACK_CLICK_VOLUME;
     apiRef.current.countInVolume = TRACK_CLICK_VOLUME;
   }, [clickOnByDefault, isLoaded, apiRef]);
+
+  // Decided once per score: what the player then does with the loop stays until the next one loads.
+  const autoLoopedRef = useRef<model.Score | null>(null);
+  useEffect(() => {
+    const api = apiRef.current;
+    const score = api?.score;
+    if (!autoLoop || !isLoaded || !api || !score || autoLoopedRef.current === score) return;
+    autoLoopedRef.current = score;
+    const loop = isShortScore(score.masterBars.map(b => b.calculateDuration()), score.tempo);
+    api.isLooping = loop;
+    // Mirrors the instance just changed (an external object), once per score.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsLooping(loop);
+  }, [autoLoop, isLoaded, tracks, apiRef]);
 
   // Takes (lib/takeMode): Record plays with count-in and click and, when the input hears the speakers (a
   // microphone), the evaluated part muted; when playback pauses or stops, everything goes back as it was.

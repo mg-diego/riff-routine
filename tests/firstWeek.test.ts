@@ -56,7 +56,7 @@ describe('first session answers', () => {
 describe('formats', () => {
     it('writes times', () => {
         expect([125, 60, 5].map(formatClock)).toEqual(['2:05', '1:00', '0:05']);
-        expect([0, 600, 5400].map(s => formatKpiTime(s, 'min'))).toEqual(['0 min', '10 min', '1h 30m']);
+        expect([0, 20, 51, 145, 600, 3599, 5400].map(s => formatKpiTime(s, 'min'))).toEqual(['0 min', '1 min', '1 min', '2 min', '10 min', '1h 0m', '1h 30m']);
     });
 
     it.each([
