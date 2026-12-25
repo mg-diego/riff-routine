@@ -31,6 +31,8 @@ Sintaxis de alphaTex que se usa: `5.3` = traste 5 de la 3.ª cuerda (1 = Mi agud
 
 `order` en `collection.json` fija el orden en que se muestran las colecciones. Cada build reescribe `lib/catalog/collections.json`, el índice que usa la app (pestaña Colecciones de la Biblioteca): textos y slugs en orden. Ese archivo va al repo; un ejercicio que aún no esté subido no aparece en la app.
 
+También escribe `lib/catalog/previews.json`: los primeros compases de cada partitura en texto, para dibujar su tablatura en la home y en la ficha del ejercicio.
+
 ## Configuraciones de herramientas (oído, improvisación)
 
 Un ejercicio de una colección puede ser una herramienta ya configurada en lugar de una partitura: lleva `"tool"` y `"preset"` en vez de `file`, `bpm`, `program` y `grid`, y su slug debe ser `<herramienta>--<nombre>` (por ejemplo `earTraining--chords-1`). Se sube como fila de herramienta del catálogo (`kind = 'tool'`, sin archivo), así que registra su propia práctica, sale en su colección y puede ir en rutinas. Entrenamiento solo muestra las herramientas base.

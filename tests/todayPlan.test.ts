@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PlanCandidate } from '@/lib/autoPlan';
-import { isPlanCurrent, isPlanDone, type PlanRequest, type StoredPlan } from '@/lib/todayPlan';
+import { leadItem, isPlanCurrent, isPlanDone, type PlanRequest, type StoredPlan } from '@/lib/todayPlan';
 import type { Exercise } from '@/lib/types';
 
 const NOW = new Date('2026-01-20T12:00:00Z');
@@ -37,5 +37,27 @@ describe('today plan', () => {
         ['an empty plan', { ...stored, plan: [] }, request, library, NOW],
     ])('is built again with %s', (_, s, r, c, now) => {
         expect(isPlanCurrent(s, r, c, now)).toBe(false);
+    });
+});
+
+describe('the exercise that leads the plan', () => {
+    const c = (id: string, extra: Partial<PlanCandidate> = {}, bpm_goal: number | null = null) =>
+        ({ exercise: { id, bpm_goal } as Exercise, lastPracticedAt: null, lastBpm: null, goal: null, isTool: false, format: 'exercise', ...extra }) as PlanCandidate;
+    const planOf = (...ids: string[]) => ids.map(exerciseId => ({ exerciseId, minutes: 5, targetBpm: null, reasons: [] }));
+
+    it('is the one nearest its goal', () => {
+        const cs = [c('far', { lastBpm: 60 }, 100), c('near', { lastBpm: 102 }, 110), c('new')];
+        expect(leadItem(planOf('new', 'far', 'near'), cs)).toEqual({ exerciseId: 'near', tempo: { bpm: 102, goal: 110, pct: 93 } });
+    });
+
+    it('takes the active tempo goal over the exercise\'s own', () => {
+        expect(leadItem(planOf('a'), [c('a', { lastBpm: 90, goal: { currentBpm: 95, targetBpm: 100 } }, 180)])?.tempo?.goal).toBe(100);
+    });
+
+    it('without a goal ahead, skips warm-ups and tools', () => {
+        const cs = [c('warm', { format: 'warmup' }), c('tool', { isTool: true }), c('done', { lastBpm: 120 }, 120)];
+        expect(leadItem(planOf('warm', 'tool', 'done'), cs)).toEqual({ exerciseId: 'done', tempo: null });
+        expect(leadItem(planOf('warm', 'tool'), cs)?.exerciseId).toBe('warm');
+        expect(leadItem([], cs)).toBeNull();
     });
 });

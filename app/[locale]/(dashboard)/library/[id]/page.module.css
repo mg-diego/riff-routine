@@ -9,7 +9,10 @@
 }
 
 .title {
-  margin-bottom: 24px;
+  margin: 40px 0 20px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text);
 }
 
 .systemFileStack {
@@ -113,8 +116,8 @@
 .savingButton {
   width: 100%;
   padding: 1rem;
-  background: var(--primary);
-  color: var(--on-primary);
+  background: var(--surface3);
+  color: var(--text);
   border: none;
   border-radius: 999px;
   font-weight: 600;

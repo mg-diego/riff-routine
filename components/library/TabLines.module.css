@@ -1,0 +1,35 @@
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+.string {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.bar {
+  stroke: var(--faint);
+  stroke-width: 1;
+}
+
+/* Breaks the string behind a number: the colour of whatever the tab sits on */
+.ground {
+  fill: var(--tab-ground, var(--surface));
+}
+
+.note,
+.clef {
+  text-anchor: middle;
+  font-weight: 600;
+}
+
+.note {
+  fill: currentColor;
+}
+
+.clef {
+  fill: var(--faint);
+}

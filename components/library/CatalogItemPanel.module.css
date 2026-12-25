@@ -1,98 +1,43 @@
-/* Two cards on a wide screen: the exercise on the left, the goal and actions in a sticky card on the right. */
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-  align-items: start;
-}
-
-.main,
+/* Beside the tempo chart: how to play it, the user's own goal and the quiet actions */
 .side {
-  min-width: 0;
-}
-
-@media (min-width: 1100px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
-  }
-
-  .side {
-    position: sticky;
-    top: 40px;
-  }
-
-  /* The side card is narrow: stack each secondary action's text over its button */
-  .side .more {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
-
-.header {
-  display: flex;
-  gap: 1.25rem;
-  align-items: center;
-}
-
-.identity {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 16px;
   min-width: 0;
 }
 
-.badge {
-  align-self: flex-start;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
-  background: var(--surface2);
-  border-radius: 999px;
-  padding: 0.15rem 0.6rem;
+.card {
+  padding: 1.25rem 1.4rem;
+  border-radius: var(--radius-inner);
 }
 
-.title {
+.heading {
+  display: block;
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1rem;
   font-weight: 600;
-  letter-spacing: -0.01em;
   color: var(--text);
 }
 
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-  font-size: 0.8125rem;
-  color: var(--faint);
-}
-
 .notes {
-  margin: 1.25rem 0 0;
+  margin: 10px 0 0;
   font-size: 0.9375rem;
   line-height: 1.55;
   color: var(--muted);
-  max-width: 65ch;
 }
 
-.goal {
-  margin: 0;
-}
-
-.label {
-  display: block;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--muted);
-  margin-bottom: 0.5rem;
+.goalRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
 }
 
 .input {
-  width: 100%;
-  max-width: 12rem;
-  padding: 0.65rem 0.9rem;
+  width: 6rem;
+  height: 40px;
+  padding: 0 0.9rem;
   border-radius: var(--radius-control);
   border: 1px solid var(--line-strong);
   background: var(--surface2);
@@ -101,50 +46,24 @@
   font-variant-numeric: tabular-nums;
 }
 
-.input:focus {
-  outline: none;
-  border-color: var(--gold);
-}
-
 .hint {
-  margin: 0.375rem 0 0;
+  margin: 6px 0 0;
   font-size: 0.8125rem;
   color: var(--faint);
 }
 
-.actions {
-  display: flex;
-  gap: 0.75rem;
-  margin-top: 1.5rem;
-}
-
-.primary,
-.secondary,
-.danger {
-  width: auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 38px;
-  padding: 0 1.1rem;
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 550;
-  text-decoration: none;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.primary {
-  background: var(--primary);
-  color: var(--on-primary);
-}
-
-.primary:hover:not(:disabled) {
-  background: var(--primary-hover);
+.goalRow .hint {
+  margin: 0;
+  color: var(--muted);
 }
 
 .secondary {
+  width: auto;
+  height: 40px;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  font-weight: 550;
+  white-space: nowrap;
   background: var(--surface2);
   color: var(--text);
 }
@@ -153,41 +72,24 @@
   background: var(--surface3);
 }
 
-.danger {
-  background: transparent;
-  color: var(--danger);
-  border: 1px solid rgba(var(--danger-rgb), 0.35);
-}
-
-.danger:hover:not(:disabled) {
-  background: rgba(var(--danger-rgb), 0.1);
-}
-
 .more {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 1.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 14px;
+  padding: 4px 1.4rem;
 }
 
-.moreTitle {
-  margin: 0;
-  font-size: 0.9375rem;
+.more .hint {
+  margin-top: 2px;
+}
+
+.quiet {
+  width: auto;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
   font-weight: 550;
-  color: var(--text);
 }
 
-@media (max-width: 560px) {
-  .header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .more {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+.quiet:hover:not(:disabled) {
+  color: var(--text);
 }

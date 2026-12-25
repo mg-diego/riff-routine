@@ -17,9 +17,9 @@ import { isCatalog, ownsStorageFile, storagePathOf } from '@/lib/library';
 import { setExerciseGoal } from '@/lib/tempoGoals';
 import { useExerciseActions } from '@/hooks/useExerciseActions';
 import { CatalogItemPanel } from '@/components/library/CatalogItemPanel';
+import { ExerciseOverview } from '@/components/library/ExerciseOverview';
 import styles from './page.module.css';
 import ui from '@/components/ui/ui.module.css';
-import { cx } from '@/lib/cx';
 
 export default function ExerciseDetailsPage() {
     const params = useParams();
@@ -34,6 +34,7 @@ export default function ExerciseDetailsPage() {
     const { duplicateExercise, setCatalogHidden, error: actionError } = useExerciseActions();
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [goalSaved, setGoalSaved] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
     const [file, setFile] = useState<File | null>(null);
@@ -225,8 +226,11 @@ export default function ExerciseDetailsPage() {
             setSaving(true);
             setError(null);
             const goal = parseInt(String(bpmGoal));
-            await setExerciseGoal(exercise.id, isNaN(goal) ? null : goal);
-            router.push('/library');
+            const bpm = isNaN(goal) ? null : goal;
+            await setExerciseGoal(exercise.id, bpm);
+            // Stays here: the chart's goal line moves with it
+            setExercise({ ...exercise, bpm_goal: bpm });
+            setGoalSaved(true);
         } catch (err) {
             setError(err instanceof Error ? err.message : String(err));
         } finally {
@@ -270,13 +274,14 @@ export default function ExerciseDetailsPage() {
             {isCatalogItem ? (
                 <CatalogItemPanel
                     exercise={formatExercise(exercise)}
-                    bpmGoal={bpmGoal} setBpmGoal={setBpmGoal}
-                    saving={saving} error={error || actionError}
+                    bpmGoal={bpmGoal} setBpmGoal={v => { setBpmGoal(v); setGoalSaved(false); }}
+                    saving={saving} saved={goalSaved} error={error || actionError}
                     onSave={saveCatalogGoal} onDuplicate={handleDuplicate} onRemove={handleRemove}
                 />
             ) : (
             <>
-                <h1 className={cx('page-title', styles.title)}>{t('title')}</h1>
+                <ExerciseOverview exercise={formatExercise(exercise)} />
+                <h2 className={styles.title}>{t('title')}</h2>
 
                 <ExerciseForm
                     {...{ name, setName, classification, setClassification, bpmSuggested, setBpmSuggested, bpmGoal, setBpmGoal, difficulty, setDifficulty, notes, setNotes, cover, setCover }}

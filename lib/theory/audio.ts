@@ -12,7 +12,7 @@ function context(): AudioContext {
 }
 
 /** Soft plucked tone (triangle + low-pass + decay), good enough to hear intervals. */
-function pluck(ac: AudioContext, midi: number, at: number, duration: number, peak = 0.35) {
+function pluck(ac: AudioContext, midi: number, at: number, duration: number, peak = 0.35, out: AudioNode = ac.destination) {
     const freq = 440 * 2 ** ((midi - 69) / 12);
     const osc = ac.createOscillator();
     const filter = ac.createBiquadFilter();
@@ -24,9 +24,20 @@ function pluck(ac: AudioContext, midi: number, at: number, duration: number, pea
     gain.gain.setValueAtTime(0.0001, at);
     gain.gain.exponentialRampToValueAtTime(peak, at + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
-    osc.connect(filter).connect(gain).connect(ac.destination);
+    osc.connect(filter).connect(gain).connect(out);
     osc.start(at);
     osc.stop(at + duration + 0.05);
+}
+
+/** Timed MIDI notes (seconds from now), e.g. the first bars of a tab. `stop` silences what is left. */
+export function playNotes(notes: { midi: number; at: number; length: number }[]): { seconds: number; stop: () => void } {
+    const ac = context();
+    const out = ac.createGain();
+    out.connect(ac.destination);
+    const start = ac.currentTime + 0.08;
+    notes.forEach(n => pluck(ac, n.midi, start + n.at, Math.max(0.25, n.length * 1.4), 0.3, out));
+    const seconds = Math.max(0, ...notes.map(n => n.at + n.length)) + 0.3;
+    return { seconds, stop: () => out.disconnect() };
 }
 
 /**

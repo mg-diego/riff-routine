@@ -41,7 +41,7 @@ interface TooltipArgs<T> { active?: boolean; payload?: readonly { payload?: T }[
 
 interface TempoRow { t: number; value: number; best: number | null; clean: number | null; minutes: number }
 
-export function TempoChart({ points, domain, metric, target, cleanRuns }: {
+export function TempoChart({ points, domain, metric, target, cleanRuns, hint }: {
     /** Every practised day (the record is carried from before the period). */
     points: DayPoint[];
     domain: [number, number];
@@ -50,6 +50,8 @@ export function TempoChart({ points, domain, metric, target, cleanRuns }: {
     target: number | null;
     /** Day → top clean goal run (BPM metric only). */
     cleanRuns: Map<number, number>;
+    /** A line under the title. */
+    hint?: ReactNode;
 }) {
     const t = useTranslations('ExerciseHistoryPage');
     const f = useFormatters();
@@ -90,6 +92,7 @@ export function TempoChart({ points, domain, metric, target, cleanRuns }: {
                     {hasClean && <span className={styles.legendItem}><span className={styles.swatchRing} />{t('chart.cleanRun')}</span>}
                 </span>
             </div>
+            {hint && <p className={styles.cardHint}>{hint}</p>}
             {metric === 'nps' && <p className={styles.cardHint}>{t('chart.speedHint')}</p>}
 
             {data.length ? (

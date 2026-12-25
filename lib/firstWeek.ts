@@ -5,19 +5,12 @@ import { withinLevel, type PracticeLevel } from '@/lib/playerLevel';
 import type { PracticeFocus } from '@/lib/firstSession';
 
 /**
- * The first week after the first session (docs/primera-experiencia.md, phase 2): the plan of
+ * The home page (docs/primera-experiencia.md, phase 2): the plan of
  * the day on the home, the weekly goal instead of the streak and one new thing per practice day.
  */
 
-/** Days after sign-up during which the home leads with the plan of the day. */
-export const FIRST_WEEK_DAYS = 7;
 /** Plan length when the welcome question was skipped. */
 export const DEFAULT_TODAY_MINUTES = 20;
-
-export function isFirstWeek(createdAt: string | null | undefined, now = new Date()): boolean {
-  if (!createdAt) return false;
-  return now.getTime() - new Date(createdAt).getTime() < FIRST_WEEK_DAYS * 24 * 3600 * 1000;
-}
 
 // ── Plan of the day ─────────────────────────────────────────────────────────
 

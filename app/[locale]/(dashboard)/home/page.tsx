@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { nearGoals, type NearGoal } from '@/lib/nearGoal';
 import { MIN_RESUME_SECONDS, localDayKey, practisedDays } from '@/lib/practiceDay';
 import { supabase } from '@/lib/supabase';
 import { fetchPracticeLevel, type PracticeLevel } from '@/lib/playerLevel';
@@ -12,27 +13,18 @@ import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { isMissingColumnError } from '@/lib/dbErrors';
 import { readAnswers, saveWeeklyDays, type PracticeFocus } from '@/lib/firstSession';
 import {
-  DEFAULT_TODAY_MINUTES, focusToolLink, isFirstWeek, nextDiscovery, practiceDayCount, readSeenDiscoveries, weekDays,
+  DEFAULT_TODAY_MINUTES, focusToolLink, nextDiscovery, practiceDayCount, readSeenDiscoveries, weekDays,
   weekDaySeconds, lastWeekSoFarSeconds,
   type Discovery,
 } from '@/lib/firstWeek';
 import { TodayPlanCard } from '@/components/home/TodayPlanCard';
+import { NearGoals } from '@/components/home/NearGoals';
 import { WeekGoal } from '@/components/home/WeekGoal';
 import { DiscoveryCard } from '@/components/home/DiscoveryCard';
 
 /** Sessions the home looks at: fewer than this means it has the whole history. */
 const SESSIONS_LIMIT = 50;
 
-const Icons = {
-  Guitar: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18" /></svg>,
-  Routine: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /><polyline points="10 9 9 9 8 9" /></svg>,
-  Library: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>,
-  Explore: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>,
-  Stats: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg>,
-  Play: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3" /></svg>,
-  Target: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></svg>,
-  Upload: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
-};
 import styles from './page.module.css';
 import { TEACHER_MODE_ENABLED } from '@/lib/features';
 import { cx } from '@/lib/cx';
@@ -126,8 +118,9 @@ export default function HomePage() {
   const [userId, setUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // First week (docs/primera-experiencia.md, phase 2): plan of the day, weekly goal, one new thing a day
-  const [firstWeek, setFirstWeek] = useState(false);
+  // docs/primera-experiencia.md, phase 2: plan of the day, weekly goal, one new thing a day.
+  // The old shared demo can't save a plan: it keeps the plain card.
+  const [isDemo, setIsDemo] = useState(false);
   const [planMinutesPref, setPlanMinutesPref] = useState(DEFAULT_TODAY_MINUTES);
   const [focus, setFocus] = useState<PracticeFocus[] | null>(null);
   const [level, setLevel] = useState<PracticeLevel | null>(null);
@@ -137,24 +130,17 @@ export default function HomePage() {
   const [discoveryInputs, setDiscoveryInputs] = useState<{ practiceDays: number; ownScore: boolean; ownRoutine: boolean } | null>(null);
   const [seenDiscoveries, setSeenDiscoveries] = useState<Set<Discovery>>(() => new Set());
   useEffect(() => { setSeenDiscoveries(readSeenDiscoveries()); }, []);
-  const [planSlugs, setPlanSlugs] = useState<string[] | null>(null);
+  // The answers behind the plan are known: building it earlier would make another one
+  const [planReady, setPlanReady] = useState(false);
+  const [todayPlan, setTodayPlan] = useState<{ slugs: string[]; leadId: string | null } | null>(null);
   const [weekSeconds, setWeekSeconds] = useState<number[]>(() => Array(7).fill(0));
   const [prevWeekSeconds, setPrevWeekSeconds] = useState(0);
-  const [lastSession, setLastSession] = useState<{ routineName: string | null; startedAt: string; durationSeconds: number; routineId: string | null } | null>(null);
-  const [closestExercise, setClosestExercise] = useState<{ title: string; pct: number; lastBpm: number; targetBpm: number; exerciseId: string } | null>(null);
+  const [lastRoutine, setLastRoutine] = useState<{ id: string; name: string; startedAt: string; durationSeconds: number } | null>(null);
+  const [near, setNear] = useState<NearGoal[]>([]);
 
   // ── Pending invites ────────────────────────────────────────────────────────
   const [pendingInvites, setPendingInvites] = useState<PendingInvite[]>([]);
   // ──────────────────────────────────────────────────────────────────────────
-
-  const navSections = [
-    { label: t('nav.practice.label'), href: '/practice', icon: Icons.Guitar, desc: t('nav.practice.desc') },
-    { label: t('nav.library.label'), href: '/library', icon: Icons.Library, desc: t('nav.library.desc') },
-    { label: t('nav.routines.label'), href: '/routines', icon: Icons.Routine, desc: t('nav.routines.desc') },
-    { label: t('nav.plan.label'), href: '/routines/plan', icon: Icons.Target, desc: t('nav.plan.desc') },
-    { label: t('nav.training.label'), href: '/training', icon: Icons.Explore, desc: t('nav.training.desc') },
-    { label: t('nav.stats.label'), href: '/stats', icon: Icons.Stats, desc: t('nav.stats.desc') },
-  ];
 
   useEffect(() => { fetchDashboardData(); }, []);
 
@@ -184,7 +170,8 @@ export default function HomePage() {
     const chosenFocus = (prefs?.practice_focus as PracticeFocus[] | null) ?? answers?.focus ?? null;
     setFocus(chosenFocus);
     setLevel(await fetchPracticeLevel(user.id));
-    setFirstWeek(!profile?.is_demo && isFirstWeek(profile?.created_at ?? user.created_at));
+    setIsDemo(!!profile?.is_demo);
+    setPlanReady(true);
 
     // ── Fetch pending invites ──────────────────────────────────────────────
     if (TEACHER_MODE_ENABLED && user.email) {
@@ -207,7 +194,7 @@ export default function HomePage() {
 
     const { data: sessions } = await supabase
       .from('practice_sessions')
-      .select('id, started_at, total_duration_seconds, routine_id, routines(title)')
+      .select('id, started_at, total_duration_seconds, routine_id, routines(title, kind)')
       .eq('user_id', user.id)
       .not('total_duration_seconds', 'is', null)
       .order('started_at', { ascending: false })
@@ -220,15 +207,14 @@ export default function HomePage() {
     }
 
     if (sessions && sessions.length > 0) {
-      // A session of a few seconds doesn't replace the one worth going back to
-      const last = sessions.find(s => (s.total_duration_seconds ?? 0) >= MIN_RESUME_SECONDS);
-      const routineData = last?.routines as any;
-      if (last) setLastSession({
-        routineName: Array.isArray(routineData) ? routineData[0]?.title : routineData?.title || null,
-        startedAt: last.started_at,
-        durationSeconds: last.total_duration_seconds,
-        routineId: last.routine_id,
-      });
+      // Their last routine, to pick it up again: not the plan's own one (the card above has today's),
+      // nor a session of a few seconds.
+      for (const s of sessions) {
+        const routine = [s.routines].flat()[0] as { title: string; kind: string | null } | null | undefined;
+        if (!s.routine_id || !routine || routine.kind === 'plan' || (s.total_duration_seconds ?? 0) < MIN_RESUME_SECONDS) continue;
+        setLastRoutine({ id: s.routine_id, name: routine.title, startedAt: s.started_at, durationSeconds: s.total_duration_seconds ?? 0 });
+        break;
+      }
 
       // Days of this week with enough practice (the weekly goal, not a streak to keep)
       const counted = practisedDays(sessions, [], { wholeHistory: sessions.length < SESSIONS_LIMIT });
@@ -267,46 +253,7 @@ export default function HomePage() {
       .not('bpm_goal', 'is', null);
     const exercises = libraryRows ? formatExerciseList(libraryRows as Exercise[]) : null;
 
-    if (logs && exercises) {
-      const latestData: Record<string, { bpm: number; date: string }> = {};
-
-      logs.forEach(l => {
-        if (!(l.exercise_id in latestData)) {
-          latestData[l.exercise_id] = { bpm: l.bpm_used, date: l.created_at };
-        }
-      });
-
-      let best: typeof closestExercise & { score?: number } | null = null;
-      const now = Date.now();
-
-      exercises.forEach(ex => {
-        const last = latestData[ex.id];
-        if (!last || !ex.bpm_goal) return;
-
-        const pct = Math.round((last.bpm / ex.bpm_goal) * 100);
-
-        if (pct >= 60 && pct < 100) {
-          const lastDate = new Date(last.date).getTime();
-          const daysPassed = (now - lastDate) / (1000 * 60 * 60 * 24);
-
-          const timePenalty = Math.min(daysPassed * 0.5, 30);
-          const score = pct - timePenalty;
-
-          if (!best || score > best.score!) {
-            best = {
-              title: ex.title,
-              pct,
-              lastBpm: last.bpm,
-              targetBpm: ex.bpm_goal,
-              exerciseId: ex.id,
-              score
-            };
-          }
-        }
-      });
-
-      setClosestExercise(best);
-    }
+    if (logs && exercises) setNear(nearGoals(exercises, logs));
 
     setLoading(false);
   };
@@ -332,14 +279,14 @@ export default function HomePage() {
 
   const chooseWeeklyTarget = (days: number) => { setWeeklyTarget(days); saveWeeklyDays(days); };
 
-  // The new thing of the day. In the first week it waits for today's plan: an activity the plan
+  // The new thing of the day. It waits for today's plan: an activity the plan
   // already brings isn't new for today, so the next one shows instead.
   const focusSlug = focusToolLink(focus).slug;
-  const discovery: Discovery | null = !discoveryInputs || (firstWeek && planSlugs === null) ? null
+  const discovery: Discovery | null = !discoveryInputs || (!isDemo && todayPlan === null) ? null
     : nextDiscovery(discoveryInputs.practiceDays, {
       ownScore: discoveryInputs.ownScore,
       ownRoutine: discoveryInputs.ownRoutine,
-      focusTool: !!focusSlug && !!planSlugs?.includes(focusSlug),
+      focusTool: !!focusSlug && !!todayPlan?.slugs.includes(focusSlug),
     }, seenDiscoveries);
   const dismissDiscovery = () => setSeenDiscoveries(readSeenDiscoveries());
   const weekDone = weekFlags.filter(Boolean).length;
@@ -376,61 +323,14 @@ export default function HomePage() {
       )}
 
       <div className={styles.grid}>
-
-        {/* Lead block: what to practise now. First week: today's prepared plan. */}
-        {firstWeek ? (
-          <TodayPlanCard className={styles.planCard} userId={userId ?? ''} minutes={planMinutesPref} focus={focus} level={level} todaySeconds={todaySeconds} onPlanSlugs={setPlanSlugs} />
-        ) : (
-        <section
-          className={styles.continueCard}
-          onClick={() => lastSession?.routineId ? router.push(`/practice?routine=${lastSession.routineId}`) : router.push('/practice')}
-        >
-          <p className={styles.cardLabel}>
-            {lastSession?.routineName ? t('mainCta.continue') : t('mainCta.startNow')}
-          </p>
-          <h2 className={styles.continueTitle}>
-            {lastSession?.routineName || t('mainCta.freePractice')}
-          </h2>
-          {lastSession && (
-            <p className={styles.continueMeta}>
-              {t('mainCta.lastSession', { time: timeAgo(lastSession.startedAt, t), duration: formatKpiTime(lastSession.durationSeconds, t('time.min')) })}
-            </p>
-          )}
-          <button className={styles.primaryButton}>
-            <Icons.Play /> {lastSession?.routineName ? t('mainCta.btnContinue') : t('mainCta.btnOpenPlayer')}
-          </button>
-        </section>
-        )}
-
-        {/* Signature: the exercise closest to its BPM goal */}
-        <section
-          className={cx(styles.goalCard, closestExercise && styles.clickable)}
-          onClick={() => closestExercise && router.push(`/practice?id=${closestExercise.exerciseId}`)}
-        >
-          <p className={styles.cardLabel}>{t('kpis.almostThere')}</p>
-          {loading ? (
-            <p className={styles.dash}>—</p>
-          ) : closestExercise ? (
-            <>
-              <h2 className={styles.goalTitle}>{closestExercise.title}</h2>
-              <p className={styles.goalFigure}>
-                {closestExercise.lastBpm}<span className={styles.goalOf}> / {closestExercise.targetBpm} BPM</span>
-              </p>
-              <div className={styles.goalTrack} aria-hidden="true">
-                <div className={styles.goalFill} style={{ width: `${Math.min(closestExercise.pct, 100)}%` }} />
-              </div>
-              <p className={styles.goalMeta}>
-                <span className={styles.goalPct}>{closestExercise.pct}%</span>
-              </p>
-            </>
-          ) : (
-            <p className={styles.goalEmpty}>{t('kpis.addBpmGoal')}</p>
-          )}
-        </section>
+        {/* What to practise now, already prepared */}
+        {!isDemo && (planReady && userId
+          ? <TodayPlanCard className={styles.planCard} userId={userId} minutes={planMinutesPref} focus={focus} level={level} todaySeconds={todaySeconds} onPlan={setTodayPlan} />
+          : <div className={styles.planLoading} aria-hidden="true" />)}
 
         {/* The week: days against the goal, time, and minutes per day */}
         <WeekGoal
-          className={styles.kpis}
+          className={styles.week}
           days={weekFlags}
           seconds={weekSeconds}
           prevSeconds={prevWeekSeconds}
@@ -439,35 +339,28 @@ export default function HomePage() {
           loading={loading}
         />
 
-        {/* Free practice, or the new thing of the day while there is one */}
+        <NearGoals className={styles.near} items={near.filter(n => n.exerciseId !== todayPlan?.leadId)} loading={loading} />
+
+        {/* The new thing of the day while there is one; then their last routine, or free practice */}
         {discovery ? (
-          <DiscoveryCard className={styles.discoveryCard} discovery={discovery} focus={focus} onDone={dismissDiscovery} />
+          <DiscoveryCard className={styles.third} discovery={discovery} focus={focus} onDone={dismissDiscovery} />
         ) : (
-        <section className={styles.freeCard}>
-          <div>
-            <h2 className={styles.freeTitle}><Icons.Upload /> {t('secondaryCta.title')}</h2>
-            <p className={styles.freeDesc}>{t('secondaryCta.desc')}</p>
-          </div>
-          <button onClick={() => router.push('/practice')} className={styles.secondaryButton}>
-            {t('secondaryCta.btn')}
-          </button>
-        </section>
+          <section className={styles.freeCard}>
+            <div>
+              <p className={styles.cardLabel}>{lastRoutine ? t('mainCta.continue') : t('mainCta.startNow')}</p>
+              <h2 className={styles.freeTitle}>{lastRoutine?.name ?? t('secondaryCta.title')}</h2>
+              <p className={styles.freeDesc}>
+                {lastRoutine
+                  ? t('mainCta.lastSession', { time: timeAgo(lastRoutine.startedAt, t), duration: formatKpiTime(lastRoutine.durationSeconds, t('time.min')) })
+                  : t('secondaryCta.desc')}
+              </p>
+            </div>
+            <button onClick={() => router.push(lastRoutine ? `/practice?routine=${lastRoutine.id}` : '/practice')} className={styles.secondaryButton}>
+              {lastRoutine ? t('mainCta.btnContinue') : t('secondaryCta.btn')}
+            </button>
+          </section>
         )}
       </div>
-
-      {/* Quick access */}
-      <section>
-        <h2 className={styles.sectionHeading}>{t('quickAccess')}</h2>
-        <div className={styles.quickGrid}>
-          {navSections.map(({ label, href, icon: Icon, desc }) => (
-            <button key={href} onClick={() => router.push(href)} className={styles.quickItem}>
-              <span className={styles.quickLabel}><Icon /> {label}</span>
-              <span className={styles.quickDesc}>{desc}</span>
-            </button>
-          ))}
-        </div>
-      </section>
-
     </div>
   );
 }

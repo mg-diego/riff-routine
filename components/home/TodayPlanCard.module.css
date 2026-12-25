@@ -1,106 +1,155 @@
-/* The home's lead in the first week: today's prepared session */
+/* The home's lead: today's prepared session, its main exercise in large and the rest in a row */
 .card {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  padding: 28px;
+  --tab-ground: var(--surface);
+  padding: 32px;
   background: var(--surface);
   border-radius: var(--radius-card);
 }
 
+.lead {
+  display: grid;
+  grid-template-columns: minmax(340px, 2fr) minmax(0, 3fr);
+  gap: 32px 48px;
+  align-items: center;
+}
+
+.leadText {
+  min-width: 0;
+}
+
 .label {
   margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 500;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 
 .title {
-  margin: 10px 0 0;
-  font-size: 1.75rem;
+  margin: 12px 0 0;
+  font-size: 2rem;
   font-weight: 600;
   letter-spacing: -0.02em;
-  line-height: 1.2;
+  line-height: 1.15;
   color: var(--text);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.sub {
+  margin: 10px 0 0;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+/* Gold: the data, how far the tempo is */
+.figure {
+  margin: 20px 0 0;
+  font-size: 2.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.figureOf {
+  font-size: 0.9375rem;
+  font-weight: 450;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.track {
+  margin-top: 14px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface3);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--gold);
+}
+
+.art {
+  min-width: 0;
+  min-height: 210px;
+  display: grid;
+  align-items: center;
 }
 
 .list {
   list-style: none;
-  margin: 18px 0 0;
+  margin: 28px 0 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
 }
 
 .item {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
-}
-
-.itemMain {
-  flex: 1;
-  min-width: 0;
+  --tab-ground: var(--surface2);
   display: flex;
   flex-direction: column;
-  gap: 2px;
-}
-
-.itemTitle {
-  font-size: 0.9375rem;
-  font-weight: 550;
-  color: var(--text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.itemReason {
-  font-size: 0.8125rem;
+  min-width: 0;
+  padding: 14px 16px;
+  border-radius: var(--radius-inner);
+  background: var(--surface2);
   color: var(--muted);
 }
 
-.itemMinutes {
-  flex: none;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--text);
+.itemLead .itemArt {
+  color: var(--gold);
+}
+
+.itemHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
-.itemMinutes small {
-  font-size: 0.75rem;
-  color: var(--faint);
+.itemTitle {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.itemReason {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.itemArt {
+  margin-top: auto;
+  padding-top: 12px;
 }
 
 .more {
-  padding: 10px 0 0;
-  border-top: 1px solid var(--line);
+  margin: 12px 0 0;
   font-size: 0.8125rem;
   color: var(--faint);
 }
 
-/* Loading: flat placeholder bars (no gradients in the app) */
+/* Loading: a flat placeholder the height of the text it stands for */
 .skeleton {
-  height: 44px;
-  border-top: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-}
-
-.skeleton::after {
-  content: '';
-  width: 45%;
-  height: 12px;
-  border-radius: 6px;
+  width: 70%;
+  height: 120px;
+  margin-top: 14px;
+  border-radius: var(--radius-control);
   background: var(--surface2);
 }
 
 .empty {
   margin: 14px 0 0;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--muted);
 }
 
@@ -108,15 +157,15 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  margin-top: 22px;
+  gap: 6px 10px;
+  margin-top: 26px;
 }
 
 .primary,
 .text {
   width: auto;
-  height: 40px;
-  padding: 0 22px;
+  height: 48px;
+  padding: 0 26px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -156,4 +205,21 @@
 .text:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
+}
+
+/* Four in a row would leave the numbers of each tab too small to read */
+@media (max-width: 1100px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .card {
+    padding: 20px;
+  }
+
+  .lead {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

@@ -755,29 +755,6 @@
       "decline": "Rechazar",
       "unknownTeacher": "Un profesor"
     },
-    "nav": {
-      "practice": {
-        "label": "Practicar",
-        "desc": "Reproductor inmersivo con tab y metrónomo"
-      },
-      "routines": {
-        "label": "Mis Rutinas",
-        "desc": "Planifica y sigue tus rutinas de práctica"
-      },
-      "library": {
-        "label": "Mi Biblioteca",
-        "desc": "Tus ejercicios guardados y favoritos"
-      },
-      "training": {
-        "label": "Entrenamiento",
-        "desc": "Escalas, acordes, oído, ritmo e improvisación"
-      },
-      "plan": {"label": "Plan automático", "desc": "Dime cuánto tiempo tienes y te preparo la sesión"},
-      "stats": {
-        "label": "Estadísticas",
-        "desc": "Analiza tu progreso y consistencia"
-      }
-    },
     "timeAgo": {
       "mins": "hace {mins} min",
       "hours": "hace {hours}h",
@@ -800,21 +777,19 @@
     "mainCta": {
       "continue": "Continuar donde lo dejaste",
       "startNow": "Empezar ahora",
-      "freePractice": "Práctica Libre",
       "lastSession": "Última sesión {time} · {duration}",
-      "btnContinue": "Continuar",
-      "btnOpenPlayer": "Abrir reproductor"
+      "btnContinue": "Continuar"
     },
     "kpis": {
       "almostThere": "Casi lo tienes",
-      "addBpmGoal": "Añade un objetivo BPM a tus ejercicios"
+      "nearEmpty": "Cuando te acerques al objetivo de BPM de un ejercicio, lo verás aquí.",
+      "goal": "meta {goal}"
     },
     "secondaryCta": {
       "title": "Práctica libre",
       "desc": "Sube un tab y empieza a tocar sin rutina",
       "btn": "Abrir reproductor"
-    },
-    "quickAccess": "Ir a"
+    }
   },
   "TrainingPage": {
     "title": "Entrenamiento",
@@ -842,19 +817,34 @@
       "notYet": "Aún no la has probado"
     }
   },
-  "CatalogItemPanel": {
+  "ExerciseArt": {
+    "tab": "Comienzo de la tablatura de {title}"
+  },
+  "ExercisePage": {
     "suggested": "{bpm} BPM sugerido",
+    "sheet": "Partitura",
+    "firstBars": "Primeros {count} compases de {total}",
+    "row": "Tablatura de {title}, línea {n}",
+    "listen": "Escuchar a {bpm} BPM",
+    "stop": "Parar",
+    "tempo": "Tempo",
+    "noTempo": "Cuando lo toques, aquí verás cómo sube tu tempo.",
+    "gain": "+{bpm} BPM desde {since}",
+    "times": "{count, plural, one {# práctica} other {# prácticas}}",
+    "history": "Ver todo el historial"
+  },
+  "CatalogItemPanel": {
+    "notesTitle": "Cómo tocarlo",
+    "saved": "Guardado",
     "goalLabel": "Tu objetivo de BPM",
     "goalPlaceholder": "Ej. 120",
     "goalHint": "Solo lo ves tú. El resto del ejercicio es común a todos y recibe sus mejoras.",
-    "save": "Guardar objetivo",
+    "save": "Guardar",
     "saving": "Guardando...",
-    "duplicateTitle": "¿Quieres cambiar el ejercicio?",
     "duplicateHint": "Crea una copia tuya que puedes editar libremente. Cuenta como un ejercicio propio y empieza sin historial.",
     "duplicate": "Duplicar para editar",
-    "removeTitle": "Ocultar de tu biblioteca",
     "removeHint": "Tu historial se conserva. Puedes volver a mostrarlo desde el final de tu biblioteca.",
-    "remove": "Ocultar"
+    "remove": "Ocultar de mi biblioteca"
   },
   "ChordPositionsModal": {
     "subtitle": "{count} posiciones · pulsa una para oírla",
@@ -3769,10 +3759,13 @@
     "cta": "Ir a mi página"
   },
   "TodayPlan": {
-    "label": "Preparado para hoy",
+    "label": "Tu sesión de hoy · {minutes} min",
     "labelAgain": "Hoy llevas {minutes} min. ¿Otra ronda?",
-    "title": "Plan de hoy · {minutes} min",
-    "start": "Empezar",
+    "close": "Hoy puedes llegar a {goal} BPM",
+    "left": "{count, plural, one {Te falta # BPM} other {Te faltan # BPM}}",
+    "leftIn": "{count, plural, one {Te falta # BPM} other {Te faltan # BPM}} en «{title}».",
+    "session": "Ejercicios de la sesión",
+    "start": "Empezar sesión",
     "startAgain": "Otra ronda",
     "another": "Otro plan",
     "adjust": "Ajustar",
