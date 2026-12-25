@@ -3,11 +3,12 @@
 import React from 'react';
 import { DIFFICULTY_COLORS } from '@/lib/constants';
 import { useTranslations } from 'next-intl';
-import { AREAS, FORMATS, TECHNIQUE_GROUPS, type Classification, type TechniqueGroup, type Technique } from '@/lib/taxonomy';
+import { FORMATS, type Classification } from '@/lib/taxonomy';
 import { useTaxonomy } from '@/hooks/useTaxonomy';
 import styles from './ExerciseForm.module.css';
 import { cx } from '@/lib/cx';
 import { CoverPicker } from './CoverPicker';
+import { AreaPicker, TechniquePicker, chipStyle } from './TaxonomyFields';
 
 interface ExerciseFormProps {
     name: string;
@@ -44,19 +45,7 @@ export function ExerciseForm({
 }: ExerciseFormProps) {
     const t = useTranslations('ExerciseForm');
     const tConstants = useTranslations('MusicConstants');
-    const { t: tx, areaLabel, techniqueLabel, formatLabel } = useTaxonomy();
-
-    const toggleTechnique = (tech: Technique) =>
-        setClassification(prev => ({
-            ...prev,
-            techniques: prev.techniques.includes(tech) ? prev.techniques.filter(x => x !== tech) : [...prev.techniques, tech],
-        }));
-
-    const chipStyle = (active: boolean): React.CSSProperties => ({
-        borderColor: active ? 'var(--primary)' : 'rgba(255,255,255,0.05)',
-        background: active ? 'var(--primary)' : 'rgba(255,255,255,0.04)',
-        color: active ? 'var(--on-primary)' : 'var(--muted)',
-    });
+    const { formatLabel } = useTaxonomy();
 
     return (
         <div className={styles.layout}>
@@ -73,19 +62,7 @@ export function ExerciseForm({
                     {/* Area: what skill it trains (one, required) */}
                     <div>
                         <label style={labelStyle}>{t('area')}</label>
-                        <div className={styles.areaGrid}>
-                            {AREAS.map(a => {
-                                const active = classification.area === a;
-                                return (
-                                    <button key={a} type="button" aria-pressed={active}
-                                        onClick={() => setClassification(prev => ({ ...prev, area: a }))}
-                                        className={styles.areaCard} style={chipStyle(active)}>
-                                        <span className={styles.areaName}>{areaLabel(a)}</span>
-                                        <span className={styles.areaHint}>{tx(`areaHints.${a}`)}</span>
-                                    </button>
-                                );
-                            })}
-                        </div>
+                        <AreaPicker value={classification.area} onChange={area => setClassification(prev => ({ ...prev, area }))} />
                     </div>
 
                     {/* Format: what kind of piece it is (one) */}
@@ -113,20 +90,7 @@ export function ExerciseForm({
                                 </span>
                             )}
                         </label>
-                        {(Object.keys(TECHNIQUE_GROUPS) as TechniqueGroup[]).map(group => (
-                            <div key={group} className={styles.techGroup}>
-                                <span className={styles.techGroupLabel}>{tx(`groups.${group}`)}</span>
-                                <div className={styles.chipRow}>
-                                    {TECHNIQUE_GROUPS[group].map(tech => (
-                                        <button key={tech} type="button" aria-pressed={classification.techniques.includes(tech)}
-                                            onClick={() => toggleTechnique(tech)}
-                                            className={styles.button} style={chipStyle(classification.techniques.includes(tech))}>
-                                            {techniqueLabel(tech)}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                        ))}
+                        <TechniquePicker value={classification.techniques} onChange={techniques => setClassification(prev => ({ ...prev, techniques }))} />
                     </div>
                 </div>
             </div>

@@ -276,11 +276,12 @@
   },
   "RoutinesPage": {
     "errors": {
-      "unauthenticated": "Unauthenticated user"
+      "unauthenticated": "Unauthenticated user",
+      "loadFailed": "Your routines could not be loaded."
     },
     "emptyState": {
-      "title": "You have no routines",
-      "subtitle": "Group exercises to practice in an organized way"
+      "title": "You have no routines yet",
+      "subtitle": "Make one from your exercises, or save a template from the list below."
     },
     "deleteModal": {
       "title": "Delete Routine",
@@ -322,22 +323,19 @@
   },
   "RoutineDetailsPage": {
     "errors": {
-      "loadFailed": "Could not load the routine.",
-      "saveFailed": "Error saving",
+      "loadFailed": "The routine could not be loaded.",
+      "saveFailed": "The last change could not be saved.",
       "notFound": "Routine not found."
     },
-    "unsavedChanges": {
-      "label": "You have unsaved changes",
-      "discard": "Discard",
-      "save": "Save changes",
-      "saving": "Saving..."
-    },
-    "success": {
-      "saved": "Changes saved successfully"
-    },
+    "retry": "Try again",
+    "addExercise": "Add exercise",
+    "autosave": "Changes save by themselves.",
+    "saving": "Saving…",
+    "removed": "You removed “{title}”.",
+    "undo": "Undo",
     "emptyState": {
       "title": "This routine is empty",
-      "subtitle": "Add exercises to start training"
+      "subtitle": "Add exercises to start playing"
     }
   },
   "RoutineDetailHistoryPage": {
@@ -512,24 +510,68 @@
   },
   "NewExercisePage": {
     "back": "Back to library",
-    "title": "New Exercise",
-    "fileDrop": {
-      "invalidFormat": "Invalid format. Use .gp, .gp3, .gp4, .gp5, .gpx or .pdf",
-      "invalidSize": "PDF file too large. 5MB limit exceeded.",
-      "readyToUpload": "Ready to upload",
-      "guitarProFile": "Guitar Pro File",
-      "optional": "(optional)",
-      "dragOrClick": "GP3, GP4, GP5, GPX, PDF · drag or click"
+    "title": "New exercise",
+    "drop": {
+      "title": "Drop your tab here",
+      "hint": "Guitar Pro or PDF. With Guitar Pro, the name and the tempo fill themselves in.",
+      "pick": "Choose file"
+    },
+    "other": {
+      "title": "Don't have the tab?",
+      "recording": {
+        "title": "I have the recording",
+        "text": "An MP3 or a YouTube video to play along to.",
+        "action": "Add recording"
+      },
+      "notes": {
+        "title": "I just want to write it down",
+        "text": "Name, tempo and your notes. The tab can come later.",
+        "action": "Create without a file"
+      }
     },
     "form": {
-      "nameRequired": "Name is required.",
-      "categoryRequired": "Select at least one category.",
-      "authRequired": "You must be logged in.",
-      "difficultyRequired": "Difficulty is required."
+      "backFile": "Choose another file",
+      "backStart": "Start over",
+      "filled": "We've filled in what the file says. Check it and play.",
+      "review": "Give it a name and a tempo, and play.",
+      "source": {
+        "file": "File",
+        "recording": "Recording",
+        "notes": "Notes"
+      },
+      "changeFile": "Change file",
+      "unnamed": "No name yet",
+      "previewBar": "Bar {n} of the tab",
+      "reading": "Reading the file…",
+      "pdf": "The tempo can't be read from a PDF: write it yourself.",
+      "unreadable": "We couldn't read this file. You can save it anyway; write the tempo yourself.",
+      "noTab": "This file has no tab to show here.",
+      "name": "Name",
+      "namePlaceholder": "What it's called",
+      "start": "You start at",
+      "goal": "Goal",
+      "goalFromFile": "The goal is the file's tempo: {bpm} BPM.",
+      "format": "What it is",
+      "level": "Level",
+      "levelN": "Level {n}",
+      "more": "More details",
+      "moreHint": {
+        "file": "Recording, area, techniques and notes",
+        "recording": "Area, techniques and notes",
+        "notes": "Recording, area and techniques"
+      },
+      "area": "Area",
+      "techniques": "Techniques",
+      "notes": "Your notes",
+      "notesPlaceholder": "Chords, fingering, which part to practise…",
+      "saving": "Saving…",
+      "savePlay": "Save and play",
+      "saveOnly": "Just save"
     },
-    "buttons": {
-      "saving": "Creating exercise...",
-      "save": "Create exercise"
+    "errors": {
+      "invalidFormat": "That file won't work. Use Guitar Pro (.gp, .gp3, .gp4, .gp5, .gpx) or PDF.",
+      "invalidSize": "The PDF is too large. The limit is 5 MB.",
+      "nameRequired": "Give it a name."
     }
   },
   "ImportExercisesPage": {
@@ -829,7 +871,8 @@
     "noTempo": "Once you play it, you’ll see here how your tempo climbs.",
     "gain": "+{bpm} BPM since {since}",
     "times": "{count, plural, one {# practice} other {# practices}}",
-    "history": "See the full history"
+    "history": "See the full history",
+    "playAt": "Play at {bpm} BPM"
   },
   "CatalogItemPanel": {
     "notesTitle": "How to play it",
@@ -913,7 +956,6 @@
   "ExerciseForm": {
     "name": "Exercise Name *",
     "namePlaceholder": "e.g. Am Sweep Picking",
-    "categories": "Categories *",
     "selected": "{count} selected",
     "bpmSuggested": "Suggested BPM",
     "bpmSuggestedPlaceholder": "e.g. 80",
@@ -937,7 +979,9 @@
       "notFound": "No cover found for this name",
       "remove": "Remove",
       "search": "Find cover",
-      "error": "Could not search right now. Try again in a while"
+      "error": "Could not search right now. Try again in a while",
+      "foundByName": "Cover found by the name",
+      "removeCover": "Remove cover"
     }
   },
   "ExerciseHistory": {
@@ -978,9 +1022,6 @@
     "lockedDescription": "Only your 10 most recent exercises are available on the free plan.",
     "lockedBadge": "LOCKED",
     "ownBadge": "Mine"
-  },
-  "AlphaTabContainer": {
-    "noScoreMessage": "Exercise without sheet music. Use the timer and start playing!"
   },
   "ScoreSections": {
     "label": "Sections",
@@ -1047,8 +1088,10 @@
   "GuitarPlayer": {
     "presetBrief": "Goal",
     "noScore": {
-      "title": "Practice Without Sheet Music",
-      "description": "This exercise has no associated file. Use the metronome, the drone pedal, and the top timer to guide your session freely."
+      "notes": "Your notes",
+      "noNotes": "This exercise has no notes.",
+      "title": "It has no tab yet",
+      "description": "Add it here and keep playing."
     },
     "selectTrack": {
       "routine": "Select a track for this routine step",
@@ -1417,10 +1460,18 @@
     "area": "Area",
     "allAreas": "All",
     "source": "Source",
-    "sources": { "all": "All", "own": "Mine", "base": "Base" },
+    "sources": {
+      "all": "All",
+      "own": "Mine",
+      "base": "Base"
+    },
     "withScore": "With score",
     "sortLabel": "Sort",
-    "sort": { "recent": "Recent", "az": "A–Z", "level": "Difficulty" },
+    "sort": {
+      "recent": "Recent",
+      "az": "A–Z",
+      "level": "Difficulty"
+    },
     "results": "{count, plural, one {# exercise} other {# exercises}}",
     "clear": "Clear filters",
     "empty": "No exercise matches these filters.",
@@ -1436,21 +1487,28 @@
     "subtitle": "Select an exercise from the catalog or your personal library"
   },
   "RoutineExerciseItem": {
-    "techniqueFallback": "Other",
-    "difficultyLabel": "Difficulty:",
-    "sessions": "{count, plural, =0 {0 sessions} one {1 session} other {# sessions}}",
-    "durationLabel": "Duration (1–60 min)",
+    "level": "Level {level}",
+    "played": "played {when}",
+    "notPlayed": "not played yet",
+    "move": "Move {title}, {position} of {count}: up and down arrows",
+    "moveHint": "Drag to change the order",
+    "minutesOf": "Minutes of {title}",
     "durationUnit": "min",
-    "bpmLabel": "Target BPM",
-    "bpmPlaceholder": "Free"
+    "goal": "Goal",
+    "goalOf": "Goal in BPM of {title}",
+    "bpmPlaceholder": "Free",
+    "remove": "Remove {title}"
   },
   "RoutineHeader": {
-    "back": "← Back to My Routines",
-    "titlePlaceholder": "Routine Name",
-    "descriptionPlaceholder": "No description — click to add",
-    "estimatedTime": "Estimated time:",
-    "exercisesCount": "Exercises:",
-    "addExercise": "+ Add Exercise"
+    "back": "Back to My Routines",
+    "title": "Routine name",
+    "description": "Routine description",
+    "edit": {
+      "title": "Change the name",
+      "description": "Change the description"
+    },
+    "meta": "{minutes} min · {count, plural, one {# exercise} other {# exercises}}",
+    "start": "Start routine"
   },
   "CreateRoutineModal": {
     "title": "New Routine",
@@ -1467,19 +1525,24 @@
     }
   },
   "RoutineCard": {
-    "exerciseCount": "{count, plural, =0 {0 exercises} one {1 exercise} other {# exercises}}",
-    "playButton": "Play",
-    "loading": "Loading exercises...",
-    "empty": "No exercises in this routine.",
+    "minutes": "{count} min",
+    "played": "played {when}",
+    "notPlayed": "not played yet",
+    "more": "More options for {title}",
+    "history": "See history",
+    "delete": "Delete routine",
+    "empty": "This routine has no exercises.",
+    "moreItems": "and {count} more",
+    "start": "Start",
+    "edit": "Edit",
     "lockedTooltip": "This routine requires a PRO subscription",
-    "lockedDescription": "Only your 3 most recent routines are available on the free plan.",
-    "upgradeNow": "Go Pro to unlock back all your content!"
+    "lockedDescription": "Only your 3 most recent routines are available on the free plan."
   },
   "RoutinesPageHeader": {
     "title": "Routines",
     "loading": "Loading...",
-    "routineCount": "{count, plural, =0 {0 routines created} one {1 routine created} other {# routines created}}",
-    "newRoutine": "New Routine"
+    "routineCount": "{count, plural, one {# routine} other {# routines}}",
+    "newRoutine": "New routine"
   },
   "CategoryDistribution": {
     "title": "Time by technique",
@@ -2869,13 +2932,16 @@
   },
   "RoutineTemplates": {
     "title": "Templates",
-    "intro": "Ready-made sessions with catalog exercises. Using one creates a routine of your own that you can change as you like.",
+    "intro": "Start one without saving it, or save it to your routines to change it.",
     "minutes": "{count} min",
-    "minutesShort": "{count} min",
-    "exercises": "{count, plural, one {# exercise} other {# exercises}}",
-    "use": "Use template",
-    "creating": "Creating…",
-    "error": "Couldn't create the routine."
+    "more": "and {count} more",
+    "save": "Save",
+    "saveNamed": "Save {name} to your routines",
+    "saving": "Saving…",
+    "saved": "In your routines",
+    "start": "Start",
+    "startNamed": "Start {name}",
+    "error": "The routine could not be saved."
   },
   "Rotation": {
     "list": {
@@ -3436,14 +3502,11 @@
     }
   },
   "PlanCard": {
-    "kicker": "Automatic plan",
-    "title": "How much time do you have today?",
-    "text": "Pick the minutes and I'll build the session from your tempo goals, what you play worst and what you haven't touched in days.",
-    "titleSaved": "Today's plan",
-    "textSaved": "Your last generated plan.",
-    "generate": "Generate plan",
-    "another": "Generate another",
-    "start": "Start"
+    "label": "Today's plan · {minutes} min",
+    "labelLoading": "Today's plan",
+    "near": "{title}, with the tempo close to your goal",
+    "minutes": "{count} min",
+    "start": "Start plan"
   },
   "ExerciseAudioField": {
     "title": "Song audio",
@@ -3460,9 +3523,12 @@
     "startHint": "If the recording has silence or an intro before the song, say when it starts. You'll fine-tune the sync while practising."
   },
   "AudioOnlySong": {
-    "hint": "This song only has its audio. Add the tab (Guitar Pro) and it will follow the recording.",
-    "youtube": "This song has a YouTube video. Add the tab to practise with it: the tab will follow the video.",
-    "addTab": "Add tab"
+    "hint": "This song only has the audio. Add the tab (Guitar Pro) and it will follow the recording.",
+    "youtube": "This song only has the video. Add the tab (Guitar Pro) and it will follow it.",
+    "play": "Play along",
+    "pause": "Pause",
+    "speed": "Speed",
+    "unavailable": "This video can't be shown here: it may have been deleted or not allow embedding."
   },
   "SongAudio": {
     "addFile": "Upload MP3",
@@ -3945,5 +4011,41 @@
         }
       }
     }
+  },
+  "RoutineTimeline": {
+    "label": "How the time is shared out",
+    "part": "{minutes} min · {title}"
+  },
+  "AttachMaterial": {
+    "addTab": "Add tab",
+    "addRecording": "Add recording",
+    "uploading": "Uploading…",
+    "recordingHint": "To play along to the song.",
+    "link": "Add",
+    "pickRecording": "Choose an MP3 or paste a YouTube link.",
+    "recordingFailed": "The recording could not be added.",
+    "invalidFormat": "That file won't work. Use Guitar Pro (.gp, .gp3, .gp4, .gp5, .gpx) or PDF.",
+    "invalidSize": "The PDF is too large. The limit is 5 MB."
+  },
+  "NotesCard": {
+    "title": "Your notes",
+    "edit": "Edit",
+    "write": "Write",
+    "empty": "Write down the chords, the fingering or which part to practise.",
+    "save": "Save notes",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "failed": "They could not be saved.",
+    "hint": "With the tab or the recording, you'll see it or hear it while you play.",
+    "hasRecording": "Recording: {name}. With the tab, you'll also see it while you play."
+  },
+  "MetronomeStage": {
+    "slower": "{step} BPM less",
+    "faster": "{step} BPM more",
+    "tempo": "Tempo in BPM",
+    "goal": "goal",
+    "goalBpm": "Goal in BPM",
+    "start": "Start with metronome",
+    "stop": "Stop metronome"
   }
 }

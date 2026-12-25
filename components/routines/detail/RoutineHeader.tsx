@@ -1,168 +1,65 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { Routine } from '@/lib/types';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { formatClock } from '@/lib/utils';
+import type { Routine } from '@/lib/types';
+import { BackLink } from '@/components/ui/Backlink';
+import { PlayIcon } from '@/components/ui/PlayIcon';
+import ui from '@/components/ui/ui.module.css';
 import styles from './RoutineHeader.module.css';
+
+type Field = 'title' | 'description';
 
 interface RoutineHeaderProps {
   routine: Routine;
-  totalDuration: number;
+  minutes: number;
   exerciseCount: number;
-  onAddClick: () => void;
-  onUpdateRoutine?: (field: 'title' | 'description', value: string) => void;
+  onStart: () => void;
+  onUpdateRoutine: (field: Field, value: string) => void;
 }
 
-const PencilIcon = () => (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-  </svg>
-);
-
-function EditableField({
-  value,
-  onSave,
-  as = 'h1',
-  placeholder,
-  style,
-  inputStyle,
-}: {
-  value: string;
-  onSave: (val: string) => void;
-  as?: 'h1' | 'p';
-  placeholder?: string;
-  style?: React.CSSProperties;
-  inputStyle?: React.CSSProperties;
-}) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [draft, setDraft] = useState(value);
-  const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
-
-  useEffect(() => { setDraft(value); }, [value]);
-
-  const startEdit = () => { setDraft(value); setIsEditing(true); };
-
-  const commit = () => {
-    setIsEditing(false);
-    const trimmed = draft.trim();
-    if (trimmed && trimmed !== value) onSave(trimmed);
-    else setDraft(value);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && as === 'h1') { e.preventDefault(); commit(); }
-    if (e.key === 'Escape') { setDraft(value); setIsEditing(false); }
-  };
-
-  useEffect(() => {
-    if (isEditing) (inputRef.current as HTMLElement)?.focus();
-  }, [isEditing]);
-
-  if (isEditing) {
-    const sharedStyle: React.CSSProperties = {
-      background: 'var(--surface)',
-      border: '1px solid var(--line-strong)',
-      borderRadius: '6px',
-      outline: 'none',
-      color: 'inherit',
-      fontFamily: 'inherit',
-      fontSize: 'inherit',
-      fontWeight: 'inherit',
-      lineHeight: 'inherit',
-      padding: '0.15em 0.4em',
-      width: '100%',
-      resize: 'none',
-      ...inputStyle,
-    };
-
-    return as === 'h1' ? (
-      <input
-        ref={inputRef as React.RefObject<HTMLInputElement>}
-        value={draft}
-        onChange={e => setDraft(e.target.value)}
-        onBlur={commit}
-        onKeyDown={handleKeyDown}
-        placeholder={placeholder}
-        style={sharedStyle}
-      />
-    ) : (
-      <textarea
-        ref={inputRef as React.RefObject<HTMLTextAreaElement>}
-        value={draft}
-        rows={2}
-        onChange={e => setDraft(e.target.value)}
-        onBlur={commit}
-        onKeyDown={handleKeyDown}
-        placeholder={placeholder}
-        className={styles.textarea} style={{ ...sharedStyle }}
-      />
-    );
-  }
-
-  const Tag = as;
-  return (
-    <Tag
-      className={styles.editable}
-      style={{ ...style, display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', userSelect: 'none' }}
-      onClick={startEdit}
-    >
-      <span>{value || <span className={styles.label}>{placeholder}</span>}</span>
-      <span className={styles.editableLabel}>
-        <PencilIcon />
-      </span>
-    </Tag>
-  );
-}
-
-export function RoutineHeader({ routine, totalDuration, exerciseCount, onAddClick, onUpdateRoutine }: RoutineHeaderProps) {
-  const router = useRouter();
+/** What the routine is and the button to start it. The pencil turns a text into a field; leaving it saves. */
+export function RoutineHeader({ routine, minutes, exerciseCount, onStart, onUpdateRoutine }: RoutineHeaderProps) {
   const t = useTranslations('RoutineHeader');
+  const [editing, setEditing] = useState<Field | null>(null);
+  const [draft, setDraft] = useState('');
+
+  const edit = (field: Field) => { setDraft(routine[field] ?? ''); setEditing(field); };
+  const commit = () => {
+    if (!editing) return;
+    const value = draft.trim();
+    if (value !== (routine[editing] ?? '') && (value || editing === 'description')) onUpdateRoutine(editing, value);
+    setEditing(null);
+  };
+  const field = (name: Field) => (
+    <input autoFocus value={draft} maxLength={name === 'title' ? 120 : 500} aria-label={t(name)}
+      className={name === 'title' ? styles.titleInput : styles.descriptionInput}
+      onChange={e => setDraft(e.target.value)} onBlur={commit}
+      onKeyDown={e => {
+        if (e.key === 'Enter') commit();
+        if (e.key === 'Escape') setEditing(null);
+      }} />
+  );
+  const pencil = (name: Field) => (
+    <button type="button" className={styles.pencil} onClick={() => edit(name)} aria-label={t(`edit.${name}`)} title={t(`edit.${name}`)}>
+      <svg width={name === 'title' ? 18 : 14} height={name === 'title' ? 18 : 14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M17 3a2.85 2.85 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z" />
+      </svg>
+    </button>
+  );
 
   return (
-    <>
-      <button onClick={() => router.push('/routines')} className={styles.backButton}>
-        {t('back')}
-      </button>
-
-      <div className={styles.titlePlaceholderRow}>
-        <div className={styles.titlePlaceholder}>
-          <EditableField
-            as="h1"
-            value={routine.title}
-            placeholder={t('titlePlaceholder')}
-            onSave={val => onUpdateRoutine?.('title', val)}
-            style={{ fontSize: '1.5rem', fontWeight: 600, letterSpacing: '-0.015em', color: 'var(--text)', margin: 0, lineHeight: 1.25 }}
-            inputStyle={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--text)' }}
-          />
-
-          <EditableField
-            as="p"
-            value={routine.description || ''}
-            placeholder={t('descriptionPlaceholder')}
-            onSave={val => onUpdateRoutine?.('description', val)}
-            style={{ color: 'var(--muted)', margin: '0.375rem 0 0', fontSize: '0.9375rem', fontWeight: 'normal' }}
-            inputStyle={{ color: 'var(--muted)', fontSize: '0.95rem' }}
-          />
-
-          <div className={styles.estimatedTimeRow}>
-            <span className={styles.estimatedTimeLabel}>
-              {t('estimatedTime')} <strong className={styles.strong}>{formatClock(totalDuration)}</strong>
-            </span>
-            <span className={styles.estimatedTimeLabel}>
-              {t('exercisesCount')} <strong className={styles.strong}>{exerciseCount}</strong>
-            </span>
-          </div>
+    <header className={styles.header}>
+      <div className={styles.back}><BackLink href="/routines" label={t('back')} /></div>
+      <div className={styles.row}>
+        <div className={styles.text}>
+          {editing === 'title' ? field('title') : <h1 className={styles.title}>{routine.title}{pencil('title')}</h1>}
+          <p className={styles.meta}>{t('meta', { minutes, count: exerciseCount })}</p>
+          {editing === 'description' ? field('description')
+            : routine.description && <p className={styles.description}>{routine.description}{pencil('description')}</p>}
         </div>
-
-        <div className={styles.addExerciseRow}>
-          <button onClick={onAddClick} className={styles.addExerciseButton}>
-            {t('addExercise')}
-          </button>
-        </div>
+        <button type="button" className={ui.pillPrimary} onClick={onStart} disabled={exerciseCount === 0}><PlayIcon />{t('start')}</button>
       </div>
-    </>
+    </header>
   );
 }

@@ -1,0 +1,61 @@
+.room {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 34%);
+  background: var(--surface);
+}
+
+.stage {
+  display: flex;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 30px 32px;
+  border-left: 1px solid var(--line);
+  overflow-y: auto;
+}
+
+.title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.notes {
+  margin: 12px 0 0;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.missing {
+  margin-top: auto;
+  padding-top: 26px;
+}
+
+.missing .hint {
+  margin-bottom: 16px;
+}
+
+.missing::before {
+  content: '';
+  display: block;
+  margin-bottom: 22px;
+  border-top: 1px solid var(--line);
+}

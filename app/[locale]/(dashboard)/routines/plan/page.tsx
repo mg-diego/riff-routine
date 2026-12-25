@@ -11,6 +11,8 @@ import {
     type PlanCandidate, type PlanItem, type PlanSettings, type ScoredCandidate,
 } from '@/lib/autoPlan';
 import { LEVEL_OPTIONS, fetchPracticeLevel, savePracticeLevel, withinLevel, type PracticeLevel } from '@/lib/playerLevel';
+import { fetchPlanPrefs } from '@/lib/planPrefs';
+import { writeTodayPlan } from '@/lib/todayPlan';
 import { FREE_TIER_LIMITS, fetchSubscriptionTier, isFreeTier } from '@/lib/subscription';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
 import { useTaxonomy } from '@/hooks/useTaxonomy';
@@ -126,6 +128,12 @@ export default function AutoPlanPage() {
         setError(null);
         try {
             const id = await savePlanRoutine(plan, t('routineTitle'), t('routineDescription', { minutes: total, date: today }));
+            // The adjusted plan is the day's from now on: the home and the routines page show this one.
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) {
+                const { userId, minutes, focus, level: saved } = await fetchPlanPrefs(user.id);
+                writeTodayPlan({ userId, minutes, focus, level: level ?? saved, createdAt: new Date().toISOString(), plan });
+            }
             router.push(`/practice?routine=${id}`);
         } catch (err) {
             setError(describeError(err));

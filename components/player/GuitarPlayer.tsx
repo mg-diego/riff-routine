@@ -36,6 +36,7 @@ import { ScoreRhythmOverlay } from './ScoreRhythmOverlay';
 import { FreePracticeEmpty } from './FreePracticeEmpty';
 import { AudioPlayerPanel } from './panels/AudioPlayerPanel';
 import { SongAudio, type SongAudioKind } from './SongAudio';
+import { NoScoreRoom } from './NoScoreRoom';
 import { AudioOnlySong } from './AudioOnlySong';
 import type { AudioTransport } from '@/hooks/useSongSync';
 import { ScoreFretboard } from './ScoreFretboard';
@@ -97,9 +98,9 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
 
     const {
         isReady,
-        mode, routineList, currentIndex, activeExercise,
+        mode, routineList, currentIndex, activeExercise, templateTitle,
         fileName, setFileName, initialUrlToLoad,
-        handleNextExercise, handlePrevExercise,
+        handleNextExercise, handlePrevExercise, updateActiveExercise,
     } = usePlayerContext();
 
     const {
@@ -111,9 +112,10 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
     const isPdf = activeExercise?.file_type === 'pdf' || !!(activeExercise?.file_url?.toLowerCase().includes('.pdf'));
 
     const {
-        elapsedSeconds, isTimerRunning, routineName, sessionId, timerStatus,
+        elapsedSeconds, isTimerRunning, routineName: savedRoutineName, sessionId, timerStatus,
         toggleTimer, pressTimer, keepCounting, noteActivity, startPractice, ensureSession, saveExerciseLog, finishSession,
     } = usePracticeSession(mode, routineList[currentIndex]?.routine_id || null, activeExercise?.id || null, { idleExempt: isPdf });
+    const routineName = templateTitle ?? savedRoutineName;
 
     // Another exercise starts in silence: nothing keeps playing under it (its own score may not even be a new file).
     const activeId = activeExercise?.id;
@@ -313,6 +315,10 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
     const [inputSlot, setInputSlot] = useState<HTMLElement | null>(null);
     const sidebarSlots = isSidebarDisabled || showFreeEmpty ? null
         : { clickSettings: clickSettingsSlot, clickOnly: clickOnlySlot, input: inputSlot };
+    /** The large metronome's place, while an exercise with no score nor recording is on screen. */
+    const [stageSlot, setStageSlot] = useState<HTMLElement | null>(null);
+    /** Recordings added here: the exercise is looked at again. */
+    const [recordingAdded, setRecordingAdded] = useState(0);
     const clickRef = useRef<ClickPlayer | null>(null);
     const sidebarRevealRef = useRef<(() => void) | null>(null);
     const revealSidebar = useCallback(() => sidebarRevealRef.current?.(), []);
@@ -468,6 +474,7 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
                         tunerEnabled={supportsTuner(specialMode)}
                         metronomePrimary={specialMode === null || isTempoTool(specialMode)}
                         sidebarSlots={sidebarSlots}
+                        stageSlot={stageSlot}
                         clickRef={clickRef}
                         onInputPanelOpen={revealSidebar}
                         onMetronomeTempo={setMetronomeBpm}
@@ -544,29 +551,12 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
                                 </AlphaTabContainer>
                             </div>
 
-                            {/* No tab: a song with only its recording opens in the audio tool; anything else, the usual screen. */}
+                            {/* No tab: a song with only its recording opens to play along to it; anything else, the metronome in large. */}
                             {hasNoScore && !isSpecialMode && !isPdf && activeExercise && (
-                                <div className={styles.audioOnly} onPointerDownCapture={startPractice}>
-                                <AudioOnlySong key={activeExercise.id} exerciseId={activeExercise.id} fallback={
-                                <div className={styles.titleStack2}>
-                                    <div className={styles.titleStackRow}>
-                                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-                                            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                                            <line x1="12" y1="19" x2="12" y2="22" />
-                                        </svg>
-                                    </div>
-                                    <div>
-                                        <h2 className={styles.titleHeading}>
-                                            {t('noScore.title')}
-                                        </h2>
-                                        <p className={styles.descriptionText}>
-                                            {t('noScore.description')}
-                                        </p>
-                                    </div>
-                                </div>
+                                <AudioOnlySong key={`${activeExercise.id} ${recordingAdded}`} exerciseId={activeExercise.id} onScore={updateActiveExercise} fallback={
+                                    <NoScoreRoom exercise={translatedExercise ?? activeExercise} onStageSlot={setStageSlot}
+                                        onScore={updateActiveExercise} onRecording={() => setRecordingAdded(n => n + 1)} />
                                 } />
-                                </div>
                             )}
                         </div>
                     </div>

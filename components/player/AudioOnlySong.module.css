@@ -7,8 +7,7 @@
 }
 
 /* One line: this song has no tab yet, and the way to add it */
-.banner,
-.box {
+.banner {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -16,10 +15,6 @@
   padding: 0.7rem 1rem;
   border-radius: var(--radius-card);
   background: var(--surface);
-}
-
-.box {
-  margin: 1.5rem 0;
 }
 
 .text {
@@ -30,13 +25,63 @@
   color: var(--muted);
 }
 
-.addTab {
-  flex-shrink: 0;
-  padding: 0.45rem 1rem;
+.video {
+  width: 100%;
+  max-width: var(--measure);
+  margin: 0 auto;
+}
+
+.frame {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-inner);
+  background: var(--surface2);
+  overflow: hidden;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.play,
+.speed {
+  width: auto; /* globals.css gives every button width: 100% */
+  border: none;
   border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.play {
+  height: 48px;
+  min-width: 140px;
+  padding: 0 28px;
   background: var(--primary);
   color: var(--on-primary);
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-decoration: none;
+}
+
+.play:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.speeds {
+  display: flex;
+  gap: 6px;
+}
+
+.speed {
+  height: 38px;
+  padding: 0 14px;
+  background: var(--surface2);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.speed[aria-pressed='true'] {
+  background: var(--surface3);
+  color: var(--text);
 }

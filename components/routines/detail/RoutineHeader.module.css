@@ -1,99 +1,89 @@
-.textarea {
-  display: block;
+.header {
+  margin-bottom: 24px;
 }
 
-.label {
-  opacity: 0.35;
+.back {
+  margin-bottom: 14px;
 }
 
-.editableLabel {
-  transition: opacity 0.15s;
-  color: rgba(var(--gold-rgb), 0.6);
-  flex-shrink: 0;
+.row {
   display: flex;
   align-items: center;
-}
-
-.backButton {
-  width: auto;
-  background: transparent;
-  color: var(--muted);
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 20px;
-  font-size: 0.875rem;
-  font-weight: 450;
-}
-
-.titlePlaceholderRow {
-  display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 2.5rem;
-  gap: 1rem;
-  flex-wrap: wrap;
+  gap: 24px;
 }
 
-.titlePlaceholder {
+.text {
   flex: 1;
   min-width: 0;
 }
 
-.estimatedTimeRow {
+.title {
   display: flex;
-  gap: 1rem;
-  margin-top: 1rem;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text);
+  overflow-wrap: anywhere;
 }
 
-.estimatedTimeLabel {
-  background: var(--surface);
-  padding: 6px 12px;
+.pencil {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: none;
   border-radius: 999px;
-  font-size: 0.8125rem;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.pencil:hover {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.meta,
+.description {
+  margin: 6px 0 0;
+  font-size: 0.9375rem;
   color: var(--muted);
 }
 
-.strong {
-  color: var(--text);
-  font-weight: 550;
-  font-variant-numeric: tabular-nums;
-}
-
-.addExerciseRow {
+.description {
   display: flex;
-  gap: 1rem;
+  align-items: center;
+  gap: 4px;
+  max-width: var(--measure);
 }
 
-.addExerciseButton {
-  width: auto;
-  height: var(--control-height);
-  padding: 0 18px;
-  background: var(--primary);
-  color: var(--on-primary);
-  border: none;
-  border-radius: 999px;
-  font-weight: 550;
-  font-size: 0.875rem;
-  white-space: nowrap;
-}
-
-/* Editable fields: pencil icon appears on hover */
-.editableLabel {
-  opacity: 0;
-}
-
-.editable:hover .editableLabel {
-  opacity: 1;
-}
-
-.addExerciseButton:hover {
-  background: var(--primary-hover);
-}
-
-.backButton:hover {
+.titleInput,
+.descriptionInput {
+  width: 100%;
+  max-width: var(--measure);
+  padding: 2px 10px;
+  margin-left: -11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
   color: var(--text);
+}
+
+.titleInput {
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.descriptionInput {
+  margin-top: 6px;
+  font-size: 0.9375rem;
 }

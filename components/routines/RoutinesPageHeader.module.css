@@ -1,42 +1,7 @@
 .titleRow {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 2.5rem;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.newRoutineButton {
-  display: flex;
   align-items: center;
-  gap: 8px;
-  height: var(--control-height);
-  padding: 0 18px;
-  border-radius: 999px;
-  font-weight: 550;
-  cursor: pointer;
-  font-size: 0.875rem;
-  transition: all 0.2s;
-  white-space: nowrap;
-  width: fit-content;
-  flex-shrink: 0;
-  background: var(--primary);
-  color: var(--on-primary);
-  border: none;
-}
-
-.newRoutineButton:hover {
-  background: var(--primary-hover);
-}
-
-/* Free tier limit reached: outlined button that leads to the pro modal */
-.locked {
-  background: transparent;
-  color: var(--gold);
-  border: 1px solid var(--gold);
-}
-
-.locked:hover {
-  background: rgba(var(--gold-rgb), 0.1);
+  gap: 1rem;
+  margin-bottom: 28px;
 }

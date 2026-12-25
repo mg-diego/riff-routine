@@ -1,157 +1,109 @@
-.lockedTooltipBox {
-  background: transparent;
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px 28px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
 }
 
-.lockedTooltipRow {
-  padding: 16px 20px;
+.head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  cursor: pointer;
   gap: 16px;
-  transition: background-color 0.15s ease;
 }
 
-.lockedTooltipRow2 {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex: 1;
+.identity {
   min-width: 0;
 }
 
-.label {
-  display: inline-flex;
-  transition: transform 0.2s;
-  color: var(--faint);
-  font-size: 0.625rem;
-}
-
-.lockedTooltipSubheading {
-  color: var(--text);
+.title {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: 1.125rem;
   font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+  overflow-wrap: anywhere;
 }
 
-.lockedTooltipLabel {
-  margin-left: 10px;
-  font-size: 0.6875rem;
-  background: rgba(var(--gold-rgb), 0.14);
-  padding: 2px 8px;
-  border-radius: 999px;
-  color: var(--gold);
-  font-weight: 550;
-  vertical-align: middle;
+.title a {
+  color: inherit;
+  text-decoration: none;
 }
 
-.lockedDescriptionText {
-  margin: 4px 0 0 0;
-  font-size: 0.8125rem;
-  color: var(--muted);
+.title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.exerciseCountText {
+.meta {
   margin: 2px 0 0;
-  font-size: 0.8125rem;
-  color: var(--muted);
-}
-
-.lockedTooltipRow3 {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.lockedTooltipButton {
-  width: auto;
-  height: 32px;
-  margin-right: 8px;
-  padding: 0 14px;
-  border-radius: 999px;
-  font-size: 0.8125rem;
-  font-weight: 550;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-  background: var(--surface2);
-  color: var(--text);
-  border: none;
-  cursor: pointer;
-}
-
-.loadingBox {
-  padding: 4px 20px 18px 44px;
-}
-
-.text {
   font-size: 0.875rem;
   color: var(--muted);
-  margin: 0 0 10px;
 }
 
-.loadingList {
-  margin: 0;
-  padding: 0;
+.list {
   list-style: none;
-}
-
-.loadingItem {
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.item {
-  color: var(--text);
-  font-size: 0.875rem;
-  padding: 4px 0;
+  margin: 18px 0 0;
+  padding: 0;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 10px;
 }
 
-.loadingListLabel {
-  color: var(--faint);
-  font-size: 0.75rem;
-}
-
-/* Play button */
-.lockedTooltipButton {
-  width: auto;
-  height: 32px;
-  margin-right: 8px;
-  padding: 0 14px;
-  border-radius: 999px;
-  font-size: 0.8125rem;
-  font-weight: 550;
-  display: inline-flex;
+.item {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 7px;
-  white-space: nowrap;
+  gap: 16px;
+}
+
+.art {
+  --tab-ground: var(--surface2);
+  justify-content: center;
+  height: 68px;
+  min-height: 0;
+  padding: 0 8px;
+  border-radius: var(--radius-control);
   background: var(--surface2);
+  overflow: hidden;
+}
+
+.itemTitle {
+  font-size: 0.9375rem;
   color: var(--text);
-  border: none;
-  cursor: pointer;
 }
 
-.lockedTooltipButton:hover {
-  background: var(--primary);
-  color: var(--on-primary);
+.itemMinutes {
+  font-size: 0.875rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
-.playReadonly,
-.playReadonly:hover {
-  background: var(--surface2);
-  color: var(--faint);
-  cursor: not-allowed;
+.moreItems,
+.empty,
+.locked {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.empty,
+.locked {
+  margin-top: 18px;
+}
+
+/* At the foot of the card, level with its neighbour's */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 22px;
+}
+
+.readonly .list,
+.readonly .identity {
   opacity: 0.6;
-}
-
-.lockedTooltipBox + .lockedTooltipBox {
-  border-top: 1px solid var(--line);
-}
-
-.lockedTooltipRow:hover {
-  background: var(--surface-hover);
 }

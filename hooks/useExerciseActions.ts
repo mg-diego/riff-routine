@@ -6,6 +6,7 @@ import { Exercise } from '@/lib/types';
 import { canAddExercises } from '@/lib/subscription';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
 import { setHiddenInLibrary } from '@/lib/library';
+import { uploadScoreFile } from '@/lib/scoreFile';
 import { classificationColumns, getClassification, type Classification } from '@/lib/taxonomy';
 
 interface BulkExerciseInput {
@@ -22,7 +23,6 @@ interface CreateExerciseParams {
     bpmGoal: string | number;
     notes: string;
     file: File | null;
-    fileType: string | null;
     /** Album cover (lib/covers.ts); null leaves it for the library's lazy lookup. */
     cover?: string | null;
 }
@@ -89,30 +89,19 @@ export function useExerciseActions() {
 
             if (!(await ensureWithinLimit(user.id))) return null;
 
-            let currentFileUrl = null;
-
-            if (params.file) {
-                if (isGuestUser(user)) throw new Error(t('uploadNeedsAccount'));
-                const fileExt = params.file.name.split('.').pop();
-                const filePath = `${user.id}/${crypto.randomUUID()}.${fileExt}`;
-                const { error: uploadError } = await supabase.storage.from('guitar_tabs').upload(filePath, params.file);
-
-                if (uploadError) throw uploadError;
-
-                const { data: { publicUrl } } = supabase.storage.from('guitar_tabs').getPublicUrl(filePath);
-                currentFileUrl = publicUrl;
-            }
+            if (params.file && isGuestUser(user)) throw new Error(t('uploadNeedsAccount'));
+            // Without a file its type stays unset too
+            const fileColumns = params.file ? await uploadScoreFile(user, params.file) : {};
 
             const { data: newExercise, error: dbError } = await supabase.from('exercises').insert({
                 user_id: user.id,
                 title: params.name.trim(),
-                file_url: currentFileUrl,
+                ...fileColumns,
                 ...classificationColumns(params.classification),
                 bpm_suggested: params.bpmSuggested ? parseInt(String(params.bpmSuggested)) : null,
                 bpm_goal: params.bpmGoal ? parseInt(String(params.bpmGoal)) : null,
                 difficulty: params.difficulty,
                 notes: params.notes.trim() || null,
-                file_type: params.fileType,
                 is_system: false,
                 ...(params.cover != null ? { cover_url: params.cover } : {}),
             }).select().single();
@@ -123,6 +112,25 @@ export function useExerciseActions() {
             return newExercise.id;
         } catch (err) {
             setError(err instanceof Error ? err.message : String(err));
+            return null;
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    /** Adds the score an exercise was made without. Returns the exercise as it is now. */
+    const attachScore = async (exerciseId: string, file: File): Promise<Exercise | null> => {
+        setSaving(true); setError(null);
+        try {
+            const { data: { user }, error: authError } = await supabase.auth.getUser();
+            if (authError || !user) throw new Error('Auth required');
+            if (isGuestUser(user)) throw new Error(t('uploadNeedsAccount'));
+            const { data, error: dbError } = await supabase.from('exercises')
+                .update(await uploadScoreFile(user, file)).eq('id', exerciseId).eq('user_id', user.id).select().single();
+            if (dbError) throw dbError;
+            return data as Exercise;
+        } catch (err) {
+            setError(err instanceof Error ? err.message : String((err as { message?: string })?.message ?? err));
             return null;
         } finally {
             setSaving(false);
@@ -183,7 +191,7 @@ export function useExerciseActions() {
 
     return {
         saving, error, setError,
-        createCustomExercise, importBulkExercises, validateLimit,
+        createCustomExercise, attachScore, importBulkExercises, validateLimit,
         setCatalogHidden, duplicateExercise,
     };
 }

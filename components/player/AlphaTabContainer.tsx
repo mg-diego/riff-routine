@@ -1,7 +1,6 @@
 "use client";
 
 import React, { ReactNode, RefObject, useEffect, useRef } from 'react';
-import { useTranslations } from 'next-intl';
 import styles from './AlphaTabContainer.module.css';
 import { useScoreSheet } from '@/lib/scoreSheet';
 
@@ -14,7 +13,6 @@ interface AlphaTabContainerProps {
 }
 
 export function AlphaTabContainer({ wrapperRef, hasNoScore, isLoaded, children }: AlphaTabContainerProps) {
-    const t = useTranslations('AlphaTabContainer');
     const containerRef = useRef<HTMLDivElement>(null);
     const sheet = useScoreSheet();
 
@@ -64,13 +62,6 @@ export function AlphaTabContainer({ wrapperRef, hasNoScore, isLoaded, children }
                     {children}
                 </div>
             </div>
-
-            {hasNoScore && (
-                <div className={styles.noScoreMessageStack}>
-                    <div className={styles.noScoreMessageStackBlock}>🎸</div>
-                    <p>{t('noScoreMessage')}</p>
-                </div>
-            )}
         </>
     );
 }

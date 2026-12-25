@@ -10,6 +10,7 @@ import { formatClock } from '@/lib/utils';
 import { DropZone } from './DropZone';
 import { EndSessionModal } from './EndSessionModal';
 import { ClickOnlyStatus, MetronomeControls } from './MetronomeControls';
+import { MetronomeStage } from './MetronomeStage';
 import { TempoControl } from './TempoControl';
 import { LineInputControls } from './LineInputControls';
 import { RhythmResultBar } from './RhythmResultBar';
@@ -100,6 +101,8 @@ interface PlayerHeaderProps {
     metronomePrimary?: boolean;
     /** Null where there is no sidebar: the metronome and the input then show in the header. */
     sidebarSlots: SidebarSlots | null;
+    /** With no score on screen: where the metronome shows in large, instead of in the header. */
+    stageSlot?: HTMLElement | null;
     clickRef: RefObject<ClickPlayer | null>;
     /** The input's panel opened: it shows beside the sidebar, which may be folded. */
     onInputPanelOpen?: () => void;
@@ -180,7 +183,7 @@ export function PlayerHeader({
     onSaveExerciseLog, onBpmChange = NOOP, originalBpm, routineName,
     fileName, onFileLoaded, sessionId, disableBpmInputs = false, localSessionLogs,
     isScoreLoaded = false, isScorePlaying = false, metronomeTarget = GRID_TARGET, rhythmEvalEnabled = true, metronomeEnabled = true, tunerEnabled = true,
-    metronomePrimary = false, sidebarSlots, clickRef, onInputPanelOpen, onMetronomeTempo,
+    metronomePrimary = false, sidebarSlots, stageSlot = null, clickRef, onInputPanelOpen, onMetronomeTempo,
     apiRef, onScoreRhythm, onMetronomePlaying, firstSession = false, onPlayAlong, guide = null, onGuideDismiss,
 }: PlayerHeaderProps) {
     const t = useTranslations('PlayerHeader');
@@ -309,6 +312,11 @@ export function PlayerHeader({
 
     const timerLabel = timerDone ? t('labels.timerCompleted') : t(`timer.${timerStatus}`);
 
+    const goalField = showBpmInputs ? {
+        value: bpmGoal,
+        onChange: isRoutine || guide ? null : setBpmGoal,
+        onEditTempoGoal: goalBpmFromTempoGoal && !guide ? () => tempoGoal.setEditOpen(true) : null,
+    } : null;
     const metronomeControls = shouldShowMetronome && !guide && (
         <MetronomeControls
             metronome={metronome}
@@ -319,6 +327,7 @@ export function PlayerHeader({
             shortcutsEnabled={!showEndModal}
             rampTargetDefault={tempoGoal.goal?.target_bpm ?? (parseInt(bpmGoal) || null)}
             sidebar={!!sidebarSlots}
+            stage={!!stageSlot}
         />
     );
     const inputControls = showLineInput && guide !== 'along' && (
@@ -333,6 +342,9 @@ export function PlayerHeader({
             {sidebarSlots?.clickOnly && createPortal(<ClickOnlyStatus metronome={metronome} />, sidebarSlots.clickOnly)}
             {sidebarSlots?.input && createPortal(<>{inputControls}{tunerControls}</>, sidebarSlots.input)}
 
+            {stageSlot && metronomeControls && createPortal(
+                <MetronomeStage metronome={metronome} onSetTempo={setTempo} settings={metronomeControls} goal={goalField} />, stageSlot)}
+
             <div className={styles['ph-root']}>
                 {/* One row: what this is · where in the routine · tempo · time · finish. What plays is in the sidebar;
                     without one (a PDF, a tool with no score) the metronome and the input come here. */}
@@ -346,7 +358,7 @@ export function PlayerHeader({
                             onPrev={() => handlePrev(onPrev)} onNext={() => handleNext(onNext)} />
                     )}
 
-                    {(showBpmInputs || shouldShowMetronome) && (
+                    {(showBpmInputs || shouldShowMetronome) && !stageSlot && (
                         <TempoControl
                             key={exercise?.id ?? 'free'}
                             value={showBpmInputs ? bpmCurrent : metronomeBpm ? String(metronomeBpm) : ''}
@@ -359,18 +371,14 @@ export function PlayerHeader({
                                 if (bpm > 0) onBpmChange(bpm);
                             }}
                             onSet={setTempo}
-                            goal={showBpmInputs ? {
-                                value: bpmGoal,
-                                onChange: isRoutine || guide ? null : setBpmGoal,
-                                onEditTempoGoal: goalBpmFromTempoGoal && !guide ? () => tempoGoal.setEditOpen(true) : null,
-                            } : null}
+                            goal={goalField}
                             scoreBpm={showTempoPresets ? originalBpm! : null}
                             /* Only when it says something the tempo or the score don't already. */
                             suggested={!showBpmInputs || guide || bpmSuggested === originalBpm || String(bpmSuggested) === bpmCurrent ? null : bpmSuggested}
                         />
                     )}
 
-                    {!sidebarSlots && metronomeControls && (
+                    {!sidebarSlots && !stageSlot && metronomeControls && (
                         <div className={styles.metronomeRow}>
                             <button type="button" onClick={handleToggleMetronome} aria-pressed={isMetronomePlaying}
                                 title={isMetronomePlaying ? t('tooltips.pauseMetronome') : t('tooltips.startMetronome')}

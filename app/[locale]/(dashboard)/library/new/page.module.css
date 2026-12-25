@@ -1,96 +1,227 @@
-.back {
-  padding-bottom: 4rem;
-}
-
 .title {
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
-.readyToUploadStack {
-  border-radius: 10px;
-  padding: 1.5rem;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.2s;
+.subtitle {
+  margin-bottom: 20px;
+}
+
+.error {
+  margin-bottom: 16px;
+}
+
+/* Without the tab */
+.otherTitle {
+  margin: 32px 0 14px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.others {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.other {
+  display: flex;
+  gap: 16px;
+  padding: 24px 28px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+.other > svg {
+  flex: none;
+  color: var(--gold);
+}
+
+.other h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.other p {
+  margin: 4px 0 16px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* The details */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.card {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100px;
+  gap: 24px;
+  min-width: 0;
+  padding: 28px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  --tab-ground: var(--surface);
 }
 
-.readyToUploadRow {
+.file {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-  text-align: left;
+  gap: 10px;
+  margin: -6px 0 -10px;
 }
 
-.block {
-  font-size: 1.8rem;
-}
-
-.text {
+.check {
+  flex: none;
   color: var(--success);
-  margin: 0;
-  font-weight: 600;
-  font-size: 0.95rem;
-  line-height: 1.2;
 }
 
-.readyToUploadText {
+.fileName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9375rem;
   color: var(--muted);
-  margin: 0.2rem 0 0;
-  font-size: 0.8rem;
 }
 
-.optionalRow {
+.preview {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.optional {
-  text-align: center;
-}
-
-.optionalText {
-  color: var(--muted);
-  margin: 0;
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-.optionalLabel {
-  font-weight: 400;
-  font-size: 0.85rem;
-}
-
-.dragOrClickText {
-  color: rgba(106,95,82,0.6);
-  margin: 0;
-  font-size: 0.8rem;
-}
-
-.errorBlock {
-  margin: 0;
-}
-
-.savingStack {
-  display: flex;
-  gap: 1rem;
   flex-direction: column;
+  gap: 16px;
 }
 
-.savingButton {
+.note,
+.hint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.hint {
+  margin-top: 8px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.field > span,
+.fieldset legend {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.input {
   width: 100%;
-  padding: 1rem;
-  background: var(--primary);
-  color: var(--on-primary);
+  padding: 11px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface2);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+textarea.input {
+  resize: vertical;
+}
+
+.tempos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.fieldset legend {
+  margin-bottom: 10px;
+  padding: 0;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  width: auto; /* globals.css gives every button width: 100% */
+  min-width: 46px;
+  height: 42px;
+  padding: 0 16px;
   border: none;
   border-radius: 999px;
+  background: var(--surface2);
+  color: var(--muted);
+  font-size: 0.875rem;
   font-weight: 600;
-  font-size: 1rem;
-  font-family: var(--font-body), sans-serif;
-  transition: background 0.2s;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--surface3);
+}
+
+/* Chosen, not a call to action: a warm tone, so the page keeps one cream button */
+.chip[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--gold) 24%, var(--surface2));
+  color: var(--text);
+}
+
+.more {
+  border-top: 1px solid var(--line);
+}
+
+.more summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 20px;
+  font-size: 0.875rem;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+}
+
+.more summary::-webkit-details-marker {
+  display: none;
+}
+
+.more strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.more[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.moreBody {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 22px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }

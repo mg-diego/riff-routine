@@ -22,13 +22,15 @@ interface Props {
     /** Seconds before bar 1 in the recording (text, so the field can be empty). */
     start: string;
     onStart: (value: string) => void;
+    /** Where the recording is what they came to add: no "(optional)". */
+    required?: boolean;
 }
 
 /**
  * Optional recording of the song (editor of an exercise): an MP3 (it stays in this browser) or a
  * YouTube video, to practise with next to the tab. Fine sync is set later, while practising.
  */
-export function ExerciseAudioField({ existing, file, onFile, youtube, onYoutube, removed = false, onRemove, start, onStart }: Props) {
+export function ExerciseAudioField({ existing, file, onFile, youtube, onYoutube, removed = false, onRemove, start, onStart, required = false }: Props) {
     const t = useTranslations('ExerciseAudioField');
     const inputRef = useRef<HTMLInputElement>(null);
     const [ytOpen, setYtOpen] = useState(false);
@@ -45,7 +47,7 @@ export function ExerciseAudioField({ existing, file, onFile, youtube, onYoutube,
         <div className={styles.field}>
             <div className={styles.head}>
                 {t('title')}
-                <span className={styles.optional}>{t('optional')}</span>
+                {!required && <span className={styles.optional}>{t('optional')}</span>}
             </div>
             <input ref={inputRef} type="file" accept={ACCEPT} hidden
                 onChange={e => {

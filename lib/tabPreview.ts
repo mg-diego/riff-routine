@@ -100,6 +100,7 @@ function store(url: string, preview: TabPreview | null) {
 }
 
 type AlphaTab = typeof import('@coderline/alphatab');
+type Score = import('@coderline/alphatab').model.Score;
 const alphaTabGlobal = () => (window as unknown as { alphaTab?: AlphaTab }).alphaTab;
 let script: Promise<AlphaTab> | null = null;
 
@@ -124,14 +125,35 @@ async function readFile(ex: PreviewSource, url: string): Promise<TabPreview | nu
     const [at, res] = await Promise.all([loadAlphaTab(), fetch(url)]);
     if (!res.ok) throw new Error(`score ${res.status}`);
     const score = at.importer.ScoreLoader.loadScoreFromBytes(new Uint8Array(await res.arrayBuffer()), new at.Settings());
-    // The part they chose in the player, else the first one with a tab
-    const chosen = getScoreTrack(ex.id, score.tracks);
+    return previewOfScore(score, getScoreTrack(ex.id, score.tracks));
+}
+
+/** The part they chose in the player, else the first one with a tab. */
+function previewOfScore(score: Score, chosen: number | null): TabPreview | null {
     const tracks = chosen === null ? score.tracks : [score.tracks[chosen], ...score.tracks];
     for (const track of tracks) {
         const preview = previewOfStaff(track.staves[0]);
         if (preview) return preview;
     }
     return null;
+}
+
+export interface ScoreFileInfo {
+    title: string;
+    artist: string;
+    tempo: number | null;
+    preview: TabPreview | null;
+}
+
+/** What a Guitar Pro file on this computer says about itself, before uploading it. Throws if it can't be read. */
+export async function readScoreFile(file: Blob): Promise<ScoreFileInfo> {
+    const [at, bytes] = await Promise.all([loadAlphaTab(), file.arrayBuffer()]);
+    const score = at.importer.ScoreLoader.loadScoreFromBytes(new Uint8Array(bytes), new at.Settings());
+    return {
+        title: score.title.trim(), artist: score.artist.trim(),
+        tempo: score.tempo > 0 ? Math.round(score.tempo) : null,
+        preview: previewOfScore(score, null),
+    };
 }
 
 const pending = new Map<string, Promise<TabPreview | null>>();

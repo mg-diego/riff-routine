@@ -5,13 +5,13 @@ import { useRouter } from 'next/navigation';
 import { nearGoals, type NearGoal } from '@/lib/nearGoal';
 import { MIN_RESUME_SECONDS, localDayKey, practisedDays } from '@/lib/practiceDay';
 import { supabase } from '@/lib/supabase';
-import { fetchPracticeLevel, type PracticeLevel } from '@/lib/playerLevel';
+import type { PracticeLevel } from '@/lib/playerLevel';
 import { useTranslations } from 'next-intl';
 import { formatKpiTime } from '@/lib/utils';
 import { Exercise } from '@/lib/types';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
-import { isMissingColumnError } from '@/lib/dbErrors';
-import { readAnswers, saveWeeklyDays, type PracticeFocus } from '@/lib/firstSession';
+import { fetchPlanPrefs } from '@/lib/planPrefs';
+import { saveWeeklyDays, type PracticeFocus } from '@/lib/firstSession';
 import {
   DEFAULT_TODAY_MINUTES, focusToolLink, nextDiscovery, practiceDayCount, readSeenDiscoveries, weekDays,
   weekDaySeconds, lastWeekSoFarSeconds,
@@ -157,19 +157,12 @@ export default function HomePage() {
       .single();
     setUserName(profile?.username || user.email?.split('@')[0] || t('defaultUser'));
 
-    // The welcome answers and the weekly goal (migration 20261209; without it, the browser's copy)
-    const { data: prefs, error: prefsError } = await supabase
-      .from('profiles')
-      .select('weekly_days, session_minutes, practice_focus')
-      .eq('id', user.id)
-      .single();
-    const answers = readAnswers();
-    if (prefsError && !isMissingColumnError(prefsError)) console.error('home prefs', prefsError);
-    setWeeklyTarget(prefs?.weekly_days ?? null);
-    setPlanMinutesPref(prefs?.session_minutes ?? answers?.minutes ?? DEFAULT_TODAY_MINUTES);
-    const chosenFocus = (prefs?.practice_focus as PracticeFocus[] | null) ?? answers?.focus ?? null;
-    setFocus(chosenFocus);
-    setLevel(await fetchPracticeLevel(user.id));
+    // The welcome answers and the weekly goal
+    const prefs = await fetchPlanPrefs(user.id);
+    setWeeklyTarget(prefs.weeklyDays);
+    setPlanMinutesPref(prefs.minutes);
+    setFocus(prefs.focus);
+    setLevel(prefs.level);
     setIsDemo(!!profile?.is_demo);
     setPlanReady(true);
 

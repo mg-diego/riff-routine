@@ -1,9 +1,8 @@
 "use client";
 
-import React from 'react';
 import { useTranslations } from 'next-intl';
+import ui from '@/components/ui/ui.module.css';
 import styles from './RoutinesPageHeader.module.css';
-import { cx } from '@/lib/cx';
 
 interface RoutinesPageHeaderProps {
   count: number;
@@ -18,23 +17,15 @@ export function RoutinesPageHeader({ count, loading, canCreateRoutine, onCreateC
   return (
     <div className={styles.titleRow}>
       <div>
-        <h1 className="page-title">
-          {t('title')}
-        </h1>
-        <p className="page-subtitle">
-          {loading ? t('loading') : t('routineCount', { count })}
-        </p>
+        <h1 className="page-title">{t('title')}</h1>
+        <p className="page-subtitle">{loading ? t('loading') : t('routineCount', { count })}</p>
       </div>
-      <button onClick={onCreateClick} className={cx(styles.newRoutineButton, !canCreateRoutine && styles.locked)}
-      >
-        {canCreateRoutine ? (
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
-        ) : (
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      {/* Secondary: the page's main action is the day's plan */}
+      <button type="button" onClick={onCreateClick} className={ui.pillSecondary}>
+        {!canCreateRoutine && (
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
           </svg>
         )}
         {t('newRoutine')}

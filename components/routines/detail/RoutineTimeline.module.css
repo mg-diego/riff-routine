@@ -1,0 +1,31 @@
+.bar {
+  list-style: none;
+  display: flex;
+  gap: 4px;
+  margin: 0 0 28px;
+  padding: 0;
+}
+
+.part {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Gold: data. It fades along the routine so neighbours tell apart. */
+.stretch {
+  display: block;
+  height: 10px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--gold) var(--ink), var(--surface2));
+}
+
+.name {
+  display: block;
+  margin-top: 8px;
+  padding-right: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}

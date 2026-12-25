@@ -81,3 +81,61 @@
 .backLink:hover {
   color: var(--text);
 }
+
+/* Pills: one primary action per screen, the repeated ones on a surface, the quiet ones as text */
+.pillPrimary,
+.pillSecondary,
+.pillQuiet {
+  width: auto; /* globals.css gives every button width: 100% */
+  flex: none;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 999px;
+  font: 600 0.875rem var(--font-body), sans-serif;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.pillPrimary {
+  height: 48px;
+  padding: 0 28px;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.pillPrimary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.pillSecondary {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.pillSecondary:hover:not(:disabled) {
+  background: var(--surface3);
+}
+
+.pillQuiet {
+  padding: 0 10px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.pillQuiet:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.pillPrimary:disabled,
+.pillSecondary:disabled,
+.pillQuiet:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

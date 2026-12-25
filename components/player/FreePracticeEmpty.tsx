@@ -2,8 +2,9 @@
 
 import { useRef, useState } from 'react';
 import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useRecentPractice } from '@/hooks/useRecentPractice';
+import { useTimeAgo } from '@/hooks/useTimeAgo';
 import { useTaxonomy } from '@/hooks/useTaxonomy';
 import { practiceHref } from '@/lib/library';
 import { cx } from '@/lib/cx';
@@ -22,21 +23,6 @@ const SHORTCUTS = [
     { key: 'routines', href: '/routines', icon: <><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></> },
     { key: 'training', href: '/training', icon: <><circle cx="12" cy="12" r="10" /><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" /></> },
 ] as const;
-
-/** "3 days ago" in the page's language, without extra strings. */
-function useTimeAgo() {
-    const locale = useLocale();
-    const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
-    return (iso: string) => {
-        const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-        if (mins < 60) return rtf.format(-Math.max(1, mins), 'minute');
-        const hours = Math.round(mins / 60);
-        if (hours < 24) return rtf.format(-hours, 'hour');
-        const days = Math.round(hours / 24);
-        if (days < 30) return rtf.format(-days, 'day');
-        return rtf.format(-Math.round(days / 30), 'month');
-    };
-}
 
 const Chevron = () => (
     <svg className={styles.chevron} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

@@ -139,7 +139,7 @@ export function AudioPlayerPanel({ exerciseId = null }: { exerciseId?: string | 
             const title = file.name.replace(/\.[^/.]+$/, '').trim() || file.name;
             const id = await createCustomExercise({
                 name: title, classification: { area: 'repertoire', techniques: [], format: 'song' },
-                difficulty: 3, bpmSuggested: '', bpmGoal: '', notes: '', file: null, fileType: null,
+                difficulty: 3, bpmSuggested: '', bpmGoal: '', notes: '', file: null,
             });
             // null: the free limit (its modal is already open) or an error.
             if (!id) return;

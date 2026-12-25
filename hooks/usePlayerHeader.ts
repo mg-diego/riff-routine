@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useMetronome, clampBpm, isValidBpm } from './useMetronome';
-import { goalBpm as resolveGoalBpm } from '@/lib/bpmGoal';
+import { goalBpm as resolveGoalBpm, openingBpm } from '@/lib/bpmGoal';
 import { useTempoGoal } from './useTempoGoal';
 import { Exercise } from '@/lib/types';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
@@ -228,8 +228,12 @@ export function usePlayerHeader({
             // An active tempo goal already set the tempo: the last logged BPM must not override it.
             if (!mounted || goalBpmRef.current != null) return;
             if (data?.bpm_used) { setBpmCurrent(data.bpm_used.toString()); onBpmChange(data.bpm_used); }
-            // Never logged: the score's tempo (the score may still be loading; see below).
-            else fillBpmFromScore(originalBpmRef.current);
+            else {
+                const opening = openingBpm(exercise, null);
+                if (opening) { bpmFromScoreRef.current = null; setBpmCurrent(String(opening)); onBpmChange(opening); }
+                // The score's tempo (the score may still be loading; see below).
+                else fillBpmFromScore(originalBpmRef.current);
+            }
         })();
         return () => { mounted = false; };
     }, [exercise?.id, disableBpmInputs, showBpmInputs, initialSessionBpm]);
