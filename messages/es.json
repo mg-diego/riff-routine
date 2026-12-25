@@ -68,11 +68,11 @@
       "library": "Tu biblioteca",
       "routine": "Una rutina",
       "player": "El reproductor",
-      "year": "Tu año",
+      "year": "Tu progreso",
       "libraryAlt": "La biblioteca: ejercicios en curso con sus BPM actuales y su meta",
       "routineAlt": "Una rutina de cinco ejercicios con duración y BPM objetivo",
       "playerAlt": "El reproductor: partitura y tablatura con los controles de reproducción",
-      "yearAlt": "Las estadísticas: tiempo total, racha y mapa de días practicados"
+      "yearAlt": "Las estadísticas: cuánto ha subido el tempo, tiempo total, racha y objetivos alcanzados"
     },
     "ui": {
       "goal": "Meta",
@@ -266,14 +266,12 @@
   },
   "StatsPage": {
     "title": "Estadísticas",
-    "subtitle": "Métricas globales de rendimiento y consistencia.",
-    "detailedAnalysisTitle": "Análisis Detallado",
-    "detailedAnalysisSubtitle": "Distribución por técnica, habilidades y actividad reciente.",
+    "subtitle": "Cómo vas y qué has tocado.",
     "dateOptions": {
-      "7days": "Últimos 7 días",
-      "30days": "Últimos 30 días",
-      "90days": "Últimos 3 meses (PRO)",
-      "allTime": "Histórico (PRO)"
+      "7days": "7 días",
+      "30days": "30 días",
+      "90days": "3 meses",
+      "allTime": "Todo"
     }
   },
   "RoutinesPage": {
@@ -968,15 +966,12 @@
     }
   },
   "ExerciseRow": {
-    "level": "Nv. {level}",
+    "bpmRange": "{from} a {to} BPM",
+    "notPlayed": "Sin tocar",
+    "level": "Nivel {level}",
     "noFile": "Sin partitura asociada",
     "systemBadge": "Base",
-    "bpmStatus": {
-      "current": "Act.",
-      "suggested": "Sug.",
-      "initial": "Inc."
-    },
-    "goal": "Meta",
+    "goal": "meta {bpm}",
     "play": "Tocar",
     "freePractice": "P. Libre",
     "lockedTooltip": "Este ejercicio requiere suscripción PRO",
@@ -1486,26 +1481,14 @@
     "routineCount": "{count, plural, =0 {0 rutinas creadas} one {1 rutina creada} other {# rutinas creadas}}",
     "newRoutine": "Nueva Rutina"
   },
-  "BpmVelocityKpi": {
-    "title": "BPM Velocity (7 días)",
-    "unit": "BPM",
-    "description": "Mejora media por ejercicio"
-  },
   "CategoryDistribution": {
     "title": "Tiempo por técnica",
     "noData": "Sin datos para este período",
-    "timeUnits": {
-      "month": "mes",
-      "months": "meses",
-      "day": "d",
-      "hour": "h",
-      "minute": "min"
-    },
     "noTechniques": "En este periodo solo has practicado ejercicios sin técnicas asignadas.",
     "untagged": "Además, {time} en ejercicios sin técnica (canciones, teoría, oído…)."
   },
   "ConsistencyHeatmap": {
-    "title": "Mapa de Consistencia (Último año)",
+    "title": "Tu último año",
     "months": [
       "Ene",
       "Feb",
@@ -1531,16 +1514,21 @@
     },
     "tooltip": "{date}: {minutes} min"
   },
+  "BpmRise": {
+    "headline": "Has subido <b>{bpm} BPM</b> desde el {since}",
+    "steady": "Mantienes el tempo de tus ejercicios",
+    "average": "{count, plural, one {En el ejercicio que más has tocado} other {De media en los # ejercicios que más has tocado}}",
+    "range": "De {from} a {to} BPM",
+    "history": "Ver su historial",
+    "emptyTitle": "Aquí verás cuánto sube tu tempo",
+    "empty": "Toca un mismo ejercicio en dos días distintos de este periodo y te diremos cuántos BPM has ganado."
+  },
   "GlobalKpis": {
-    "totalTime": "Tiempo Total",
-    "activeDays": "Días Activos",
-    "currentStreak": "Racha Actual",
-    "daysUnit": "{count, plural, one {día} other {días}}",
-    "streakMessages": {
-      "epic": "¡Racha épica!",
-      "incredible": "¡Increíble!",
-      "great": "¡Gran racha!"
-    }
+    "totalTime": "tocados en total",
+    "activeDays": "{count, plural, one {día con guitarra} other {días con guitarra}}",
+    "currentStreak": "de racha",
+    "days": "{count, plural, one {# día} other {# días}}",
+    "goals": "{count, plural, one {objetivo de BPM alcanzado} other {objetivos de BPM alcanzados}}"
   },
   "RecentActivity": {
     "title": "Actividad Reciente",
@@ -1568,11 +1556,10 @@
     "untouched": "Sin práctica en este periodo: {areas}",
     "allCovered": "Has practicado todas las áreas en este periodo."
   },
-  "StatsCarousel": {
-    "slides": {
-      "focus": "Técnicas",
-      "radar": "Áreas"
-    }
+  "TimeBreakdown": {
+    "label": "Tiempo de práctica",
+    "focus": "Técnicas",
+    "radar": "Áreas"
   },
   "DeleteButton": {
     "tooltip": "Eliminar"

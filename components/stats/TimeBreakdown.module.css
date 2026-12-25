@@ -1,0 +1,31 @@
+.frame > :last-child {
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+}
+
+.switch {
+  display: flex;
+  gap: 4px;
+  padding: 16px 20px 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--surface);
+}
+
+.option {
+  width: auto;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 550;
+}
+
+.option:hover {
+  color: var(--text);
+}
+
+.on {
+  background: var(--surface3);
+  color: var(--text);
+}

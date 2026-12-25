@@ -1,13 +1,17 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { localDayKey, practisedDays } from '@/lib/practiceDay';
-import { wholeMinutes } from '@/lib/utils';
+import { getStartDate, wholeMinutes } from '@/lib/utils';
 import { supabase } from '@/lib/supabase';
 import { GlobalKpis } from '@/components/stats/GlobalKpis';
 import { RecentActivity } from '@/components/stats/RecentActivity';
 import { ConsistencyHeatmap } from '@/components/stats/ConsistencyHeatmap';
-import { StatsCarousel } from '@/components/stats/StatsCarousel';
+import { TimeBreakdown } from '@/components/stats/TimeBreakdown';
+import { BpmRise } from '@/components/stats/BpmRise';
+import { goalsReached, type RiseLog } from '@/lib/bpmRise';
+import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
+import type { Exercise } from '@/lib/types';
 import { useTranslations } from 'next-intl';
 import { SUBSCRIPTION_TIERS, SubscriptionTier } from '@/lib/constants';
 import { FREE_TIER_LIMITS, fetchSubscriptionTier } from '@/lib/subscription';
@@ -30,7 +34,11 @@ export default function StatsPage() {
   const [totalTimeMinutes, setTotalTimeMinutes] = useState(0);
   const [streak, setStreak] = useState(0);
   const [activeDays, setActiveDays] = useState(0);
-  
+  const [goals, setGoals] = useState(0);
+  const [logs, setLogs] = useState<RiseLog[]>([]);
+  const [exercises, setExercises] = useState<Exercise[]>([]);
+  const { formatExercise } = useTranslatedExercise();
+
   const [userTier, setUserTier] = useState<SubscriptionTier>(SUBSCRIPTION_TIERS.FREE);
   const [showProModal, setShowProModal] = useState(false);
 
@@ -50,10 +58,18 @@ export default function StatsPage() {
       .eq('user_id', user.id)
       .not('total_duration_seconds', 'is', null);
 
-    const { data: logsData } = await supabase
-      .from('practice_logs')
-      .select('created_at, duration_seconds, session_id')
-      .eq('user_id', user.id);
+    const [{ data: logsData }, { data: library }] = await Promise.all([
+      supabase
+        .from('practice_logs')
+        .select('id, exercise_id, bpm_used, created_at, duration_seconds, session_id')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false }),
+      // Each exercise with this user's goal
+      supabase.from('library_exercises').select('*'),
+    ]);
+    setLogs((logsData ?? []) as RiseLog[]);
+    setExercises((library ?? []) as Exercise[]);
+    setGoals(goalsReached(library ?? [], logsData ?? []));
 
     let totalSecs = 0;
     // Days with enough practice to count (lib/practiceDay): opening an exercise is not one.
@@ -99,6 +115,18 @@ export default function StatsPage() {
     setLoading(false);
   };
 
+  // The tempo of a tool (or of an exercise without BPM) is not a climb to show
+  const withTempo = useMemo(
+    () => new Map(exercises.filter(e => e.kind !== 'tool' && e.has_bpm !== false).map(e => [e.id, { title: formatExercise(e).title, goal: e.bpm_goal ?? null }])),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- formatExercise is new on every render
+    [exercises],
+  );
+  const from = getStartDate(dateFilter);
+  const periodLogs = useMemo(
+    () => logs.filter(l => withTempo.has(l.exercise_id) && (!from || new Date(l.created_at) >= new Date(from))),
+    [logs, withTempo, from],
+  );
+
   const isPro = userTier !== SUBSCRIPTION_TIERS.FREE;
 
   return (
@@ -113,28 +141,6 @@ export default function StatsPage() {
             {t('subtitle')}
           </p>
         </div>
-      </div>
-
-      <GlobalKpis
-        totalTimeMinutes={totalTimeMinutes}
-        activeDays={activeDays}
-        streak={streak}
-        loading={loading}
-      />
-
-      <div className={styles.block}>
-        <ConsistencyHeatmap />
-      </div>
-
-      <div className={styles.detailedAnalysisTitleRow}>
-        <div>
-          <h2 className={styles.detailedAnalysisTitleHeading}>
-            {t('detailedAnalysisTitle')}
-          </h2>
-          <p className={styles.detailedAnalysisSubtitleText}>
-            {t('detailedAnalysisSubtitle')}
-          </p>
-        </div>
         <div className={styles.row}>
           {DATE_OPTIONS.map(opt => {
             const isLocked = !isPro && (opt.value === 'all' || Number(opt.value) > FREE_TIER_LIMITS.statsDays);
@@ -143,6 +149,7 @@ export default function StatsPage() {
               <button
                 key={opt.value}
                 onClick={() => isLocked ? setShowProModal(true) : setDateFilter(opt.value)}
+                aria-pressed={dateFilter === opt.value}
                 className={styles.button} style={{ background: dateFilter === opt.value ? 'var(--surface3)' : 'transparent', color: isLocked ? 'var(--faint)' : (dateFilter === opt.value ? 'var(--text)' : 'var(--muted)'), fontWeight: dateFilter === opt.value ? 550 : 450 }}
               >
                 {opt.label}
@@ -158,9 +165,18 @@ export default function StatsPage() {
         </div>
       </div>
 
+      {loading ? <div className="loader-container"><span className="loader" /></div> : (
+        <>
+          <BpmRise key={dateFilter} logs={periodLogs} from={from} exercises={withTempo} />
+          <GlobalKpis totalTimeMinutes={totalTimeMinutes} activeDays={activeDays} streak={streak} goals={goals} />
+        </>
+      )}
+
+      <ConsistencyHeatmap />
+
       <div className={styles.grid}>
         <div className={styles.titleStackBlock}>
-          <StatsCarousel dateFilter={dateFilter} />
+          <TimeBreakdown dateFilter={dateFilter} />
         </div>
         <div className={styles.titleStackBlock}>
           <RecentActivity dateFilter={dateFilter} />

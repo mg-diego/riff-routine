@@ -1,6 +1,7 @@
 .titleStack {
   display: flex;
   flex-direction: column;
+  gap: 20px;
   width: 100%;
   padding-bottom: 48px;
 }
@@ -9,39 +10,9 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  margin-bottom: 24px;
+  margin-bottom: 4px;
   gap: 16px;
   flex-wrap: wrap;
-}
-
-.block {
-  margin-top: 16px;
-  margin-bottom: 48px;
-}
-
-.detailedAnalysisTitleRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.detailedAnalysisTitleHeading {
-  color: var(--text);
-  font-family: var(--font-body), sans-serif;
-  font-size: 1.125rem;
-  margin: 0;
-  line-height: 1.25;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.detailedAnalysisSubtitleText {
-  color: var(--muted);
-  margin: 4px 0 0;
-  font-size: 0.875rem;
 }
 
 .row {

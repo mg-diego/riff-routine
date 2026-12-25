@@ -117,6 +117,9 @@ function loadAlphaTab(): Promise<AlphaTab> {
     return script;
 }
 
+/** Files are read one at a time: a library full of own scores must not freeze the page. */
+let queue: Promise<unknown> = Promise.resolve();
+
 async function readFile(ex: PreviewSource, url: string): Promise<TabPreview | null> {
     const [at, res] = await Promise.all([loadAlphaTab(), fetch(url)]);
     if (!res.ok) throw new Error(`score ${res.status}`);
@@ -146,11 +149,12 @@ export async function loadTabPreview(ex: PreviewSource): Promise<TabPreview | nu
     if (kept !== undefined) return kept;
     let job = pending.get(url);
     if (!job) {
-        job = readFile(ex, url)
+        job = queue.then(() => readFile(ex, url))
             .then(p => { store(url, p); return p; })
             .catch(() => null) // network or a file alphaTab can't read: tried again on the next visit
             .finally(() => pending.delete(url));
         pending.set(url, job);
+        queue = job;
     }
     return job;
 }

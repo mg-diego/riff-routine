@@ -39,7 +39,7 @@ const CHUNK = { rows: 50, cards: 24 } as const;
 
 // With no search or filters the tab opens as an overview: what's in progress, then a short
 // preview per area. Cards preview one row of three.
-const PREVIEW = { rows: 4, cards: 3 } as const;
+const PREVIEW = { rows: 4, cards: 4 } as const;
 
 const DEFAULT_SORT = 'practiced_desc';
 
@@ -369,19 +369,11 @@ export default function LibraryPage() {
     .map(a => ({ area: a, items: files.filter(f => getClassification(f).area === a).sort(byLevel) }))
     .filter(sec => sec.items.length > 0);
 
-  const listClass = cx(styles.block2, viewMode === 'rows' && styles.rowsList);
-  const listStyle: React.CSSProperties = {
-    display: viewMode === 'cards' ? 'grid' : 'flex',
-    gridTemplateColumns: viewMode === 'cards' ? 'repeat(auto-fill, minmax(320px, 1fr))' : 'none',
-    flexDirection: viewMode === 'rows' ? 'column' : 'row',
-  };
-  const renderExercise = (file: ExerciseWithProgress) => {
+  const listClassOf = (mode: 'rows' | 'cards') => cx(styles.list, mode === 'rows' ? styles.rowsList : styles.cardsList);
+  const renderExercise = (file: ExerciseWithProgress, mode: 'rows' | 'cards' = viewMode) => {
     const isReadonly = isFreeTier(userTier) && !file.is_catalog && ownFiles.findIndex(f => f.id === file.id) >= FREE_TIER_LIMITS.exercises;
-    return viewMode === 'cards' ? (
-      <ExerciseCard key={file.id} file={file} currentBpm={file.max_bpm_achieved} onEdit={handleEditNavigation} onHistory={handleHistoryNavigation} onDelete={() => handleDeleteRequest(file)} readonly={isReadonly} />
-    ) : (
-      <ExerciseRow key={file.id} file={file} currentBpm={file.max_bpm_achieved} onEdit={handleEditNavigation} onHistory={handleHistoryNavigation} onDelete={() => handleDeleteRequest(file)} readonly={isReadonly} />
-    );
+    const Item = mode === 'cards' ? ExerciseCard : ExerciseRow;
+    return <Item key={file.id} file={file} currentBpm={file.max_bpm_achieved} onEdit={handleEditNavigation} onHistory={handleHistoryNavigation} onDelete={() => handleDeleteRequest(file)} readonly={isReadonly} />;
   };
   const openArea = (a: Area) => {
     selectArea(a);
@@ -690,14 +682,15 @@ export default function LibraryPage() {
                 <h2 className={styles.sectionTitle}>
                   {t('overview.inProgress')} <span className={styles.facetCount}>{inProgress.length}</span>
                 </h2>
-                {inProgress.length > previewSize && (
+                {inProgress.length > PREVIEW.cards && (
                   <button type="button" className={styles.sectionMore} onClick={() => setInProgressOpen(v => !v)}>
                     {inProgressOpen ? t('overview.seeLess') : t('overview.seeAll', { count: inProgress.length })}
                   </button>
                 )}
               </div>
-              <div className={listClass} style={listStyle}>
-                {(inProgressOpen ? inProgress : inProgress.slice(0, previewSize)).map(renderExercise)}
+              {/* Always cards: what they are working on, large */}
+              <div className={listClassOf('cards')}>
+                {(inProgressOpen ? inProgress : inProgress.slice(0, PREVIEW.cards)).map(f => renderExercise(f, 'cards'))}
               </div>
             </section>
           ) : (
@@ -721,16 +714,16 @@ export default function LibraryPage() {
                   </button>
                 )}
               </div>
-              <div className={listClass} style={listStyle}>
-                {items.slice(0, previewSize).map(renderExercise)}
+              <div className={listClassOf(viewMode)}>
+                {items.slice(0, previewSize).map(f => renderExercise(f))}
               </div>
             </section>
           ))}
         </>
       ) : (
         <>
-          <div className={listClass} style={listStyle}>
-            {currentFiles.map(renderExercise)}
+          <div className={listClassOf(viewMode)}>
+            {currentFiles.map(f => renderExercise(f))}
           </div>
 
           {remaining > 0 && (

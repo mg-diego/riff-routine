@@ -41,7 +41,7 @@ interface TooltipArgs<T> { active?: boolean; payload?: readonly { payload?: T }[
 
 interface TempoRow { t: number; value: number; best: number | null; clean: number | null; minutes: number }
 
-export function TempoChart({ points, domain, metric, target, cleanRuns, hint }: {
+export function TempoChart({ points, domain, metric, target, cleanRuns, hint, plain }: {
     /** Every practised day (the record is carried from before the period). */
     points: DayPoint[];
     domain: [number, number];
@@ -52,6 +52,8 @@ export function TempoChart({ points, domain, metric, target, cleanRuns, hint }: 
     cleanRuns: Map<number, number>;
     /** A line under the title. */
     hint?: ReactNode;
+    /** Only the chart: the page around it already says what it is. */
+    plain?: boolean;
 }) {
     const t = useTranslations('ExerciseHistoryPage');
     const f = useFormatters();
@@ -82,8 +84,8 @@ export function TempoChart({ points, domain, metric, target, cleanRuns, hint }: 
     };
 
     return (
-        <div className={styles.card}>
-            <div className={styles.cardHead}>
+        <div className={plain ? undefined : styles.card}>
+            {!plain && <div className={styles.cardHead}>
                 <h2 className={styles.cardTitle}>{metric === 'nps' ? t('chart.speedTitle') : t('chart.tempoTitle')}</h2>
                 <span className={styles.legend}>
                     <span className={styles.legendItem}><span className={styles.swatchLine} />{t('chart.day')}</span>
@@ -91,7 +93,7 @@ export function TempoChart({ points, domain, metric, target, cleanRuns, hint }: 
                     {showTarget && <span className={styles.legendItem}><span className={styles.swatchGoal} />{t('chart.target')}</span>}
                     {hasClean && <span className={styles.legendItem}><span className={styles.swatchRing} />{t('chart.cleanRun')}</span>}
                 </span>
-            </div>
+            </div>}
             {hint && <p className={styles.cardHint}>{hint}</p>}
             {metric === 'nps' && <p className={styles.cardHint}>{t('chart.speedHint')}</p>}
 
