@@ -209,7 +209,7 @@
   "LoginPage": {
     "auth": {
       "signupSuccess": "Check your inbox to confirm your account.",
-      "demoError": "Demo access is currently unavailable."
+      "demoError": "You can't get in as a guest right now. Create your free account or try again later."
     },
     "errors": {
       "invalid_credentials": "Wrong email or password.",
@@ -265,6 +265,7 @@
       "titleSignup": "Create your account",
       "subLogin": "Access your account to continue",
       "subSignup": "Create your free account today",
+      "subGuest": "What you've practised as a guest stays in your account",
       "tabLogin": "Log in",
       "tabSignup": "Sign up",
       "emailPlaceholder": "you@email.com",
@@ -886,6 +887,12 @@
     "inUseHintProgression": "The position shown and played in the progression",
     "useHintProgression": "Use this position; the other chords adapt to it"
   },
+  "GuestBar": {
+    "label": "Guest mode",
+    "text": "You're in the demo: create your account to keep what you practise.",
+    "cta": "Create free account",
+    "uploadNeedsAccount": "Uploading files needs a free account. What you've practised as a guest stays in it."
+  },
   "Navbar": {
     "links": {
       "home": "Home",
@@ -904,6 +911,8 @@
     "profile": "My Profile",
     "languageLabel": "Language",
     "logout": "Log out",
+    "guest": "Guest",
+    "createAccount": "Create free account",
     "logoAlt": "RiffRoutine Logo",
     "upgradePro": "Upgrade to PRO",
     "modeStudent": "Student",
@@ -1785,7 +1794,7 @@
   "Profile": {
     "guest": {
       "title": "Create your account",
-      "text": "You are trying the app as a guest, in a shared demo account. It has no profile or settings of its own, and what you practise in it is cleared every night. A free account of your own keeps your exercises and your progress.",
+      "text": "You're trying the app as a guest, in a session that is yours alone and lives in this browser. It is deleted after 30 days without practising, or if you log out. A free account keeps what you've practised, lets you upload your files and works on any device.",
       "createAccount": "Create free account"
     },
     "teacher": {

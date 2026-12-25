@@ -6,6 +6,7 @@ import { SubscriptionTier } from '@/lib/constants';
 import { useRouter } from 'next/navigation';
 import { useLocale } from 'next-intl';
 import { supabase } from '@/lib/supabase';
+import { isGuestUser } from '@/lib/demo';
 import styles from './page.module.css';
 import { cx } from '@/lib/cx';
 import { CLOUD_MAX_TRACKS } from '@/lib/audioCloud';
@@ -61,6 +62,8 @@ export default function ProPage() {
             setIsLoading(true);
             const { data: { user } } = await supabase.auth.getUser();
             if (!user) { router.push(`/${locale}/login`); return; }
+            // The plan needs an account to belong to
+            if (isGuestUser(user)) { router.push(`/${locale}/login?mode=signup`); return; }
 
             const { data: { session } } = await supabase.auth.getSession();
             const response = await fetch('/api/stripe/checkout', {
@@ -90,6 +93,8 @@ export default function ProPage() {
             setIsLoading(true);
             const { data: { user } } = await supabase.auth.getUser();
             if (!user) { router.push(`/${locale}/login`); return; }
+            // The plan needs an account to belong to
+            if (isGuestUser(user)) { router.push(`/${locale}/login?mode=signup`); return; }
 
             const { data: { session } } = await supabase.auth.getSession();
             const response = await fetch('/api/stripe/checkout', {

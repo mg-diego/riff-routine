@@ -209,7 +209,7 @@
   "LoginPage": {
     "auth": {
       "signupSuccess": "Revisa tu bandeja de entrada para confirmar tu cuenta.",
-      "demoError": "El acceso demo no está disponible en este momento."
+      "demoError": "Ahora mismo no se puede entrar como invitado. Crea tu cuenta gratis o vuelve a intentarlo más tarde."
     },
     "errors": {
       "invalid_credentials": "El correo o la contraseña no son correctos.",
@@ -265,6 +265,7 @@
       "titleSignup": "Crea tu cuenta",
       "subLogin": "Accede a tu cuenta para continuar",
       "subSignup": "Crea tu cuenta gratuita hoy",
+      "subGuest": "Lo que has practicado como invitado se queda en tu cuenta",
       "tabLogin": "Iniciar sesión",
       "tabSignup": "Registrarse",
       "emailPlaceholder": "tu@email.com",
@@ -886,6 +887,12 @@
     "inUseHintProgression": "La posición que se ve y suena en la progresión",
     "useHintProgression": "Usar esta posición; los demás acordes se adaptan a ella"
   },
+  "GuestBar": {
+    "label": "Modo invitado",
+    "text": "Estás en la demo: crea tu cuenta para guardar lo que practiques.",
+    "cta": "Crear cuenta gratis",
+    "uploadNeedsAccount": "Para subir archivos necesitas una cuenta gratuita. Lo que has practicado como invitado se queda en ella."
+  },
   "Navbar": {
     "links": {
       "home": "Inicio",
@@ -904,6 +911,8 @@
     "profile": "Mi Perfil",
     "languageLabel": "Idioma",
     "logout": "Cerrar sesión",
+    "guest": "Invitado",
+    "createAccount": "Crear cuenta gratis",
     "logoAlt": "Logo de RiffRoutine",
     "upgradePro": "Pasar a PRO",
     "modeStudent": "Estudiante",
@@ -1785,7 +1794,7 @@
   "Profile": {
     "guest": {
       "title": "Crea tu cuenta",
-      "text": "Estás probando la app como invitado, en una cuenta de demostración compartida. No tiene perfil ni ajustes propios, y lo que practicas en ella se borra cada noche. Con tu cuenta gratuita guardas tus ejercicios y tu progreso.",
+      "text": "Estás probando la app como invitado, con una sesión que es solo tuya y vive en este navegador. Se borra tras 30 días sin practicar o si cierras sesión. Con una cuenta gratuita conservas lo que has practicado, puedes subir tus archivos y entras desde cualquier dispositivo.",
       "createAccount": "Crear cuenta gratis"
     },
     "teacher": {

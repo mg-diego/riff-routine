@@ -3,10 +3,12 @@
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { signInAsGuest } from '@/lib/guest';
+import { isGuestUser } from '@/lib/demo';
+import { rememberUpgrade, signInAsGuest, upgradeGuest } from '@/lib/guest';
 import { supabase } from '@/lib/supabase';
 import { useLocale, useTranslations } from 'next-intl';
-import { SIGNUP_LOCALE_KEY, rememberSignupLocale } from '@/hooks/useLanguageSync';
+import { rememberSignupLocale } from '@/hooks/useLanguageSync';
+import { SIGNUP_LOCALE_KEY } from '@/lib/signupLocale';
 import { rememberSignupMethod } from '@/lib/track';
 import { authErrorKey } from '@/lib/authErrors';
 import styles from './page.module.css';
@@ -29,20 +31,26 @@ function LoginForm() {
   const searchParams = useSearchParams();
 
   // "Start free" links open the page on sign-up (/login?mode=signup)
-  const [isLogin, setIsLogin] = useState(searchParams.get('mode') !== 'signup');
+  // Back from Google with an account that already exists: it's a log-in after all
+  const googleTaken = searchParams.get('error_code') === 'identity_already_exists';
+  const [isLogin, setIsLogin] = useState(searchParams.get('mode') !== 'signup' || googleTaken);
   // "Forgot your password?" (also /login?mode=forgot, from an expired reset link)
   const [forgot, setForgot] = useState(searchParams.get('mode') === 'forgot');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(() => (googleTaken ? t('errors.user_already_exists') : null));
+  const [isGuest, setIsGuest] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
-  // Already signed in: straight to the app (the landing's "Log in" or an old bookmark)
+  // Already signed in: straight to the app (the landing's "Log in" or an old bookmark).
+  // A guest stays: this is where they create their account, or log in to the one they had.
   useEffect(() => {
     let alive = true;
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (alive && session && searchParams.get('mode') !== 'forgot') router.replace('/home');
+      if (!alive || !session) return;
+      if (isGuestUser(session.user)) setIsGuest(session.user.is_anonymous === true);
+      else if (searchParams.get('mode') !== 'forgot') router.replace('/home');
     });
     return () => { alive = false; };
   }, [router, searchParams]);
@@ -75,6 +83,14 @@ function LoginForm() {
     } else {
       // The language of the page they signed up on becomes the profile's (see useLanguageSync)
       rememberSignupMethod('email');
+      if (isGuest) {
+        const { error, confirmed } = await upgradeGuest(email, password, `${window.location.origin}/${locale}/home`);
+        if (error) setError(t(`errors.${authErrorKey(error)}`));
+        else if (confirmed) { router.push('/home'); return; }
+        else setMessage(t('auth.signupSuccess'));
+        setLoading(false);
+        return;
+      }
       const { data, error } = await supabase.auth.signUp({
         email, password,
         options: { data: { [SIGNUP_LOCALE_KEY]: locale } },
@@ -93,6 +109,22 @@ function LoginForm() {
     setError(null);
     rememberSignupMethod('google');
     rememberSignupLocale(locale);
+    if (isGuest && !isLogin) {
+      // Google joins the guest's own user, and what they practised stays. It comes back here:
+      // home once it's linked, or an error if that Google account already has a user.
+      await rememberUpgrade();
+      const { error } = await supabase.auth.linkIdentity({
+        provider: 'google',
+        options: { redirectTo: `${window.location.origin}/${locale}/login?mode=signup` },
+      });
+      if (!error) return;
+      // Manual linking off in Supabase: a new account, without the guest's practice
+      if (error.code !== 'manual_linking_disabled') {
+        setError(t(`errors.${authErrorKey(error)}`));
+        setLoading(false);
+        return;
+      }
+    }
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: `${window.location.origin}/${locale}/home` },
@@ -185,7 +217,7 @@ function LoginForm() {
         <div className={styles.formWrap}>
 
           <h2 className={styles.formTitle}>{forgot ? t('forgot.title') : isLogin ? t('form.titleLogin') : t('form.titleSignup')}</h2>
-          <p className={styles.formSub}>{forgot ? t('forgot.sub') : isLogin ? t('form.subLogin') : t('form.subSignup')}</p>
+          <p className={styles.formSub}>{forgot ? t('forgot.sub') : isLogin ? t('form.subLogin') : isGuest ? t('form.subGuest') : t('form.subSignup')}</p>
 
           {/* Toggle tabs */}
           {!forgot && <div className={styles.tabs} role="tablist">
