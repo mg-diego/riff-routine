@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
 import { cx } from '@/lib/cx';
 import { midiNoteName } from '@/lib/noteNames';
 import { A4_MAX, A4_MIN, NEEDLE_RANGE_CENTS, TUNER_MODES, TUNINGS, isTunerMode, midiToHz } from '@/lib/tuner';
 import { isAudioInputSupported, type LineInputState } from '@/hooks/useLineInput';
+import { useSidePanel } from '@/hooks/useSidePanel';
 import { useTuner } from '@/hooks/useTuner';
 import { useAudioSynth } from '@/hooks/useAudioSynth';
 import styles from './TunerControls.module.css';
@@ -22,7 +23,7 @@ function ForkIcon() {
 const pitchClass = (midi: number, names: string[]) => names[((Math.round(midi) % 12) + 12) % 12] ?? '?';
 
 /** The open panel: listens only while mounted, so a closed tuner costs nothing. */
-function TunerPanel({ input, alignEnd = false }: { input: LineInputState; alignEnd?: boolean }) {
+function TunerPanel({ input, alignEnd = false, style }: { input: LineInputState; alignEnd?: boolean; style?: CSSProperties }) {
     const t = useTranslations('Tuner');
     const tl = useTranslations('LineInput');
     const names = t('noteNames').split(',');
@@ -44,7 +45,7 @@ function TunerPanel({ input, alignEnd = false }: { input: LineInputState; alignE
     };
 
     return (
-        <div className={cx(styles.popover, alignEnd && styles.popoverEnd)} role="dialog" aria-label={t('title')}>
+        <div className={cx(styles.popover, alignEnd && styles.popoverEnd)} style={style} role="dialog" aria-label={t('title')}>
             <div className={styles.head}>
                 <span className={styles.title}>{t('title')}</span>
                 <div className={styles.stepper} title={t('a4Hint')}>
@@ -137,11 +138,13 @@ function TunerPanel({ input, alignEnd = false }: { input: LineInputState; alignE
 }
 
 /** "Tuner" pill for the player header; the panel uses the same input as "Evaluate my playing". */
-export function TunerControls({ input, compact = false }: { input: LineInputState; compact?: boolean }) {
+/** `compact`: icon only. `sidebar`: the same, in the practice room's sidebar (its panel opens beside it). */
+export function TunerControls({ input, compact = false, sidebar = false }: { input: LineInputState; compact?: boolean; sidebar?: boolean }) {
     const t = useTranslations('Tuner');
     const [open, setOpen] = useState(false);
     const [supported] = useState(isAudioInputSupported);
     const rootRef = useRef<HTMLDivElement>(null);
+    const sidePanel = useSidePanel(open, sidebar, rootRef);
 
     useEffect(() => {
         if (!open) return;
@@ -163,14 +166,14 @@ export function TunerControls({ input, compact = false }: { input: LineInputStat
     const ready = input.status === 'on';
 
     return (
-        <div ref={rootRef} className={styles.root}>
-            <button type="button" className={cx(styles.pill, ready && styles.pillReady, compact && styles.pillCompact)} onClick={() => setOpen(!open)}
+        <div ref={rootRef} className={cx(styles.root, sidebar && styles.rootSidebar)}>
+            <button type="button" className={cx(styles.pill, ready && styles.pillReady, compact && styles.pillCompact, sidebar && styles.pillSidebar)} onClick={() => setOpen(!open)}
                 aria-expanded={open} aria-haspopup="dialog" aria-label={t('button')} title={ready ? t('buttonTitle') : t('buttonTitleNoInput')}>
                 <ForkIcon />
                 {!compact && <span>{t('button')}</span>}
             </button>
             {/* In the header (compact) it sits at the right end: open leftwards, or the sidebar covers it. */}
-            {open && <TunerPanel input={input} alignEnd={compact} />}
+            {open && <TunerPanel input={input} alignEnd={compact} style={sidePanel} />}
         </div>
     );
 }

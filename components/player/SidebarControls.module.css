@@ -21,16 +21,6 @@
 }
 .sidebar-toggle:hover { background: var(--surface3); color: var(--text); }
 
-.sidebar-icons {
-  position: absolute; top: 0; left: 0; width: 52px;
-  display: flex; flex-direction: column; align-items: center;
-  gap: 1.2rem; padding-top: 4.5rem;
-  opacity: 0; transition: opacity 0.2s; pointer-events: none;
-}
-.sidebar-root.closed .sidebar-icons { opacity: 1; pointer-events: auto; }
-.sidebar-icon-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
-.sidebar-icon-dot.active { background: var(--gold); }
-
 .sidebar-content {
   width: 300px; height: 100%; overflow-y: auto; overflow-x: hidden;
   padding: 1.1rem 1.25rem 1.25rem; box-sizing: border-box;
@@ -90,12 +80,27 @@
 .sb-toggle-btn.on { background: var(--surface3); color: var(--text); }
 .sb-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--line-strong); }
 .sb-toggle-btn.on .sb-dot { background: var(--gold); }
-.sb-transport { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
-.sb-transport > :only-child { grid-column: 1 / -1; }
-.sb-play { padding: 0.65rem 0.5rem; white-space: nowrap; background: var(--primary); color: var(--on-primary); border: none; border-radius: 999px; cursor: pointer; font-weight: 600; }
+.sb-play { width: 100%; height: 52px; padding: 0 0.9rem 0 1.25rem; display: flex; align-items: center; gap: 0.65rem; white-space: nowrap; background: var(--primary); color: var(--on-primary); border: none; border-radius: 999px; cursor: pointer; font-family: var(--font-body), sans-serif; font-size: 1rem; font-weight: 600; }
+.sb-play:hover:not(:disabled) { background: var(--primary-hover); }
+.sb-play:disabled { opacity: 0.5; cursor: default; }
+.sb-play:focus-visible, .sb-toggle-btn:focus-visible, .sb-take:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.sb-play-text { flex: 1; text-align: left; }
+.sb-play-kbd { padding: 0.2rem 0.5rem; border-radius: 5px; font: 600 0.75rem var(--font-body), sans-serif; color: inherit; background: color-mix(in srgb, var(--on-primary) 12%, transparent); }
+
+/* The click's row anchors its settings panel; a slot's content (drawn from the header) lies directly in the row */
+.clickRow { position: relative; display: flex; gap: 6px; margin-top: 0.5rem; }
+.slot { display: contents; }
+.clickRow > .sb-toggle-btn { flex: 1 1 auto; width: auto; height: 40px; padding: 0 0.65rem; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; }
+.pairRow { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pairRow > .sb-toggle-btn { height: 40px; padding: 0 0.65rem; font-size: 0.8125rem; font-weight: 600; }
+.sb-toggle-btn:disabled { opacity: 0.45; cursor: default; }
+.inputRow { display: flex; align-items: center; gap: 6px; }
+.toneRow { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.8125rem; color: var(--muted); }
+.toneRow > .sb-select { width: 11.5rem; padding: 0.5rem 2rem 0.5rem 0.7rem; font-size: 0.8125rem; }
 /* Same pill as Play, beside it (secondary colour); the red dot says it records. */
 .sb-take {
-  padding: 0.65rem 0.5rem; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+  flex: 1; min-width: 0; height: 44px; padding: 0 0.5rem; white-space: nowrap; display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+  font-family: var(--font-body), sans-serif; font-size: 0.875rem;
   background: var(--surface2); color: var(--text); border: none; border-radius: 999px;
   cursor: pointer; font-weight: 600;
 }
@@ -179,7 +184,7 @@
   font-size: 1rem; font-weight: 600; cursor: pointer;
 }
 .zoomValue {
-  height: 2rem; background: none; border: 1px solid var(--line-strong); border-radius: var(--radius-control);
+  height: 2rem; padding: 0; background: none; border: 1px solid var(--line-strong); border-radius: var(--radius-control);
   color: var(--text); font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer;
 }
 .zoomBtn:hover:not(:disabled), .zoomValue:hover:not(:disabled) { background: var(--surface3); }
@@ -203,13 +208,12 @@
   background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 .sheetSwatchLight { background: #fff; box-shadow: none; }
-/* Guitar tone: "from the score" across the top, the four sounds in a 2×2 grid below */
-.toneSwitch .toneOptionWide { grid-column: 1 / -1; }
 
 /* Under Play: what it plays (tab | recording) and that one's settings, nothing of the other */
-.soundBlock { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.85rem; }
-.subLabel { margin: 0; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
-.soundBlock > .subLabel + .toneSwitch { margin-top: -0.25rem; }
+.soundBlock { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1rem; }
+.soundBlock > .sb-section-label { margin: 0; }
+.sourceSwitch { display: flex; }
+.sourceSwitch .sheetOption { flex: 1 1 auto; padding: 0 0.3rem; white-space: nowrap; }
 /* What plays (tab | audio) is a mode: the chosen one in gold, so it reads at a glance (user's call) */
 .sourceSwitch .sheetOptionOn {
   background: rgba(var(--gold-rgb), 0.14); color: var(--gold);

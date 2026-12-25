@@ -1181,38 +1181,36 @@
       "unsavedTime": "Tienes tiempo sin registrar. ¿Seguro que quieres salir?"
     },
     "labels": {
-      "tempoPresets": "% de la partitura",
-      "routine": "Rutina:",
+      "tempoPresets": "% del tempo de la partitura",
       "noFile": "Sin archivo",
       "loading": "Cargando...",
       "level": "Nv. {diff}",
-      "endRoutine": "Finalizar Rutina",
       "closeExercise": "Terminar",
-      "currentBpm": "BPM Actual",
+      "currentBpm": "BPM actual",
       "targetBpm": "Objetivo",
-      "suggestedBpm": "Sugerido:",
-      "metronome": "Metrónomo",
-      "timerCompleted": "✓ ¡Tiempo completado!",
-      "timerRunning": "Practicando",
-      "timerPaused": "Pausado",
+      "suggestedBpm": "Sugerido",
+      "timerCompleted": "Completado",
       "progress": "Progreso",
       "saving": "Guardando...",
       "saved": "✓ Guardado",
       "saveProgress": "Guardar progreso",
-      "timerWaits": "El tiempo empieza al tocar",
       "prevExercise": "Ejercicio anterior",
       "next": "Siguiente",
-      "nextExercise": "Siguiente: {title}"
+      "nextExercise": "Siguiente: {title}",
+      "tempo": "Tempo",
+      "goal": "Objetivo {bpm}",
+      "noGoal": "Sin objetivo",
+      "editGoal": "{bpm} BPM · Editar",
+      "slower": "Bajar {n} BPM",
+      "faster": "Subir {n} BPM"
     },
     "tooltips": {
       "finish": "Guarda lo practicado y cierra el ejercicio. Mientras practicas se guarda solo cada minuto.",
-      "tempoPresets": "Tempo respecto al de la partitura ({bpm} BPM). El tempo de aquí arriba vale para la pista y para el metrónomo.",
       "tempoPreset": "{pct} % del tempo de la partitura: {bpm} BPM",
       "pauseMetronome": "Pausar metrónomo",
       "startMetronome": "Iniciar metrónomo",
-      "metronomeFree": "Click para tocar por tu cuenta. No se evalúa: lo que se evalúa es la reproducción de la partitura. Comparte el tempo con la pista y se para al darle al play.",
-      "metronomeWithTrack": "Comparte el tempo con la pista y se para al darle al play.",
-      "goalFromTempoGoal": "Es el tempo final de tu objetivo de tempo. Haz clic para editarlo."
+      "goalFromTempoGoal": "Es el tempo final de tu objetivo de tempo. Haz clic para editarlo.",
+      "tempo": "Tempo de la partitura, del audio y del clic"
     },
     "errors": {
       "invalidBpm": "BPM inválido",
@@ -1254,7 +1252,23 @@
         "cueSoundHint": "En el último compás antes de un cambio notable, los clics suben de nota y de volumen hasta el cambio.",
         "cueAnnounce": "Próximo compás a {bpm} BPM"
       },
-      "speedTrainerHint": "El entrenador controla el tempo mientras está activo."
+      "speedTrainerHint": "El entrenador controla el tempo mientras está activo.",
+      "clickSettings": "Ajustes del clic",
+      "clickSettingsHint": "Para «Solo clic». Con la partitura, el clic sigue sus compases.",
+      "clickOnly": "Solo el metrónomo, a {bpm} BPM. La partitura no suena."
+    },
+    "timer": {
+      "waiting": "Empieza al tocar",
+      "running": "Contando",
+      "paused": "En pausa",
+      "idle": "En pausa",
+      "start": "Contar el tiempo",
+      "pause": "Pausar el tiempo"
+    },
+    "idle": {
+      "title": "Tiempo en pausa: llevas un minuto sin tocar.",
+      "hint": "Vuelve a contar al reproducir.",
+      "keep": "Sigo practicando"
     }
   },
   "ScalesPanel": {
@@ -1331,18 +1345,18 @@
       "record": "Evaluar",
       "stop": "Parar",
       "hint": "Tócalo con cuenta atrás y clic y te digo qué notas y compases fallas (R). «Reproducir» es solo para escuchar.",
-      "hintSetup": "Primero conecta la guitarra o el micro («Conectar guitarra», arriba).",
-      "needsInput": "Para evaluar, conecta la guitarra o el micro.",
-      "connect": "Conectar",
+      "needsInput": "Conéctala para evaluar cómo tocas.",
       "nudge": "¿Quieres saber qué tal te sale? Pulsa Evaluar (R).",
-      "nudgeToast": "¿Qué tal te sale? Pulsa Evaluar (R) y te lo digo"
+      "nudgeToast": "¿Qué tal te sale? Pulsa Evaluar (R) y te lo digo",
+      "ready": "Toca encima y te digo qué notas fallas.",
+      "needsTab": "Para evaluar cómo tocas, elige «Tablatura» en «Qué suena»."
     },
     "toasts": {
       "pause": "Pausar",
       "play": "Reproducir",
       "stop": "Detener",
-      "trackClickOff": "Click de la pista off",
-      "trackClickOn": "Click de la pista on",
+      "trackClickOff": "Clic off",
+      "trackClickOn": "Clic on",
       "loopOff": "Bucle off",
       "loopOn": "Bucle on",
       "fretboardOn": "Mástil on",
@@ -1352,19 +1366,18 @@
     },
     "sections": {
       "controls": "Controles",
-      "tools": "Herramientas",
       "playback": "Reproducción",
       "tracks": "Pistas — {count}",
       "zoom": "Zoom",
       "sheet": "Partitura",
-      "tone": "Sonido de guitarra",
+      "tone": "Sonido",
       "sound": "Qué suena"
     },
     "labels": {
       "playShortcut": "Reproducir / pausar (Espacio)",
       "shortcuts": "Atajos:",
-      "trackClick": "Click de la pista",
-      "trackClickHint": "Un click que suena con la reproducción y sigue sus cambios de tempo",
+      "trackClick": "Clic",
+      "trackClickHint": "Un clic que suena con la reproducción y sigue sus cambios de tempo (M)",
       "countIn": "Cuenta atrás",
       "loop": "Bucle",
       "pause": "Pausar",
@@ -1384,12 +1397,18 @@
       "toneAcoustic": "Acústica",
       "toneHint": "Se aplica a las pistas de guitarra",
       "soundTab": "Tablatura",
-      "soundTabHint": "Play toca la tab con el sonido de guitarra que elijas",
+      "soundTabHint": "Suena la tablatura, con el sonido de guitarra que elijas",
       "soundAudio": "Audio",
       "soundAudioHint": "Añade el MP3 o el vídeo de YouTube de la canción para tocar encima",
-      "soundRecordingHint": "Play toca el MP3 o el vídeo de la canción y la tab lo sigue",
+      "soundRecordingHint": "Suena el MP3 o el vídeo de la canción y la tablatura lo sigue",
       "fretboard": "Mástil",
-      "fretboardHint": "Muestra en un mástil las notas que suenan"
+      "fretboardHint": "Muestra en un mástil las notas que suenan",
+      "spaceKey": "Espacio",
+      "countInHint": "Un compás de clics antes de empezar (C)",
+      "soundClick": "Solo clic",
+      "soundClickHint": "Suena solo el metrónomo, para tocar por tu cuenta",
+      "fold": "Plegar los controles",
+      "unfold": "Mostrar los controles"
     },
     "instruments": {
       "acousticGuitar": "Guitarra acústica",
@@ -2537,7 +2556,7 @@
     "clear": "Vaciar",
     "emptySequence": "Aún no hay compases. Añade uno con las figuras de arriba.",
     "remove": "Quitar compás {n}",
-    "playHint": "Dale al Play del panel lateral (o Espacio), sigue el cursor de la partitura y toca cada nota a tiempo.",
+    "playHint": "Pulsa «Reproducir» en el panel de la derecha (o Espacio), sigue el cursor de la partitura y toca cada nota a tiempo.",
     "labels": {
       "negras": "Negras",
       "corcheas": "Corcheas",
@@ -2634,7 +2653,8 @@
     "compareHint": "Pulsa cualquier opción para oírla y compararla con la que sonó.",
     "confusion": "Lo que más confundes: {answer}, que tomas por {chosen} ({count} veces). Pulsa las dos para compararlas.",
     "next": "Siguiente",
-    "shortcuts": "Teclas: espacio repite · 1–{max} responde · Intro siguiente"
+    "shortcuts": "Teclas: espacio repite · 1–{max} responde · Intro siguiente",
+    "spaceKey": "Espacio"
   },
   "HarmonizationPanel": {
     "title": "Armonización",
@@ -2763,7 +2783,7 @@
     "equivalenceTitle": "Pon el metrónomo a {bpm} BPM para tocar en {sub} a esta velocidad",
     "outOfRange": "Fuera del rango del metrónomo (30–240 BPM)",
     "newLick": "Otro lick",
-    "evalHint": "El tempo lo marca el BPM de arriba. Dale al Play del panel lateral (o Espacio) y repite el lick en bucle (L) siguiendo el cursor; con la entrada de audio activa se evalúan las notas de la partitura o, con el metrónomo, {count, plural, one {# nota} other {# notas}} por pulso sin saltarte ninguna."
+    "evalHint": "El tempo lo marca el BPM de arriba. Pulsa «Reproducir» en el panel de la derecha (o Espacio) y repite el lick en bucle (L) siguiendo el cursor; con la entrada de audio activa se evalúan las notas de la partitura o, con el metrónomo, {count, plural, one {# nota} other {# notas}} por pulso sin saltarte ninguna."
   },
   "TempoGoals": {
     "modal": {
@@ -3218,7 +3238,9 @@
     "introWrong": "Te dice qué notas fallas y cuáles van a destiempo.",
     "introWhere": "Te marca en la partitura dónde se te va el ritmo.",
     "introCoach": "Te da consejos para mejorar, como un profesor.",
-    "introNeed": "Necesitas la guitarra conectada a una interfaz de audio (o un micrófono con auriculares)."
+    "introNeed": "Necesitas la guitarra conectada a una interfaz de audio (o un micrófono con auriculares).",
+    "settings": "Ajustes de la guitarra",
+    "settingsCalibrate": "Ajustes de la guitarra: falta calibrar"
   },
   "FreePracticeEmpty": {
     "title": "Abre una partitura",
@@ -3490,7 +3512,7 @@
     "pitchUp": "Subir un semitono",
     "volume": "Volumen",
     "reset": "Volver al original",
-    "drives": "El Play de arriba reproduce este audio al BPM de la cabecera y la tab lo sigue. Haz clic en la tab para saltar.",
+    "drives": "«Reproducir» toca este audio al BPM de la cabecera y la tab lo sigue. Haz clic en la tab para saltar.",
     "speed": "Velocidad",
     "speedOriginal": "original",
     "speedTitle": "Sigue al BPM de la cabecera. 100 % es la velocidad de la grabación, aunque la canción cambie de tempo",
@@ -3855,7 +3877,7 @@
               "Enchufa la interfaz o la pedalera antes de abrir la página. Después abre cualquier ejercicio:"
             ],
             "steps": [
-              "Pulsa «Conectar guitarra» (con partitura) o «Evaluar mi toque» (con metrónomo), en la parte de arriba, y luego «Empezar».",
+              "Pulsa «Conectar guitarra» (en el panel de la derecha, con partitura) o «Evaluar mi toque» (arriba, sin partitura), y luego «Empezar».",
               "El navegador te pide permiso para usar el micrófono: acéptalo. Así llama el navegador a cualquier entrada de audio, también a una interfaz.",
               "Entrada: elige tu dispositivo y, si tiene varias entradas, la de la guitarra. «Auto» usa la que suene más fuerte.",
               "Nivel: toca unas notas. El punto debe encenderse con cada nota, y no sin tocar. Si no se enciende, sube la ganancia de la interfaz o la sensibilidad; si se enciende solo, bájala.",
@@ -3934,7 +3956,7 @@
               "Muchas notas que «no sonaron» aunque las tocaste: nivel bajo, la entrada equivocada o un preset con mucha distorsión o delay. Prueba un preset más limpio.",
               "Muchas notas de más: cuerdas al aire que suenan (apágalas con la mano), la sensibilidad demasiado alta o el micro oyendo los altavoces (usa auriculares).",
               "Todo sale tarde o pronto por igual: repite la calibración, sobre todo si has cambiado de dispositivo o de ajustes de audio. Con partitura, la sincronía se ajusta sola en cada pasada; en «Más opciones» puedes fijarla a mano.",
-              "Muchas notas «equivocadas» que tocaste bien: afina la guitarra con el afinador de arriba y repite."
+              "Muchas notas «equivocadas» que tocaste bien: afina la guitarra con el afinador de la app y repite."
             ],
             "after": [
               "Si sigue sin cuadrar, escríbenos: con saber tu equipo y el ejercicio podemos mirar qué pasa."

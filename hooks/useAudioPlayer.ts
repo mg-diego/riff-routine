@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSounding } from '@/hooks/useSounding';
 import {
     STRETCH_PROCESSOR, loadStretchWorklet, type StretchMessage, type StretchParams,
 } from '@/lib/stretchWorklet';
@@ -62,6 +63,7 @@ export function useAudioPlayer() {
     const [error, setError] = useState<AudioPlayerError | null>(null);
     const [track, setTrack] = useState<LoadedTrack | null>(null);
     const [playing, setPlaying] = useState(false);
+    useSounding(playing);
     const [position, setPosition] = useState(0);
     const [params, setParams] = useState<StretchParams>(DEFAULT_PARAMS);
     const [volume, setVolume] = useState(0.9);

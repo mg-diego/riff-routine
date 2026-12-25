@@ -60,7 +60,7 @@ Entrada de audio (interfaz o micro), detección de ataques y notas, evaluación 
 
 ## 10. Afinador ✅
 
-**Implementado (2026-12-01):** píldora "Afinador" en la cabecera del reproductor, junto a "Evaluar mi toque" (y en la fila de partitura), con la misma entrada ([TunerControls](../components/player/TunerControls.tsx), [useTuner](../hooks/useTuner.ts), [lib/tuner.ts](../lib/tuner.ts)).
+**Implementado (2026-12-01):** botón redondo "Afinador" junto al de conectar la guitarra (en el panel lateral con partitura, en la cabecera sin ella), con la misma entrada ([TunerControls](../components/player/TunerControls.tsx), [useTuner](../hooks/useTuner.ts), [lib/tuner.ts](../lib/tuner.ts)).
 - **Worklet:** modo `tune` en [onsetWorklet.ts](../lib/onsetWorklet.ts): cada 40 ms, YIN sobre los últimos 100 ms de la señal diezmada a ~12 kHz que ya existía, con nitidez y RMS (mensaje `tune`). Para afinar, la corrección de octava de YIN (pensada para ventanas cortas tras un ataque) solo se aplica si ningún mínimo pasó el umbral: si no, un 2.º armónico fuerte leería una octava arriba. `requestTuning()` en `useLineInput` (con contador, se reenvía al reconectar). Coste ~0,3 ms por análisis en el hilo de audio.
 - **Probado en Node** con el worklet real: armónicos exactos (2.º armónico más fuerte que el fundamental) a 48 y 44,1 kHz, de Si1 a Mi4, desafinados −23/0/+7 cents → error ≤ 0,5 cents, dispersión ≤ 0,2 cents, sin errores de octava; Mi5 ±3 cents.
 - **Suavizado:** mediana de 5 lecturas que coinciden en la nota (un salto de más de medio tono empieza nota nueva); nitidez ≤ 0,2 y RMS ≥ −54 dBFS; sin lecturas 1,5 s → la última queda atenuada.

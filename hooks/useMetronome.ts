@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useSounding } from '@/hooks/useSounding';
 import { cueClickFor, DEFAULT_TRAINER, isNoticeableChange, normalizeTrainer, trainerBpmForBar, type TrainerSettings } from '@/lib/tempoTrainer';
 
 export const MIN_BPM = 30;
@@ -147,6 +148,7 @@ export function scheduleClick(
  */
 export function useMetronome(bpm: number) {
     const [isMetronomePlaying, setIsMetronomePlaying] = useState(false);
+    useSounding(isMetronomePlaying);
     /** Beat currently sounding (0 = downbeat), -1 when stopped. */
     const [currentBeat, setCurrentBeat] = useState(-1);
     const [isCountingIn, setIsCountingIn] = useState(false);
@@ -162,6 +164,8 @@ export function useMetronome(bpm: number) {
     const runListenersRef = useRef(new Set<(e: MetronomeRunEvent) => void>());
     const bpmRef = useRef(isValidBpm(bpm) ? bpm : 100);
     const settingsRef = useRef(settings);
+    /** Count-in of the next run when it is started from elsewhere (the sidebar's own toggle); null = the setting. */
+    const countInOverrideRef = useRef<boolean | null>(null);
 
     useEffect(() => {
         if (isValidBpm(bpm)) bpmRef.current = bpm;
@@ -210,7 +214,7 @@ export function useMetronome(bpm: number) {
         let nextTime = ctx.currentTime + START_DELAY_S;
         let beat = 0;
         let sub = 0;
-        let countInLeft = settingsRef.current.countIn ? settingsRef.current.beatsPerMeasure : 0;
+        let countInLeft = (countInOverrideRef.current ?? settingsRef.current.countIn) ? settingsRef.current.beatsPerMeasure : 0;
         const countInLength = countInLeft;
         const visualQueue: { beat: number; time: number; countIn: boolean; bpm: number; upcoming: number | null }[] = [];
         const clickLog: ScheduledClick[] = [];
@@ -339,6 +343,14 @@ export function useMetronome(bpm: number) {
     const handleToggleMetronome = useCallback(() => {
         // Create/resume inside the user gesture so autoplay policies allow it.
         getAudioContext();
+        countInOverrideRef.current = null;
+        setIsMetronomePlaying(prev => !prev);
+    }, [getAudioContext]);
+
+    /** The same toggle with the sidebar's count-in instead of the metronome's own setting. */
+    const toggleWithCountIn = useCallback((countIn: boolean) => {
+        getAudioContext();
+        countInOverrideRef.current = countIn;
         setIsMetronomePlaying(prev => !prev);
     }, [getAudioContext]);
 
@@ -358,7 +370,7 @@ export function useMetronome(bpm: number) {
         : applySpeed(baseBpm, settings.speedPct);
 
     return {
-        isMetronomePlaying, setIsMetronomePlaying, handleToggleMetronome,
+        isMetronomePlaying, setIsMetronomePlaying, handleToggleMetronome, toggleWithCountIn,
         currentBeat, isCountingIn, settings, updateSettings, updateTrainer, effectiveBpm, baseBpm, trainerOn, liveBpm,
         upcomingBpm: trainerOn ? upcomingBpm : null,
         getAudioContext, getClickLog, subscribeRuns,

@@ -29,15 +29,49 @@ interface MetronomeControlsProps {
     shortcutsEnabled: boolean;
     /** Where a new ramp aims by default (the exercise's goal BPM, if any). */
     rampTargetDefault?: number | null;
+    /**
+     * In the practice room's sidebar, next to its own click and count-in toggles: only a gear button,
+     * without the settings that have a control there (speed, count-in). Its beats go in MetronomeBeats.
+     */
+    sidebar?: boolean;
 }
 
 const TRAINER_MODES: TrainerMode[] = ['off', 'ramp', 'interval'];
 
-export function MetronomeControls({ metronome, onNudgeBpm, onResetTempo, playbackKeysEnabled, shortcutsEnabled, rampTargetDefault }: MetronomeControlsProps) {
+/** One dot per beat, lit as it sounds. */
+function MetronomeBeats({ metronome }: { metronome: MetronomeState }) {
+    const t = useTranslations('PlayerHeader.metronome');
+    const { settings, currentBeat, isCountingIn, isMetronomePlaying } = metronome;
+    return (
+        <div className={cx(styles.beatDots, isMetronomePlaying && styles.beatDotsActive, isCountingIn && styles.countingIn)}
+            aria-hidden="true">
+            {Array.from({ length: settings.beatsPerMeasure }).map((_, i) => (
+                <span key={i} className={cx(styles.beatDot, i === 0 && styles.downbeat, i === currentBeat && styles.on)} />
+            ))}
+            {isCountingIn && <span className={styles.countLabel}>{t('countInActive')}</span>}
+        </div>
+    );
+}
+
+/** What "Click only" plays: the beats and the tempo being heard (it moves with the trainer). */
+export function ClickOnlyStatus({ metronome }: { metronome: MetronomeState }) {
+    const t = useTranslations('PlayerHeader.metronome');
+    const { trainerOn, effectiveBpm, upcomingBpm, settings } = metronome;
+    return (
+        <div className={styles.clickOnly}>
+            <p className={styles.clickOnlyText}>
+                {t('clickOnly', { bpm: effectiveBpm })}
+                {trainerOn && <> {t(`trainer.${settings.trainer.mode}`)}{upcomingBpm != null && ` ▸ ${upcomingBpm}`}.</>}
+            </p>
+            <MetronomeBeats metronome={metronome} />
+        </div>
+    );
+}
+
+export function MetronomeControls({ metronome, onNudgeBpm, onResetTempo, playbackKeysEnabled, shortcutsEnabled, rampTargetDefault, sidebar = false }: MetronomeControlsProps) {
     const t = useTranslations('PlayerHeader.metronome');
     const {
-        settings, updateSettings, updateTrainer, currentBeat, isCountingIn, isMetronomePlaying,
-        effectiveBpm, baseBpm, trainerOn, upcomingBpm,
+        settings, updateSettings, updateTrainer, effectiveBpm, baseBpm, trainerOn, upcomingBpm,
     } = metronome;
     const trainer = settings.trainer;
     const [open, setOpen] = useState(false);
@@ -114,15 +148,16 @@ export function MetronomeControls({ metronome, onNudgeBpm, onResetTempo, playbac
     const slowBpm = Math.round((baseBpm * trainer.slowPct) / 100);
 
     return (
-        <div ref={rootRef} className={styles.root}>
-            <div className={cx(styles.beatDots, isMetronomePlaying && styles.beatDotsActive, isCountingIn && styles.countingIn)}
-                aria-hidden="true">
-                {Array.from({ length: settings.beatsPerMeasure }).map((_, i) => (
-                    <span key={i} className={cx(styles.beatDot, i === 0 && styles.downbeat, i === currentBeat && styles.on)} />
-                ))}
-                {isCountingIn && <span className={styles.countLabel}>{t('countInActive')}</span>}
-            </div>
-
+        <div ref={rootRef} className={sidebar ? styles.rootSidebar : styles.root}>
+            {sidebar ? (
+                <button type="button" className={styles.gear} onClick={() => setOpen(o => !o)}
+                    aria-expanded={open} aria-haspopup="dialog" aria-label={t('clickSettings')} title={t('clickSettings')}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.6" /><circle cx="8" cy="17" r="2.6" />
+                    </svg>
+                </button>
+            ) : (<>
+            <MetronomeBeats metronome={metronome} />
             <button type="button" className={cx(styles.summary, upcomingBpm != null && styles.summaryCue)} onClick={() => setOpen(o => !o)}
                 aria-expanded={open} aria-haspopup="dialog" title={t('settings')}>
                 <span>{settings.beatsPerMeasure}/4</span>
@@ -150,9 +185,11 @@ export function MetronomeControls({ metronome, onNudgeBpm, onResetTempo, playbac
                     {upcomingBpm != null ? t('trainer.cueAnnounce', { bpm: upcomingBpm }) : ''}
                 </span>
             </button>
+            </>)}
 
             {open && (
-                <div className={styles.popover} role="dialog" aria-label={t('settings')}>
+                <div className={cx(styles.popover, sidebar && styles.popoverSidebar)} role="dialog" aria-label={t(sidebar ? 'clickSettings' : 'settings')}>
+                    {sidebar && <span className={styles.hint}>{t('clickSettingsHint')}</span>}
                     <div className={styles.group}>
                         <span className={styles.groupLabel}>{t('timeSignature')}</span>
                         <div className={styles.segmented}>
@@ -177,7 +214,7 @@ export function MetronomeControls({ metronome, onNudgeBpm, onResetTempo, playbac
                         </div>
                     </div>
 
-                    <div className={cx(styles.group, trainerOn && styles.groupDisabled)}>
+                    {!sidebar && <div className={cx(styles.group, trainerOn && styles.groupDisabled)}>
                         <span className={styles.groupLabel}>{t('speed')}</span>
                         <div className={styles.segmented}>
                             {SPEED_STEPS.map(p => (
@@ -187,7 +224,7 @@ export function MetronomeControls({ metronome, onNudgeBpm, onResetTempo, playbac
                             ))}
                         </div>
                         <span className={styles.hint}>{trainerOn ? t('speedTrainerHint') : t('speedHint')}</span>
-                    </div>
+                    </div>}
 
                     <div className={styles.group}>
                         <span className={styles.groupLabel}>{t('trainer.label')}</span>
@@ -273,14 +310,14 @@ export function MetronomeControls({ metronome, onNudgeBpm, onResetTempo, playbac
                         )}
                     </div>
 
-                    <label className={styles.toggleRow}>
+                    {!sidebar && <label className={styles.toggleRow}>
                         <span>
                             <span className={styles.toggleTitle}>{t('countIn')}</span>
                             <span className={styles.hint}>{t('countInHint')}</span>
                         </span>
                         <input type="checkbox" className={styles.switch} checked={settings.countIn}
                             onChange={e => updateSettings({ countIn: e.target.checked })} />
-                    </label>
+                    </label>}
 
                     <div className={styles.shortcuts}>
                         <span className={styles.groupLabel}>{t('shortcuts')}</span>

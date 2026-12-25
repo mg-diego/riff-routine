@@ -374,3 +374,7 @@
   left: auto;
   right: 0;
 }
+
+.rootSidebar { align-self: center; flex-shrink: 0; }
+.pillSidebar { width: 44px; height: 44px; background: none; border-color: var(--line-strong); color: var(--text); }
+.pillSidebar svg { width: 17px; height: 17px; }

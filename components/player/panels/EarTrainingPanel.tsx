@@ -324,11 +324,12 @@ export function EarTrainingPanel({ preset }: { preset?: EarTrainingPreset | null
                             onClick={() => listen(mode === 'degrees')}
                             disabled={!isLoaded}
                             className={cx(styles.playButton, isPlaying && styles.playButtonActive)}
-                            aria-label={hasPlayed ? t('replay') : t('listen')}
                         >
-                            <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                 <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z" />
                             </svg>
+                            {hasPlayed ? t('replay') : t('listen')}
+                            <kbd className={styles.playKey}>{t('spaceKey')}</kbd>
                         </button>
                         <div className={styles.playText}>
                             <span className={cx(styles.status, status === 'success' && styles.statusOk, status === 'error' && styles.statusBad)}>

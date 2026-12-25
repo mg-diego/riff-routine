@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, RefObject, useCallback } from 'react';
+import { useSounding } from '@/hooks/useSounding';
 import type { AlphaTabApi, model, synth } from '@coderline/alphatab';
 import { ALPHATAB_CDN_URL, ALPHATAB_SCRIPT_URL } from '@/lib/constants';
 import { getScoreSheet, sheetColors, useScoreSheet } from '@/lib/scoreSheet';
@@ -197,6 +198,7 @@ export function useAlphaTab(
     /** True once the AlphaTabApi instance exists (before any score is loaded). */
     const [isApiReady, setIsApiReady] = useState(false);
     const [isPlaying, setIsPlaying] = useState(false);
+    useSounding(isPlaying);
     const [tracks, setTracks] = useState<model.Track[]>([]);
 
     const loadTokenRef = useRef(0);
