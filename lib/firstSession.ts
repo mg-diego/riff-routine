@@ -23,6 +23,23 @@ export interface WelcomeAnswers {
 export const FIRST_EXERCISE_SLUG = 'rr-00-first-riff';
 /** The score starts at this share of its tempo ("slower than you think"). */
 export const FIRST_TEMPO_SHARE = 0.75;
+/** The guide's steps, the same ones the welcome announces: setting up the sound only when it listens. */
+export type GuideStep = 'listen' | 'sound' | 'play';
+export const guideSteps = (withAudio: boolean): GuideStep[] => (withAudio ? ['listen', 'sound', 'play'] : ['listen', 'play']);
+
+/** What shows in the practice room during the guide: Play and the tempo, plus the input and Evaluate if it listens. */
+export type RoomGuide = 'evaluate' | 'along';
+
+const GOAL_ABOVE = 20;
+/**
+ * The first tempo goal: from the tempo played up to the score's own, which is also the goal the
+ * practice room shows meanwhile. Already there: a little further.
+ */
+export function firstTempoGoal(playedBpm: number, scoreBpm: number | null): { start: number; target: number } {
+  const start = Math.max(30, Math.min(290, playedBpm));
+  return { start, target: Math.min(300, scoreBpm && scoreBpm > start ? scoreBpm : start + GOAL_ABOVE) };
+}
+
 /** Below this, a pass is treated as a sound problem, not shown as a score. */
 export const FIRST_PASS_MIN_PCT = 40;
 

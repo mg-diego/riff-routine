@@ -6,20 +6,22 @@ import { useTranslations } from 'next-intl';
 import { cx } from '@/lib/cx';
 import {
   AUDIO_OPTIONS, FIRST_TEMPO_SHARE, FOCUS_OPTIONS, MINUTES_OPTIONS,
-  findFirstExerciseId, markOnboardingDone, saveAnswers,
+  findFirstExerciseId, guideSteps, markOnboardingDone, saveAnswers,
   type AudioSetup, type PracticeFocus,
 } from '@/lib/firstSession';
+import { LEVEL_OPTIONS, savePracticeLevel, type PracticeLevel } from '@/lib/playerLevel';
 import { track, trackSignupOnce } from '@/lib/track';
 import { RiffFigure, WelcomeFrame } from './WelcomeFrame';
 import styles from './welcome.module.css';
 
 /**
- * Where a new account lands (docs/primera-experiencia.md): three optional questions, then
+ * Where a new account lands (docs/primera-experiencia.md): four optional questions, then
  * the guided first session in the player.
  */
 export default function WelcomePage() {
   const t = useTranslations('Welcome');
   const router = useRouter();
+  const [level, setLevel] = useState<PracticeLevel | null>(null);
   const [focus, setFocus] = useState<PracticeFocus[]>([]);
   const [audio, setAudio] = useState<AudioSetup | null>(null);
   const [minutes, setMinutes] = useState<number | null>(null);
@@ -33,8 +35,8 @@ export default function WelcomePage() {
   const start = async () => {
     setStarting(true);
     const answers = { focus, audio, minutes };
-    await saveAnswers(answers);
-    track('welcome_answered', answers);
+    await Promise.all([saveAnswers(answers), level && savePracticeLevel(level)]);
+    track('welcome_answered', { ...answers, level });
     const id = await findFirstExerciseId();
     // Without the catalog score, the automatic plan is the next best first session
     router.push(id ? `/practice?id=${id}&first=1` : '/routines/plan');
@@ -47,16 +49,17 @@ export default function WelcomePage() {
     router.push('/home');
   };
 
+  const withAudio = audio !== 'none';
   const pct = Math.round(FIRST_TEMPO_SHARE * 100);
   const steps = (
     <>
       <ol className={styles.steps}>
-        {(['listen', 'slow', 'play'] as const).map((s, i) => (
+        {guideSteps(withAudio).map((s, i) => (
           <li key={s} className={styles.step}>
             <span className={styles.stepNum}>{i + 1}</span>
             <span>
               <span className={styles.stepTitle}>{t(`steps.${s}.title`)}</span>
-              <span className={styles.stepText}>{t(`steps.${s}.text`, { pct })}</span>
+              <span className={styles.stepText}>{s === 'play' && !withAudio ? t('steps.play.textNoAudio') : t(`steps.${s}.text`, { pct })}</span>
             </span>
           </li>
         ))}
@@ -74,6 +77,18 @@ export default function WelcomePage() {
         <h2 className={styles.title}>{t('questionsTitle')}</h2>
         <p className={styles.lead}>{t('questionsSub')}</p>
       </header>
+
+      <section className={styles.question}>
+        <h2 className={styles.qTitle}>{t('level.title')}</h2>
+        <div className={styles.chips} role="radiogroup" aria-label={t('level.title')}>
+          {LEVEL_OPTIONS.map(l => (
+            <button key={l} type="button" role="radio" aria-checked={level === l}
+              className={cx(styles.chip, level === l && styles.chipOn)} onClick={() => setLevel(l)}>
+              {t(`level.${l}`)}
+            </button>
+          ))}
+        </div>
+      </section>
 
       <section className={styles.question}>
         <h2 className={styles.qTitle}>{t('focus.title')} <span className={styles.qHint}>{t('focus.hint')}</span></h2>

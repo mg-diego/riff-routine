@@ -12,6 +12,7 @@ import { setScoreSheet, useScoreSheet } from '@/lib/scoreSheet';
 import { GUITAR_TONES, setGuitarTone, useGuitarTone, type GuitarTone } from '@/lib/guitarTone';
 import { getScoreFretboardPrefs, toggleScoreFretboard, useScoreFretboardPrefs } from '@/lib/scoreFretboard';
 import { getTakeState, requestTakeSetup, setTakeState, useTakeState } from '@/lib/takeMode';
+import type { RoomGuide } from '@/lib/firstSession';
 import { pickTrack } from '@/lib/scoreRhythm';
 import type { AudioTransport } from '@/hooks/useSongSync';
 import { scheduleClick } from '@/hooks/useMetronome';
@@ -102,6 +103,8 @@ interface SidebarControlsProps {
   forceDisabled: boolean;
   /** Not shown at all (free practice before a file is open); stays mounted to keep its settings. */
   hidden?: boolean;
+  /** The guided first session leads: only Play (and Evaluate when it listens) shows. */
+  guide?: RoomGuide | null;
   /** Start with the track click and the count-in on (the guided first session: nobody misses the start). */
   clickOnByDefault?: boolean;
   /** Short scores start with the loop on (lib/scoreLoop): a routine's minutes, playing along in the first session. */
@@ -172,6 +175,7 @@ export function SidebarControls({
   originalBpm,
   forceDisabled,
   hidden = false,
+  guide = null,
   clickOnByDefault = false,
   autoLoop = false,
   audioSection,
@@ -482,6 +486,9 @@ export function SidebarControls({
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
+      // The guide only leaves the keys of what it shows.
+      if (guide && !['Space', 'Escape', ...(guide === 'evaluate' ? ['KeyR'] : [])].includes(e.code)) return;
+
       switch (e.code) {
         case 'Space':
           e.preventDefault();
@@ -553,7 +560,7 @@ export function SidebarControls({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isLoaded, playingNow, handlePlayPause, handleStop, handleMetronome, handleLooping, handleTake, handleCountIn, showToast, t]);
+  }, [isLoaded, playingNow, handlePlayPause, handleStop, handleMetronome, handleLooping, handleTake, handleCountIn, showToast, t, guide]);
 
   // Stored zoom is read after mount (localStorage is not available during SSR).
   useEffect(() => { setZoom(readStoredZoom()); }, []);
@@ -647,7 +654,7 @@ export function SidebarControls({
       )}
 
       <aside className={`${styles['sidebar-root']} ${actuallyOpen ? styles.open : styles.closed}`} aria-label={t('sections.controls')}>
-        {!forceDisabled && (
+        {!forceDisabled && !guide && (
           <button
             className={cx(styles['sidebar-toggle'], styles.button)}
             onClick={() => setIsOpen(o => !o)}
@@ -674,7 +681,7 @@ export function SidebarControls({
                 {playingNow ? `⏸ ${t('labels.pause')}` : `▶ ${t('labels.play')}`}
               </button>
               {/* Evaluate plays the tab's synth: not while the recording is the song's playback. */}
-              {!forceDisabled && !recordingMode && (
+              {!forceDisabled && !recordingMode && guide !== 'along' && (
                 <button className={cx(styles['sb-take'], takeState.recording && styles['sb-take-on'], nudging && !takeState.recording && styles['sb-take-nudge'])}
                   onClick={handleTake} disabled={!isLoaded || (!takeState.ready && !takeState.recording)}
                   aria-pressed={takeState.recording} title={takeState.ready ? t('take.hint') : t('take.hintSetup')}>
@@ -683,7 +690,7 @@ export function SidebarControls({
                 </button>
               )}
             </div>
-            {!forceDisabled && !recordingMode && !takeState.recording && (
+            {!guide && !forceDisabled && !recordingMode && !takeState.recording && (
               !takeState.ready ? (
                 <p className={styles['sb-take-hint']}>
                   {t('take.needsInput')}{' '}
@@ -696,6 +703,7 @@ export function SidebarControls({
               ) : null
             )}
 
+            {!guide && (<>
             {/* What Play plays, and the settings of that one only: the tab's sound or the song's recording. */}
             <div className={styles.soundBlock}>
               {audioSection ? (
@@ -733,8 +741,10 @@ export function SidebarControls({
               )}
               {audioSection}
             </div>
+            </>)}
           </div>
 
+          {!guide && (<>
           <hr className={styles['sb-divider']} />
 
           <div className={styles.toolsStack}>
@@ -834,6 +844,7 @@ export function SidebarControls({
               </div>
             </div>
           </div>
+          </>)}
         </div>
       </aside>
     </>

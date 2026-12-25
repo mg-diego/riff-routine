@@ -1,9 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { applyEdit, applyRun, buildMilestones, goalProgress, type TempoGoal } from '@/lib/tempoGoals';
+import { goalBpm } from '@/lib/bpmGoal';
+import { applyEdit, applyRun, buildMilestones, goalAfterEdit, goalProgress, type TempoGoal } from '@/lib/tempoGoals';
 
 const goal = (over: Partial<TempoGoal> = {}): TempoGoal => ({
     id: 'g', user_id: 'u', exercise_id: 'e', start_bpm: 80, target_bpm: 105, step_bpm: 10, runs_required: 3,
     mode: 'streak', current_bpm: 80, clean_runs: 0, created_at: '', updated_at: '', completed_at: null, ...over,
+});
+
+describe('one goal per exercise', () => {
+    it("is the tempo goal's target, then the exercise's, and only then the routine's", () => {
+        expect(goalBpm({ tempoGoal: 90, exercise: 150, routine: 155 })).toBe(90);
+        expect(goalBpm({ exercise: 170, routine: 155 })).toBe(170);
+        expect(goalBpm({ exercise: null, routine: 155 })).toBe(155);
+        expect(goalBpm({})).toBeNull();
+    });
+
+    it('moves the tempo goal with it, unless it would end at or below its start', () => {
+        expect(goalAfterEdit(goal(), 120)).toBe(120);
+        expect(goalAfterEdit(goal(), 80)).toBe(105);
+        expect(goalAfterEdit(goal(), null)).toBe(105);
+        expect(goalAfterEdit(null, null)).toBeNull();
+    });
 });
 
 describe('buildMilestones', () => {

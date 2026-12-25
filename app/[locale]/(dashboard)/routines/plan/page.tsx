@@ -10,6 +10,7 @@ import {
     normalizePlanSettings, planMinutes, saveAsRoutine, savePlanRoutine, scoreAll,
     type PlanCandidate, type PlanItem, type PlanSettings, type ScoredCandidate,
 } from '@/lib/autoPlan';
+import { LEVEL_OPTIONS, fetchPracticeLevel, savePracticeLevel, withinLevel, type PracticeLevel } from '@/lib/playerLevel';
 import { FREE_TIER_LIMITS, fetchSubscriptionTier, isFreeTier } from '@/lib/subscription';
 import { APP_EVENTS, emitAppEvent } from '@/lib/events';
 import { useTaxonomy } from '@/hooks/useTaxonomy';
@@ -48,6 +49,8 @@ export default function AutoPlanPage() {
     const [settings, setSettings] = useState<PlanSettings>(() => normalizePlanSettings(null));
     const [settingsLoaded, setSettingsLoaded] = useState(false);
     const [candidates, setCandidates] = useState<PlanCandidate[] | null>(null);
+    /** null = never answered: no limit here. */
+    const [level, setLevel] = useState<PracticeLevel | null>(null);
     const [scored, setScored] = useState<ScoredCandidate[]>([]);
     const [plan, setPlan] = useState<PlanItem[]>([]);
     const [skipped, setSkipped] = useState<Set<string>>(new Set());
@@ -67,14 +70,14 @@ export default function AutoPlanPage() {
 
     useEffect(() => {
         let alive = true;
-        loadPlanCandidates()
-            .then(rows => { if (alive) setCandidates(rows); })
+        Promise.all([loadPlanCandidates(), supabase.auth.getUser().then(({ data: { user } }) => (user ? fetchPracticeLevel(user.id) : null))])
+            .then(([rows, saved]) => { if (alive) { setLevel(saved); setCandidates(rows); } })
             .catch(err => { if (alive) { setError(err instanceof Error ? err.message : String(err)); setCandidates([]); } });
         return () => { alive = false; };
     }, []);
 
-    const generate = useCallback((from: PlanCandidate[], s: PlanSettings) => {
-        const next = scoreAll(from, s);
+    const generate = useCallback((from: PlanCandidate[], s: PlanSettings, l: PracticeLevel | null) => {
+        const next = scoreAll(withinLevel(from, l), s);
         setScored(next);
         setPlan(buildPlan(next, s));
         setSkipped(new Set());
@@ -82,8 +85,8 @@ export default function AutoPlanPage() {
 
     // A new plan whenever the data arrives or the settings change.
     useEffect(() => {
-        if (candidates && settingsLoaded) generate(candidates, settings);
-    }, [candidates, settings, settingsLoaded, generate]);
+        if (candidates && settingsLoaded) generate(candidates, settings, level);
+    }, [candidates, settings, level, settingsLoaded, generate]);
 
     const byId = useMemo(() => new Map((candidates ?? []).map(c => [c.exercise.id, c])), [candidates]);
     const total = planMinutes(plan);
@@ -183,6 +186,20 @@ export default function AutoPlanPage() {
                 </div>
 
                 <div className={styles.field}>
+                    <span className={styles.fieldLabel}>{t('level')}</span>
+                    <div className={styles.segmented} role="radiogroup" aria-label={t('level')}>
+                        {LEVEL_OPTIONS.map(l => (
+                            <button key={l} type="button" role="radio" aria-checked={level === l}
+                                className={cx(styles.seg, level === l && styles.segOn)}
+                                onClick={() => { setLevel(l); void savePracticeLevel(l); }}>
+                                {t(`levels.${l}`)}
+                            </button>
+                        ))}
+                    </div>
+                    <span className={styles.hint}>{t(level ? `levelHints.${level}` : 'levelHints.none')}</span>
+                </div>
+
+                <div className={styles.field}>
                     <span className={styles.fieldLabel}>{t('areas')}</span>
                     <div className={styles.chips}>
                         {AREAS.map(a => (
@@ -228,7 +245,7 @@ export default function AutoPlanPage() {
                                 {total !== settings.minutes && <span className={styles.dim}> · {t('planMetaTarget', { minutes: settings.minutes })}</span>}
                             </p>
                         </div>
-                        <button type="button" className={styles.secondary} onClick={() => candidates && generate(candidates, settings)}>
+                        <button type="button" className={styles.secondary} onClick={() => candidates && generate(candidates, settings, level)}>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36" /><polyline points="21 3 21 9 15 9" /></svg>
                             {t('regenerate')}
                         </button>

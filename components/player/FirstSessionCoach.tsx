@@ -6,7 +6,7 @@ import type { LineInputState } from '@/hooks/useLineInput';
 import type { RhythmRun } from '@/hooks/useRhythmEval';
 import type { Strictness } from '@/lib/rhythm';
 import {
-  FIRST_PASS_MIN_PCT, FIRST_TEMPO_SHARE, readAnswers, readFirstSession, updateFirstSession,
+  FIRST_PASS_MIN_PCT, FIRST_TEMPO_SHARE, guideSteps, readAnswers, readFirstSession, updateFirstSession,
 } from '@/lib/firstSession';
 import { track } from '@/lib/track';
 import styles from './FirstSessionCoach.module.css';
@@ -33,9 +33,11 @@ interface Props {
   onFinish: () => void;
   /** The "play along" step started. */
   onPlayAlong?: () => void;
+  /** The guide was closed: the whole practice room shows. */
+  onDismiss?: () => void;
 }
 
-export function FirstSessionCoach({ exerciseId, isScoreLoaded, isScorePlaying, scoreBpm, onSetTempo, input, run, onFinish, onPlayAlong }: Props) {
+export function FirstSessionCoach({ exerciseId, isScoreLoaded, isScorePlaying, scoreBpm, onSetTempo, input, run, onFinish, onPlayAlong, onDismiss }: Props) {
   const t = useTranslations('FirstSession');
   const [audio] = useState(() => readAnswers()?.audio ?? null);
   const withAudio = audio !== 'none';
@@ -128,8 +130,9 @@ export function FirstSessionCoach({ exerciseId, isScoreLoaded, isScorePlaying, s
 
   if (closed) return null;
 
-  const order: Step[] = withAudio && step !== 'along' ? ['listen', 'sound', 'play', 'again', 'finish'] : ['listen', 'along'];
-  const index = Math.max(0, order.indexOf(step));
+  // Numbered as the welcome announced them: every pass is part of "play it"
+  const order = guideSteps(withAudio && step !== 'along');
+  const index = step === 'listen' || step === 'sound' ? order.indexOf(step) : order.length - 1;
   const lastRun = run?.kind === 'result' ? run : null;
   const skipEval = () => { setTrouble(false); setStep('along'); };
 
@@ -178,7 +181,7 @@ export function FirstSessionCoach({ exerciseId, isScoreLoaded, isScorePlaying, s
       </div>
       <div className={styles.actions}>
         {actions}
-        <button className={styles.text} onClick={() => setClosed(true)}>{t('dismiss')}</button>
+        <button className={styles.text} onClick={() => { setClosed(true); onDismiss?.(); }}>{t('dismiss')}</button>
       </div>
     </section>
   );

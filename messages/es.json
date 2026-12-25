@@ -3391,6 +3391,18 @@
     "settingsLabel": "Ajustes del plan",
     "minutes": "Tiempo",
     "minutesValue": "{minutes} min",
+    "level": "Nivel",
+    "levels": {
+      "beginner": "Estoy empezando",
+      "intermediate": "Intermedio",
+      "advanced": "Avanzado"
+    },
+    "levelHints": {
+      "beginner": "Del catálogo, solo ejercicios de nivel 1 y 2.",
+      "intermediate": "Del catálogo, ejercicios hasta el nivel 3.",
+      "advanced": "Ejercicios de cualquier nivel.",
+      "none": "Sin elegir: ejercicios de cualquier nivel."
+    },
     "areas": "Áreas",
     "areasAll": "Todas: el plan equilibra lo que menos has practicado este mes.",
     "areasSome": "Solo las áreas marcadas.",
@@ -3644,13 +3656,29 @@
     "titleLine2": "a tocar",
     "lead": "Tu primera sesión dura unos cinco minutos: un ejercicio corto, con la partitura y el metrónomo.",
     "steps": {
-      "listen": { "title": "Escúchalo", "text": "Suena la partitura y ves las notas en el mástil." },
-      "slow": { "title": "Más lento", "text": "Empiezas al {pct} % del tempo: más lento de lo que crees." },
-      "play": { "title": "Tócalo tú", "text": "Con la guitarra enchufada, la app te escucha y te dice cómo vas." }
+      "listen": {
+        "title": "Escúchalo",
+        "text": "Suena la partitura al {pct} % de su tempo: más lento de lo que crees."
+      },
+      "sound": {
+        "title": "Prepara el sonido",
+        "text": "Conectas la guitarra o el micro y la app se ajusta en unos segundos."
+      },
+      "play": {
+        "title": "Tócalo tú",
+        "text": "Dos pasadas: la app te escucha y te dice cómo vas.",
+        "textNoAudio": "Tocas encima de la partitura, que se repite hasta que la pares."
+      }
     },
     "figure": "El ejercicio: un riff y un lick en La",
-    "questionsTitle": "Antes, tres preguntas",
+    "questionsTitle": "Antes, cuatro preguntas",
     "questionsSub": "Todas son opcionales. Sirven para preparar tus próximas sesiones.",
+    "level": {
+      "title": "¿Qué nivel tienes?",
+      "beginner": "Estoy empezando",
+      "intermediate": "Intermedio",
+      "advanced": "Avanzado"
+    },
     "focus": {
       "title": "¿Qué quieres mejorar?",
       "hint": "Puedes elegir varias.",
@@ -3681,7 +3709,7 @@
     "next": "Siguiente",
     "skipEval": "Seguir sin evaluación",
     "seeSummary": "Ver mi resumen",
-    "dismiss": "Ya me apaño",
+    "dismiss": "Ver todos los controles",
     "listen": {
       "title": "Escúchalo primero",
       "body": "Pulsa «Reproducir» en el panel de la derecha (o la barra espaciadora) y escucha el ejercicio. Lo hemos puesto al {pct} % de su tempo: más lento de lo que crees."

@@ -1,5 +1,6 @@
 import type { PlanCandidate, PlanItem } from '@/lib/autoPlan';
 import type { PracticeFocus } from '@/lib/firstSession';
+import type { PracticeLevel } from '@/lib/playerLevel';
 import { localDayKey } from '@/lib/practiceDay';
 
 /**
@@ -9,7 +10,7 @@ import { localDayKey } from '@/lib/practiceDay';
 
 const KEY = 'rr_today_plan';
 
-export interface PlanRequest { userId: string; minutes: number; focus: PracticeFocus[] | null }
+export interface PlanRequest { userId: string; minutes: number; focus: PracticeFocus[] | null; level: PracticeLevel | null }
 
 export interface StoredPlan extends PlanRequest {
     /** ISO time it was built: what is practised after it counts as done. */
@@ -32,7 +33,8 @@ export function isPlanDone(stored: StoredPlan, candidates: PlanCandidate[]): boo
 /** The stored plan still stands for this request (and its exercises still exist). */
 export function isPlanCurrent(stored: StoredPlan | null, request: PlanRequest, candidates: PlanCandidate[], now = new Date()): stored is StoredPlan {
     if (!stored?.plan?.length) return false;
-    if (stored.userId !== request.userId || stored.minutes !== request.minutes || focusKey(stored.focus) !== focusKey(request.focus)) return false;
+    if (stored.userId !== request.userId || stored.minutes !== request.minutes || focusKey(stored.focus) !== focusKey(request.focus)
+        || (stored.level ?? null) !== request.level) return false;
     if (localDayKey(stored.createdAt) !== localDayKey(now)) return false;
     const ids = new Set(candidates.map(c => c.exercise.id));
     return stored.plan.every(p => ids.has(p.exerciseId)) && !isPlanDone(stored, candidates);

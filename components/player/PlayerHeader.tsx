@@ -30,7 +30,7 @@ import styles from './PlayerHeader.module.css';
 import { cx } from '@/lib/cx';
 import { savePassExport } from '@/lib/passExport';
 import { inputHearsSpeakers } from '@/lib/inputKind';
-import { readAnswers } from '@/lib/firstSession';
+import { readAnswers, type RoomGuide } from '@/lib/firstSession';
 import { setTakeSetupHandler, setTakeState } from '@/lib/takeMode';
 
 interface PlayerHeaderProps {
@@ -84,6 +84,10 @@ interface PlayerHeaderProps {
     firstSession?: boolean;
     /** The guided session's "play along" step started. */
     onPlayAlong?: () => void;
+    /** While the guide leads, only what its steps use shows (null = everything). */
+    guide?: RoomGuide | null;
+    /** The guide was closed: show everything. */
+    onGuideDismiss?: () => void;
 }
 
 const GRID_TARGET: MetronomeTarget = { kind: 'grid' };
@@ -177,7 +181,7 @@ function RoutineNavigation({ currentIndex, routineLength, nextTitle, onPrev, onN
 }
 
 /** `onEditTempoGoal`: the goal BPM is an active tempo goal's target; clicking it opens that goal instead of a field. */
-function BpmInputs({ disableBpmInputs, bpmCurrent, bpmGoal, setBpmCurrent, setBpmGoal, onBpmChange, isRoutine, bpmSuggested, t, onEditTempoGoal }: any) {
+function BpmInputs({ disableBpmInputs, bpmCurrent, bpmGoal, setBpmCurrent, setBpmGoal, onBpmChange, isRoutine, bpmSuggested, t, onEditTempoGoal, goalReadOnly }: any) {
     const disabled = disableBpmInputs;
     return (
         <div className={cx(styles['ph-bpm-section'], styles.currentBpm)}>
@@ -198,7 +202,7 @@ function BpmInputs({ disableBpmInputs, bpmCurrent, bpmGoal, setBpmCurrent, setBp
                         onClick={onEditTempoGoal} title={t('tooltips.goalFromTempoGoal')}>
                         {bpmGoal || '---'}
                     </button>
-                ) : isRoutine || disabled ? (
+                ) : isRoutine || disabled || goalReadOnly ? (
                     <span className={cx(styles['ph-bpm-val'], styles.currentBpmLabel)} style={{ opacity: disabled ? 0.3 : 1 }}>
                         {disabled ? '---' : (bpmGoal || '---')}
                     </span>
@@ -224,7 +228,7 @@ export function PlayerHeader({
     onSaveExerciseLog, onBpmChange = NOOP, originalBpm, routineName,
     fileName, onFileLoaded, sessionId, disableBpmInputs = false, localSessionLogs,
     isScoreLoaded = false, isScorePlaying = false, metronomeTarget = GRID_TARGET, rhythmEvalEnabled = true, metronomeEnabled = true, onMetronomeTempo,
-    apiRef, onScoreRhythm, onMetronomePlaying, firstSession = false, onPlayAlong,
+    apiRef, onScoreRhythm, onMetronomePlaying, firstSession = false, onPlayAlong, guide = null, onGuideDismiss,
 }: PlayerHeaderProps) {
     const t = useTranslations('PlayerHeader');
 
@@ -259,7 +263,7 @@ export function PlayerHeader({
         elapsedSeconds, isTimerRunning, onToggleTimer, hasStarted, onPlaying, onEnsureSession, toolTempo,
         practisedInRoutine: Object.values(localSessionLogs).some(l => l.seconds > 0),
         onSaveExerciseLog, onBpmChange, originalBpm, disableBpmInputs, initialSessionBpm: localSessionLogs[exercise?.id || '']?.bpm,
-        isScoreLoaded, isScorePlaying, fileName,
+        isScoreLoaded, isScorePlaying, fileName, firstSession,
     });
 
     // Always there (also next to a Guitar Pro score, as a click of its own), except in tools that keep their own time.
@@ -364,12 +368,14 @@ export function PlayerHeader({
                                 bpmCurrent={bpmCurrent} bpmGoal={bpmGoal}
                                 setBpmCurrent={setBpmCurrent} setBpmGoal={setBpmGoal}
                                 onBpmChange={onBpmChange} isRoutine={isRoutine}
-                                bpmSuggested={bpmSuggested} t={t}
-                                onEditTempoGoal={goalBpmFromTempoGoal ? () => tempoGoal.setEditOpen(true) : null}
+                                /* Only when it says something the tempo or the score don't already. */
+                                bpmSuggested={guide || bpmSuggested === originalBpm || String(bpmSuggested) === bpmCurrent ? null : bpmSuggested} t={t}
+                                goalReadOnly={!!guide}
+                                onEditTempoGoal={goalBpmFromTempoGoal && !guide ? () => tempoGoal.setEditOpen(true) : null}
                             />
                         )}
 
-                        {shouldShowMetronome && (
+                        {shouldShowMetronome && !guide && (
                             <div className={styles.metronomeRow}>
                                 {!showBpmInputs && (
                                     <div className={styles['ph-bpm-block']}>
@@ -412,14 +418,14 @@ export function PlayerHeader({
 
                         <div className={styles['ph-end']}>
                             {/* Rate my playing (the feature to find) and the tuner, which uses the same input. */}
-                            {showLineInput && (
+                            {showLineInput && guide !== 'along' && (
                                 <LineInputControls input={lineInput} metronome={metronome} context={lineInputContext}
                                     onBeforeCalibrate={() => apiRef?.current?.pause()} prominent align="end" />
                             )}
-                            <TunerControls input={lineInput} compact />
+                            {!guide && <TunerControls input={lineInput} compact />}
 
                             {/* Session time: small, it's looked at far less than the tempo. Free practice isn't timed. */}
-                            {!isFree && <div className={styles['ph-timer']}>
+                            {!isFree && !guide && <div className={styles['ph-timer']}>
                                 {showTimerTooltip && !firstSession && !isPdf && (
                                     <div className={`${styles['ph-timer-tooltip']} ${styles.entering} ${styles.leaving}`}>
                                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -477,6 +483,7 @@ export function PlayerHeader({
                         input={lineInput}
                         run={rhythmRun}
                         onPlayAlong={onPlayAlong}
+                        onDismiss={onGuideDismiss}
                         onFinish={() => handleCloseClick(onEndSession)}
                     />
                 )}
@@ -535,7 +542,7 @@ export function PlayerHeader({
                             : undefined} />
                 )}
 
-                {!isFree && goalEnabled && exercise && (
+                {!isFree && !guide && goalEnabled && exercise && (
                     <TempoGoalBar
                         tempoGoal={tempoGoal}
                         /* A new goal proposes the goal BPM as shown in the header (typed, not saved yet). */
