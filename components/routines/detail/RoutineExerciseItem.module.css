@@ -58,16 +58,6 @@
   color: var(--text);
 }
 
-.art {
-  --tab-ground: var(--surface2);
-  justify-content: center;
-  height: 76px;
-  padding: 0 8px;
-  border-radius: var(--radius-control);
-  background: var(--surface2);
-  overflow: hidden;
-}
-
 .identity {
   min-width: 0;
 }

@@ -37,7 +37,7 @@ export function ExerciseCard({ file, currentBpm, onEdit, onHistory, onDelete, re
   return (
     <div className={cx(styles.card, missingFile && styles.missing, readonly && styles.readonly)}>
 
-      <span className={styles.art}><ExerciseArt exercise={file} /></span>
+      <ExerciseArt exercise={file} framed className={styles.art} />
 
       <div className={styles.identity}>
           <h3 className={styles.title} title={file.title}>

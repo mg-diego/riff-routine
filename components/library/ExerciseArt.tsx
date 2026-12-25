@@ -17,6 +17,8 @@ interface Props {
   exercise: Exercise;
   /** 'thumb': the first notes, in a list. 'hero': the first bar, large. */
   size?: 'thumb' | 'hero';
+  /** On its own ground, all the same shape in a list. The class name can set `--art-height`. */
+  framed?: boolean;
   className?: string;
 }
 
@@ -24,7 +26,7 @@ const THUMB_BEATS = 8;
 const HERO_BEATS = 16;
 
 /** The picture of an exercise: its album cover if it has one, else the start of its tab, else its area's glyph. */
-export function ExerciseArt({ exercise, size = 'thumb', className }: Props) {
+export function ExerciseArt({ exercise, size = 'thumb', framed, className }: Props) {
   const t = useTranslations('ExerciseArt');
   const { describe } = useTaxonomy();
   const [broken, setBroken] = useState(false);
@@ -39,9 +41,15 @@ export function ExerciseArt({ exercise, size = 'thumb', className }: Props) {
   }, [preview, size]);
 
   const art = exerciseArt(cover, !!preview);
-  const box = cx(styles.box, styles[size], className);
+  const box = cx(styles.box, styles[size], framed && styles.framed, className);
   if (art === 'cover') {
-    return <span className={box}><img src={cover!} alt="" loading="lazy" decoding="async" className={styles.cover} onError={() => setBroken(true)} /></span>;
+    return (
+      <span className={cx(box, framed && styles.withCover)}>
+        {/* A square in a wide frame: the cover itself, blurred, fills the sides */}
+        {framed && <img src={cover!} alt="" aria-hidden="true" loading="lazy" decoding="async" className={styles.backdrop} />}
+        <img src={cover!} alt="" loading="lazy" decoding="async" className={styles.cover} onError={() => setBroken(true)} />
+      </span>
+    );
   }
   if (art === 'tab') {
     const label = t('tab', { title: exercise.title });

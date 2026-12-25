@@ -60,14 +60,7 @@
 }
 
 .art {
-  --tab-ground: var(--surface2);
-  justify-content: center;
-  height: 68px;
-  min-height: 0;
-  padding: 0 8px;
-  border-radius: var(--radius-control);
-  background: var(--surface2);
-  overflow: hidden;
+  --art-height: 68px;
 }
 
 .itemTitle {
