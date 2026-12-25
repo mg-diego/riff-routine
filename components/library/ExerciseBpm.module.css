@@ -1,0 +1,29 @@
+.figures {
+  white-space: nowrap;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.value {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.track {
+  margin-top: 8px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface3);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--gold);
+}

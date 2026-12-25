@@ -7,19 +7,12 @@ import { AREAS, type Area } from '@/lib/taxonomy';
 import { untouchedAreas } from '@/lib/practiceStats';
 import { useTaxonomy } from '@/hooks/useTaxonomy';
 import { usePracticeBreakdown } from '@/hooks/usePracticeBreakdown';
+import { formatMinutes } from '@/lib/utils';
 import styles from './SkillsRadar.module.css';
 
 interface Props { dateFilter: string; }
 
 interface RadarPoint { area: Area; subject: string; minutes: number; share: number; hint: string; }
-
-// "45 min" / "3 h 20 min": short units read the same in Spanish and English.
-const timeStr = (minutes: number) => {
-  const m = Math.round(minutes);
-  if (m < 60) return `${m} min`;
-  const h = Math.floor(m / 60), rest = m % 60;
-  return rest ? `${h} h ${rest} min` : `${h} h`;
-};
 
 /** Recharts clones this with active/payload; everything else comes in the data point. */
 function AreaTooltip({ active, payload, shareLabel }: {
@@ -30,7 +23,7 @@ function AreaTooltip({ active, payload, shareLabel }: {
   return (
     <div className={styles.tooltipLabelBox} style={{ border: '1px solid var(--gold)' }}>
       <p className={styles.text} style={{ color: 'var(--gold)' }}>{point.subject}</p>
-      <p className={styles.tooltipLabelText}>{timeStr(point.minutes)} · {shareLabel(point.share)}</p>
+      <p className={styles.tooltipLabelText}>{formatMinutes(point.minutes)} · {shareLabel(point.share)}</p>
       <p className={styles.tooltipLabelBoxText}>{point.hint}</p>
     </div>
   );
@@ -90,7 +83,7 @@ export function SkillsRadar({ dateFilter }: Props) {
           {AREAS.map(a => (
             <div key={a} className={styles.box} style={{ borderLeft: '3px solid var(--gold)' }}>
               <h4 className={styles.subheading} style={{ color: 'var(--gold)' }}>
-                {areaLabel(a)} <span className={styles.legendTime}>{timeStr(breakdown.byArea[a])}</span>
+                {areaLabel(a)} <span className={styles.legendTime}>{formatMinutes(breakdown.byArea[a])}</span>
               </h4>
               <p className={styles.titleStackText}>{tx(`areaHints.${a}`)}</p>
             </div>

@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import type { Exercise } from '@/lib/types';
 import { exerciseArt, parseBar } from '@/lib/tabPreview';
+import { useSeen } from '@/hooks/useSeen';
 import { useTabPreview } from '@/hooks/useTabPreview';
 import { useTaxonomy } from '@/hooks/useTaxonomy';
 import { useTranslations } from 'next-intl';
@@ -29,7 +30,9 @@ export function ExerciseArt({ exercise, size = 'thumb', className }: Props) {
   const [broken, setBroken] = useState(false);
   const cover = broken ? null : exercise.cover_url;
   const hasCover = exerciseArt(cover, false) === 'cover';
-  const preview = useTabPreview(exercise, !hasCover);
+  const [ref, seen] = useSeen<HTMLSpanElement>(!hasCover);
+  const loaded = useTabPreview(exercise, !hasCover && seen);
+  const preview = seen ? loaded : undefined;
   const bar = useMemo(() => {
     if (!preview) return [];
     return size === 'hero' ? parseBar(preview.bars[0]).slice(0, HERO_BEATS) : preview.bars.flatMap(parseBar).slice(0, THUMB_BEATS);
@@ -43,7 +46,7 @@ export function ExerciseArt({ exercise, size = 'thumb', className }: Props) {
   if (art === 'tab') {
     const label = t('tab', { title: exercise.title });
     return (
-      <span className={box}>
+      <span ref={ref} className={box}>
         {size === 'hero'
           ? <TabLines bars={[bar]} strings={preview!.strings} width={620} gap={34} fontSize={bar.length > 12 ? 20 : 24} sheet label={label} />
           : <TabLines bars={[bar]} strings={preview!.strings} width={220} gap={11} fontSize={12} label={label} />}
@@ -51,7 +54,7 @@ export function ExerciseArt({ exercise, size = 'thumb', className }: Props) {
     );
   }
   // While the tab loads the box keeps its height and stays empty
-  if (preview === undefined) return <span className={box} aria-hidden="true" />;
+  if (preview === undefined) return <span ref={ref} className={box} aria-hidden="true" />;
   const d = describe(exercise);
-  return <span className={box}><AreaGlyph area={d.area} label={d.areaLabel} size={size === 'hero' ? 'xl' : 'lg'} className={size === 'hero' ? styles.bigGlyph : undefined} /></span>;
+  return <span ref={ref} className={box}><AreaGlyph area={d.area} label={d.areaLabel} size={size === 'hero' ? 'xl' : 'lg'} className={size === 'hero' ? styles.bigGlyph : undefined} /></span>;
 }

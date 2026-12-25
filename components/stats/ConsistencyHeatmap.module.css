@@ -8,7 +8,7 @@
 }
 
 .titleBox * {
-  --cell: clamp(10px, calc((100cqw - 32px) / 53 - 4px), 17px);
+  --cell: clamp(7px, calc((100cqw - 32px) / 53 - 4px), 17px);
 }
 
 .titleSubheading {

@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react';
+import Link from 'next/link';
 import { Exercise } from '@/lib/types';
 import { DIFFICULTY_COLORS } from '@/lib/constants';
 import { DeleteButton } from '@/components/ui/DeleteButton';
@@ -11,7 +12,8 @@ import { useTaxonomy } from '@/hooks/useTaxonomy';
 import { isCatalog, practiceHref } from '@/lib/library';
 import styles from './ExerciseCard.module.css';
 import { cx } from '@/lib/cx';
-import { ExerciseThumb } from './ExerciseThumb';
+import { ExerciseArt } from './ExerciseArt';
+import { ExerciseBpm } from './ExerciseBpm';
 
 interface ExerciseCardProps {
   file: Exercise;
@@ -26,29 +28,18 @@ export function ExerciseCard({ file, currentBpm, onEdit, onHistory, onDelete, re
   const t = useTranslations('ExerciseRow');
   
   const { describe } = useTaxonomy();
-  // Area first, then the format when it isn't a plain exercise, then techniques.
   const d = describe(file);
-  const cats = [d.areaLabel, ...(d.format !== 'exercise' ? [d.formatLabel] : []), ...d.techniqueLabels];
   const diff = file.difficulty || 1;
   const isFromSystem = isCatalog(file);
-
-  const activeBpm = currentBpm || file.bpm_suggested;
-  const isCurrent = !!currentBpm;
-  const isSuggested = !currentBpm && !!file.bpm_suggested;
-
-  // The bar shows real progress only: a suggested tempo is not progress.
-  const hasProgressBpms = isCurrent && !!file.bpm_goal;
-  const progressPercent = hasProgressBpms ? Math.min(100, (activeBpm! / file.bpm_goal!) * 100) : 0;
 
   const missingFile = !file.file_url;
 
   return (
     <div className={cx(styles.card, missingFile && styles.missing, readonly && styles.readonly)}>
 
-      {/* Area glyph + title, then level · techniques on one grey line */}
-      <div className={styles.header}>
-        <ExerciseThumb area={d.area} coverUrl={file.cover_url} label={d.areaLabel} size="lg" />
-        <div className={styles.identity}>
+      <span className={styles.art}><ExerciseArt exercise={file} /></span>
+
+      <div className={styles.identity}>
           <h3 className={styles.title} title={file.title}>
             {missingFile && (
               <span title={t('noFile')} className={styles.missingIcon}>
@@ -59,17 +50,13 @@ export function ExerciseCard({ file, currentBpm, onEdit, onHistory, onDelete, re
                 </svg>
               </span>
             )}
-            <span className={styles.titleText}>{file.title}</span>
+            {readonly ? <span className={styles.titleText}>{file.title}</span> : <Link href={`/library/${file.id}`} className={styles.titleText}>{file.title}</Link>}
           </h3>
           <div className={styles.meta}>
             <span className={styles.level} style={{ color: DIFFICULTY_COLORS[diff] }}>{t('level', { level: diff })}</span>
-            {cats.slice(0, 3).map(cat => (
-              <span key={cat} className={styles.tag}>{cat}</span>
-            ))}
-            {cats.length > 3 && <span className={styles.tag}>+{cats.length - 3}</span>}
+            <span className={styles.tag}>{d.areaLabel}</span>
             {!isFromSystem && <span className={styles.systemBadge}>{t('ownBadge')}</span>}
           </div>
-        </div>
       </div>
 
       {readonly && (
@@ -79,37 +66,7 @@ export function ExerciseCard({ file, currentBpm, onEdit, onHistory, onDelete, re
         </div>
       )}
 
-      {/* Speed toward the goal */}
-      {(activeBpm || file.bpm_goal) && (
-        <div>
-          <div className={styles.bpmFigures}>
-            {activeBpm ? (
-              <span>
-                <strong className={styles.bpmValue}>{activeBpm}</strong>{' '}
-                <span className={styles.bpmCaption}>
-                  {isCurrent ? t('bpmStatus.current') : isSuggested ? t('bpmStatus.suggested') : t('bpmStatus.initial')}
-                </span>
-              </span>
-            ) : <span />}
-            {file.bpm_goal && (
-              <span className={styles.bpmCaption}>
-                {t('goal')} <strong className={styles.bpmGoal}>{file.bpm_goal}</strong>
-              </span>
-            )}
-          </div>
-          {hasProgressBpms && (
-            <div className={styles.track}>
-              <div className={styles.fill} style={{ width: `${progressPercent}%` }} />
-            </div>
-          )}
-        </div>
-      )}
-
-      {file.notes && (
-        <p className={styles.notes}>
-          &ldquo;{file.notes}&rdquo;
-        </p>
-      )}
+      <div className={styles.bpm}><ExerciseBpm exercise={file} current={currentBpm} /></div>
 
       {/* Action Buttons */}
       <div className={styles.actions}>

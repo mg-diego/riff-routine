@@ -2,11 +2,11 @@
    Rows sit in one surface (the list wrapper) and are split by 1px rules. */
 .row {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 220px auto;
+  grid-template-columns: 176px minmax(0, 1fr) 220px auto;
   align-items: center;
   gap: 32px;
   column-gap: 16px;
-  padding: 16px 20px;
+  padding: 12px 20px;
   transition: background-color 0.15s ease;
 }
 
@@ -20,6 +20,18 @@
 
 .readonly {
   opacity: 0.7;
+}
+
+/* The start of the tab, or the album cover, on its own ground */
+.art {
+  --tab-ground: var(--surface2);
+  display: flex;
+  justify-content: center;
+  height: 76px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  background: var(--surface2);
+  overflow: hidden;
 }
 
 .identity {
@@ -45,6 +57,16 @@
   white-space: nowrap;
 }
 
+a.titleText {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.titleText:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .missingIcon {
   display: flex;
   flex: none;
@@ -52,10 +74,9 @@
 }
 
 .meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   margin-top: 4px;
   font-size: 0.8125rem;
   color: var(--muted);
@@ -102,50 +123,6 @@
 
 .bpm {
   min-width: 0;
-}
-
-.bpmFigures {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 8px;
-  font-variant-numeric: tabular-nums;
-}
-
-.bpmValue {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.bpmCaption {
-  font-size: 0.75rem;
-  color: var(--faint);
-}
-
-.bpmGoal {
-  font-size: 0.8125rem;
-  font-weight: 550;
-  color: var(--muted);
-}
-
-.bpmEmpty {
-  color: var(--faint);
-}
-
-.track {
-  margin-top: 8px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--surface3);
-  overflow: hidden;
-}
-
-.fill {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--gold);
-  transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .actions {
@@ -195,33 +172,6 @@
   filter: grayscale(1);
 }
 
-@media (max-width: 900px) {
-  .row {
-    grid-template-columns: 40px minmax(0, 1fr) 180px;
-    gap: 12px 16px;
-  }
-
-  .actions {
-    grid-column: 2 / -1;
-  }
-}
-
-@media (max-width: 560px) {
-  .row {
-    grid-template-columns: 40px minmax(0, 1fr);
-    padding: 14px 16px;
-  }
-
-  .bpm,
-  .actions {
-    grid-column: 2 / -1;
-  }
-
-  .identity {
-    margin-right: 0;
-  }
-}
-
 /* Edit / history / delete stay out of the way until the row is hovered or focused. */
 .secondary {
   display: flex;
@@ -239,5 +189,58 @@
 @media (hover: none) {
   .secondary {
     opacity: 1;
+  }
+}
+
+@media (max-width: 1250px) {
+  .row {
+    grid-template-columns: 140px minmax(0, 1fr) 180px auto;
+  }
+
+  .identity {
+    margin-right: 0;
+  }
+
+  /* The quiet actions go under "Play" instead of taking width from the title */
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .playButton {
+    margin-right: 0;
+    justify-content: center;
+  }
+
+  .secondary {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 900px) {
+  .row {
+    grid-template-columns: 140px minmax(0, 1fr) 180px;
+    gap: 12px 16px;
+  }
+
+  .actions {
+    grid-column: 2 / -1;
+    flex-direction: row;
+  }
+}
+
+@media (max-width: 560px) {
+  .row {
+    grid-template-columns: 140px minmax(0, 1fr);
+    padding: 14px 16px;
+  }
+
+  .bpm,
+  .actions {
+    grid-column: 2 / -1;
+  }
+
+  .identity {
+    margin-right: 0;
   }
 }

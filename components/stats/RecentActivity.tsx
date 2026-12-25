@@ -7,8 +7,6 @@ import { getStartDate } from '@/lib/utils';
 import { useTranslations, useLocale } from 'next-intl';
 import { Exercise } from '@/lib/types';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
-import { getClassification, type Classification } from '@/lib/taxonomy';
-import { useTaxonomy } from '@/hooks/useTaxonomy';
 import styles from './RecentActivity.module.css';
 import { cx } from '@/lib/cx';
 
@@ -19,7 +17,7 @@ interface ActivityLog {
   created_at: string;
   bpm_used: number | null;
   duration_seconds: number | null;
-  exercises: { id: string; title: string; taxonomy: Classification };
+  exercises: { id: string; title: string };
 }
 
 interface GroupedDay {
@@ -27,17 +25,7 @@ interface GroupedDay {
   logs: ActivityLog[];
 }
 
-const ITEMS_PER_PAGE = 10;
-
-function TechniqueTag({ technique }: { technique: string }) {
-  // Neutral chips: a hue per technique turned the list into a rainbow
-  const color = { bg: 'var(--surface2)', text: 'var(--muted)' };
-  return (
-    <span className={styles.label} style={{ background: color.bg, color: color.text }}>
-      {technique}
-    </span>
-  );
-}
+const ITEMS_PER_PAGE = 6;
 
 export function RecentActivity({ dateFilter }: Props) {
   const router = useRouter();
@@ -52,7 +40,6 @@ export function RecentActivity({ dateFilter }: Props) {
   useEffect(() => { fetchActivity(); }, [page, dateFilter]);
 
   const { formatExercise } = useTranslatedExercise();
-  const { summary } = useTaxonomy();
 
   const fetchActivity = async () => {
     setLoading(true);
@@ -64,7 +51,7 @@ export function RecentActivity({ dateFilter }: Props) {
 
     let query = supabase
       .from('practice_logs')
-      .select('id, created_at, bpm_used, duration_seconds, exercises(id, user_id, title, technique, area, techniques, format, translations)', { count: 'exact' })
+      .select('id, created_at, bpm_used, duration_seconds, exercises(id, user_id, title, translations)', { count: 'exact' })
       .eq('user_id', user.id)
       .order('created_at', { ascending: false });
 
@@ -86,7 +73,6 @@ export function RecentActivity({ dateFilter }: Props) {
           exercises: {
             id: rawExercise?.id || '',
             title: translatedEx?.title || '',
-            taxonomy: getClassification(rawExercise ?? {}),
           }
         };
       }));
@@ -99,7 +85,7 @@ export function RecentActivity({ dateFilter }: Props) {
     if (!seconds) return '—';
     const m = Math.floor(seconds / 60);
     const s = seconds % 60;
-    return m > 0 ? `${m}m ${s > 0 ? `${s}s` : ''}` : `${s}s`;
+    return m > 0 ? `${m} min` : `${s} s`;
   };
 
   const getDateLabel = (iso: string) => {
@@ -136,7 +122,7 @@ export function RecentActivity({ dateFilter }: Props) {
   );
 
   return (
-    <div>
+    <div className={styles.card}>
       <div className={styles.titleRow}>
         <h2 className={styles.titleHeading}>
           {t('title')}
@@ -144,17 +130,16 @@ export function RecentActivity({ dateFilter }: Props) {
         <span className={styles.totalCountLabel}>{t('totalCount', { count: totalCount })}</span>
       </div>
 
-      <div className={styles.unknownExerciseStack}>
+      <div className={styles.days}>
         {grouped.map(group => (
           <div key={group.dateLabel}>
             <div className={styles.dateLabelRow}>
               <span className={styles.dateLabel}>
                 {group.dateLabel}
               </span>
-              <div className={styles.box} />
             </div>
 
-            <div className={styles.unknownExerciseStack2}>
+            <div className={styles.items}>
               {group.logs.map(log => {
                 const isClickable = log.bpm_used != null && log.exercises?.id;
 
@@ -165,32 +150,11 @@ export function RecentActivity({ dateFilter }: Props) {
                         router.push(`/library/${log.exercises.id}/history`);
                       }
                     }}
-                    className={cx(styles.unknownExerciseGrid, isClickable && styles.clickable)}
+                    className={cx(styles.item, isClickable && styles.clickable)}
                   >
-                    <div className={styles.unknownExercise}>
-                      <div className={styles.unknownExerciseRow}>
-                        <span className={styles.unknownExerciseLabel}>
-                          {log.exercises?.title || t('unknownExercise')}
-                        </span>
-                        {log.exercises && <TechniqueTag technique={summary(log.exercises.taxonomy)} />}
-                      </div>
-                      <span className={styles.label3}>
-                        {new Date(log.created_at).toLocaleTimeString(locale === 'es' ? 'es-ES' : 'en-US', { hour: '2-digit', minute: '2-digit' })}
-                      </span>
-                    </div>
-
-                    <div className={styles.timeLabelRow}>
-                      <div className={styles.timeLabel}>
-                        <span className={styles.timeLabelLabel}>{t('timeLabel')}</span>
-                        <span className={styles.durationSecondsLabel}>{formatDuration(log.duration_seconds)}</span>
-                      </div>
-                      {log.bpm_used != null && (
-                        <div className={styles.bpmLabel}>
-                          <span className={styles.bpmLabelLabel}>{t('bpmLabel')}</span>
-                          <span className={styles.bpmUsedLabel}>{log.bpm_used}</span>
-                        </div>
-                      )}
-                    </div>
+                    <span className={styles.name}>{log.exercises?.title || t('unknownExercise')}</span>
+                    <span className={styles.time}>{formatDuration(log.duration_seconds)}</span>
+                    <span className={styles.bpm}>{log.bpm_used ? `${log.bpm_used} BPM` : ''}</span>
                   </div>
                 );
               })}
@@ -208,14 +172,14 @@ export function RecentActivity({ dateFilter }: Props) {
             <button
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1}
-              className={styles.prevButton} style={{ color: page === 1 ? 'rgba(255,255,255,0.2)' : 'var(--text)', cursor: page === 1 ? 'not-allowed' : 'pointer' }}
+              className={styles.prevButton}
             >
               {t('prev')}
             </button>
             <button
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className={styles.prevButton} style={{ color: page === totalPages ? 'rgba(255,255,255,0.2)' : 'var(--text)', cursor: page === totalPages ? 'not-allowed' : 'pointer' }}
+              className={styles.prevButton}
             >
               {t('next')}
             </button>
