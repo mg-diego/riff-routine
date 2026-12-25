@@ -14,6 +14,7 @@ import { getScoreFretboardPrefs, toggleScoreFretboard, useScoreFretboardPrefs } 
 import { getTakeState, requestTakeSetup, setTakeState, useTakeState } from '@/lib/takeMode';
 import type { RoomGuide } from '@/lib/firstSession';
 import { pickTrack } from '@/lib/scoreRhythm';
+import type { ClickPlayer } from './PlayerHeader';
 import type { AudioTransport } from '@/hooks/useSongSync';
 import { scheduleClick } from '@/hooks/useMetronome';
 import { getScoreTrack, setScoreTrack } from '@/lib/scoreTrack';
@@ -125,9 +126,19 @@ interface SidebarControlsProps {
   playRef?: React.RefObject<(() => void) | null>;
   /** What the shown track is remembered under (the exercise, or the open file): null = not remembered. */
   scoreId?: string | null;
+  /** "Click only": the metronome (it lives in the header), and whether it is playing. */
+  clickRef: React.RefObject<ClickPlayer | null>;
+  isClickPlaying: boolean;
+  /** Unfolds the sidebar, for a panel of it opened from elsewhere. */
+  revealRef?: React.RefObject<(() => void) | null>;
+  /** The places PlayerHeader draws in (see SidebarSlots). */
+  onClickSettingsSlot: (el: HTMLElement | null) => void;
+  onClickOnlySlot: (el: HTMLElement | null) => void;
+  onInputSlot: (el: HTMLElement | null) => void;
 }
 
-export type SoundSource = 'tab' | 'recording';
+/** What Play plays: the tab's synth, the song's recording, or the metronome on its own. */
+export type SoundSource = 'tab' | 'recording' | 'click';
 
 interface ShortcutToast {
   id: number;
@@ -185,13 +196,21 @@ export function SidebarControls({
   transport = null,
   playRef,
   scoreId = null,
+  clickRef,
+  isClickPlaying,
+  revealRef,
+  onClickSettingsSlot,
+  onClickOnlySlot,
+  onInputSlot,
 }: SidebarControlsProps) {
   const t = useTranslations('SidebarControls');
   const tHelp = useTranslations('Help.links');
   /** The recording is what plays: the synth's own settings (tone, click, mix) are hidden. */
   const recordingMode = !!audioSection && soundSource === 'recording';
   const recordingModeRef = useRef(recordingMode);
-  useEffect(() => { recordingModeRef.current = recordingMode; }, [recordingMode]);
+  const clickMode = soundSource === 'click';
+  const clickModeRef = useRef(clickMode);
+  useEffect(() => { recordingModeRef.current = recordingMode; clickModeRef.current = clickMode; }, [recordingMode, clickMode]);
 
   // The tempo the score plays at: the exercise's, else the score's own.
   const tempo = tempoBpm && tempoBpm > 0 ? tempoBpm : originalBpm ?? null;
@@ -270,6 +289,7 @@ export function SidebarControls({
     const now = performance.now();
     if (now - lastToggleRef.current < 200) return;
     lastToggleRef.current = now;
+    if (clickModeRef.current) { clickRef.current?.toggle(countInOnRef.current); return; }
     if (transportRef.current) {
       if (cancelCountIn()) return;
       if (!transportRef.current.playing && countInOnRef.current) {
@@ -286,20 +306,27 @@ export function SidebarControls({
     // Pausing a loop or a selection goes back to its start (stop returns to the selection's start, or the song's).
     if (playingRef.current && (loopingRef.current || api.playbackRange)) { api.stop(); return; }
     api.playPause();
-  }, [apiRef, cancelCountIn, startCountIn]);
+  }, [apiRef, clickRef, cancelCountIn, startCountIn]);
   useEffect(() => {
     if (!playRef) return;
     playRef.current = handlePlayPause;
     return () => { playRef.current = null; };
   }, [playRef, handlePlayPause]);
 
+  useEffect(() => {
+    if (!revealRef) return;
+    revealRef.current = () => setIsOpen(true);
+    return () => { revealRef.current = null; };
+  }, [revealRef]);
+
   const handleStop = useCallback(() => {
+    if (clickModeRef.current) { clickRef.current?.stop(); return; }
     if (transportRef.current) { cancelCountIn(); transportRef.current.stop(); return; }
     if (recordingModeRef.current) return;
     if (!apiRef.current) return;
     apiRef.current.stop();
     // NO llamar setIsPlaying aquí — playerStateChanged actualizará el estado automáticamente
-  }, [apiRef, cancelCountIn]);
+  }, [apiRef, clickRef, cancelCountIn]);
 
   const handleMetronome = useCallback(() => {
     if (!apiRef.current) return;
@@ -385,6 +412,8 @@ export function SidebarControls({
     const take = getTakeState();
     if (take.recording) { api.stop(); return; }
     if (!take.ready) { requestTakeSetup(); return; }
+    // From "Click only": what is evaluated is the tab.
+    if (clickModeRef.current) { clickRef.current?.stop(); onSoundSource?.('tab'); }
     const restore = { click: clickOnRef.current, countIn: countInOnRef.current, muted: null as model.Track | null, started: false };
     api.metronomeVolume = TRACK_CLICK_VOLUME;
     api.countInVolume = TRACK_CLICK_VOLUME;
@@ -399,7 +428,7 @@ export function SidebarControls({
     // From the start (or the selection's): a take is the whole part, with its count-in.
     api.stop();
     window.setTimeout(() => api.play(), 120);
-  }, [apiRef, mutePart]);
+  }, [apiRef, clickRef, onSoundSource, mutePart]);
 
   // The take ends when its playback pauses or stops (after it started; one that never starts is dropped).
   useEffect(() => {
@@ -445,7 +474,7 @@ export function SidebarControls({
 
   const handleLooping = useCallback(() => {
     if (transportRef.current) { transportRef.current.toggleLoop(); return; }
-    if (recordingModeRef.current) return;
+    if (recordingModeRef.current || clickModeRef.current) return;
     if (!apiRef.current) return;
     setIsLooping(prev => {
       const next = !prev;
@@ -455,17 +484,18 @@ export function SidebarControls({
   }, [apiRef]);
 
 
-  /** Switching to the recording silences the synth (it never plays under it). */
+  /** Switching stops what was playing: only one of them sounds. */
   const chooseSource = (next: SoundSource) => {
     if (next === soundSource) return;
     cancelCountIn();
-    if (next === 'recording' && isPlaying) { try { apiRef.current?.pause(); } catch { /* not playing */ } }
+    if (soundSource === 'click') clickRef.current?.stop();
+    if (next !== 'tab' && isPlaying) { try { apiRef.current?.pause(); } catch { /* not playing */ } }
     onSoundSource?.(next);
   };
 
   // What Play and Loop show: the recording's state while it drives them.
   // The count-in already counts as playing: Pause is what stops it.
-  const playingNow = transport ? transport.playing || countingIn : isPlaying;
+  const playingNow = clickMode ? isClickPlaying : transport ? transport.playing || countingIn : isPlaying;
   const loopingNow = transport ? transport.looping : isLooping;
 
   // Read from the ref: the C shortcut's listener is not re-bound on every toggle. Returns the new state.
@@ -478,8 +508,10 @@ export function SidebarControls({
     return next;
   }, [apiRef]);
 
+  // Nothing to play here (a tool, a PDF): the keys belong to what is on screen.
+  const keysOff = forceDisabled || hidden || (!isLoaded && !clickMode);
   useEffect(() => {
-    if (!isLoaded) return;
+    if (keysOff) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement).tagName;
@@ -512,6 +544,7 @@ export function SidebarControls({
 
         case 'KeyM':
           e.preventDefault();
+          if (clickModeRef.current) break;
           handleMetronome();
           setIsMetronomeOn(prev => {
             showToast('', prev ? t('toasts.trackClickOff') : t('toasts.trackClickOn'));
@@ -543,7 +576,7 @@ export function SidebarControls({
 
         case 'KeyL':
           e.preventDefault();
-          if (recordingModeRef.current && !transportRef.current) break;
+          if (clickModeRef.current || (recordingModeRef.current && !transportRef.current)) break;
           if (transportRef.current) {
             showToast('', transportRef.current.looping ? t('toasts.loopOff') : t('toasts.loopOn'));
             handleLooping();
@@ -560,7 +593,7 @@ export function SidebarControls({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isLoaded, playingNow, handlePlayPause, handleStop, handleMetronome, handleLooping, handleTake, handleCountIn, showToast, t, guide]);
+  }, [keysOff, playingNow, handlePlayPause, handleStop, handleMetronome, handleLooping, handleTake, handleCountIn, showToast, t, guide]);
 
   // Stored zoom is read after mount (localStorage is not available during SSR).
   useEffect(() => { setZoom(readStoredZoom()); }, []);
@@ -582,10 +615,6 @@ export function SidebarControls({
     try { localStorage.setItem(ZOOM_STORAGE_KEY, String(next)); } catch { /* storage blocked */ }
   };
   const zoomIdx = ZOOMS.indexOf(zoom);
-
-  useEffect(() => {
-    if (forceDisabled) setIsOpen(false);
-  }, [forceDisabled]);
 
   // Each score opens on the track last chosen for it (else the first). Once per score: `tracks` also
   // changes on a mute or solo, and that must not move the view.
@@ -639,9 +668,11 @@ export function SidebarControls({
     return same > 1 ? `${label} ${trackLabels.slice(0, i + 1).filter(l => l === label).length}` : label;
   });
 
-  const actuallyOpen = isOpen && !forceDisabled;
+  // Stays mounted without a score too: a routine that comes back to one keeps its settings.
+  if (hidden || forceDisabled) return null;
 
-  if (hidden) return null;
+  const canEvaluate = !recordingMode && guide !== 'along' && (takeState.ready || takeState.recording);
+  const sources: SoundSource[] = ['tab', ...(audioSection ? ['recording' as const] : []), 'click'];
 
   return (
     <>
@@ -653,22 +684,19 @@ export function SidebarControls({
         </div>
       )}
 
-      <aside className={`${styles['sidebar-root']} ${actuallyOpen ? styles.open : styles.closed}`} aria-label={t('sections.controls')}>
-        {!forceDisabled && !guide && (
+      <aside className={`${styles['sidebar-root']} ${isOpen ? styles.open : styles.closed}`} aria-label={t('sections.controls')}>
+        {!guide && (
           <button
+            type="button"
+            aria-label={t(isOpen ? 'labels.fold' : 'labels.unfold')}
+            title={t(isOpen ? 'labels.fold' : 'labels.unfold')}
             className={cx(styles['sidebar-toggle'], styles.button)}
             onClick={() => setIsOpen(o => !o)}
-            style={{ right: actuallyOpen ? '0.85rem' : '11px' }}
+            style={{ right: isOpen ? '0.85rem' : '11px' }}
           >
-            {actuallyOpen ? '›' : '‹'}
+            {isOpen ? '›' : '‹'}
           </button>
         )}
-
-        <div className={styles['sidebar-icons']}>
-          <div className={`${styles['sidebar-icon-dot']} ${isLoaded ? styles.active : ''}`} />
-          <div className={`${styles['sidebar-icon-dot']} ${isPlaying ? styles.active : ''}`} />
-          <div className={`${styles['sidebar-icon-dot']} ${tracks.length > 0 ? styles.active : ''}`} />
-        </div>
 
         <div className={styles['sidebar-content']}>
           <div>
@@ -676,91 +704,92 @@ export function SidebarControls({
             <div className={styles.panel}>
               <p className={styles['sb-section-label']}>{t('sections.playback')}</p>
             </div>
-            <div className={styles['sb-transport']}>
-              <button className={styles['sb-play']} onClick={handlePlayPause} disabled={!isLoaded || (recordingMode && !transport)} title={t('labels.playShortcut')}>
-                {playingNow ? `⏸ ${t('labels.pause')}` : `▶ ${t('labels.play')}`}
-              </button>
-              {/* Evaluate plays the tab's synth: not while the recording is the song's playback. */}
-              {!forceDisabled && !recordingMode && guide !== 'along' && (
-                <button className={cx(styles['sb-take'], takeState.recording && styles['sb-take-on'], nudging && !takeState.recording && styles['sb-take-nudge'])}
-                  onClick={handleTake} disabled={!isLoaded || (!takeState.ready && !takeState.recording)}
-                  aria-pressed={takeState.recording} title={takeState.ready ? t('take.hint') : t('take.hintSetup')}>
+            {/* The screen's one Play, also with Space: what it plays is chosen below. */}
+            <button type="button" className={styles['sb-play']} onClick={handlePlayPause} disabled={!clickMode && (!isLoaded || (recordingMode && !transport))} title={t('labels.playShortcut')}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                {playingNow ? <><rect x="5" y="4" width="5" height="16" rx="1" /><rect x="14" y="4" width="5" height="16" rx="1" /></> : <path d="M6 4.2v15.6L20 12z" />}
+              </svg>
+              <span className={styles['sb-play-text']}>{playingNow ? t('labels.pause') : t('labels.play')}</span>
+              <kbd className={styles['sb-play-kbd']}>{t('labels.spaceKey')}</kbd>
+            </button>
+
+            {/* Everything about the click, next to Play. With the recording: the tab's beats over it, and a bar of our own before it. */}
+            {!guide && (
+              <div className={styles.clickRow}>
+                <button type="button" className={cx(styles['sb-toggle-btn'], (isMetronomeOn || clickMode) && styles.on)} onClick={handleMetronome}
+                  disabled={!isLoaded || clickMode} aria-pressed={isMetronomeOn || clickMode} title={t('labels.trackClickHint')}>
+                  <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.trackClick')}
+                </button>
+                <button type="button" className={cx(styles['sb-toggle-btn'], styles.countInBtn, isCountIn && styles.on)} onClick={handleCountIn}
+                  disabled={!isLoaded} aria-pressed={isCountIn} title={t('labels.countInHint')}>
+                  <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.countIn')}
+                </button>
+                <div ref={onClickSettingsSlot} className={styles.slot} />
+              </div>
+            )}
+
+            {!guide && (
+            <div className={styles.soundBlock}>
+              <p className={styles['sb-section-label']} id="sb-sound-label">{t('sections.sound')}</p>
+              <div className={cx(styles.sheetSwitch, styles.sourceSwitch)} role="group" aria-labelledby="sb-sound-label">
+                {sources.map(option => (
+                  <button
+                    key={option}
+                    type="button"
+                    className={cx(styles.sheetOption, soundSource === option && styles.sheetOptionOn)}
+                    aria-pressed={soundSource === option}
+                    title={t(option === 'tab' ? 'labels.soundTabHint' : option === 'click' ? 'labels.soundClickHint' : audioKind ? 'labels.soundRecordingHint' : 'labels.soundAudioHint')}
+                    onClick={() => chooseSource(option)}
+                  >
+                    {option === 'tab' ? t('labels.soundTab') : option === 'click' ? t('labels.soundClick') : <SourceLabel kind={audioKind} label={t('labels.soundAudio')} />}
+                  </button>
+                ))}
+              </div>
+              {soundSource === 'tab' && (
+                <label className={styles.toneRow} title={t('labels.toneHint')}>
+                  <span>{t('sections.tone')}</span>
+                  <select className={styles['sb-select']} value={tone} onChange={e => setGuitarTone(e.target.value as GuitarTone)}>
+                    {GUITAR_TONES.map(option => <option key={option} value={option}>{t(TONE_LABELS[option])}</option>)}
+                  </select>
+                </label>
+              )}
+              {audioSection}
+              {clickMode && <div ref={onClickOnlySlot} />}
+            </div>
+            )}
+          </div>
+
+          {/* One place for being evaluated: connect the guitar, then Evaluate takes that button's place. */}
+          {guide !== 'along' && (<>
+          <hr className={styles['sb-divider']} />
+          <div>
+            <div className={styles.inputRow}>
+              {canEvaluate && (
+                <button type="button" className={cx(styles['sb-take'], takeState.recording && styles['sb-take-on'], nudging && !takeState.recording && styles['sb-take-nudge'])}
+                  onClick={handleTake} disabled={!isLoaded} aria-pressed={takeState.recording} title={t('take.hint')}>
                   <span className={styles['sb-take-dot']} aria-hidden="true" />
                   {takeState.recording ? t('take.stop') : t('take.record')}
                 </button>
               )}
+              <div ref={onInputSlot} className={styles.slot} />
             </div>
-            {!guide && !forceDisabled && !recordingMode && !takeState.recording && (
-              !takeState.ready ? (
-                <p className={styles['sb-take-hint']}>
-                  {t('take.needsInput')}{' '}
-                  <button type="button" className={styles['sb-take-link']} onClick={requestTakeSetup}>{t('take.connect')}</button>
-                  {' · '}
-                  <HelpLink article="connect" className={styles['sb-take-link']}>{tHelp('help')}</HelpLink>
-                </p>
-              ) : nudging ? (
-                <p className={cx(styles['sb-take-hint'], styles['sb-take-hint-strong'])}>{t('take.nudge')}</p>
-              ) : null
-            )}
-
-            {!guide && (<>
-            {/* What Play plays, and the settings of that one only: the tab's sound or the song's recording. */}
-            <div className={styles.soundBlock}>
-              {audioSection ? (
-                <div className={cx(styles.sheetSwitch, styles.sourceSwitch)} role="group" aria-label={t('sections.sound')}>
-                  {(['tab', 'recording'] as const).map(option => (
-                    <button
-                      key={option}
-                      type="button"
-                      className={cx(styles.sheetOption, soundSource === option && styles.sheetOptionOn)}
-                      aria-pressed={soundSource === option}
-                      title={t(option === 'tab' ? 'labels.soundTabHint' : audioKind ? 'labels.soundRecordingHint' : 'labels.soundAudioHint')}
-                      onClick={() => chooseSource(option)}
-                    >
-                      {option === 'tab' ? t('labels.soundTab') : <SourceLabel kind={audioKind} label={t('labels.soundAudio')} />}
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className={styles.subLabel}>{t('sections.tone')}</p>
-              )}
-              {!recordingMode && (
-                <div className={cx(styles.sheetSwitch, styles.toneSwitch)} role="group" aria-label={t('sections.tone')} title={t('labels.toneHint')}>
-                  {GUITAR_TONES.map(option => (
-                    <button
-                      key={option}
-                      type="button"
-                      className={cx(styles.sheetOption, option === 'score' && styles.toneOptionWide, tone === option && styles.sheetOptionOn)}
-                      aria-pressed={tone === option}
-                      onClick={() => setGuitarTone(option)}
-                    >
-                      {t(TONE_LABELS[option])}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {audioSection}
-            </div>
-            </>)}
+            <p className={cx(styles['sb-take-hint'], nudging && styles['sb-take-hint-strong'])}>
+              {recordingMode ? t('take.needsTab') : !takeState.ready ? (<>
+                {t('take.needsInput')}{' '}
+                <HelpLink article="connect" className={styles['sb-take-link']}>{tHelp('help')}</HelpLink>
+              </>) : nudging ? t('take.nudge') : t('take.ready')}
+            </p>
           </div>
+          </>)}
 
           {!guide && (<>
           <hr className={styles['sb-divider']} />
 
-          <div className={styles.toolsStack}>
-            <p className={styles['sb-section-label']}>{t('sections.tools')}</p>
-            <button className={`${styles['sb-toggle-btn']} ${styles.loop} ${loopingNow ? styles.on : ''}`} onClick={handleLooping} disabled={!isLoaded}>
+          <div className={styles.pairRow}>
+            <button type="button" className={cx(styles['sb-toggle-btn'], loopingNow && !clickMode && styles.on)} onClick={handleLooping} disabled={!isLoaded || clickMode} aria-pressed={loopingNow}>
               <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.loop')} <span className={styles['sb-kbd']}>L</span>
             </button>
-            {/* The track click: alphaTab's with the synth, the tab's beats of our own over the recording. */}
-            <button className={`${styles['sb-toggle-btn']} ${isMetronomeOn ? styles.on : ''}`} onClick={handleMetronome} disabled={!isLoaded} title={t('labels.trackClickHint')}>
-              <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.trackClick')} <span className={styles['sb-kbd']}>M</span>
-            </button>
-            {/* The count-in: alphaTab's before the synth, a bar of clicks of our own before the recording. */}
-            <button className={`${styles['sb-toggle-btn']} ${isCountIn ? styles.on : ''}`} onClick={handleCountIn} disabled={!isLoaded}>
-              <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.countIn')} <span className={styles['sb-kbd']}>C</span>
-            </button>
-            <button className={`${styles['sb-toggle-btn']} ${isFretboardOpen ? styles.on : ''}`} onClick={toggleScoreFretboard} disabled={!isLoaded} aria-pressed={isFretboardOpen} title={t('labels.fretboardHint')}>
+            <button type="button" className={cx(styles['sb-toggle-btn'], isFretboardOpen && styles.on)} onClick={toggleScoreFretboard} disabled={!isLoaded} aria-pressed={isFretboardOpen} title={t('labels.fretboardHint')}>
               <span className={styles['sb-dot']} aria-hidden="true" /> {t('labels.fretboard')} <span className={styles['sb-kbd']}>F</span>
             </button>
           </div>

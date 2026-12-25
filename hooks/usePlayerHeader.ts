@@ -18,9 +18,6 @@ import { useTranslations } from 'next-intl';
  */
 const AUTOSAVE_MS = 60_000;
 
-/** How long the "the time starts when you play" note stays (its fade-out in PlayerHeader.module.css). */
-const TIMER_HINT_MS = 6500;
-
 interface UsePlayerHeaderOptions {
     mode: PracticeMode;
     exercise: Exercise | null | undefined;
@@ -29,8 +26,6 @@ interface UsePlayerHeaderOptions {
     elapsedSeconds: number;
     isTimerRunning: boolean;
     onToggleTimer: () => void;
-    /** Practice has begun (see usePracticeSession): until then the timer waits. */
-    hasStarted: boolean;
     /** Something is being played: the score or the metronome. */
     onPlaying: () => void;
     /** The session's id, once its row exists (it is created when practice starts). */
@@ -73,7 +68,7 @@ function playTimerAlert() {
 
 export function usePlayerHeader({
     mode, exercise, routineTargetBpm, routineTargetDuration,
-    elapsedSeconds: propElapsedSeconds, isTimerRunning, onToggleTimer, hasStarted, onPlaying, onEnsureSession, practisedInRoutine,
+    elapsedSeconds: propElapsedSeconds, isTimerRunning, onToggleTimer, onPlaying, onEnsureSession, practisedInRoutine,
     onSaveExerciseLog, onBpmChange, originalBpm, disableBpmInputs,
     initialSessionBpm, isScoreLoaded = false, isScorePlaying = false, fileName = null, toolTempo: trackTempo = null, firstSession = false,
 }: UsePlayerHeaderOptions) {
@@ -92,10 +87,10 @@ export function usePlayerHeader({
     const [timerDone, setTimerDone] = useState(false);
     const [showEndModal, setShowEndModal] = useState(false);
     const [exerciseTimes, setExerciseTimes] = useState<Record<string, number>>({});
-    const [showTimerTooltip, setShowTimerTooltip] = useState(false);
+    /** The time was running when "Finish" opened the routine's review: going back resumes it. */
+    const [resumeOnBack, setResumeOnBack] = useState(false);
 
     const alertedRef = useRef(false);
-    const tooltipTimerRef = useRef<NodeJS.Timeout | null>(null);
     const autoPausedRef = useRef(false);
     const isTimerRunningRef = useRef(isTimerRunning);
 
@@ -156,14 +151,6 @@ export function usePlayerHeader({
         document.addEventListener('visibilitychange', handle);
         return () => document.removeEventListener('visibilitychange', handle);
     }, [onToggleTimer]);
-
-    // An exercise just opened: say for a moment what starts the time.
-    useEffect(() => {
-        if (isFree || hasStarted) { setShowTimerTooltip(false); return; }
-        setShowTimerTooltip(true);
-        tooltipTimerRef.current = setTimeout(() => setShowTimerTooltip(false), TIMER_HINT_MS);
-        return () => { if (tooltipTimerRef.current) clearTimeout(tooltipTimerRef.current); };
-    }, [exercise?.id, isFree, hasStarted]);
 
     useEffect(() => {
         alertedRef.current = false;
@@ -379,6 +366,7 @@ export function usePlayerHeader({
                 await _autoSave(displaySeconds, bpmCurrent, bpmGoal);
             onEndSession(); return;
         }
+        setResumeOnBack(isTimerRunning);
         if (isTimerRunning) onToggleTimer();
         await _autoSave(displaySeconds, bpmCurrent, bpmGoal);
         // Nothing practised in the whole routine: nothing to review.
@@ -460,7 +448,7 @@ export function usePlayerHeader({
         bpmGoal, setBpmGoal,
         isSaving, saved, errorMsg,
         timerDone, showEndModal, setShowEndModal,
-        displaySeconds, timerPct, showTimerTooltip,
+        displaySeconds, timerPct, resumeOnBack,
         metronomeBpm, setMetronomeBpm,
         isRoutine, isFree,
         showBpmInputs, showMetronome, bpmSuggested,

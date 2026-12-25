@@ -15,11 +15,11 @@ Motor, controles y entrenador de tempo del metrónomo del reproductor. Estado y 
 
 ## 2. Controles del metrónomo ✅
 
-UI en [components/player/MetronomeControls.tsx](../components/player/MetronomeControls.tsx) (+ `.module.css`), montada en [PlayerHeader.tsx](../components/player/PlayerHeader.tsx). Lógica de BPM por teclado en [hooks/usePlayerHeader.ts](../hooks/usePlayerHeader.ts) (`nudgeMetronomeBpm`, `resetMetronomeTempo`). Textos en `PlayerHeader.metronome.*` de `messages/{es,en}.json`.
+UI en [components/player/MetronomeControls.tsx](../components/player/MetronomeControls.tsx) (+ `.module.css`), montada en [PlayerHeader.tsx](../components/player/PlayerHeader.tsx). Con partitura se maneja desde el panel lateral («Qué suena» → «Solo clic», más el botón de ajustes, sin velocidad ni compás de entrada, que ya tienen su control allí); sin ella, en la cabecera. Ver [ui-sala-practica](ui-sala-practica.md#una-cabecera-un-reproducir). Lógica de BPM por teclado en [hooks/usePlayerHeader.ts](../hooks/usePlayerHeader.ts) (`nudgeMetronomeBpm`, `resetMetronomeTempo`). Textos en `PlayerHeader.metronome.*` de `messages/{es,en}.json`.
 
 - Compás 2/4–7/4, subdivisión (negras, corcheas, tresillos, semicorcheas), velocidad 100/75/50/25 % (no cambia el BPM registrado; el chip muestra el BPM real), compás de entrada.
 - Persisten en `localStorage` (`riff-routine:metronome`): compás, subdivisión y entrada. La velocidad vuelve a 100 % al cambiar de ejercicio.
-- Atajos: ↑/↓ ±1 BPM, Shift ±5, Espacio iniciar/parar, Enter → 100 % y BPM sugerido. Espacio/Enter solo si **no** hay partitura alphaTab cargada (`isScoreLoaded`, que pasa `GuitarPlayer`), porque `SidebarControls` ya usa Espacio, Esc, M, L, +/−. `SmartFretboard` usa ←/→.
+- Atajos: ↑/↓ ±1 BPM, Shift ±5, Espacio iniciar/parar, Enter → 100 % y BPM sugerido. Espacio/Enter solo si **no** está el panel lateral, porque `SidebarControls` ya usa Espacio, Esc, M, L, +/−. `SmartFretboard` usa ←/→.
 - ↑/↓ editan "BPM Actual" si es editable; si el ejercicio no tiene BPM (`has_bpm === false`) editan el BPM propio del metrónomo; si el BPM está deshabilitado (preview) no hacen nada y la tecla sigue su curso normal.
 
 ## 5. Entrenador de tempo en el metrónomo ✅

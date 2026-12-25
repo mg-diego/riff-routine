@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { inputHearsSpeakers } from '@/lib/inputKind';
 import { readAnswers } from '@/lib/firstSession';
 import { cx } from '@/lib/cx';
+import { useSidePanel } from '@/hooks/useSidePanel';
 import { HelpLink } from '@/components/ui/HelpLink';
 import { SENSITIVITY_LEVELS } from '@/lib/onsetWorklet';
 import { CALIBRATION } from '@/lib/rhythm';
@@ -123,6 +124,8 @@ interface LineInputControlsProps {
     prominent?: boolean;
     /** Which edge the panel lines up with (end = it opens leftwards, for a button on the right). */
     align?: 'start' | 'end';
+    /** In the practice room's sidebar: a wide button until it is connected, then a round one next to Evaluate. */
+    sidebar?: boolean;
 }
 
 const SEEN_KEY = 'riff-routine:line-input-seen';
@@ -130,7 +133,7 @@ const readSeen = () => {
     try { return window.localStorage.getItem(SEEN_KEY) === '1'; } catch { return true; }
 };
 
-export function LineInputControls({ input, metronome, context = 'grid', onBeforeCalibrate, prominent = false, align = 'start' }: LineInputControlsProps) {
+export function LineInputControls({ input, metronome, context = 'grid', onBeforeCalibrate, prominent = false, align = 'start', sidebar = false }: LineInputControlsProps) {
     const t = useTranslations('LineInput');
     const tHelp = useTranslations('Help.links');
     const [supported] = useState(isAudioInputSupported);
@@ -143,6 +146,7 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
         calibration, calibrationState, panelOpen: open, setPanelOpen: setOpen,
     } = input;
     const { isMetronomePlaying, setIsMetronomePlaying } = metronome;
+    const sidePanel = useSidePanel(open, sidebar, rootRef);
     const calibrating = calibrationState.phase === 'running' || calibrationState.phase === 'analysing';
 
     // Step 2 is done once a note was heard on the device in use.
@@ -188,10 +192,10 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
     const outcome = calibrationState.phase === 'done' ? calibrationState.outcome : null;
 
     return (
-        <div ref={rootRef} className={cx(styles.root, prominent && styles.rootProminent)}>
+        <div ref={rootRef} className={cx(styles.root, prominent && styles.rootProminent, sidebar && (on ? styles.rootSidebarOn : styles.rootSidebar))}>
             <button type="button"
                 className={cx(styles.pill, prominent && styles.pillProminent, !on && status !== 'error' && styles.pillIdle,
-                    on && styles.pillOn, status === 'error' && styles.pillError)}
+                    on && styles.pillOn, status === 'error' && styles.pillError, sidebar && (on ? styles.pillSidebarOn : styles.pillSidebar))}
                 onClick={() => {
                     if (!seen) {
                         setSeen(true);
@@ -199,17 +203,22 @@ export function LineInputControls({ input, metronome, context = 'grid', onBefore
                     }
                     setOpen(!open);
                 }}
-                aria-expanded={open} aria-haspopup="dialog" title={t('buttonTitle')}>
+                aria-expanded={open} aria-haspopup="dialog" aria-label={sidebar && on ? t('settings') : undefined}
+                title={sidebar && on ? t(calibration ? 'settings' : 'settingsCalibrate') : t('buttonTitle')}>
                 <ListenCheckIcon />
                 {/* Off: what it does for you (with a score it only connects: the sidebar's Evaluate rates); on: that it's listening. */}
-                <span>{on ? t('buttonOn') : t(context === 'score' ? 'buttonScore' : 'button')}</span>
-                {on && <InputMeter input={input} compact />}
-                {on && !calibration && <span className={styles.badge}>{t('needsCalibration')}</span>}
+                {sidebar && on ? (
+                    !calibration && <span className={styles.pillDot} aria-hidden="true" />
+                ) : (<>
+                    <span>{on ? t('buttonOn') : t(context === 'score' || sidebar ? 'buttonScore' : 'button')}</span>
+                    {on && <InputMeter input={input} compact />}
+                    {on && !calibration && <span className={styles.badge}>{t('needsCalibration')}</span>}
+                </>)}
                 {!on && !seen && <span className={cx(styles.badge, styles.badgeNew)}>{t('new')}</span>}
             </button>
 
             {open && (
-                <div className={cx(styles.popover, align === 'end' && styles.popoverEnd)} role="dialog" aria-label={t('title')}>
+                <div className={cx(styles.popover, align === 'end' && styles.popoverEnd)} style={sidePanel} role="dialog" aria-label={t('title')}>
                     <div className={styles.head}>
                         <span className={styles.title}>{t('title')}</span>
                         {on && <button type="button" className={styles.link} onClick={input.disconnect}>{t('disconnect')}</button>}

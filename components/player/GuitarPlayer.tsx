@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Script from 'next/script';
 import dynamic from 'next/dynamic';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { PlayerHeader } from './PlayerHeader';
+import { PlayerHeader, type ClickPlayer } from './PlayerHeader';
 import { SidebarControls, type SoundSource } from './SidebarControls';
 import { ScalesPanel } from './panels/ScalesPanel';
 import { ImprovPanel } from './panels/ImprovPanel';
@@ -12,6 +12,7 @@ import type { BackingTrack, PracticeLogDetail, SessionLogDraft } from '@/lib/typ
 import { AlphaTabContainer } from './AlphaTabContainer';
 import { usePlayerContext } from '@/hooks/usePlayerContext';
 import { useAlphaTab } from '@/hooks/useAlphaTab';
+import { onSounding } from '@/lib/sounding';
 import { usePracticeSession } from '@/hooks/usePracticeSession';
 import { useTranslations } from 'next-intl';
 import { readPracticeOrigin } from '@/lib/practiceOrigin';
@@ -21,7 +22,7 @@ import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { ChordsPanel } from './panels/ChordsPanel';
 import { cachedBackingTrack, fetchBackingTrack } from '@/lib/backingTracks';
 import { ALPHATAB_SCRIPT_URL, CHROMATIC_NOTES } from '@/lib/constants';
-import { isToolPreset, resolveSpecialMode, supportsHeaderMetronome, supportsRhythmEval } from '@/lib/practiceModes';
+import { isToolPreset, resolveSpecialMode, isTempoTool, supportsHeaderMetronome, supportsRhythmEval, supportsTuner } from '@/lib/practiceModes';
 import { presetFor } from '@/lib/toolPresets';
 import { BackingTracksLibrary } from '@/components/backing-tracks/BackingTracksLibrary';
 import { RhythmPanel } from './panels/RhythmPanel';
@@ -106,13 +107,20 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
         isApiReady, isLoaded, loadUrl, loadFile,
     } = useAlphaTab(wrapperRef, mainScrollRef, scriptReady, setOriginalPlaybackBpm);
 
-    const {
-        elapsedSeconds, isTimerRunning, routineName, sessionId,
-        hasStarted, toggleTimer, startPractice, ensureSession, saveExerciseLog, finishSession,
-    } = usePracticeSession(mode, routineList[currentIndex]?.routine_id || null, activeExercise?.id || null);
-
     // file_type may be missing (e.g. routine exercises), so fall back to the URL extension
     const isPdf = activeExercise?.file_type === 'pdf' || !!(activeExercise?.file_url?.toLowerCase().includes('.pdf'));
+
+    const {
+        elapsedSeconds, isTimerRunning, routineName, sessionId, timerStatus,
+        toggleTimer, pressTimer, keepCounting, noteActivity, startPractice, ensureSession, saveExerciseLog, finishSession,
+    } = usePracticeSession(mode, routineList[currentIndex]?.routine_id || null, activeExercise?.id || null, { idleExempt: isPdf });
+
+    // Another exercise starts in silence: nothing keeps playing under it (its own score may not even be a new file).
+    const activeId = activeExercise?.id;
+    useEffect(() => {
+        const api = apiRef.current;
+        if (api?.playerState === 1) api.stop(); // 1 = PlayerState.Playing
+    }, [activeId, apiRef]);
 
     // ?trackId= only comes with the improvisation tool, so this runs on mount, alongside the
     // player context instead of after it.
@@ -299,6 +307,16 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
     const isSidebarDisabled = (isSpecialMode && !hasGeneratedScore) || !!hasNoScore || isPdf;
     const isBpmDisabled = mode === 'free' && !isLoaded;
 
+    /** Places in the sidebar that PlayerHeader draws in: the metronome and the input are its own (see SidebarSlots). */
+    const [clickSettingsSlot, setClickSettingsSlot] = useState<HTMLElement | null>(null);
+    const [clickOnlySlot, setClickOnlySlot] = useState<HTMLElement | null>(null);
+    const [inputSlot, setInputSlot] = useState<HTMLElement | null>(null);
+    const sidebarSlots = isSidebarDisabled || showFreeEmpty ? null
+        : { clickSettings: clickSettingsSlot, clickOnly: clickOnlySlot, input: inputSlot };
+    const clickRef = useRef<ClickPlayer | null>(null);
+    const sidebarRevealRef = useRef<(() => void) | null>(null);
+    const revealSidebar = useCallback(() => sidebarRevealRef.current?.(), []);
+
     /** The guided first session got to "play along": from there on the score loops. */
     const [playingAlong, setPlayingAlong] = useState(false);
     const startPlayingAlong = useCallback(() => setPlayingAlong(true), []);
@@ -325,10 +343,10 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
      */
     const [soundPick, setSoundPick] = useState<{ id: string; source: SoundSource } | null>(null);
     const songId = showSongAudio && activeExercise ? activeExercise.id : null;
-    const soundSource: SoundSource = songId && soundPick?.id === songId ? soundPick.source : 'tab';
-    const pickSound = useCallback((source: SoundSource) => {
-        if (songId) setSoundPick({ id: songId, source });
-    }, [songId]);
+    /** What the choice belongs to: a tool's generated score or an opened file have one too (tab or click). */
+    const soundKey = songId ?? activeExercise?.id ?? `file:${fileName ?? ''}`;
+    const soundSource: SoundSource = soundPick?.id === soundKey ? soundPick.source : 'tab';
+    const pickSound = useCallback((source: SoundSource) => setSoundPick({ id: soundKey, source }), [soundKey]);
     /** The recording plays at the header's BPM against the tab's tempo: the same ratio as the synth (SidebarControls). */
     const recordingSpeedPct = metronomeBpm && metronomeBpm > 0 && originalPlaybackBpm ? metronomeBpm / originalPlaybackBpm * 100 : 100;
     /** The song's audio source (the switch is named after it: MP3 / YouTube). */
@@ -341,13 +359,22 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
         setSoundPick(p => p?.id === songId ? p : { id: songId, source: kind ? 'recording' : 'tab' });
     }, [songId]);
 
-    // The song's recording plays outside alphaTab: it is practice too.
-    const recordingPlaying = !!audioTransport?.playing;
-    useEffect(() => { if (recordingPlaying) startPractice(); }, [recordingPlaying, startPractice]);
+    // Whatever starts to sound (the score, the metronome, a recording, a chord loop) starts or resumes the time.
+    useEffect(() => onSounding(on => { if (on) startPractice(); }), [startPractice]);
+    // A note from the guitar keeps the time running, and brings it back if silence had paused it.
+    const isIdle = timerStatus === 'idle';
+    const onGuitarNote = useCallback(() => { if (isIdle) startPractice(); else noteActivity(); }, [isIdle, startPractice, noteActivity]);
     // Tools without a score or a pass to play: using them (a click, a key) is what starts the time.
     // Choosing the backing track is not improvising yet.
     const toolStarts = isSpecialMode && !hasGeneratedScore && (specialMode !== 'improvisation' || !!improvTrack);
     const startOnUse = toolStarts ? { onPointerDownCapture: startPractice, onKeyDownCapture: startPractice } : {};
+    // Its keys (Space listens, a number answers) also work with nothing focused, outside the panel.
+    useEffect(() => {
+        if (!toolStarts) return;
+        const onKey = (e: KeyboardEvent) => { if (e.target === document.body && /^[ 1-9]$/.test(e.key)) startPractice(); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [toolStarts, startPractice]);
 
     // A PDF has nothing to press play on, so having it on screen starts the time. Opened in a
     // background tab, it waits until the tab is seen.
@@ -419,7 +446,10 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
                         elapsedSeconds={elapsedSeconds}
                         isTimerRunning={isTimerRunning}
                         onToggleTimer={toggleTimer}
-                        hasStarted={hasStarted}
+                        onTimerButton={pressTimer}
+                        timerStatus={timerStatus}
+                        onKeepCounting={keepCounting}
+                        onGuitarNote={onGuitarNote}
                         onPlaying={startPractice}
                         onEnsureSession={ensureSession}
                         toolTempo={specialMode === 'improvisation' && improvTrack ? improvTempo : null}
@@ -430,11 +460,16 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
                         sessionId={sessionId}
                         disableBpmInputs={isBpmDisabled}
                         localSessionLogs={localSessionLogs}
-                        isScoreLoaded={isLoaded}
-                        isScorePlaying={isPlaying}
+                        isScoreLoaded={isLoaded && !isSidebarDisabled}
+                        isScorePlaying={isPlaying && !isSidebarDisabled}
                         metronomeTarget={metronomeTarget}
                         rhythmEvalEnabled={supportsRhythmEval(specialMode)}
                         metronomeEnabled={supportsHeaderMetronome(specialMode)}
+                        tunerEnabled={supportsTuner(specialMode)}
+                        metronomePrimary={specialMode === null || isTempoTool(specialMode)}
+                        sidebarSlots={sidebarSlots}
+                        clickRef={clickRef}
+                        onInputPanelOpen={revealSidebar}
                         onMetronomeTempo={setMetronomeBpm}
                         apiRef={apiRef}
                         onScoreRhythm={setScoreRhythm}
@@ -556,6 +591,12 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
                     autoLoop={mode === 'routine' || playingAlong}
                     transport={showSongAudio ? audioTransport : null}
                     playRef={sidebarPlayRef}
+                    revealRef={sidebarRevealRef}
+                    clickRef={clickRef}
+                    isClickPlaying={isMetronomePlaying}
+                    onClickSettingsSlot={setClickSettingsSlot}
+                    onClickOnlySlot={setClickOnlySlot}
+                    onInputSlot={setInputSlot}
                     scoreId={activeExercise?.id ?? (fileName ? `file:${fileName}` : null)}
                     soundSource={soundSource}
                     audioKind={songAudioKind}

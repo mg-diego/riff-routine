@@ -6,15 +6,24 @@ import { insertPracticeLog, updatePracticeLog } from '@/lib/practiceLogs';
 import type { PracticeLogDetail } from '@/lib/types';
 import { MIN_SAVED_SECONDS } from '@/lib/practiceDay';
 import { track } from '@/lib/track';
+import { shouldPauseIdle, timerStatus } from '@/lib/practiceIdle';
+import { isSounding, onSounding } from '@/lib/sounding';
 
-export function usePracticeSession(mode: PracticeMode, routineId: string | null, activeExerciseId: string | null = null) {
+export function usePracticeSession(mode: PracticeMode, routineId: string | null, activeExerciseId: string | null = null,
+  /** The time runs with nothing to play (a PDF on screen): silence never pauses it. */
+  { idleExempt = false }: { idleExempt?: boolean } = {}) {
   const [exerciseTimes, setExerciseTimes] = useState<Record<string, number>>({});
   const [isTimerRunning, setIsTimerRunning] = useState(false);
-  /** Something was played (or the timer was started by hand): from then on it is practice. */
-  const [hasStarted, setHasStarted] = useState(false);
+  /** This exercise's time has begun: until then it waits for something to be played. */
+  const [startedHere, setStartedHere] = useState(false);
+  /** Paused by itself after a minute with nobody playing. */
+  const [idlePaused, setIdlePaused] = useState(false);
   const [routineName, setRoutineName] = useState<string>('');
   const [sessionId, setSessionId] = useState<string | null>(null);
   const startedRef = useRef(false);
+  const lastActivityRef = useRef(0);
+  /** The player said to keep counting (or started the timer by hand): no more pauses in this exercise. */
+  const keepCountingRef = useRef(false);
   const sessionRef = useRef<Promise<string | null> | null>(null);
 
   const currentKey = activeExerciseId || 'free-mode';
@@ -41,19 +50,59 @@ export function usePracticeSession(mode: PracticeMode, routineId: string | null,
     return sessionRef.current;
   }, [mode, routineId]);
 
-  /** First real action (play, metronome, using a tool, the timer's own button): the time starts. */
+  /**
+   * First real action (play, metronome, using a tool, the timer's own button): the time starts. Playing
+   * again also resumes it, whoever paused it.
+   */
   const startPractice = useCallback(() => {
-    if (mode === 'free' || startedRef.current) return;
+    if (mode === 'free') return;
+    lastActivityRef.current = Date.now();
     startedRef.current = true;
-    setHasStarted(true);
+    setStartedHere(true);
+    setIdlePaused(false);
     setIsTimerRunning(true);
     void ensureSession();
   }, [mode, ensureSession]);
 
-  // Inside a routine already under way, the next exercise keeps counting (also after a pause).
+  // Every exercise of a routine waits for something to be played, also with the routine under way.
   useEffect(() => {
-    if (mode === 'routine' && startedRef.current) setIsTimerRunning(true);
-  }, [activeExerciseId, mode]);
+    keepCountingRef.current = false;
+    setIsTimerRunning(false);
+    setStartedHere(false);
+    setIdlePaused(false);
+  }, [activeExerciseId]);
+
+  /** Something happened that counts as practising: a click, a key, a note from the guitar. */
+  const noteActivity = useCallback(() => { lastActivityRef.current = Date.now(); }, []);
+
+  // A minute with nothing sounding and nobody touching anything pauses the time (lib/practiceIdle).
+  useEffect(() => {
+    if (!isTimerRunning) return;
+    noteActivity();
+    const events = ['pointerdown', 'keydown', 'wheel'] as const;
+    events.forEach(e => window.addEventListener(e, noteActivity, { capture: true, passive: true }));
+    // The minute counts from the end of the last sound.
+    const offSounding = onSounding(noteActivity);
+    const id = window.setInterval(() => {
+      if (!shouldPauseIdle({
+        running: true, sounding: isSounding(), exempt: idleExempt || keepCountingRef.current,
+        lastActivityAt: lastActivityRef.current, now: Date.now(),
+      })) return;
+      setIsTimerRunning(false);
+      setIdlePaused(true);
+    }, 1000);
+    return () => {
+      events.forEach(e => window.removeEventListener(e, noteActivity, { capture: true }));
+      offSounding();
+      window.clearInterval(id);
+    };
+  }, [isTimerRunning, idleExempt, noteActivity]);
+
+  /** "Keep counting" on the pause notice. */
+  const keepCounting = useCallback(() => {
+    keepCountingRef.current = true;
+    startPractice();
+  }, [startPractice]);
 
   useEffect(() => {
     if (mode !== 'routine' || !routineId) return;
@@ -83,8 +132,14 @@ export function usePracticeSession(mode: PracticeMode, routineId: string | null,
   }, [isTimerRunning, currentKey]);
 
   const toggleTimer = () => {
-    if (!startedRef.current) startPractice();
-    else setIsTimerRunning(prev => !prev);
+    if (isTimerRunning) setIsTimerRunning(false);
+    else startPractice();
+  };
+
+  /** The timer's own button: started by hand, it is the player who decides when it stops. */
+  const pressTimer = () => {
+    if (!isTimerRunning) keepCountingRef.current = true;
+    toggleTimer();
   };
 
   const saveExerciseLog = async (
@@ -179,12 +234,15 @@ export function usePracticeSession(mode: PracticeMode, routineId: string | null,
   return {
     elapsedSeconds,
     isTimerRunning,
-    hasStarted,
+    timerStatus: timerStatus({ running: isTimerRunning, startedHere, idlePaused }),
     routineName,
     sessionId,
     ensureSession,
     startPractice,
     toggleTimer,
+    pressTimer,
+    keepCounting,
+    noteActivity,
     saveExerciseLog,
     finishSession,
   };

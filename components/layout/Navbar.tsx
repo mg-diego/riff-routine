@@ -85,12 +85,13 @@ export default function Navbar() {
     const [isGuest, setIsGuest] = useState(false);
     const [showAccountMenu, setShowAccountMenu] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false); // phone: the full-screen nav sheet
-    const collapsed = useSidebarCollapsed(); // desktop: icon rail instead of the full column
+    const inRoom = /^(\/[a-z]{2})?\/practice$/.test(pathname);
+    const collapsed = useSidebarCollapsed(inRoom); // desktop: icon rail instead of the full column
     const accountRef = useRef<HTMLDivElement>(null);
 
     const toggleCollapsed = () => {
         setShowAccountMenu(false);
-        setSidebarCollapsed(!collapsed);
+        setSidebarCollapsed(!collapsed, inRoom);
     };
 
     const isProOrLifetime = tier === 'pro' || tier === 'lifetime';
