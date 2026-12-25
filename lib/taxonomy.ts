@@ -72,15 +72,17 @@ export interface Classification {
     format: Format;
 }
 
+/** The area a format belongs to unless the user says otherwise: a whole piece is repertoire. */
+export const areaOfFormat = (format: Format): Area => (format === 'song' || format === 'solo' ? 'repertoire' : DEFAULT_AREA);
+
 export function classifyLegacy(technique: string | null | undefined, title?: string | null): Classification {
     const tags = (technique ?? '').split(',').map(s => s.trim()).filter(Boolean);
     const techniques = [...new Set(tags.map(t => LEGACY_TECHNIQUES[t]).filter(Boolean))];
     const format = LEGACY_FORMATS.find(([tag]) => tags.includes(tag))?.[1] ?? DEFAULT_FORMAT;
 
-    let area: Area = DEFAULT_AREA;
+    let area: Area = areaOfFormat(format);
     if (title && SYSTEM_TITLE_AREAS[title]) area = SYSTEM_TITLE_AREAS[title];
-    else if (format === 'song' || format === 'solo') area = 'repertoire';
-    else if (tags.includes('Rhythm')) area = 'rhythm';
+    else if (area === DEFAULT_AREA && tags.includes('Rhythm')) area = 'rhythm';
 
     return { area, techniques, format };
 }

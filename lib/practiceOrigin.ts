@@ -23,7 +23,8 @@ export function rememberPracticeOrigin(pathname: string, search = '') {
     const path = withoutLocale(pathname);
     if (/^\/(practice|welcome)(\/|$)/.test(path)) return;
     // Forms that already did their job: back to the list, not to an empty form.
-    const target = /^\/routines\/(plan|new)$/.test(path) ? '/routines' : path + search;
+    const form = path.match(/^\/(routines|library)\/(?:plan|new)$/);
+    const target = form ? `/${form[1]}` : path + search;
     try { window.sessionStorage.setItem(KEY, target); } catch { /* storage blocked: the default for the mode */ }
 }
 

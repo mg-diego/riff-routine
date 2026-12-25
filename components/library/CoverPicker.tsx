@@ -15,6 +15,8 @@ interface CoverPickerProps {
   value: string | null;
   onChange: (value: string | null) => void;
   disabled?: boolean;
+  /** The cover in large, next to the exercise's name. */
+  heading?: string;
 }
 
 const DEBOUNCE_MS = 700;
@@ -23,7 +25,7 @@ const DEBOUNCE_MS = 700;
  * Album cover: looked up from the title as the user
  * types; they can remove it or search again. Never asks them to pick an image.
  */
-export function CoverPicker({ title, area, value, onChange, disabled }: CoverPickerProps) {
+export function CoverPicker({ title, area, value, onChange, disabled, heading }: CoverPickerProps) {
   const t = useTranslations('ExerciseForm.cover');
   const [dismissed, setDismissed] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -83,6 +85,21 @@ export function CoverPicker({ title, area, value, onChange, disabled }: CoverPic
     : hasCover ? t('current')
     : value === '' ? (notFound ? t('notFound') : t('none'))
     : t('hint');
+
+  if (heading !== undefined) {
+    return (
+      <div className={styles.large}>
+        <ExerciseThumb key={value ?? ''} area={area} coverUrl={value} label={t('label')} size="xl" className={styles.largeCover} />
+        <div className={styles.body}>
+          <span className={styles.heading}>{heading}</span>
+          <span className={styles.status} aria-live="polite">{hasCover && !searching ? t('foundByName') : status}</span>
+          <button type="button" onClick={hasCover ? remove : searchAgain} disabled={!hasCover && (searching || !title.trim())} className={styles.quiet}>
+            {hasCover ? t('removeCover') : t('search')}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.picker}>

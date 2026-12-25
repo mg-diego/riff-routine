@@ -1,15 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
-import { loadPlanCandidates, planMinutes, savePlanRoutine, type PlanCandidate, type PlanItem } from '@/lib/autoPlan';
-import { buildTodayPlan } from '@/lib/firstWeek';
-import { CLOSE_PCT, isPlanCurrent, leadItem, readTodayPlan, writeTodayPlan, type StoredPlan } from '@/lib/todayPlan';
+import { useTranslations } from 'next-intl';
+import { CLOSE_PCT } from '@/lib/todayPlan';
 import { wholeMinutes } from '@/lib/utils';
 import type { PracticeLevel } from '@/lib/playerLevel';
 import type { PracticeFocus } from '@/lib/firstSession';
+import { useTodayPlan } from '@/hooks/useTodayPlan';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { usePlanReasonText } from '@/hooks/usePlanReasonText';
 import { ExerciseArt } from '@/components/library/ExerciseArt';
@@ -38,42 +36,9 @@ interface Props {
  */
 export function TodayPlanCard({ userId, minutes, focus, level, todaySeconds, onPlan, className }: Props) {
   const t = useTranslations('TodayPlan');
-  const tp = useTranslations('AutoPlan');
-  const locale = useLocale();
-  const router = useRouter();
   const { formatExercise } = useTranslatedExercise();
   const reasonText = usePlanReasonText();
-  const [candidates, setCandidates] = useState<PlanCandidate[] | null>(null);
-  const [starting, setStarting] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let alive = true;
-    loadPlanCandidates()
-      .then(rows => { if (alive) setCandidates(rows); })
-      .catch(() => { if (alive) { setCandidates([]); setFailed(true); } });
-    return () => { alive = false; };
-  }, []);
-
-  // The same plan on every visit until it's finished or "Another plan" is pressed (lib/todayPlan)
-  const [asked, setAsked] = useState<StoredPlan | null>(null);
-  const stored: StoredPlan | null = useMemo(() => {
-    if (!candidates) return null;
-    const request = { userId, minutes, focus, level };
-    const kept = asked ?? readTodayPlan();
-    if (isPlanCurrent(kept, request, candidates)) return kept;
-    return { ...request, createdAt: new Date().toISOString(), plan: buildTodayPlan(candidates, minutes, focus, level) };
-  }, [candidates, userId, minutes, focus, level, asked]);
-  useEffect(() => { if (stored?.plan.length) writeTodayPlan(stored); }, [stored]);
-  const plan: PlanItem[] = useMemo(() => stored?.plan ?? [], [stored]);
-  const another = () => {
-    if (!candidates) return;
-    setAsked({ userId, minutes, focus, level, createdAt: new Date().toISOString(), plan: buildTodayPlan(candidates, minutes, focus, level) });
-  };
-  const byId = useMemo(() => new Map((candidates ?? []).map(c => [c.exercise.id, c])), [candidates]);
-  const total = planMinutes(plan);
-
-  const lead = useMemo(() => leadItem(plan, candidates ?? []), [plan, candidates]);
+  const { candidates, plan, byId, total, lead, starting, failed, start, another } = useTodayPlan({ userId, minutes, focus, level });
   const leadCandidate = lead ? byId.get(lead.exerciseId) : undefined;
   const leadExercise = leadCandidate ? formatExercise(leadCandidate.exercise) : null;
   const leadReason = plan.find(p => p.exerciseId === lead?.exerciseId)?.reasons.find(r => r.kind !== 'tempoGoal');
@@ -83,19 +48,6 @@ export function TodayPlanCard({ userId, minutes, focus, level, todaySeconds, onP
     onPlan({ slugs: plan.map(p => byId.get(p.exerciseId)?.exercise.slug).filter((s): s is string => !!s), leadId: lead?.exerciseId ?? null });
   }, [candidates, plan, byId, lead, onPlan]);
   const todayMinutes = wholeMinutes(todaySeconds);
-
-  const start = async () => {
-    if (!plan.length) return;
-    setStarting(true);
-    try {
-      const date = new Date().toLocaleDateString(locale, { day: 'numeric', month: 'short' });
-      const id = await savePlanRoutine(plan, tp('routineTitle'), tp('routineDescription', { minutes: total, date }));
-      router.push(`/practice?routine=${id}`);
-    } catch {
-      setFailed(true);
-      setStarting(false);
-    }
-  };
 
   const tempo = lead?.tempo;
   const close = !!tempo && tempo.pct >= CLOSE_PCT;

@@ -34,6 +34,8 @@ interface MetronomeControlsProps {
      * without the settings that have a control there (speed, count-in). Its beats go in MetronomeBeats.
      */
     sidebar?: boolean;
+    /** Under the large metronome (MetronomeStage), which has the beats: only the settings, opening upwards. */
+    stage?: boolean;
 }
 
 const TRAINER_MODES: TrainerMode[] = ['off', 'ramp', 'interval'];
@@ -68,7 +70,7 @@ export function ClickOnlyStatus({ metronome }: { metronome: MetronomeState }) {
     );
 }
 
-export function MetronomeControls({ metronome, onNudgeBpm, onResetTempo, playbackKeysEnabled, shortcutsEnabled, rampTargetDefault, sidebar = false }: MetronomeControlsProps) {
+export function MetronomeControls({ metronome, onNudgeBpm, onResetTempo, playbackKeysEnabled, shortcutsEnabled, rampTargetDefault, sidebar = false, stage = false }: MetronomeControlsProps) {
     const t = useTranslations('PlayerHeader.metronome');
     const {
         settings, updateSettings, updateTrainer, effectiveBpm, baseBpm, trainerOn, upcomingBpm,
@@ -157,7 +159,7 @@ export function MetronomeControls({ metronome, onNudgeBpm, onResetTempo, playbac
                     </svg>
                 </button>
             ) : (<>
-            <MetronomeBeats metronome={metronome} />
+            {!stage && <MetronomeBeats metronome={metronome} />}
             <button type="button" className={cx(styles.summary, upcomingBpm != null && styles.summaryCue)} onClick={() => setOpen(o => !o)}
                 aria-expanded={open} aria-haspopup="dialog" title={t('settings')}>
                 <span>{settings.beatsPerMeasure}/4</span>
@@ -188,7 +190,7 @@ export function MetronomeControls({ metronome, onNudgeBpm, onResetTempo, playbac
             </>)}
 
             {open && (
-                <div className={cx(styles.popover, sidebar && styles.popoverSidebar)} role="dialog" aria-label={t(sidebar ? 'clickSettings' : 'settings')}>
+                <div className={cx(styles.popover, sidebar && styles.popoverSidebar, stage && styles.popoverStage)} role="dialog" aria-label={t(sidebar ? 'clickSettings' : 'settings')}>
                     {sidebar && <span className={styles.hint}>{t('clickSettingsHint')}</span>}
                     <div className={styles.group}>
                         <span className={styles.groupLabel}>{t('timeSignature')}</span>

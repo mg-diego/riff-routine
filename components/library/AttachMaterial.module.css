@@ -1,0 +1,11 @@
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.error {
+  margin: 10px 0 0;
+  font-size: 0.8125rem;
+  color: var(--danger);
+}

@@ -1,0 +1,117 @@
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: auto;
+  padding: 24px;
+}
+
+.beats {
+  display: flex;
+  gap: 18px;
+  height: 22px;
+  margin-bottom: 22px;
+}
+
+.beat {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--surface3);
+}
+
+/* The beat is the data: gold, and cream on the "one" */
+.on {
+  background: var(--gold);
+}
+
+.on:first-child {
+  background: var(--text);
+}
+
+.counting.on {
+  background: var(--muted);
+}
+
+.tempo {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.bpm {
+  width: 2.1em;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-inner);
+  background: transparent;
+  color: var(--gold);
+  font-size: 7.5rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+.bpm::-webkit-inner-spin-button,
+.goal::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.step {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--surface2);
+  color: var(--text);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.step:hover:not(:disabled) {
+  background: var(--surface3);
+}
+
+.step:disabled {
+  opacity: 0.4;
+}
+
+.unit {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 4px 0 26px;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.goal,
+.goalButton {
+  width: 58px;
+  height: 32px;
+  padding: 0 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+.start {
+  height: 56px;
+  min-width: 250px;
+}
+
+.settings {
+  margin-top: 30px;
+}

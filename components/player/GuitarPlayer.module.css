@@ -175,49 +175,6 @@
   flex: 1;
 }
 
-.titleStack2 {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: var(--muted);
-  gap: 1.5rem;
-  padding: 2rem;
-  text-align: center;
-  background: var(--surface);
-  z-index: 10;
-}
-
-.titleStackRow {
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  background: rgba(var(--gold-rgb), 0.1);
-  border: 1px solid rgba(var(--gold-rgb), 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--gold);
-}
-
-.titleHeading {
-  font-family: var(--font-body), sans-serif;
-  font-size: 1.5rem;
-  margin: 0 0 0.5rem 0;
-  color: var(--text);
-  letter-spacing: -0.015em;
-  font-weight: 600;
-}
-
-.descriptionText {
-  margin: 0;
-  max-width: 420px;
-  line-height: 1.6;
-  font-size: 0.95rem;
-}
-
 .newTrackButton:hover {
   transform: scale(1.01);
 }
@@ -238,6 +195,3 @@
 }
 
 /* Only there to notice the first use; the layout is its children's */
-.audioOnly {
-  display: contents;
-}

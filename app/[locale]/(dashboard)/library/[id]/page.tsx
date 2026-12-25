@@ -14,9 +14,11 @@ import { useTranslations } from 'next-intl';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { VALID_FILE_TYPES } from '@/lib/constants';
 import { isCatalog, ownsStorageFile, storagePathOf } from '@/lib/library';
+import { checkScoreFile, fileTypeOf, uploadScoreFile } from '@/lib/scoreFile';
 import { setExerciseGoal } from '@/lib/tempoGoals';
 import { useExerciseActions } from '@/hooks/useExerciseActions';
 import { CatalogItemPanel } from '@/components/library/CatalogItemPanel';
+import { NotesCard } from '@/components/library/NotesCard';
 import { ExerciseOverview } from '@/components/library/ExerciseOverview';
 import styles from './page.module.css';
 import ui from '@/components/ui/ui.module.css';
@@ -113,21 +115,11 @@ export default function ExerciseDetailsPage() {
 
         if (!f) return;
 
-        const ext = f.name.split('.').pop()?.toLowerCase();
-        if (!ext || !['gp', 'gp3', 'gp4', 'gp5', 'gpx', 'pdf'].includes(ext)) {
-            setError(t('fileDrop.invalidFormat')); 
-            return;
-        }
+        const kind = checkScoreFile(f);
+        if (kind === 'invalidFormat' || kind === 'invalidSize') { setError(t(`fileDrop.${kind}`)); return; }
 
-        const MAX_PDF_SIZE = 5 * 1024 * 1024; // 5 MB en bytes
-        if (ext === 'pdf' && f.size > MAX_PDF_SIZE) {
-            setError(t('fileDrop.invalidSize')); // O la traducción que definiste
-            return;
-        }
-
-        // Seteamos el archivo y actualizamos el tipo de archivo
         setFile(f);
-        setFileType(ext === 'pdf' ? 'pdf' : 'gp5');
+        setFileType(fileTypeOf(f));
         setError(null);
     };
 
@@ -144,35 +136,16 @@ export default function ExerciseDetailsPage() {
             const { data: { user }, error: authError } = await supabase.auth.getUser();
             if (authError || !user) throw new Error(t('form.authRequired'));
 
-            let currentFileUrl = exercise.file_url;
-            
-            // Usamos directamente el estado que ya controlamos en la UI
-            const currentFileType = fileType; 
-
-            if (file) {
-                if (isGuestUser(user)) throw new Error(tGuest('uploadNeedsAccount'));
-                const fileExt = file.name.split('.').pop()?.toLowerCase() || 'gp5';
-                const filePath = `${user.id}/${crypto.randomUUID()}.${fileExt}`;
-
-                const { error: uploadError } = await supabase.storage.from('guitar_tabs').upload(filePath, file);
-
-                if (uploadError) throw uploadError;
-
-                const { data: { publicUrl } } = supabase.storage.from('guitar_tabs').getPublicUrl(filePath);
-                currentFileUrl = publicUrl;
-
-                // A duplicate may still point at the catalog file: only remove files this user uploaded.
-                const oldPath = storagePathOf(exercise.file_url);
-                if (ownsStorageFile(oldPath, user.id)) {
-                    await supabase.storage.from('guitar_tabs').remove([oldPath!]);
-                }
-            }
+            if (file && isGuestUser(user)) throw new Error(tGuest('uploadNeedsAccount'));
+            const fileColumns = file ? await uploadScoreFile(user, file) : {};
+            // A duplicate may still point at the catalog file: only remove files this user uploaded.
+            const oldPath = file ? storagePathOf(exercise.file_url) : null;
+            if (ownsStorageFile(oldPath, user.id)) await supabase.storage.from('guitar_tabs').remove([oldPath!]);
 
             const { data: rawData, error: dbError } = await supabase.from('exercises')
                 .update({
                     title: name.trim(),
-                    file_url: currentFileUrl,
-                    file_type: currentFileType, // Guardamos el formato correcto en BD
+                    ...fileColumns,
                     ...classificationColumns(classification),
                     bpm_suggested: bpmSuggested ? parseInt(String(bpmSuggested)) : null,
                     bpm_goal: bpmGoal ? parseInt(String(bpmGoal)) : null,
@@ -280,7 +253,10 @@ export default function ExerciseDetailsPage() {
                 />
             ) : (
             <>
-                <ExerciseOverview exercise={formatExercise(exercise)} />
+                <ExerciseOverview exercise={formatExercise(exercise)} notes={!exercise.file_url && exercise.kind !== 'tool' && (
+                    <NotesCard exercise={exercise} audio={audioLink} onAudio={setAudioLink}
+                        onExercise={updated => { setExercise({ ...exercise, ...updated }); setNotes(updated.notes ?? ''); setFileType(updated.file_type || 'gp5'); }} />
+                )} />
                 <h2 className={styles.title}>{t('title')}</h2>
 
                 <ExerciseForm

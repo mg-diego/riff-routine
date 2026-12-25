@@ -24,3 +24,13 @@ Cómo llegan los ejercicios base del catálogo a la biblioteca de cada usuario. 
 - **Imagen de un ejercicio** (`exerciseArt` en [`lib/tabPreview.ts`](../lib/tabPreview.ts)): portada del disco, si no su tablatura, si no el icono del área. La portada manda siempre, también sobre un PDF. En la ficha salen las dos: la portada identifica la canción y la partitura va en su tarjeta.
 - **De dónde sale la tablatura:** del catálogo, de `lib/catalog/previews.json` (lo escribe `npm run catalog`: los 8 primeros compases desde el primero con notas). De un Guitar Pro propio, se lee el archivo en el navegador con alphaTab la primera vez y se guarda en `localStorage` (los 60 últimos). PDF y herramientas no tienen.
 - **En la biblioteca:** «En curso» son siempre tarjetas grandes; el resto, filas o tarjetas según se elija, con la misma imagen. El título abre la ficha. La tablatura se carga al acercarse a la pantalla y los archivos propios se leen de uno en uno, para no bloquear una biblioteca grande. Sin tocar: «Sin tocar» y el rango de BPM; tocado: tempo frente a la meta.
+- **Sin tablatura:** en lugar de la partitura salen las notas, que se editan ahí mismo, y los botones para añadir la tablatura o la grabación ([`NotesCard`](../components/library/NotesCard.tsx), [`AttachMaterial`](../components/library/AttachMaterial.tsx)). El botón principal dice a qué tempo se va a tocar.
+
+## Nuevo ejercicio
+
+`/library/new` empieza por el archivo, no por el formulario: con un Guitar Pro casi todo se rellena solo.
+
+- **Tres caminos:** soltar la tablatura, «Tengo la grabación» (MP3 o YouTube) y «Solo quiero apuntarlo». La tablatura puede llegar después.
+- **Lo que se lee del archivo** ([`lib/scoreFile.ts`](../lib/scoreFile.ts), `readScoreFile` en `lib/tabPreview.ts`): el nombre, el tempo como meta y los primeros compases. «Empiezas a» se propone al 70 % de la meta, en pasos de 5. De un PDF solo sale el nombre.
+- **Preguntas mínimas:** nombre, tempos, qué es y nivel (3 por defecto). El área se deduce del formato (`areaOfFormat`) hasta que se elige a mano en «Más detalles», con técnicas, notas y grabación.
+- **«Empiezas a» se cumple:** un ejercicio propio nunca tocado abre la sala a ese tempo (`openingBpm` en `lib/bpmGoal.ts`); los del catálogo siguen abriendo al tempo de su partitura.
