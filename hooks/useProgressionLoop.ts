@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSounding } from '@/hooks/useSounding';
 import * as Tone from 'tone';
 
 /** How often the chord is strummed: once per chord, every two beats or on every beat. */
@@ -39,6 +40,7 @@ const TICK_MS = 25;
  */
 export function useProgressionLoop(config: ProgressionLoopConfig, playNotesAt: PlayNotesAt) {
     const [isPlaying, setIsPlaying] = useState(false);
+    useSounding(isPlaying);
     const [position, setPosition] = useState<LoopPosition | null>(null);
 
     const configRef = useRef(config);

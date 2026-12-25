@@ -386,3 +386,49 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* In the sidebar: a square button in the click row, its panel as wide as the column (the row is the anchor) */
+.rootSidebar { display: contents; }
+
+.gear {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: var(--radius-control);
+  background: var(--surface2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.gear:hover,
+.gear[aria-expanded='true'] {
+  background: var(--surface3);
+}
+
+.gear:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.popoverSidebar {
+  width: auto;
+  right: 0;
+  background: var(--surface2);
+}
+
+.clickOnly {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.clickOnlyText {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--muted);
+}

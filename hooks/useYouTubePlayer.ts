@@ -3,6 +3,7 @@
 // A YouTube player driven through the IFrame API, for what a plain embed can't do: read the
 // current second (to follow the chords) and jump to one (bars, loops).
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useSounding } from '@/hooks/useSounding';
 
 export interface YTPlayer {
   getCurrentTime(): number;
@@ -68,6 +69,7 @@ export function useYouTubePlayer(host: RefObject<HTMLDivElement | null>, videoId
   const player = useRef<YTPlayer | null>(null);
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(false);
+  useSounding(playing);
 
   useEffect(() => {
     const container = host.current;

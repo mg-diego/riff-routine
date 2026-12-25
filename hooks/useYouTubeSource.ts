@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useSounding } from '@/hooks/useSounding';
 import { DEFAULT_PARAMS, type PracticePlayer } from '@/hooks/useAudioPlayer';
 import { loadApi, type YTPlayer } from '@/hooks/useYouTubePlayer';
 import type { StretchParams } from '@/lib/stretchWorklet';
@@ -55,6 +56,7 @@ export function useYouTubeSource(
     const [errorFor, setErrorFor] = useState<string | null>(null);
     const [track, setTrack] = useState<{ name: string; duration: number } | null>(null);
     const [playing, setPlaying] = useState(false);
+    useSounding(playing);
     const [position, setPosition] = useState(0);
     const [volume, setVolumeState] = useState(0.9);
     const paramsRef = useRef<StretchParams>(DEFAULT_PARAMS);

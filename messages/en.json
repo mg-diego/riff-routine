@@ -1171,38 +1171,36 @@
       "unsavedTime": "You have unrecorded time. Are you sure you want to leave?"
     },
     "labels": {
-      "tempoPresets": "% of score",
-      "routine": "Routine:",
+      "tempoPresets": "% of the score’s tempo",
       "noFile": "No file",
       "loading": "Loading...",
       "level": "Lv. {diff}",
-      "endRoutine": "End Routine",
       "closeExercise": "Finish",
       "currentBpm": "Current BPM",
-      "targetBpm": "Target",
-      "suggestedBpm": "Suggested:",
-      "metronome": "Metronome",
-      "timerCompleted": "✓ Time completed!",
-      "timerRunning": "Practicing",
-      "timerPaused": "Paused",
+      "targetBpm": "Goal",
+      "suggestedBpm": "Suggested",
+      "timerCompleted": "Complete",
       "progress": "Progress",
       "saving": "Saving...",
       "saved": "✓ Saved",
       "saveProgress": "Save progress",
-      "timerWaits": "The time starts when you play",
       "prevExercise": "Previous exercise",
       "next": "Next",
-      "nextExercise": "Next: {title}"
+      "nextExercise": "Next: {title}",
+      "tempo": "Tempo",
+      "goal": "Goal {bpm}",
+      "noGoal": "No goal",
+      "editGoal": "{bpm} BPM · Edit",
+      "slower": "{n} BPM slower",
+      "faster": "{n} BPM faster"
     },
     "tooltips": {
       "finish": "Saves what you practised and closes the exercise. While you practise it saves on its own every minute.",
-      "tempoPresets": "Tempo relative to the score's ({bpm} BPM). The tempo up here applies to both the track and the metronome.",
       "tempoPreset": "{pct}% of the score's tempo: {bpm} BPM",
       "pauseMetronome": "Pause metronome",
       "startMetronome": "Start metronome",
-      "metronomeFree": "A click to play along on your own. It is not evaluated: the score playback is. It shares the tempo with the track and stops when you press play.",
-      "metronomeWithTrack": "It shares the tempo with the track and stops when you press play.",
-      "goalFromTempoGoal": "This is your tempo goal's target. Click to edit it."
+      "goalFromTempoGoal": "This is your tempo goal's target. Click to edit it.",
+      "tempo": "Tempo of the score, the audio and the click"
     },
     "errors": {
       "invalidBpm": "Invalid BPM",
@@ -1244,7 +1242,23 @@
         "cueSoundHint": "In the last bar before a noticeable change, the clicks rise in pitch and volume up to the change.",
         "cueAnnounce": "Next bar at {bpm} BPM"
       },
-      "speedTrainerHint": "The trainer sets the tempo while it's on."
+      "speedTrainerHint": "The trainer sets the tempo while it's on.",
+      "clickSettings": "Click settings",
+      "clickSettingsHint": "For “Click only”. With the score, the click follows its bars.",
+      "clickOnly": "Just the metronome, at {bpm} BPM. The score stays silent."
+    },
+    "timer": {
+      "waiting": "Starts when you play",
+      "running": "Counting",
+      "paused": "Paused",
+      "idle": "Paused",
+      "start": "Count the time",
+      "pause": "Pause the time"
+    },
+    "idle": {
+      "title": "Time paused: nothing played for a minute.",
+      "hint": "It counts again when you press Play.",
+      "keep": "I’m still practicing"
     }
   },
   "ScalesPanel": {
@@ -1321,18 +1335,18 @@
       "record": "Evaluate",
       "stop": "Stop",
       "hint": "Play along with count-in and click and I’ll tell you which notes and bars you miss (R). “Play” is just for listening.",
-      "hintSetup": "First connect your guitar or mic (“Connect guitar”, at the top).",
-      "needsInput": "To be evaluated, connect your guitar or mic.",
-      "connect": "Connect",
+      "needsInput": "Connect it to have your playing evaluated.",
       "nudge": "Want to know how it’s going? Press Evaluate (R).",
-      "nudgeToast": "How’s it going? Press Evaluate (R) and I’ll tell you"
+      "nudgeToast": "How’s it going? Press Evaluate (R) and I’ll tell you",
+      "ready": "Play along and I’ll tell you which notes you miss.",
+      "needsTab": "To have your playing evaluated, pick “Tab” under “What plays”."
     },
     "toasts": {
       "pause": "Pause",
       "play": "Play",
       "stop": "Stop",
-      "trackClickOff": "Track click off",
-      "trackClickOn": "Track click on",
+      "trackClickOff": "Click off",
+      "trackClickOn": "Click on",
       "loopOff": "Loop off",
       "loopOn": "Loop on",
       "fretboardOn": "Fretboard on",
@@ -1342,19 +1356,18 @@
     },
     "sections": {
       "controls": "Controls",
-      "tools": "Tools",
       "playback": "Playback",
       "tracks": "Tracks — {count}",
       "zoom": "Zoom",
       "sheet": "Sheet",
-      "tone": "Guitar tone",
+      "tone": "Sound",
       "sound": "What plays"
     },
     "labels": {
       "playShortcut": "Play / pause (Space)",
       "shortcuts": "Shortcuts:",
-      "trackClick": "Track click",
-      "trackClickHint": "A click that plays along with playback and follows its tempo changes",
+      "trackClick": "Click",
+      "trackClickHint": "A click that plays along with playback and follows its tempo changes (M)",
       "countIn": "Count in",
       "loop": "Loop",
       "pause": "Pause",
@@ -1374,12 +1387,18 @@
       "toneAcoustic": "Acoustic",
       "toneHint": "Applies to the guitar tracks",
       "soundTab": "Tab",
-      "soundTabHint": "Play plays the tab with the guitar tone you pick",
+      "soundTabHint": "The tab sounds, with the guitar tone you pick",
       "soundAudio": "Audio",
       "soundAudioHint": "Add the song's MP3 or YouTube video to play along with",
-      "soundRecordingHint": "Play plays the song's MP3 or video and the tab follows it",
+      "soundRecordingHint": "The song’s MP3 or video sounds and the tab follows it",
       "fretboard": "Fretboard",
-      "fretboardHint": "Shows the notes being played on a guitar neck"
+      "fretboardHint": "Shows the notes being played on a guitar neck",
+      "spaceKey": "Space",
+      "countInHint": "A bar of clicks before it starts (C)",
+      "soundClick": "Click only",
+      "soundClickHint": "Only the metronome sounds, to play on your own",
+      "fold": "Fold the controls",
+      "unfold": "Show the controls"
     },
     "instruments": {
       "acousticGuitar": "Acoustic guitar",
@@ -2624,7 +2643,8 @@
     "compareHint": "Press any option to hear it and compare it with the one that played.",
     "confusion": "Your most common mix-up: {answer}, which you take for {chosen} ({count} times). Press both to compare them.",
     "next": "Next",
-    "shortcuts": "Keys: space replays · 1–{max} answers · Enter next"
+    "shortcuts": "Keys: space replays · 1–{max} answers · Enter next",
+    "spaceKey": "Space"
   },
   "HarmonizationPanel": {
     "title": "Harmonization",
@@ -3208,7 +3228,9 @@
     "introWrong": "It tells you which notes you miss and which are off time.",
     "introWhere": "It marks on the score where your timing slips.",
     "introCoach": "It gives you tips to improve, like a teacher.",
-    "introNeed": "You need your guitar plugged into an audio interface (or a mic with headphones)."
+    "introNeed": "You need your guitar plugged into an audio interface (or a mic with headphones).",
+    "settings": "Guitar settings",
+    "settingsCalibrate": "Guitar settings: calibration pending"
   },
   "FreePracticeEmpty": {
     "title": "Open a score",
@@ -3480,7 +3502,7 @@
     "pitchUp": "Up a semitone",
     "volume": "Volume",
     "reset": "Back to the original",
-    "drives": "The Play above plays this audio at the header's BPM and the tab follows it. Click the tab to jump.",
+    "drives": "Play plays this audio at the header's BPM and the tab follows it. Click the tab to jump.",
     "speed": "Speed",
     "speedOriginal": "original",
     "speedTitle": "Follows the header's BPM. 100 % is the recording's own speed, even if the song changes tempo",
@@ -3848,7 +3870,7 @@
               "Plug in the interface or multi-effects before opening the page. Then open any exercise:"
             ],
             "steps": [
-              "Press \"Connect guitar\" (with a score) or \"Rate my playing\" (with the metronome) at the top, then \"Start\".",
+              "Press \"Connect guitar\" (in the panel on the right, with a score) or \"Rate my playing\" (at the top, without one), then \"Start\".",
               "The browser asks for permission to use the microphone: allow it. That is what the browser calls any audio input, an interface included.",
               "Input: choose your device and, if it has several inputs, the one your guitar is on. \"Auto\" uses whichever is loudest.",
               "Level: play a few notes. The dot should light up with every note, and not when you're not playing. If it doesn't light up, raise the interface gain or the sensitivity; if it lights up on its own, lower it.",
@@ -3927,7 +3949,7 @@
               "Lots of notes \"not heard\" even though you played them: low level, the wrong input, or a preset with heavy distortion or delay. Try a cleaner preset.",
               "Lots of extra notes: open strings ringing (mute them with your hand), sensitivity set too high, or the mic hearing the speakers (use headphones).",
               "Everything comes out late or early by the same amount: calibrate again, especially if you changed device or audio settings. With a score, sync adjusts itself on every take; in \"More options\" you can set it by hand.",
-              "Lots of \"wrong\" notes you played right: tune the guitar with the tuner at the top and try again."
+              "Lots of \"wrong\" notes you played right: tune the guitar with the app's tuner and try again."
             ],
             "after": [
               "If it still doesn't add up, write to us: knowing your gear and the exercise, we can look into it."

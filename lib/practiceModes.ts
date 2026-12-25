@@ -57,11 +57,15 @@ export const supportsRhythmEval = (specialMode: SpecialMode | null) =>
  * Tools that keep their own time: the chord loop (harmonization, composition, with its
  * own tempo and click) or the recording (audio). A header metronome there would be a
  * second clock that can't line up with theirs, so the header only keeps the tuner.
+ * Ear training has no pulse at all: a metronome there would only take the space bar from it.
  */
-const OWN_CLOCK_MODES: readonly SpecialMode[] = ['harmonization', 'composition', 'audio'];
+const NO_METRONOME_MODES: readonly SpecialMode[] = ['harmonization', 'composition', 'audio', 'earTraining'];
 
 export const supportsHeaderMetronome = (specialMode: SpecialMode | null) =>
-  specialMode === null || !OWN_CLOCK_MODES.includes(specialMode);
+  specialMode === null || !NO_METRONOME_MODES.includes(specialMode);
+
+/** The tuner, wherever a guitar is in hand: ear training is done by listening. */
+export const supportsTuner = (specialMode: SpecialMode | null) => specialMode !== 'earTraining';
 
 export const isSpecialMode = (value: string): value is SpecialMode =>
   (SPECIAL_MODES as readonly string[]).includes(value);

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSounding } from '@/hooks/useSounding';
 import { scheduleClick } from '@/hooks/useMetronome';
 import { PREROLL_S, takeBuffer, takeTimeline, type Take } from '@/lib/take';
 
@@ -19,6 +20,7 @@ interface Playing {
  */
 export function useTakePlayer(getAudioContext: () => AudioContext) {
     const [playing, setPlaying] = useState(false);
+    useSounding(playing);
     /** Seconds into the take (whole seconds: the readout doesn't need more, and the bar re-renders less). */
     const [position, setPosition] = useState(0);
     const [withClick, setWithClick] = useState(true);
