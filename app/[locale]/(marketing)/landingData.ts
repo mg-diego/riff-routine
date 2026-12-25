@@ -1,52 +1,8 @@
 // Sample data for the interface fragments on the landing page.
-// Totals are computed from the rows, never typed separately.
 
-export const SAMPLE_EXERCISES = [
-  { title: 'Legato Speed Techniques', level: 3, techniques: ['Legato'], current: 132, goal: 140 },
-  { title: 'Sweep Picking Arpeggios', level: 4, techniques: ['Sweep Picking'], current: 104, goal: 120 },
-  { title: 'Tapping Licks – A Minor', level: 2, techniques: ['Tapping'], current: 120, goal: 120 },
-  { title: '3 notes per beat', level: 1, techniques: ['Alternate Picking', 'Warm-up'], current: 122, goal: 130 },
-  { title: 'Master Of Puppets – riff', level: 5, techniques: ['Song', 'Down Picking'], current: 176, goal: 220 },
-];
-
-export const SAMPLE_ROUTINE = [
-  { title: 'Chromatic warm-up', minutes: 5, bpm: 90 },
-  { title: '3 notes per beat', minutes: 10, bpm: 122 },
-  { title: 'Sweep Picking Arpeggios', minutes: 10, bpm: 104 },
-  { title: 'Master Of Puppets – riff', minutes: 5, bpm: 176 },
-];
-
-export const ROUTINE_MINUTES = SAMPLE_ROUTINE.reduce((sum, row) => sum + row.minutes, 0);
-
-// Six fret numbers per string, low E at the bottom: a 3-notes-per-string run
-export const SAMPLE_TAB: string[][] = [
-  ['', '', '', '', '', '', '', '', '', '5', '7', '8'],
-  ['', '', '', '', '', '', '5', '6', '8', '', '', ''],
-  ['', '', '', '4', '5', '7', '', '', '', '', '', ''],
-  ['', '', '', '', '', '', '', '', '', '', '', ''],
-  ['5', '7', '8', '', '', '', '', '', '', '', '', ''],
-  ['', '', '', '', '', '', '', '', '', '', '', ''],
-];
-
-// 26 weeks × 7 days of practice minutes, generated from a fixed seed so every render matches
-export const HEATMAP: number[] = (() => {
-  let seed = 7;
-  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  return Array.from({ length: 26 * 7 }, (_, i) => {
-    const week = Math.floor(i / 7);
-    const busy = week > 4 && week < 12 ? 0.75 : week > 17 ? 0.6 : 0.3;
-    if (rand() > busy) return 0;
-    return [12, 20, 25, 35, 45, 60][Math.floor(rand() * 6)];
-  });
-})();
-
-export const HEATMAP_ACTIVE_DAYS = HEATMAP.filter(m => m > 0).length;
-export const HEATMAP_MINUTES = HEATMAP.reduce((sum, m) => sum + m, 0);
-export const HEATMAP_STREAK = (() => {
-  let streak = 0;
-  for (let i = HEATMAP.length - 1; i >= 0 && HEATMAP[i] > 0; i--) streak++;
-  return streak;
-})();
+// The exercise "How it works" follows, and the next one in its routine
+export const HOW_EXERCISE = { title: 'Sweep Picking Arpeggios', current: 104, goal: 120 };
+export const HOW_NEXT = '3 notes per beat';
 
 // Two evaluated passes of "4 notes per beat" (8 bars × 16 semiquavers), as the app shows them.
 // Each bar is how many of its 16 notes landed; every count, percentage and weak spot is derived.
@@ -90,13 +46,33 @@ export const SAMPLE_PASSES = [
 // The first pass's tip: its third semiquaver of each beat lands this late on average
 export const PASS_LATE_MS = 24;
 
+// The hero's tab: the first two bars of the catalog's "Three notes per string in triplets"
+// (content/catalog/alternate-picking/ap-05), as [string, fret], string 0 = high E.
+export const HERO_BPM = 90;
+export const HERO_NOTES: readonly (readonly [number, number])[] = [
+  [5, 5], [5, 7], [5, 8], [4, 5], [4, 7], [4, 8], [3, 5], [3, 7], [3, 9], [2, 5], [2, 7], [2, 9],
+  [1, 6], [1, 8], [1, 10], [0, 7], [0, 8], [0, 10], [0, 10], [0, 8], [0, 7], [1, 10], [1, 8], [1, 6],
+];
+// Two passes, the second one better: what went wrong, by note
+const HERO_FAULTS: readonly Record<number, NoteMark>[] = [
+  { 5: 'off', 8: 'off', 14: 'missed', 17: 'off', 21: 'missed' },
+  { 8: 'off', 21: 'off' },
+];
+export const HERO_PASSES = HERO_FAULTS.length;
+export const heroMark = (pass: number, note: number): NoteMark => HERO_FAULTS[pass][note] ?? 'hit';
+/** Share of the notes played so far that were right. */
+export const heroPct = (pass: number, played: number) => {
+  if (played === 0) return 0;
+  const hits = HERO_NOTES.slice(0, played).filter((_, i) => heroMark(pass, i) === 'hit').length;
+  return Math.round((hits / played) * 100);
+};
+
 // The tempo calculator mirrors the app's Speed panel: same notes per minute, a different pulse
 export const SUBDIVISIONS = [1, 2, 3, 4, 5, 6, 8] as const;
 export type Subdivision = (typeof SUBDIVISIONS)[number];
 export const metronomeFor = (bpm: number, from: number, to: number) => Math.round((bpm * from) / to);
 
 if (process.env.NODE_ENV !== 'production') {
-  console.assert(ROUTINE_MINUTES === 30, 'sample routine should add up to 30 min');
   console.assert(SAMPLE_PASSES[1].pct > SAMPLE_PASSES[0].pct, 'the second pass improves');
   console.assert(metronomeFor(120, 4, 1) === 480 && metronomeFor(120, 4, 8) === 60, 'tempo maths');
 }

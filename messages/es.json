@@ -19,6 +19,18 @@
       "secondary": "Mira cómo te escucha",
       "photoAlt": "Cuerpo de una guitarra eléctrica Gibson Les Paul roja con dos pastillas humbucker"
     },
+    "heroTab": {
+      "listening": "Escuchando tu guitarra · {bpm} BPM",
+      "title": "Tres notas por cuerda en tresillos",
+      "pass": "{n}.ª pasada",
+      "hit": "bien",
+      "off": "a destiempo",
+      "missed": "no sonó",
+      "pause": "Pausar",
+      "resume": "Seguir",
+      "replay": "Repetir",
+      "alt": "Ejemplo: una tablatura cuyas notas se colorean según suenan bien, a destiempo o no suenan. La primera pasada acaba en {first} % y la segunda en {last} %."
+    },
     "guest": {
       "btn": "Probar sin cuenta",
       "loading": "Entrando…",
@@ -56,44 +68,21 @@
       "library": "Tu biblioteca",
       "routine": "Una rutina",
       "player": "El reproductor",
-      "year": "Tu año"
+      "year": "Tu año",
+      "libraryAlt": "La biblioteca: ejercicios en curso con sus BPM actuales y su meta",
+      "routineAlt": "Una rutina de cinco ejercicios con duración y BPM objetivo",
+      "playerAlt": "El reproductor: partitura y tablatura con los controles de reproducción",
+      "yearAlt": "Las estadísticas: tiempo total, racha y mapa de días practicados"
     },
     "ui": {
-      "library": "Biblioteca",
-      "exercises": "{count} ejercicios",
-      "level": "Nv. {level}",
-      "current": "Act.",
       "goal": "Meta",
-      "play": "Tocar",
-      "routineName": "Rutina diaria",
-      "routineMeta": "{count} ejercicios · {minutes} min",
-      "min": "min",
-      "atBpm": "{bpm} BPM",
-      "metronome": "Metrónomo",
-      "practising": "Practicando",
-      "savedProgress": "Guardar progreso",
-      "totalTime": "Tiempo total",
-      "activeDays": "Días activos",
-      "streak": "Racha",
-      "days": "días",
-      "hours": "h",
-      "lastMonths": "Últimos 6 meses",
-      "less": "Menos",
-      "more": "Más"
+      "play": "Tocar"
     },
     "tempo": {
       "heading": "Encuentra tu tempo",
-      "b1Title": "Parte de la velocidad que tocas limpio.",
-      "b1Text": "Pon el metrónomo que aguantas sin fallos. Ese es el número que cuenta.",
       "b1Control": "Metrónomo",
-      "b2Title": "Elige la subdivisión.",
-      "b2Text": "Las mismas notas, otro pulso: mira qué metrónomo poner para cada figura.",
       "b2Control": "Notas por pulso",
-      "b3Title": "Ponle número al objetivo.",
-      "b3Text": "Cada ejercicio guarda unos BPM objetivo, y su barra avanza cada vez que anotas una sesión.",
       "b3Control": "Objetivo",
-      "b4Title": "Guárdalo como ejercicio.",
-      "b4Text": "Guarda el tempo con tu tablatura y retómalo mañana donde lo dejaste.",
       "outTitle": "Pon el metrónomo a",
       "outNotes": "{nps} notas por segundo",
       "outTo": "Para tocar en",
@@ -105,7 +94,10 @@
       "sub4": "Semicorcheas",
       "sub5": "Quintillos",
       "sub6": "Seisillos",
-      "sub8": "Fusas"
+      "sub8": "Fusas",
+      "lead": "Parte de la velocidad que tocas limpio, elige la figura y ponle número al objetivo. Dale a escuchar para oírlo.",
+      "listen": "Escuchar",
+      "stop": "Parar"
     },
     "how": {
       "label": "Paso",
@@ -128,15 +120,6 @@
       "included": "Incluido en la app",
       "included1": "Cromático 1-2-3-4",
       "included2": "Tres notas por cuerda en tresillos"
-    },
-    "stats": {
-      "heading": "Números claros",
-      "f1": "0 €",
-      "c1": "para empezar: {routines} rutinas y {exercises} ejercicios propios, sin tarjeta",
-      "f2": "8",
-      "c2": "herramientas de práctica además de tus tabs: escalas, acordes, ritmo, oído y más",
-      "f3": "6",
-      "c3": "tipos de archivo: .gp, .gp3, .gp4, .gp5, .gpx y PDF"
     },
     "pricing": {
       "heading": "Pásate a Pro cuando lo necesites",
@@ -202,7 +185,6 @@
       "copyright": "© {year} RiffRoutine"
     },
     "photos": {
-      "acoustic": "Manos sobre el mástil y las cuerdas de una guitarra acústica",
       "bridge": "Un puente de trémolo en una guitarra eléctrica de madera"
     }
   },

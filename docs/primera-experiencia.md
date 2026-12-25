@@ -31,6 +31,11 @@ Documento de trabajo (diciembre 2026). Sale de recorrer la app con una cuenta nu
 - Primera pregunta del FAQ: qué hace falta para que te escuche (interfaz o pedalera USB; micro con auriculares, menos preciso; sin audio, partitura y metrónomo).
 - «Cómo funciona» empieza por elegir un ejercicio de la app o subir una tab: no hace falta tener un archivo.
 - Precios: tabla Gratis / Pro solo con lo que el código limita de verdad (rutinas y ejercicios propios, días de estadísticas, grabaciones en la cuenta). El reproductor es el mismo en los dos planes. Las cifras salen de `FREE_TIER_LIMITS`, `CLOUD_MAX_TRACKS` y [`lib/plans.ts`](../lib/plans.ts); un test impide escribirlas a mano en los textos.
+- **Rediseño** (diciembre 2026): más vistosa sin añadir colores ni efectos, solo una animación que explica el producto.
+  - Cabecera con la guitarra a sangre y encima una tablatura ([`HeroTab.tsx`](../app/[locale]/(marketing)/HeroTab.tsx)) que se colorea nota a nota, con los dos primeros compases reales de un ejercicio del catálogo. Dos pasadas (79 % → 92 %) y para; se puede pausar y repetir. Con movimiento reducido sale directamente el resultado.
+  - «Cuatro pantallas» usa capturas reales en vez de paneles dibujados: `public/landing/app/<pantalla>-<idioma>.webp`, de 2008 × 1420, con datos simulados sobre el catálogo. Hay que rehacerlas si cambia mucho una de esas pantallas.
+  - «Encuentra tu tempo» cabe en una pantalla y suena ([`useTempoClick.ts`](../app/[locale]/(marketing)/useTempoClick.ts), el mismo click que la app); se calla al salir de la vista.
+  - Fuera «Números claros»: repetía los límites de la tabla de precios.
 - Cierre «Tu primer ejercicio, en dos minutos».
 - Con sesión iniciada, la cabecera dice «Abrir la app» y todos los botones van a `/home`.
 

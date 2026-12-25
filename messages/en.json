@@ -19,6 +19,18 @@
       "secondary": "See how it listens",
       "photoAlt": "Body of a red Gibson Les Paul electric guitar with two humbucker pickups"
     },
+    "heroTab": {
+      "listening": "Listening to your guitar · {bpm} BPM",
+      "title": "Three notes per string in triplets",
+      "pass": "Pass {n}",
+      "hit": "right",
+      "off": "off the beat",
+      "missed": "not heard",
+      "pause": "Pause",
+      "resume": "Resume",
+      "replay": "Replay",
+      "alt": "Example: a tab whose notes take colour as they sound right, off the beat or not at all. The first pass ends at {first} % and the second at {last} %."
+    },
     "guest": {
       "btn": "Try without an account",
       "loading": "Opening…",
@@ -56,44 +68,21 @@
       "library": "Your library",
       "routine": "A routine",
       "player": "The player",
-      "year": "Your year"
+      "year": "Your year",
+      "libraryAlt": "The library: exercises in progress with their current and goal BPM",
+      "routineAlt": "A routine of five exercises with duration and target BPM",
+      "playerAlt": "The player: score and tab with the playback controls",
+      "yearAlt": "The stats: total time, streak and a map of the days practised"
     },
     "ui": {
-      "library": "Library",
-      "exercises": "{count} exercises",
-      "level": "Lv. {level}",
-      "current": "Cur.",
       "goal": "Goal",
-      "play": "Play",
-      "routineName": "Daily routine",
-      "routineMeta": "{count} exercises · {minutes} min",
-      "min": "min",
-      "atBpm": "{bpm} BPM",
-      "metronome": "Metronome",
-      "practising": "Practising",
-      "savedProgress": "Save progress",
-      "totalTime": "Total time",
-      "activeDays": "Active days",
-      "streak": "Streak",
-      "days": "days",
-      "hours": "h",
-      "lastMonths": "Last 6 months",
-      "less": "Less",
-      "more": "More"
+      "play": "Play"
     },
     "tempo": {
       "heading": "Find your tempo",
-      "b1Title": "Start from the speed you play clean.",
-      "b1Text": "Set the metronome you can hold without mistakes. That is the number that counts.",
       "b1Control": "Metronome",
-      "b2Title": "Choose your subdivision.",
-      "b2Text": "Same notes, different pulse: see what to set the metronome to for every figure.",
       "b2Control": "Notes per beat",
-      "b3Title": "Put a number on the goal.",
-      "b3Text": "Every exercise keeps a target BPM, and its bar moves each time you log a session.",
       "b3Control": "Goal",
-      "b4Title": "Keep it as an exercise.",
-      "b4Text": "Save the tempo with your tab and pick it up tomorrow where you left it.",
       "outTitle": "Set your metronome to",
       "outNotes": "{nps} notes per second",
       "outTo": "To play in",
@@ -105,7 +94,10 @@
       "sub4": "Sixteenth notes",
       "sub5": "Quintuplets",
       "sub6": "Sextuplets",
-      "sub8": "32nd notes"
+      "sub8": "32nd notes",
+      "lead": "Start from the speed you play clean, choose the figure and put a number on the goal. Press listen to hear it.",
+      "listen": "Listen",
+      "stop": "Stop"
     },
     "how": {
       "label": "Step",
@@ -128,15 +120,6 @@
       "included": "Comes with the app",
       "included1": "1-2-3-4 chromatic",
       "included2": "Three notes per string in triplets"
-    },
-    "stats": {
-      "heading": "Plain numbers",
-      "f1": "€0",
-      "c1": "to start: {routines} routines and {exercises} exercises of your own, no card needed",
-      "f2": "8",
-      "c2": "practice tools besides your tabs: scales, chords, rhythm, ear training and more",
-      "f3": "6",
-      "c3": "file types: .gp, .gp3, .gp4, .gp5, .gpx and PDF"
     },
     "pricing": {
       "heading": "Go Pro when you need it",
@@ -202,7 +185,6 @@
       "copyright": "© {year} RiffRoutine"
     },
     "photos": {
-      "acoustic": "Hands on the neck and strings of an acoustic guitar",
       "bridge": "A tremolo bridge on a wooden electric guitar"
     }
   },
