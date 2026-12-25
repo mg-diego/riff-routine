@@ -755,29 +755,6 @@
       "decline": "Decline",
       "unknownTeacher": "A teacher"
     },
-    "nav": {
-      "practice": {
-        "label": "Practice",
-        "desc": "Immersive player with tab and metronome"
-      },
-      "routines": {
-        "label": "Routines",
-        "desc": "Plan and track your practice routines"
-      },
-      "library": {
-        "label": "Library",
-        "desc": "Your saved and favorite exercises"
-      },
-      "training": {
-        "label": "Training",
-        "desc": "Scales, chords, ear training, rhythm and improvisation"
-      },
-      "plan": {"label": "Automatic plan", "desc": "Tell me how much time you have and get a session"},
-      "stats": {
-        "label": "Statistics",
-        "desc": "Analyze your progress and consistency"
-      }
-    },
     "timeAgo": {
       "mins": "{mins} min ago",
       "hours": "{hours}h ago",
@@ -800,21 +777,19 @@
     "mainCta": {
       "continue": "Pick up where you left off",
       "startNow": "Start now",
-      "freePractice": "Free Practice",
       "lastSession": "Last session {time} · {duration}",
-      "btnContinue": "Continue",
-      "btnOpenPlayer": "Open player"
+      "btnContinue": "Continue"
     },
     "kpis": {
       "almostThere": "Almost there",
-      "addBpmGoal": "Add a BPM goal to your exercises"
+      "nearEmpty": "When you get close to an exercise’s BPM goal, it shows up here.",
+      "goal": "goal {goal}"
     },
     "secondaryCta": {
       "title": "Free practice",
       "desc": "Upload a tab and start playing without a routine",
       "btn": "Open player"
-    },
-    "quickAccess": "Go to"
+    }
   },
   "TrainingPage": {
     "title": "Training",
@@ -842,19 +817,34 @@
       "notYet": "Not tried yet"
     }
   },
-  "CatalogItemPanel": {
+  "ExerciseArt": {
+    "tab": "Start of the tab of {title}"
+  },
+  "ExercisePage": {
     "suggested": "{bpm} BPM suggested",
+    "sheet": "Score",
+    "firstBars": "First {count} bars of {total}",
+    "row": "Tab of {title}, line {n}",
+    "listen": "Listen at {bpm} BPM",
+    "stop": "Stop",
+    "tempo": "Tempo",
+    "noTempo": "Once you play it, you’ll see here how your tempo climbs.",
+    "gain": "+{bpm} BPM since {since}",
+    "times": "{count, plural, one {# practice} other {# practices}}",
+    "history": "See the full history"
+  },
+  "CatalogItemPanel": {
+    "notesTitle": "How to play it",
+    "saved": "Saved",
     "goalLabel": "Your BPM goal",
     "goalPlaceholder": "e.g. 120",
     "goalHint": "Only you see it. The rest of the exercise is shared by everyone and gets its improvements.",
-    "save": "Save goal",
+    "save": "Save",
     "saving": "Saving...",
-    "duplicateTitle": "Want to change the exercise?",
     "duplicateHint": "Creates your own copy that you can edit freely. It counts as one of your exercises and starts with no history.",
     "duplicate": "Duplicate to edit",
-    "removeTitle": "Hide from your library",
     "removeHint": "Your history is kept. You can show it again from the bottom of your library.",
-    "remove": "Hide"
+    "remove": "Hide from my library"
   },
   "ChordPositionsModal": {
     "subtitle": "{count} positions · click one to hear it",
@@ -3747,10 +3737,13 @@
     "cta": "Go to my page"
   },
   "TodayPlan": {
-    "label": "Ready for today",
+    "label": "Today's session · {minutes} min",
     "labelAgain": "You've done {minutes} min today. Another round?",
-    "title": "Today's plan · {minutes} min",
-    "start": "Start",
+    "close": "You can reach {goal} BPM today",
+    "left": "{count, plural, one {# BPM to go} other {# BPM to go}}",
+    "leftIn": "{count, plural, one {# BPM to go} other {# BPM to go}} in “{title}”.",
+    "session": "The session's exercises",
+    "start": "Start session",
     "startAgain": "Another round",
     "another": "Another plan",
     "adjust": "Adjust",

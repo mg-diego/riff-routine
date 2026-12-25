@@ -16,3 +16,10 @@ Cómo llegan los ejercicios base del catálogo a la biblioteca de cada usuario. 
 
 **Hecho después (2026-12-02/03):** colecciones por área, rutinas plantilla y configuraciones de herramientas (Oído, Improvisación); ver el punto 13 en [roadmap-funcionalidades.md](roadmap-funcionalidades.md). Más adelante: gestionar el catálogo desde el panel de admin.
 
+
+## Ficha del ejercicio y vista previa de la tablatura
+
+`/library/[id]` enseña primero qué es y cómo va, y después lo que se puede cambiar ([`ExerciseOverview`](../components/library/ExerciseOverview.tsx)): «Tocar» es el único botón principal; debajo, el principio de la partitura con «Escuchar» (tono simple al tempo sugerido) y la curva de tempo con lo subido desde el primer día. En un ejercicio base se cambia el objetivo sin salir de la página; en uno propio, el formulario va debajo.
+
+- **Imagen de un ejercicio** (`exerciseArt` en [`lib/tabPreview.ts`](../lib/tabPreview.ts)): portada del disco, si no su tablatura, si no el icono del área. La portada manda siempre, también sobre un PDF. En la ficha salen las dos: la portada identifica la canción y la partitura va en su tarjeta.
+- **De dónde sale la tablatura:** del catálogo, de `lib/catalog/previews.json` (lo escribe `npm run catalog`: los 8 primeros compases desde el primero con notas). De un Guitar Pro propio, se lee el archivo en el navegador con alphaTab la primera vez y se guarda en `localStorage` (los 60 últimos). PDF y herramientas no tienen.

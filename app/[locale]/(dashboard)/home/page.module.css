@@ -92,8 +92,8 @@
   transition: all 0.15s;
 }
 
-/* ── Home: a 12-column grid, 16px gutter. Row 1: 8 + 4 (what to play, the closest goal);
-   row 2: 8 + 4 (this week's numbers, free practice). ── */
+/* ── Home: a 12-column grid, 16px gutter. Row 1: today's session. Row 2: 5 + 4 + 3 (the week, what is
+   close to its goal, something new or their last routine). ── */
 .page {
   display: flex;
   flex-direction: column;
@@ -131,33 +131,14 @@
   gap: 0.75rem;
 }
 
-/* Buttons: one inverted primary per screen, a raised secondary, a text tertiary */
-.primaryButton,
-.secondaryButton,
-.textButton {
+.secondaryButton {
   width: auto;
   height: var(--control-height);
   padding: 0 18px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
   border-radius: 999px;
   font-size: 0.875rem;
   font-weight: 550;
   white-space: nowrap;
-}
-
-.primaryButton {
-  background: var(--primary);
-  color: var(--on-primary);
-}
-
-.primaryButton:hover {
-  background: var(--primary-hover);
-}
-
-.secondaryButton {
   background: var(--surface2);
   color: var(--text);
 }
@@ -166,193 +147,66 @@
   background: var(--surface3);
 }
 
-.textButton {
-  background: transparent;
-  color: var(--muted);
-  padding: 0 10px;
-}
-
-.textButton:hover {
-  color: var(--text);
-}
-
 .grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 16px;
 }
 
-.continueCard,
-.goalCard,
-.kpis,
+.planCard,
+.planLoading {
+  grid-column: 1 / -1;
+}
+
+.planLoading {
+  min-height: 520px;
+  background: var(--surface);
+  border-radius: var(--radius-card);
+}
+
+.week,
+.near,
 .freeCard {
   background: var(--surface);
   border-radius: var(--radius-card);
 }
 
-/* First week: the plan of the day takes the lead slot, the new thing of the day the free-practice one */
-.planCard {
-  grid-column: span 8;
+.week {
+  grid-column: span 5;
 }
 
-.discoveryCard {
+.near {
   grid-column: span 4;
 }
 
-.continueCard {
-  grid-column: span 8;
+.third,
+.freeCard {
+  grid-column: span 3;
+}
+
+.freeCard {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 28px;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.continueCard:hover,
-.clickable:hover,
-.quickItem:hover {
-  background: var(--surface-hover);
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 28px 24px;
 }
 
 .cardLabel {
   margin: 0;
   font-size: 0.8125rem;
   font-weight: 500;
+  line-height: 28px;
   color: var(--muted);
-}
-
-.continueTitle {
-  margin: 10px 0 0;
-  font-size: 1.75rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  color: var(--text);
-}
-
-.continueMeta {
-  margin: 6px 0 0;
-  font-size: 0.875rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-/* The action sits at the card's foot, level with the goal card's track */
-.continueCard .primaryButton {
-  margin-top: auto;
-  height: 40px;
-  padding: 0 22px;
-}
-
-.continueMeta {
-  margin-bottom: 28px;
-}
-
-/* The exercise nearest its goal: gold is the one hue, on the data */
-.goalCard {
-  grid-column: span 4;
-  display: flex;
-  flex-direction: column;
-  padding: 28px;
-}
-
-.goalTitle {
-  margin: 10px 0 0;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.goalFigure {
-  margin: auto 0 0;
-  padding-top: 20px;
-  font-size: 1.75rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
-.goalOf {
-  font-size: 0.875rem;
-  font-weight: 450;
-  letter-spacing: 0;
-  color: var(--faint);
-}
-
-.goalTrack {
-  margin-top: 14px;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--surface3);
-  overflow: hidden;
-}
-
-.goalFill {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--gold);
-}
-
-.goalMeta {
-  margin: 8px 0 0;
-  font-size: 0.8125rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.goalPct {
-  color: var(--gold);
-  font-weight: 550;
-}
-
-.goalEmpty {
-  margin: 10px 0 0;
-  font-size: 0.875rem;
-  color: var(--muted);
-}
-
-.dash {
-  margin: 10px 0 0;
-  color: var(--faint);
-}
-
-.clickable {
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-.kpis {
-  grid-column: span 8;
-}
-
-.freeCard {
-  grid-column: span 4;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 22px 28px;
 }
 
 .freeTitle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-size: 0.9375rem;
+  margin: 8px 0 0;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--text);
-}
-
-.freeTitle svg {
-  color: var(--faint);
+  overflow-wrap: anywhere;
 }
 
 .freeDesc {
@@ -361,105 +215,21 @@
   color: var(--muted);
 }
 
-.sectionHeading {
-  margin: 16px 0 12px;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--text);
-}
+@media (max-width: 1240px) {
+  .week,
+  .near {
+    grid-column: span 6;
+  }
 
-/* Destinations: one container split by dividers */
-.quickGrid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  background: var(--surface);
-  border-radius: var(--radius-card);
-  overflow: hidden;
-}
-
-.quickItem {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 20px;
-  background: transparent;
-  border-radius: 0;
-  text-align: left;
-  font-weight: 400;
-}
-
-.quickItem + .quickItem {
-  border-left: 1px solid var(--line);
-}
-
-.quickItem:active:not(:disabled) {
-  transform: none;
-}
-
-.quickLabel {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.quickLabel svg {
-  color: var(--faint);
-}
-
-.quickDesc {
-  font-size: 0.8125rem;
-  line-height: 1.4;
-  color: var(--muted);
-}
-
-@media (max-width: 1100px) {
-  .continueCard,
-  .planCard,
-  .discoveryCard,
-  .goalCard,
-  .kpis,
+  .third,
   .freeCard {
-    grid-column: span 12;
-  }
-
-  .quickGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .quickItem:nth-child(4) {
-    border-left: none;
-  }
-
-  .quickItem:nth-child(n + 4) {
-    border-top: 1px solid var(--line);
+    grid-column: 1 / -1;
   }
 }
 
-@media (max-width: 640px) {
-  .continueCard,
-  .goalCard {
-    padding: 20px;
-  }
-
-  .freeCard {
-    padding: 18px 20px;
-  }
-
-  .continueTitle {
-    font-size: 1.375rem;
-  }
-
-  .quickGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .quickItem + .quickItem,
-  .quickItem:nth-child(4) {
-    border-left: none;
-    border-top: 1px solid var(--line);
+@media (max-width: 760px) {
+  .week,
+  .near {
+    grid-column: 1 / -1;
   }
 }

@@ -104,6 +104,14 @@ export function bestValue(points: DayPoint[]): number | null {
     return values.length ? Math.max(...values) : null;
 }
 
+/** From the first day with a tempo to the best one since (null without two such days, or no gain). */
+export function tempoGain(points: DayPoint[]): { bpm: number; since: number } | null {
+    const all = tempoPoints(points);
+    if (all.length < 2) return null;
+    const bpm = Math.max(...all.map(p => p.value)) - all[0].value;
+    return bpm > 0 ? { bpm, since: all[0].t } : null;
+}
+
 /**
  * Change per week over the last `windowDays` (least squares on the daily tops).
  * Null without enough to go on: fewer than 3 days, or spanning less than 10 days.

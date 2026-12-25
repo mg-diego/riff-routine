@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildTodayPlan, focusAreas, isFirstWeek, lastWeekSoFarSeconds, nextDiscovery, weekDaySeconds, weekStart } from '@/lib/firstWeek';
+import { buildTodayPlan, focusAreas, lastWeekSoFarSeconds, nextDiscovery, weekDaySeconds, weekStart } from '@/lib/firstWeek';
 import type { PlanCandidate } from '@/lib/autoPlan';
 import { firstTempoGoal, guideSteps } from '@/lib/firstSession';
 import { LEVEL_OPTIONS, withinLevel } from '@/lib/playerLevel';
@@ -35,12 +35,6 @@ describe('week', () => {
         expect(lastWeekSoFarSeconds([
             session('2026-01-05T10:00:00Z', 100), session('2026-01-11T10:00:00Z', 10), session('2026-01-11T12:00:00Z', 1000),
         ], SUNDAY)).toBe(110);
-    });
-
-    it('lasts seven days from the sign-up', () => {
-        expect(isFirstWeek('2026-01-12T00:00:00Z', SUNDAY)).toBe(true);
-        expect(isFirstWeek('2026-01-11T10:00:00Z', SUNDAY)).toBe(false);
-        expect(isFirstWeek(null, SUNDAY)).toBe(false);
     });
 });
 

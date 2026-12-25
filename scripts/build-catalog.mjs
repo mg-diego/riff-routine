@@ -29,6 +29,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as at from '@coderline/alphatab';
+import { previewOfStaff } from '../lib/tabNotes.mjs';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CATALOG_DIR = path.join(ROOT_DIR, 'content', 'catalog');
@@ -193,6 +194,7 @@ function build(c, ex) {
     const notesPerBeat = notes / beatsTotal;
     return {
         bytes, errors,
+        preview: previewOfStaff(back.tracks[0].staves[0]),
         bars: score.masterBars.length,
         notes,
         seconds: beatsTotal * 60 / ex.bpm.start,
@@ -369,6 +371,8 @@ if (upload && (!env.NEXT_PUBLIC_SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY))
 mkdirSync(BUILD_DIR, { recursive: true });
 
 let failed = routineProblems;
+// The first bars of each score as text, to draw them outside the player (lib/tabPreview.ts).
+const previews = {};
 const slugs = new Set();
 for (const c of collections) {
     console.log(`\n${c.title.es} (${c.slug}, ${c.area})`);
@@ -394,10 +398,15 @@ for (const c of collections) {
             continue;
         }
         writeFileSync(path.join(BUILD_DIR, `${ex.slug}.gp`), result.bytes);
+        previews[ex.slug] = result.preview;
         const line = `  ✓ ${ex.slug.padEnd(28)} dif ${ex.difficulty} · ${ex.bpm.start}→${ex.bpm.goal} BPM · ${result.bars} compases · ${result.notes} notas · ${Math.round(result.seconds)} s · ${result.nps.map(n => n.toFixed(1)).join('→')} notas/s`;
         if (!upload) { console.log(line); continue; }
         try { console.log(`${line} · ${await uploadExercise(env, c, ex, result.bytes)}`); } catch (e) { failed++; console.log(`${line}\n    ✗ ${e.message}`); }
     }
+}
+if (!only && !failed) {
+    const lines = Object.entries(previews).map(([slug, p]) => `  ${JSON.stringify(slug)}: ${JSON.stringify(p)}`);
+    writeFileSync(path.join(ROOT_DIR, 'lib', 'catalog', 'previews.json'), `{\n${lines.join(',\n')}\n}\n`);
 }
 console.log(failed ? `\n${failed} con problemas.` : `\nTodo bien. Archivos en ${path.relative(ROOT_DIR, BUILD_DIR)}${dryRun ? ' (simulación: nada escrito).' : upload ? ' y subidos.' : ' (sin subir: usa --upload).'}`);
 process.exit(failed ? 1 : 0);

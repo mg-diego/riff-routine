@@ -6,12 +6,13 @@ import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { loadPlanCandidates, planMinutes, savePlanRoutine, type PlanCandidate, type PlanItem } from '@/lib/autoPlan';
 import { buildTodayPlan } from '@/lib/firstWeek';
-import { isPlanCurrent, readTodayPlan, writeTodayPlan, type StoredPlan } from '@/lib/todayPlan';
+import { CLOSE_PCT, isPlanCurrent, leadItem, readTodayPlan, writeTodayPlan, type StoredPlan } from '@/lib/todayPlan';
 import { wholeMinutes } from '@/lib/utils';
 import type { PracticeLevel } from '@/lib/playerLevel';
 import type { PracticeFocus } from '@/lib/firstSession';
 import { useTranslatedExercise } from '@/hooks/useTranslatedExercise';
 import { usePlanReasonText } from '@/hooks/usePlanReasonText';
+import { ExerciseArt } from '@/components/library/ExerciseArt';
 import { cx } from '@/lib/cx';
 import styles from './TodayPlanCard.module.css';
 
@@ -24,17 +25,18 @@ interface Props {
   level: PracticeLevel | null;
   /** Seconds already practised today (the card then offers another round). */
   todaySeconds: number;
-  /** The catalog slugs in today's plan (the home skips a new thing the plan already brings). */
-  onPlanSlugs?: (slugs: string[]) => void;
+  /** The catalog slugs in today's plan and its lead exercise (the home doesn't show either twice). */
+  onPlan?: (plan: { slugs: string[]; leadId: string | null }) => void;
   className?: string;
 }
 
 /**
- * The home's lead during the first week: today's session, already prepared by the automatic
- * plan from what they chose at the welcome and what they played (the first session's tempo
- * goal comes first). One click starts it as the "Today's plan" routine.
+ * The home's lead: today's session, already prepared by the automatic plan from what they chose
+ * at the welcome and what they played (tempo goals come first). The exercise nearest its goal goes
+ * in large, with its picture; the whole session is below. One click starts it as the "Today's
+ * plan" routine.
  */
-export function TodayPlanCard({ userId, minutes, focus, level, todaySeconds, onPlanSlugs, className }: Props) {
+export function TodayPlanCard({ userId, minutes, focus, level, todaySeconds, onPlan, className }: Props) {
   const t = useTranslations('TodayPlan');
   const tp = useTranslations('AutoPlan');
   const locale = useLocale();
@@ -71,10 +73,15 @@ export function TodayPlanCard({ userId, minutes, focus, level, todaySeconds, onP
   const byId = useMemo(() => new Map((candidates ?? []).map(c => [c.exercise.id, c])), [candidates]);
   const total = planMinutes(plan);
 
+  const lead = useMemo(() => leadItem(plan, candidates ?? []), [plan, candidates]);
+  const leadCandidate = lead ? byId.get(lead.exerciseId) : undefined;
+  const leadExercise = leadCandidate ? formatExercise(leadCandidate.exercise) : null;
+  const leadReason = plan.find(p => p.exerciseId === lead?.exerciseId)?.reasons.find(r => r.kind !== 'tempoGoal');
+
   useEffect(() => {
-    if (!candidates || !onPlanSlugs) return;
-    onPlanSlugs(plan.map(p => byId.get(p.exerciseId)?.exercise.slug).filter((s): s is string => !!s));
-  }, [candidates, plan, byId, onPlanSlugs]);
+    if (!candidates || !onPlan) return;
+    onPlan({ slugs: plan.map(p => byId.get(p.exerciseId)?.exercise.slug).filter((s): s is string => !!s), leadId: lead?.exerciseId ?? null });
+  }, [candidates, plan, byId, lead, onPlan]);
   const todayMinutes = wholeMinutes(todaySeconds);
 
   const start = async () => {
@@ -90,51 +97,77 @@ export function TodayPlanCard({ userId, minutes, focus, level, todaySeconds, onP
     }
   };
 
-  return (
-    <section className={cx(styles.card, className)}>
-      <p className={styles.label}>
-        {todayMinutes > 0 ? t('labelAgain', { minutes: todayMinutes }) : t('label')}
-      </p>
-      <h2 className={styles.title}>{t('title', { minutes: total || minutes })}</h2>
+  const tempo = lead?.tempo;
+  const close = !!tempo && tempo.pct >= CLOSE_PCT;
 
-      {candidates === null ? (
-        <ul className={styles.list} aria-hidden="true">
-          {[0, 1, 2].map(i => <li key={i} className={styles.skeleton} />)}
-        </ul>
-      ) : plan.length === 0 ? (
-        <p className={styles.empty}>{failed ? t('error') : t('empty')}</p>
-      ) : (
-        <ol className={styles.list}>
-          {plan.slice(0, SHOWN_ITEMS).map(item => {
+  return (
+    <section className={cx(styles.card, className)} aria-busy={candidates === null}>
+      <div className={styles.lead}>
+        <div className={styles.leadText}>
+          <p className={styles.label}>
+            {todayMinutes > 0 ? t('labelAgain', { minutes: todayMinutes }) : t('label', { minutes: total || minutes })}
+          </p>
+
+          {candidates === null ? (
+            <div className={styles.skeleton} aria-hidden="true" />
+          ) : !leadExercise ? (
+            <p className={styles.empty}>{failed ? t('error') : t('empty')}</p>
+          ) : (
+            <>
+              <h2 className={styles.title}>{close ? t('close', { goal: tempo.goal }) : leadExercise.title}</h2>
+              {tempo ? (
+                <>
+                  <p className={styles.sub}>
+                    {close ? t('leftIn', { count: tempo.goal - tempo.bpm, title: leadExercise.title }) : t('left', { count: tempo.goal - tempo.bpm })}
+                  </p>
+                  <p className={styles.figure}>{tempo.bpm}<span className={styles.figureOf}> / {tempo.goal} BPM</span></p>
+                  <div className={styles.track} aria-hidden="true"><div className={styles.fill} style={{ width: `${tempo.pct}%` }} /></div>
+                </>
+              ) : leadReason && <p className={styles.sub}>{reasonText(leadReason)}</p>}
+            </>
+          )}
+
+          <div className={styles.actions}>
+            <button className={styles.primary} onClick={start} disabled={starting || !plan.length}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3" /></svg>
+              {todayMinutes > 0 ? t('startAgain') : t('start')}
+            </button>
+            {plan.length > 0 && (
+              <button type="button" className={styles.text} onClick={another} disabled={starting}>{t('another')}</button>
+            )}
+            <Link href="/routines/plan" className={styles.text}>{t('adjust')}</Link>
+          </div>
+          {failed && plan.length > 0 && <p className={styles.sub} role="alert">{t('error')}</p>}
+        </div>
+
+        <div className={styles.art}>
+          {leadExercise && <ExerciseArt key={leadExercise.id} exercise={leadExercise} size="hero" />}
+        </div>
+      </div>
+
+      {/* A single exercise is already the lead */}
+      {plan.length > 1 && (
+        <ol className={styles.list} aria-label={t('session')}>
+          {plan.slice(0, SHOWN_ITEMS).map((item, i) => {
             const c = byId.get(item.exerciseId);
             if (!c) return null;
             const reason = item.reasons[0];
+            const exercise = formatExercise(c.exercise);
             return (
-              <li key={item.exerciseId} className={styles.item}>
-                <span className={styles.itemMain}>
-                  <span className={styles.itemTitle}>{formatExercise(c.exercise).title}</span>
-                  {reason && <span className={styles.itemReason}>{reasonText(reason)}</span>}
-                </span>
-                <span className={styles.itemMinutes}>{item.minutes} <small>min</small></span>
+              <li key={item.exerciseId} className={cx(styles.item, item.exerciseId === lead?.exerciseId && styles.itemLead)}>
+                <p className={styles.itemHead}>
+                  <span>{i + 1}</span>
+                  <span>{item.minutes} min</span>
+                </p>
+                <p className={styles.itemTitle}>{exercise.title}</p>
+                {reason && <p className={styles.itemReason}>{reasonText(reason)}</p>}
+                <ExerciseArt exercise={exercise} className={styles.itemArt} />
               </li>
             );
           })}
-          {plan.length > SHOWN_ITEMS && (
-            <li className={styles.more}>{t('more', { count: plan.length - SHOWN_ITEMS })}</li>
-          )}
         </ol>
       )}
-
-      <div className={styles.actions}>
-        <button className={styles.primary} onClick={start} disabled={starting || !plan.length}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3" /></svg>
-          {todayMinutes > 0 ? t('startAgain') : t('start')}
-        </button>
-        {plan.length > 0 && (
-          <button type="button" className={styles.text} onClick={another} disabled={starting}>{t('another')}</button>
-        )}
-        <Link href="/routines/plan" className={styles.text}>{t('adjust')}</Link>
-      </div>
+      {plan.length > SHOWN_ITEMS && <p className={styles.more}>{t('more', { count: plan.length - SHOWN_ITEMS })}</p>}
     </section>
   );
 }

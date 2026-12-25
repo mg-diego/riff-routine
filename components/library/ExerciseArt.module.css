@@ -1,0 +1,43 @@
+.box {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.thumb {
+  min-height: 76px;
+}
+
+.thumb svg[role='img'] {
+  max-width: 260px;
+}
+
+.hero {
+  justify-content: center;
+}
+
+.cover {
+  display: block;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-control);
+}
+
+.thumb .cover {
+  height: 76px;
+}
+
+.hero .cover {
+  width: min(100%, 260px);
+  border-radius: var(--radius-inner);
+}
+
+.bigGlyph {
+  width: 160px;
+  height: 160px;
+}
+
+.bigGlyph svg {
+  width: 64px;
+  height: 64px;
+}
