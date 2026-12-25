@@ -19,7 +19,7 @@ describe('the plans in the texts', () => {
     // The figures come from the code that enforces them; typed in a text they go stale unnoticed.
     it('never types a limit or a price', () => {
         for (const { LandingPage: l, Pro: p } of [es, en]) {
-            const texts = [...JSON.stringify(l.pricing), l.stats.c1, l.faq.a3, p.features.routinesFree, p.features.exercisesFree, p.features.statsBasic];
+            const texts = [...JSON.stringify(l.pricing), l.faq.a3, p.features.routinesFree, p.features.exercisesFree, p.features.statsBasic];
             expect(texts.filter(text => /\d/.test(text))).toEqual([]);
         }
     });

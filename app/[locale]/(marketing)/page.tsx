@@ -15,11 +15,12 @@ import { FREE_TIER_LIMITS } from '@/lib/subscription';
 import { supabase } from '@/lib/supabase';
 import credits from '@/public/landing/credits.json';
 import {
-  SAMPLE_EXERCISES, SAMPLE_ROUTINE, ROUTINE_MINUTES, SAMPLE_TAB,
-  HEATMAP, HEATMAP_ACTIVE_DAYS, HEATMAP_MINUTES, HEATMAP_STREAK,
+  HOW_EXERCISE, HOW_NEXT,
   SUBDIVISIONS, Subdivision, metronomeFor,
   SAMPLE_PASSES, PASS_BPM, PASS_LATE_MS,
 } from './landingData';
+import { HeroTab } from './HeroTab';
+import { useTempoClick } from './useTempoClick';
 import styles from './page.module.css';
 
 // Every chapter is one flat field; the fixed header takes the tone of the chapter under it
@@ -104,8 +105,11 @@ export default function LandingPage() {
       </header>
 
       <main>
-        {/* ── 1. Hero: one dark field, a two-ink statement ── */}
+        {/* ── 1. Hero: the guitar full-bleed, a two-ink statement and the app listening over it ── */}
         <section className={cx(styles.chapter, styles.hero)} data-tone="dark">
+          <div className={styles.heroPhoto}>
+            <Image src="/landing/gibson-les-paul-classic-red.jpg" alt={t('hero.photoAlt')} fill priority sizes="(max-width: 760px) 100vw, 56vw" />
+          </div>
           <h1 className={styles.heroTitle}>
             <span className={styles.heroLine1}>{t('hero.line1')}</span>
             <span className={styles.heroLine2}>{t('hero.line2')}</span>
@@ -120,10 +124,8 @@ export default function LandingPage() {
               </div>
               {!signedIn && <p className={styles.heroNote}>{t('hero.ctaNote')}</p>}
             </div>
-            <div className={styles.heroPhoto}>
-              <Image src="/landing/gibson-les-paul-classic-red.jpg" alt={t('hero.photoAlt')} fill priority sizes="(max-width: 760px) 100vw, 30vw" className={styles.drift} />
-            </div>
           </div>
+          <HeroTab />
         </section>
 
         <Listen startHref={startHref} />
@@ -131,31 +133,15 @@ export default function LandingPage() {
         <Tempo startHref={startHref} />
         <HowItWorks />
 
-        {/* ── 5. Plain numbers: three stepped tiles ── */}
-        <section className={cx(styles.chapter, styles.stats)} data-tone="light">
-          <div className={cx(styles.statTile, styles.statTall, styles.reveal)}>
-            <p className={styles.statFigure}>{t('stats.f1')}</p>
-            <p className={styles.statCaption}>{t('stats.c1', FREE_LIMITS)}</p>
-          </div>
-          <h2 className={cx(styles.statsHeading, styles.reveal)}>{t('stats.heading')}</h2>
-          <div className={cx(styles.statTile, styles.statInk, styles.reveal)}>
-            <p className={styles.statFigure}>{t('stats.f2')}</p>
-            <p className={styles.statCaption}>{t('stats.c2')}</p>
-          </div>
-          <div className={cx(styles.statTile, styles.statMid, styles.reveal)}>
-            <p className={styles.statFigure}>{t('stats.f3')}</p>
-            <p className={styles.statCaption}>{t('stats.c3')}</p>
-          </div>
-        </section>
-
+        {/* ── 5. Pricing ── */}
         <Pricing startHref={startHref} signedIn={signedIn} />
 
-        {/* ── 7. Questions ── */}
+        {/* ── 6. Questions ── */}
         <section className={cx(styles.chapter, styles.faq)} data-tone="light" id="faq">
           <div className={styles.faqAside}>
             <h2 className={styles.chapterHeading}>{t('faq.heading')}</h2>
             <div className={styles.faqPhoto}>
-              <Image src="/landing/close-up-of-an-acoustic-guitar-being.jpg" alt={t('photos.acoustic')} fill sizes="(max-width: 760px) 100vw, 30vw" />
+              <Image src="/landing/charvel-san-dimas-koa-floyd-rose-closeup.jpg" alt={t('photos.bridge')} fill sizes="(max-width: 760px) 100vw, 30vw" />
             </div>
           </div>
           <div className={styles.faqList}>
@@ -171,7 +157,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* ── 8. The action tile ── */}
+        {/* ── 7. The action tile ── */}
         <section className={cx(styles.chapter, styles.cta)} data-tone="dark">
           <div className={styles.ctaFlank}>
             <Image src="/landing/a-close-view-of-a-vintage-guitar.jpg" alt={t('cta.photoAlt')} fill sizes="20vw" />
@@ -188,13 +174,10 @@ export default function LandingPage() {
         </section>
       </main>
 
-      {/* ── 9. Footer: the contact is the headline ── */}
+      {/* ── 8. Footer: the contact is the headline ── */}
       <footer className={cx(styles.chapter, styles.footer)} data-tone="gold">
         <div className={styles.footerTop}>
           <p>{t('footer.note1')}<br />{t('footer.note2')}</p>
-          <div className={styles.footerPhoto}>
-            <Image src="/landing/charvel-san-dimas-koa-floyd-rose-closeup.jpg" alt={t('photos.bridge')} fill sizes="(max-width: 760px) 100vw, 34vw" />
-          </div>
           <a href="#top" className={styles.footerTopLink}>{t('footer.top')}</a>
         </div>
         <div className={styles.footerContact}>
@@ -250,7 +233,7 @@ function GuestButton({ ink = false }: { ink?: boolean }) {
   );
 }
 
-// ── 6. Pricing: the ticket, with what each plan includes ───────────────────────
+// ── 5. Pricing: the ticket, with what each plan includes ───────────────────────
 // Only what the code really limits (lib/subscription, lib/audioCloud): the player and the tools are the same in both.
 const PLAN_ROWS = ['routines', 'exercises', 'included', 'player', 'stats', 'recordings'] as const;
 
@@ -375,9 +358,10 @@ function Listen({ startHref }: { startHref: string }) {
   );
 }
 
-// ── 2. Inside the app: pick a screen, see it at true size ──────────────────────
+// ── 2. Inside the app: pick a screen, see the real one ──────────────────────
 function Showcase() {
   const t = useTranslations('LandingPage');
+  const locale = useLocale();
   const [active, setActive] = useState<ShowcaseKey>('library');
 
   return (
@@ -400,138 +384,51 @@ function Showcase() {
         </div>
       </div>
       <div className={styles.stage} id="showcase-stage" role="tabpanel">
-        <div className={styles.sheet} key={active} data-ui>
-          {active === 'library' && <LibraryFragment />}
-          {active === 'routine' && <RoutineFragment />}
-          {active === 'player' && <PlayerFragment />}
-          {active === 'year' && <YearFragment />}
-        </div>
+        <Image
+          key={active}
+          src={`/landing/app/${active}-${locale}.webp`}
+          alt={t(`showcase.${active}Alt`)}
+          width={2008}
+          height={1420}
+          sizes="(max-width: 760px) 100vw, 64vw"
+          className={styles.shot}
+        />
       </div>
     </section>
   );
 }
 
-function LibraryFragment() {
-  const t = useTranslations('LandingPage.ui');
-  return (
-    <div className={styles.ui}>
-      <div className={styles.uiHead}>
-        <p className={styles.uiTitle}>{t('library')}</p>
-        <p className={styles.uiMeta}>{t('exercises', { count: SAMPLE_EXERCISES.length })}</p>
-      </div>
-      <div className={styles.uiList}>
-        {SAMPLE_EXERCISES.map(ex => (
-          <div key={ex.title} className={styles.uiRow}>
-            <div className={styles.uiRowMain}>
-              <p className={styles.uiRowTitle}>{ex.title}</p>
-              <p className={styles.uiRowMeta}>{t('level', { level: ex.level })} · {ex.techniques.join(' · ')}</p>
-            </div>
-            <div className={styles.uiBpm}>
-              <p className={styles.uiBpmFigures}>
-                <span><strong>{ex.current}</strong> {t('current')}</span>
-                <span>{t('goal')} <strong>{ex.goal}</strong></span>
-              </p>
-              <div className={styles.uiTrack}><div className={styles.uiFill} style={{ width: `${Math.min(100, (ex.current / ex.goal) * 100)}%` }} /></div>
-            </div>
-            <span className={styles.uiPlay}>{t('play')}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function RoutineFragment() {
-  const t = useTranslations('LandingPage.ui');
-  return (
-    <div className={styles.ui}>
-      <div className={styles.uiHead}>
-        <p className={styles.uiTitle}>{t('routineName')}</p>
-        <p className={styles.uiMeta}>{t('routineMeta', { count: SAMPLE_ROUTINE.length, minutes: ROUTINE_MINUTES })}</p>
-      </div>
-      <ol className={styles.uiList}>
-        {SAMPLE_ROUTINE.map((row, i) => (
-          <li key={row.title} className={styles.uiRow}>
-            <span className={styles.uiIndex}>{i + 1}</span>
-            <div className={styles.uiRowMain}>
-              <p className={styles.uiRowTitle}>{row.title}</p>
-              <p className={styles.uiRowMeta}>{t('atBpm', { bpm: row.bpm })}</p>
-            </div>
-            <span className={styles.uiFigure}>{row.minutes} <small>{t('min')}</small></span>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
-function PlayerFragment() {
-  const t = useTranslations('LandingPage.ui');
-  const strings = ['e', 'B', 'G', 'D', 'A', 'E'];
-  return (
-    <div className={styles.ui}>
-      <div className={styles.uiHead}>
-        <p className={styles.uiTitle}>{SAMPLE_EXERCISES[3].title}</p>
-        <span className={styles.uiPlay}>{t('savedProgress')}</span>
-      </div>
-      <div className={styles.uiPlayerBar}>
-        <div>
-          <p className={styles.uiLabel}>{t('metronome')}</p>
-          <p className={styles.uiBig}>122 <small>BPM</small></p>
-        </div>
-        <div>
-          <p className={styles.uiLabel}>{t('practising')}</p>
-          <p className={cx(styles.uiBig, styles.uiGold)}>4:12 <small>/ 10:00</small></p>
-        </div>
-      </div>
-      <div className={styles.uiTab} aria-hidden="true">
-        {SAMPLE_TAB.map((frets, s) => (
-          <div key={s} className={styles.uiTabString}>
-            <span className={styles.uiTabName}>{strings[s]}</span>
-            {frets.map((f, i) => <span key={i} className={cx(styles.uiTabCell, i === 4 && styles.uiTabNow)}>{f}</span>)}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function YearFragment() {
-  const t = useTranslations('LandingPage.ui');
-  const tone = (m: number) => (m === 0 ? 0 : m < 20 ? 1 : m < 35 ? 2 : m < 50 ? 3 : 4);
-  return (
-    <div className={styles.ui}>
-      <div className={styles.uiKpis}>
-        <div><p className={styles.uiLabel}>{t('totalTime')}</p><p className={styles.uiBig}>{Math.floor(HEATMAP_MINUTES / 60)} <small>{t('hours')}</small></p></div>
-        <div><p className={styles.uiLabel}>{t('activeDays')}</p><p className={styles.uiBig}>{HEATMAP_ACTIVE_DAYS} <small>{t('days')}</small></p></div>
-        <div><p className={styles.uiLabel}>{t('streak')}</p><p className={cx(styles.uiBig, styles.uiGold)}>{HEATMAP_STREAK} <small>{t('days')}</small></p></div>
-      </div>
-      <p className={styles.uiLabel}>{t('lastMonths')}</p>
-      <div className={styles.uiHeatmap}>
-        {HEATMAP.map((m, i) => <span key={i} data-level={tone(m)} />)}
-      </div>
-      <p className={styles.uiLegend}>{t('less')} <span data-level="1" /><span data-level="2" /><span data-level="3" /><span data-level="4" /> {t('more')}</p>
-    </div>
-  );
-}
-
-// ── 3. Find your tempo: the reader sets it, the card on the left answers ───────
+// ── 3. Find your tempo: set it on the right, see it and hear it on the left ────
 function Tempo({ startHref }: { startHref: string }) {
   const t = useTranslations('LandingPage.tempo');
   const tNav = useTranslations('LandingPage.nav');
   const [bpm, setBpm] = useState(120);
   const [sub, setSub] = useState<Subdivision>(4);
   const [goal, setGoal] = useState(140);
+  const { playing, beat, toggle, sectionRef } = useTempoClick(bpm, sub);
 
   const notesPerSecond = ((bpm * sub) / 60).toFixed(1);
   const pct = goal > 0 ? Math.round((bpm / goal) * 100) : 0;
 
   return (
-    <section className={cx(styles.chapter, styles.tempo)} data-tone="dark" id="tempo">
+    <section className={cx(styles.chapter, styles.tempo)} data-tone="dark" id="tempo" ref={sectionRef}>
       <div className={styles.tempoField}>
-        <div className={styles.tempoCard} data-ui aria-live="polite">
-          <p className={styles.uiLabel}>{t('outTitle')}</p>
-          <p className={styles.tempoFigure}>{bpm} <small>BPM</small></p>
+        <div className={styles.tempoCard} data-ui>
+          <div className={styles.tempoHead}>
+            <div>
+              <p className={styles.uiLabel}>{t('outTitle')}</p>
+              <p className={styles.tempoFigure}>{bpm} <small>BPM</small></p>
+            </div>
+            <button type="button" onClick={toggle} aria-pressed={playing} className={styles.tempoPlay}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                {playing ? <rect x="5" y="5" width="14" height="14" rx="2" /> : <path d="M7 4l13 8-13 8z" />}
+              </svg>
+              {playing ? t('stop') : t('listen')}
+            </button>
+          </div>
+          <div className={styles.tempoBeats} aria-hidden="true">
+            {[0, 1, 2, 3].map(n => <span key={n} data-on={beat === n || undefined} />)}
+          </div>
           <p className={styles.uiMeta}>{t(`sub${sub}`)} · {t('outNotes', { nps: notesPerSecond })}</p>
           <div className={styles.uiTrack}><div className={styles.uiFill} style={{ width: `${Math.min(100, pct)}%` }} /></div>
           <p className={styles.uiMeta}>{t('outGoal', { pct, goal })}</p>
@@ -549,48 +446,30 @@ function Tempo({ startHref }: { startHref: string }) {
         </div>
       </div>
 
-      <div className={styles.tempoBlocks}>
+      <div className={styles.tempoControls}>
         <h2 className={styles.chapterHeading}>{t('heading')}</h2>
+        <p className={styles.tempoLead}>{t('lead')}</p>
 
-        <div className={cx(styles.tempoBlock, styles.reveal)}>
-          <p className={styles.blockTitle}>{t('b1Title')}</p>
-          <p className={styles.blockText}>{t('b1Text')}</p>
-          <label className={styles.control}>
-            <span>{t('b1Control')} <strong>{bpm} BPM</strong></span>
-            <input type="range" min={40} max={240} value={bpm} onChange={e => setBpm(Number(e.target.value))} />
-          </label>
-        </div>
-
-        <div className={cx(styles.tempoBlock, styles.reveal)}>
-          <p className={styles.blockTitle}>{t('b2Title')}</p>
-          <p className={styles.blockText}>{t('b2Text')}</p>
-          <div className={styles.control}>
-            <span>{t('b2Control')}</span>
-            <div className={styles.segmented} role="radiogroup" aria-label={t('b2Control')}>
-              {SUBDIVISIONS.map(s => (
-                <button key={s} role="radio" aria-checked={sub === s} aria-label={t(`sub${s}`)} onClick={() => setSub(s)} className={cx(styles.segment, sub === s && styles.segmentActive)}>{s}</button>
-              ))}
-            </div>
+        <label className={styles.control}>
+          <span>{t('b1Control')} <strong>{bpm} BPM</strong></span>
+          <input type="range" min={40} max={240} value={bpm} onChange={e => setBpm(Number(e.target.value))} />
+        </label>
+        <div className={styles.control}>
+          <span>{t('b2Control')}</span>
+          <div className={styles.segmented} role="radiogroup" aria-label={t('b2Control')}>
+            {SUBDIVISIONS.map(s => (
+              <button key={s} role="radio" aria-checked={sub === s} aria-label={t(`sub${s}`)} onClick={() => setSub(s)} className={cx(styles.segment, sub === s && styles.segmentActive)}>{s}</button>
+            ))}
           </div>
         </div>
-
-        <div className={cx(styles.tempoBlock, styles.reveal)}>
-          <p className={styles.blockTitle}>{t('b3Title')}</p>
-          <p className={styles.blockText}>{t('b3Text')}</p>
-          <label className={styles.control}>
-            <span>{t('b3Control')}</span>
-            <span className={styles.numberField}>
-              <input type="number" min={40} max={400} value={goal} onChange={e => setGoal(Math.max(0, Number(e.target.value)))} />
-              BPM
-            </span>
-          </label>
-        </div>
-
-        <div className={cx(styles.tempoBlock, styles.reveal)}>
-          <p className={styles.blockTitle}>{t('b4Title')}</p>
-          <p className={styles.blockText}>{t('b4Text')}</p>
-          <Link href={startHref} className={styles.button}>{tNav('start')}</Link>
-        </div>
+        <label className={styles.control}>
+          <span>{t('b3Control')}</span>
+          <span className={styles.numberField}>
+            <input type="number" min={40} max={400} value={goal} onChange={e => setGoal(Math.max(0, Number(e.target.value)))} />
+            BPM
+          </span>
+        </label>
+        <Link href={startHref} className={cx(styles.button, styles.tempoStart)}>{tNav('start')}</Link>
       </div>
     </section>
   );
@@ -601,7 +480,7 @@ function HowItWorks() {
   const t = useTranslations('LandingPage.how');
   const ui = useTranslations('LandingPage.ui');
   const [stage, setStage] = useState(1);
-  const ex = SAMPLE_EXERCISES[1];
+  const ex = HOW_EXERCISE;
 
   return (
     <section className={cx(styles.chapter, styles.how)} data-tone="dark">
@@ -649,7 +528,7 @@ function HowItWorks() {
               <p className={styles.uiLabel}>{t('timer')}</p>
               <p className={styles.uiBig}>03:12 <small>/ 10:00</small></p>
               <div className={styles.uiTrack}><div className={styles.uiFill} style={{ width: '32%' }} /></div>
-              <p className={styles.uiMeta}>{t('next', { name: SAMPLE_ROUTINE[3].title })}</p>
+              <p className={styles.uiMeta}>{t('next', { name: HOW_NEXT })}</p>
             </div>
           )}
           {stage === 4 && (
