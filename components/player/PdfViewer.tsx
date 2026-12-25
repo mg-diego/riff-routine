@@ -14,9 +14,11 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
 
 interface PdfViewerProps {
     url: string;
+    /** The document loaded and can be read. */
+    onLoaded?: () => void;
 }
 
-export function PdfViewer({ url }: PdfViewerProps) {
+export function PdfViewer({ url, onLoaded }: PdfViewerProps) {
     const t = useTranslations('PdfViewer');
     const [numPages, setNumPages] = useState<number | null>(null);
     const [pageNumber, setPageNumber] = useState(1);
@@ -25,6 +27,7 @@ export function PdfViewer({ url }: PdfViewerProps) {
     function onDocumentLoadSuccess({ numPages }: { numPages: number }) {
         setNumPages(numPages);
         setPageNumber(1);
+        onLoaded?.();
     }
 
     return (

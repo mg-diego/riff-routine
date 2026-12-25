@@ -341,6 +341,13 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
     const toolStarts = isSpecialMode && !hasGeneratedScore && (specialMode !== 'improvisation' || !!improvTrack);
     const startOnUse = toolStarts ? { onPointerDownCapture: startPractice, onKeyDownCapture: startPractice } : {};
 
+    // A PDF has nothing to press play on, so having it on screen starts the time. Opened in a
+    // background tab, it waits until the tab is seen.
+    const startWithPdf = useCallback(() => {
+        if (document.hidden) document.addEventListener('visibilitychange', startPractice, { once: true });
+        else startPractice();
+    }, [startPractice]);
+
     /** Finish: save the time, show how it went and offer the way back to where the player was opened from. */
     const endSession = async (overrideTotal?: number) => {
         const saved = await finishSession(overrideTotal);
@@ -479,7 +486,7 @@ function PracticeRoom({ onSummary }: { onSummary: (data: SessionSummaryData) => 
 
                             {isPdf && activeExercise?.file_url && (
                                 <div className={styles.titleStackInner}>
-                                    <PdfViewer url={activeExercise.file_url} />
+                                    <PdfViewer url={activeExercise.file_url} onLoaded={startWithPdf} />
                                 </div>
                             )}
 

@@ -420,7 +420,7 @@ export function PlayerHeader({
 
                             {/* Session time: small, it's looked at far less than the tempo. Free practice isn't timed. */}
                             {!isFree && <div className={styles['ph-timer']}>
-                                {showTimerTooltip && !firstSession && (
+                                {showTimerTooltip && !firstSession && !isPdf && (
                                     <div className={`${styles['ph-timer-tooltip']} ${styles.entering} ${styles.leaving}`}>
                                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                             <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
