@@ -32,6 +32,35 @@
   border-radius: var(--radius-inner);
 }
 
+.framed {
+  --tab-ground: var(--surface2);
+  position: relative;
+  justify-content: center;
+  height: var(--art-height, 76px);
+  min-height: 0;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  background: var(--surface2);
+  overflow: hidden;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(12px) brightness(0.55);
+  /* The blur fades at the edges: keep them outside the frame */
+  transform: scale(1.3);
+}
+
+.withCover .cover {
+  position: relative;
+  height: 100%;
+  border-radius: 0;
+}
+
 .bigGlyph {
   width: 160px;
   height: 160px;

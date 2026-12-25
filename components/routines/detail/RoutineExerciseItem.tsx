@@ -53,7 +53,7 @@ export function RoutineExerciseItem({ item, index, count, offset, dragging, onDr
         </svg>
       </button>
 
-      <ExerciseArt exercise={exercise} className={styles.art} />
+      <ExerciseArt exercise={exercise} framed />
 
       <div className={styles.identity}>
         <h3 className={styles.title}>{isTool ? exercise.title : <Link href={`/library/${exercise.id}`}>{exercise.title}</Link>}</h3>

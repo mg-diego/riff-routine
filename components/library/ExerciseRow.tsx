@@ -40,7 +40,7 @@ export function ExerciseRow({ file, currentBpm, onEdit, onHistory, onDelete, rea
   return (
     <div className={cx(styles.row, missingFile && styles.missing, readonly && styles.readonly)}>
 
-      <span className={styles.art}><ExerciseArt exercise={file} /></span>
+      <ExerciseArt exercise={file} framed />
 
       {/* Identity: title, then level · techniques · badges on one grey line */}
       <div className={styles.identity}>

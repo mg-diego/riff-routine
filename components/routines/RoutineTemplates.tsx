@@ -79,7 +79,7 @@ export function RoutineTemplates({ routines, isLocked, canCreate, onLimit }: Pro
                     const name = templateName(tpl, locale);
                     return (
                         <li key={tpl.slug} className={styles.row}>
-                            {plays[0] ? <ExerciseArt exercise={plays[0]} className={styles.art} /> : <span className={styles.art} />}
+                            {plays[0] ? <ExerciseArt exercise={plays[0]} framed /> : <span className={styles.art} />}
                             <div className={styles.text}>
                                 <h3 className={styles.name}>{name}</h3>
                                 {plays.length > 0 && (

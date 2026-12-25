@@ -30,14 +30,7 @@
 }
 
 .art {
-  --tab-ground: var(--surface2);
-  display: flex;
-  justify-content: center;
-  height: 100px;
-  padding: 0 12px;
-  border-radius: var(--radius-inner);
-  background: var(--surface2);
-  overflow: hidden;
+  --art-height: 100px;
 }
 
 .identity {

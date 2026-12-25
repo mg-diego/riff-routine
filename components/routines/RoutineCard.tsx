@@ -58,7 +58,7 @@ export function RoutineCard({ routine, onDelete, readonly = false }: RoutineCard
             const exercise = formatExercise(item.exercise);
             return (
               <li key={item.id} className={styles.item}>
-                <ExerciseArt exercise={exercise} className={styles.art} />
+                <ExerciseArt exercise={exercise} framed className={styles.art} />
                 <span className={styles.itemTitle}>{exercise.title}</span>
                 {item.minutes > 0 && <span className={styles.itemMinutes}>{t('minutes', { count: item.minutes })}</span>}
               </li>
