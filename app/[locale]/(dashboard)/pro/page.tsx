@@ -9,10 +9,11 @@ import { supabase } from '@/lib/supabase';
 import { isGuestUser } from '@/lib/demo';
 import styles from './page.module.css';
 import { cx } from '@/lib/cx';
+import { CLOUD_MAX_TRACKS } from '@/lib/audioCloud';
+import { PLAN_PRICES } from '@/lib/plans';
+import { FREE_TIER_LIMITS } from '@/lib/subscription';
 
-const MONTHLY_PRICE = 4.99;
-const ANNUAL_TOTAL = 39.99;
-const LIFETIME_PRICE = 119;
+const { monthly: MONTHLY_PRICE, annual: ANNUAL_TOTAL, lifetime: LIFETIME_PRICE } = PLAN_PRICES;
 const ANNUAL_MONTHLY_EQUIVALENT = (ANNUAL_TOTAL / 12).toFixed(2);
 
 type Plan = SubscriptionTier;
@@ -137,12 +138,13 @@ export default function ProPage() {
     };
 
     const features: Feature[] = [
-        { label: t('features.routines'), free: t('features.routinesFree'), pro: t('features.unlimited'), lifetime: t('features.unlimited') },
-        { label: t('features.exercises'), free: t('features.exercisesFree'), pro: t('features.unlimited'), lifetime: t('features.unlimited') },
+        { label: t('features.routines'), free: t('features.routinesFree', { count: FREE_TIER_LIMITS.routines }), pro: t('features.unlimited'), lifetime: t('features.unlimited') },
+        { label: t('features.exercises'), free: t('features.exercisesFree', { count: FREE_TIER_LIMITS.exercises }), pro: t('features.unlimited'), lifetime: t('features.unlimited') },
         { label: t('features.library'), free: true, pro: true, lifetime: true },
         { label: t('features.scales'), free: true, pro: true, lifetime: true },
-        { label: t('features.stats'), free: t('features.statsBasic'), pro: t('features.statsFull'), lifetime: t('features.statsFull') },
-        { label: t('features.player'), free: t('features.playerBasic'), pro: t('features.playerFull'), lifetime: t('features.playerFull') },
+        { label: t('features.stats'), free: t('features.statsBasic', { days: FREE_TIER_LIMITS.statsDays }), pro: t('features.statsFull'), lifetime: t('features.statsFull') },
+        { label: t('features.player'), free: true, pro: true, lifetime: true },
+        { label: t('features.recordings'), free: false, pro: t('features.recordingsPro', { count: CLOUD_MAX_TRACKS }), lifetime: t('features.recordingsPro', { count: CLOUD_MAX_TRACKS }) },
         { label: t('features.earlyAccess'), free: false, pro: false, lifetime: true },
         { label: t('features.noFuturePriceRaise'), free: false, pro: false, lifetime: true },
         { label: t('features.support'), free: t('features.supportCom'), pro: t('features.supportPri'), lifetime: t('features.supportDedicated') },

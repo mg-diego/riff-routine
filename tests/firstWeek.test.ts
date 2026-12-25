@@ -121,7 +121,7 @@ describe('plans and tools', () => {
         expect(isFreeTier(null)).toBe(true);
         expect(isFreeTier(SUBSCRIPTION_TIERS.FREE)).toBe(true);
         expect(isFreeTier(SUBSCRIPTION_TIERS.LIFETIME)).toBe(false);
-        expect(FREE_TIER_LIMITS).toEqual({ exercises: 10, routines: 3 });
+        expect(FREE_TIER_LIMITS).toEqual({ exercises: 10, routines: 3, statsDays: 30 });
         expect(getMaxStudents(SUBSCRIPTION_TIERS.LIFETIME)).toBe(Infinity);
     });
 

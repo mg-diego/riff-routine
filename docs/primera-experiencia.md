@@ -26,10 +26,12 @@ Documento de trabajo (diciembre 2026). Sale de recorrer la app con una cuenta nu
 
 **Fase 4 hecha** (diciembre 2026), en la [landing](../app/[locale]/(marketing)/page.tsx):
 
-- Titular «Enchufa y toca» y un texto que vende la evaluación. Botón «Toca tu primera pasada», con «Gratis y sin tarjeta. En dos minutos estás tocando.».
+- Titular «Enchufa y toca» y un texto que vende la evaluación. Botones «Empieza gratis» (registro) y «Probar sin cuenta» (entra directo como invitado, [`lib/guest.ts`](../lib/guest.ts)). El botón se llamó «Toca tu primera pasada», pero prometía tocar y abría un registro, y «pasada» no se entiende antes de usar la app.
 - Capítulo nuevo «Te dice qué falla» (campo dorado, `#listen`, primero en el menú): tres frases y el resultado de una pasada como lo enseña la app: porcentaje, compases coloreados con sus notas, recuento y consejo. Se puede cambiar de primera a segunda pasada (76 % → 86 %). Los datos salen de `SAMPLE_PASSES` en `landingData.ts`: cada recuento, porcentaje y tramo flojo se calcula, con los umbrales de la app.
 - Primera pregunta del FAQ: qué hace falta para que te escuche (interfaz o pedalera USB; micro con auriculares, menos preciso; sin audio, partitura y metrónomo).
-- Cierre «Tu primera pasada, en dos minutos».
+- «Cómo funciona» empieza por elegir un ejercicio de la app o subir una tab: no hace falta tener un archivo.
+- Precios: tabla Gratis / Pro solo con lo que el código limita de verdad (rutinas y ejercicios propios, días de estadísticas, grabaciones en la cuenta). El reproductor es el mismo en los dos planes. Las cifras salen de `FREE_TIER_LIMITS`, `CLOUD_MAX_TRACKS` y [`lib/plans.ts`](../lib/plans.ts); un test impide escribirlas a mano en los textos.
+- Cierre «Tu primer ejercicio, en dos minutos».
 - Con sesión iniciada, la cabecera dice «Abrir la app» y todos los botones van a `/home`.
 
 **Además** (diciembre 2026): recuperar la contraseña (`/login` → «¿Has olvidado tu contraseña?», `/reset-password`); `/login` con sesión lleva a la home; el cambio ES/EN con sesión guarda el idioma en el perfil (antes rebotaba) y la cuenta demo ya no impone su idioma; la bienvenida y el cierre de la primera sesión usan el marco del registro (campo dorado, sin barra lateral).

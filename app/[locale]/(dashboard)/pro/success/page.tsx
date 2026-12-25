@@ -77,8 +77,8 @@ export default function ProSuccessPage() {
     useConfetti();
 
     const perks = isLifetime
-        ? [t('perks.unlimited'), t('perks.fullStats'), t('perks.playerFull'), t('perks.earlyAccess'), t('perks.priceLocked'), t('perks.dedicatedSupport')]
-        : [t('perks.unlimited'), t('perks.fullStats'), t('perks.playerFull'), t('perks.prioritySupport')];
+        ? [t('perks.unlimited'), t('perks.fullStats'), t('perks.recordings'), t('perks.earlyAccess'), t('perks.priceLocked'), t('perks.dedicatedSupport')]
+        : [t('perks.unlimited'), t('perks.fullStats'), t('perks.recordings'), t('perks.prioritySupport')];
 
     return (
         <div className={styles.badgeLifetimeRow}>
